@@ -13,7 +13,8 @@
   "confianza_sola": 0.85,
   "geo_umbral": 0.03,
   "solapamiento_s": 0.0,
-  "privacidad_umbral": 0.03,
+  "privacidad_umbral": 0.1,
+  "clip_minimo": 0.5,
 
   "especies_en_guatemala": 700,
 

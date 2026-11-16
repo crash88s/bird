@@ -132,6 +132,18 @@ ol.aves { list-style: none; padding: 0; margin: 0; }
 .sello { display: inline-block; vertical-align: 3px; margin-left: 10px; padding: 2px 9px; border-radius: 999px;
   background: var(--sello-fondo); color: var(--sello); font: 600 .7rem/1.5 var(--sans); letter-spacing: .04em; text-transform: uppercase; }
 .sin-clip { font-size: .85rem; color: var(--tenue); font-style: italic; margin: 0; }
+.escuchar { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
+.sonar { display: inline-flex; align-items: center; gap: 8px; font: 600 .86rem var(--sans); color: var(--tinta);
+  padding: 7px 14px 7px 9px; border-radius: 999px; border: 1px solid var(--linea); cursor: pointer;
+  background: linear-gradient(to right, color-mix(in srgb, var(--verde) 22%, var(--superficie)) calc(var(--p, 0) * 100%),
+    var(--superficie) 0); }
+.sonar svg { width: 22px; height: 22px; padding: 4px; border-radius: 50%; fill: currentColor;
+  background: var(--tinta); color: var(--papel); flex: none; }
+.sonar.propia svg { background: var(--verde); color: var(--sobre-verde); }
+.sonar .i-pausa, .sonar.sonando .i-play { display: none; }
+.sonar.sonando .i-pausa { display: inline; }
+.sonar:hover { border-color: var(--tenue); }
+.sonar:focus-visible { outline: 2px solid var(--verde); outline-offset: 2px; }
 
 .espectro { position: relative; margin: 0; background: var(--superficie); border: 1px solid var(--linea); border-radius: 10px;
   overflow: hidden; cursor: pointer; }

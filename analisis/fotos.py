@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
-"""Consigue una foto con licencia abierta para cada especie del diario (de iNaturalist).
+"""Consigue foto y canto de referencia, con licencia abierta, para cada especie del diario (de iNaturalist).
 
 Para cada especie confirmada que todavía no tenga foto en data/fotos.json:
   1. busca el taxón por nombre científico en la API de iNaturalist,
   2. elige la primera foto con licencia que permita reutilizarla con atribución
      (CC0, CC BY, CC BY-SA, CC BY-NC, CC BY-NC-SA); nunca "todos los derechos reservados",
   3. la baja, la reduce a 720 px y la guarda en data/fotos/<especie>.jpg con su crédito.
+  4. busca también una grabación de su canto en observaciones de iNaturalist (grado de investigación,
+     licencia CC), la recorta a 20 s y la guarda en data/sonidos/<especie>.mp3 con su crédito.
 
 Uso:  python analisis/fotos.py            (lo corre GitHub Actions cada noche)
       python analisis/fotos.py --reintentar  (vuelve a buscar las que antes no tenían foto)
@@ -28,6 +30,9 @@ RAIZ = Path(__file__).resolve().parent.parent
 DIAS = RAIZ / "data" / "dias"
 FOTOS = RAIZ / "data" / "fotos"
 INDICE = RAIZ / "data" / "fotos.json"
+SONIDOS = RAIZ / "data" / "sonidos"
+INDICE_SONIDOS = RAIZ / "data" / "sonidos.json"
+MAX_DESCARGA = 40 * 1024 * 1024
 API = os.environ.get("INAT_API", "https://api.inaturalist.org/v1")
 AGENTE = "estacion-aves/1.0 (diario de aves; https://aves.selvinmejia.com)"
 LICENCIAS = {"cc0": "CC0", "cc-by": "CC BY", "cc-by-sa": "CC BY-SA", "cc-by-nc": "CC BY-NC", "cc-by-nc-sa": "CC BY-NC-SA"}
@@ -41,12 +46,15 @@ def log(*a):
     print(*a, file=sys.stderr, flush=True)
 
 
-def obtener(url: str, intentos: int = 3) -> bytes:
+def obtener(url: str, intentos: int = 3, maximo: int = MAX_DESCARGA) -> bytes:
     for i in range(intentos):
         try:
             req = urllib.request.Request(url, headers={"User-Agent": AGENTE, "Accept": "application/json"})
             with urllib.request.urlopen(req, timeout=60) as r:
-                return r.read()
+                datos = r.read(maximo + 1)
+                if len(datos) > maximo:
+                    raise ValueError("archivo demasiado grande")
+                return datos
         except Exception:
             if i == intentos - 1:
                 raise
@@ -98,6 +106,85 @@ def guardar_jpg(contenido: bytes, destino: Path, ancho: int = 720):
     return img.width, img.height
 
 
+def buscar_sonido(taxon_id: int) -> tuple[dict, dict] | None:
+    """Primera grabación con licencia abierta entre las observaciones más votadas del taxón."""
+    q = urllib.parse.urlencode({
+        "taxon_id": taxon_id, "sounds": "true", "quality_grade": "research", "order_by": "votes",
+        "sound_license": ",".join(LICENCIAS), "per_page": 15,
+    })
+    datos = json.loads(obtener(f"{API}/observations?{q}"))
+    for obs in datos.get("results", []):
+        for snd in obs.get("sounds") or []:
+            lic = (snd.get("license_code") or "").lower()
+            if lic in LICENCIAS and snd.get("file_url") and not snd.get("flags"):
+                return snd, obs
+    return None
+
+
+def guardar_mp3(contenido: bytes, destino: Path, segundos: int = 20) -> float:
+    """Recorta a `segundos`, normaliza el volumen y guarda en mp3. Devuelve la duración."""
+    import subprocess
+    import tempfile
+
+    destino.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile(suffix=".audio") as tmp:
+        tmp.write(contenido)
+        tmp.flush()
+        subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", tmp.name, "-t", str(segundos),
+                        "-vn", "-ac", "1", "-ar", "44100",
+                        "-af", "highpass=f=150,loudnorm=I=-18:TP=-2,afade=t=in:d=0.15",
+                        "-c:a", "libmp3lame", "-b:a", "112k", str(destino)], check=True)
+    salida = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0",
+                             str(destino)], capture_output=True, text=True)
+    return round(float(salida.stdout.strip() or 0), 1)
+
+
+def sonidos(especies: list[str], fotos: dict, reintentar: bool):
+    indice = json.loads(INDICE_SONIDOS.read_text(encoding="utf-8")) if INDICE_SONIDOS.is_file() else {}
+    nuevos = 0
+    for cientifico in especies:
+        actual = indice.get(cientifico)
+        if actual and actual.get("archivo"):
+            continue
+        if actual and not reintentar and (date.today() - date.fromisoformat(actual["buscado"])).days < 30:
+            continue
+        try:
+            tid = (fotos.get(cientifico) or {}).get("taxon_id")
+            if not tid and (fotos.get(cientifico) or {}).get("taxon"):
+                tid = int(fotos[cientifico]["taxon"].rstrip("/").rsplit("/", 1)[-1])
+            if not tid:
+                taxon = buscar_taxon(cientifico)
+                tid = taxon and taxon["id"]
+            hallado = buscar_sonido(tid) if tid else None
+            if not hallado:
+                log(f"  sin canto con licencia abierta: {cientifico}")
+                indice[cientifico] = {"archivo": None, "buscado": date.today().isoformat()}
+                continue
+            snd, obs = hallado
+            url = snd["file_url"]
+            if url.startswith("/"):
+                url = "https://www.inaturalist.org" + url
+            s = slug(cientifico)
+            dur = guardar_mp3(obtener(url), SONIDOS / f"{s}.mp3")
+            licencia = LICENCIAS[snd["license_code"].lower()]
+            autor = re.sub(r"^\(c\)\s*", "", (snd.get("attribution") or "").split(",")[0]).strip()
+            indice[cientifico] = {
+                "archivo": f"sonidos/{s}.mp3",
+                "duracion": dur,
+                "autor": autor or (obs.get("user") or {}).get("login") or "iNaturalist",
+                "licencia": licencia,
+                "fuente": f"https://www.inaturalist.org/observations/{obs['id']}",
+                "lugar": (obs.get("place_guess") or "")[:80],
+            }
+            nuevos += 1
+            log(f"  canto: {cientifico} ({licencia}, {indice[cientifico]['autor']}, {dur} s)")
+        except Exception as e:  # sin internet, API caída o archivo raro: se intenta otra noche
+            log(f"  ! no pude conseguir el canto de {cientifico}: {e}")
+        time.sleep(1.1)
+    INDICE_SONIDOS.write_text(json.dumps(indice, ensure_ascii=False, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    log(f"Cantos nuevos: {nuevos} · total con canto: {sum(1 for v in indice.values() if v.get('archivo'))}")
+
+
 def especies_del_diario() -> list[str]:
     vistas = []
     for p in sorted(DIAS.glob("*.json")):
@@ -142,6 +229,7 @@ def main(argv=None):
                 "licencia": licencia,
                 "fuente": f"https://www.inaturalist.org/photos/{foto['id']}" if foto.get("id") else "https://www.inaturalist.org",
                 "taxon": f"https://www.inaturalist.org/taxa/{taxon['id']}",
+                "taxon_id": taxon["id"],
                 "nombre_inat": taxon.get("preferred_common_name"),
             }
             nuevas += 1
@@ -152,6 +240,7 @@ def main(argv=None):
 
     INDICE.write_text(json.dumps(indice, ensure_ascii=False, indent=1, sort_keys=True) + "\n", encoding="utf-8")
     log(f"Fotos nuevas: {nuevas} · total con foto: {sum(1 for v in indice.values() if v.get('archivo'))}")
+    sonidos(especies, indice, args.reintentar)
 
 
 if __name__ == "__main__":

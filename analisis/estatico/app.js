@@ -2,56 +2,59 @@
 
 (() => {
   // ---------- reproductor: un solo <audio> para toda la página
+  // Lo usan los botones "Escuchar…"/"Así suena" (.sonar) y los espectrogramas (.espectro);
+  // todo lo que tenga el mismo data-src se marca como sonando y muestra el avance.
   const audio = new Audio();
   audio.preload = "none";
   let actual = null;
   let cuadro = 0;
-
+  const conSrc = (s) => [...document.querySelectorAll("[data-src]")].filter((el) => el.dataset.src === s);
+  const marcar = (s, on) => conSrc(s).forEach((el) => el.classList.toggle("sonando", on));
   const pintar = () => {
-    if (actual && audio.duration) actual.style.setProperty("--p", audio.currentTime / audio.duration);
+    if (actual && audio.duration) conSrc(actual).forEach((el) => el.style.setProperty("--p", audio.currentTime / audio.duration));
     if (actual && !audio.paused) cuadro = requestAnimationFrame(pintar);
   };
   const detener = () => {
     cancelAnimationFrame(cuadro);
     if (actual) {
-      actual.classList.remove("sonando");
-      actual.style.setProperty("--p", 0);
+      marcar(actual, false);
+      conSrc(actual).forEach((el) => el.style.setProperty("--p", 0));
     }
     actual = null;
   };
-  const tocar = (fig, desde = 0) => {
-    if (actual !== fig) {
+  const tocar = (s, desde = 0) => {
+    if (actual !== s) {
       detener();
-      actual = fig;
-      audio.src = fig.dataset.src;
+      actual = s;
+      audio.src = s;
     }
     audio.addEventListener("loadedmetadata", () => { if (desde) audio.currentTime = desde * audio.duration; }, { once: true });
     if (desde && audio.duration) audio.currentTime = desde * audio.duration;
     audio.play().then(() => {
-      fig.classList.add("sonando");
+      marcar(s, true);
       pintar();
     }).catch(() => detener());
   };
 
   document.addEventListener("click", (ev) => {
-    const fig = ev.target.closest(".espectro");
-    if (!fig || ev.target.closest("a")) return;
-    const img = ev.target.closest("img");
-    if (img && actual === fig && !audio.paused) {
+    const el = ev.target.closest(".sonar, .espectro");
+    if (!el || ev.target.closest("a")) return;
+    const s = el.dataset.src;
+    const img = ev.target.closest(".espectro img");
+    const fraccion = () => {
       const r = img.getBoundingClientRect();
-      audio.currentTime = ((ev.clientX - r.left) / r.width) * audio.duration;
+      return Math.max(0, (ev.clientX - r.left) / r.width);
+    };
+    if (img && actual === s && !audio.paused) {
+      audio.currentTime = fraccion() * audio.duration;
       return;
     }
-    if (actual === fig && !audio.paused) {
+    if (actual === s && !audio.paused) {
       audio.pause();
-      fig.classList.remove("sonando");
+      marcar(s, false);
       return;
     }
-    if (img && actual !== fig) {
-      const r = img.getBoundingClientRect();
-      return tocar(fig, Math.max(0, (ev.clientX - r.left) / r.width - 0.02));
-    }
-    tocar(fig);
+    tocar(s, img ? Math.max(0, fraccion() - 0.02) : 0);
   });
   audio.addEventListener("ended", detener);
 

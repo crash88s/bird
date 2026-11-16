@@ -220,8 +220,8 @@ class BirdNET:
             c = self.candidatas.setdefault(fila.species_name, [0.0, 0])  # diagnóstico: todo lo que BirdNET sospecha
             c[0] = max(c[0], round(float(fila.confidence), 3))
             c[1] += 1
-            if fila.confidence >= self.cfg["confianza_minima"]:
-                aves.append(item)
+            if fila.confidence >= min(self.cfg["confianza_minima"], self.cfg.get("clip_minimo", 0.5)):
+                aves.append(item)  # incluye las de confianza media: sirven para el clip, no cuentan como detección
         return aves, humanos
 
 
@@ -400,28 +400,34 @@ def procesar_fecha(fecha: str, claves: list[str], fuente, bn: BirdNET, cfg: dict
             aves, humanos = bn.analizar(rutas, posibles) if rutas else ([], [])
             aves = [(nombre_de[r], *resto) for r, *resto in aves if r in nombre_de]
             humanos = [(nombre_de[r], *resto) for r, *resto in humanos if r in nombre_de]
-            log(f"   lote {i // tamano_lote + 1}: {len(rutas)} bloques, {len(aves)} detecciones de aves, "
+            log(f"   lote {i // tamano_lote + 1}: {len(rutas)} bloques, "
+                f"{sum(1 for x in aves if x[4] >= cfg['confianza_minima'])} detecciones de aves, "
                 f"{len(humanos)} ventanas con voces")
 
             voces = defaultdict(list)
             for nombre, ini, fin, _, _ in humanos:
                 voces[nombre].append((ini, fin))
 
-            def hay_voz(nombre, ini, fin, margen=4.5):
+            def hay_voz(nombre, ini, fin, margen=1.5):
+                # el clip dura 6 s centrado en la detección (de ini-1.5 a fin+1.5): ninguna voz puede caer ahí
                 return any(a - margen < fin and ini < b + margen for a, b in voces.get(nombre, []))
 
-            candidatos = defaultdict(list)  # cientifico -> [(conf, nombre, ini, fin)]
+            minimo = cfg["confianza_minima"]
+            candidatos = defaultdict(list)  # cientifico -> [(conf, nombre, ini, fin, seg)]
             for nombre, ini, fin, etiqueta, conf in aves:
                 cientifico, comun = etiqueta.split("_", 1)
                 t = inicio_bloque(nombre) + timedelta(seconds=ini)
                 seg = round((t.astimezone(tz) - medianoche).total_seconds(), 1)
                 if not 0 <= seg < 86400:
                     continue  # el bloque cruzó la medianoche
-                esp = dia["especies"].setdefault(
-                    cientifico, {"nombre_oficial": comun, "detecciones": [], "mejor": None})
-                esp["detecciones"].append([seg, round(conf, 3)])
+                if conf >= minimo:
+                    esp = dia["especies"].setdefault(
+                        cientifico, {"nombre_oficial": comun, "detecciones": [], "mejor": None})
+                    esp["detecciones"].append([seg, round(conf, 3)])
                 if not hay_voz(nombre, ini, fin):
                     candidatos[cientifico].append((conf, nombre, ini, fin, seg))
+            # solo especies que el día ya tiene (las de confianza media no crean especies nuevas)
+            candidatos = {k: v for k, v in candidatos.items() if k in dia["especies"]}
 
             for cientifico, lista in candidatos.items():
                 conf, nombre, ini, fin, seg = max(lista)

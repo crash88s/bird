@@ -114,11 +114,12 @@ def enumerar(items: list[str]) -> str:
 
 class Estacion:
     def __init__(self, cfg: dict, locales: dict, dir_dias: Path, fotos: dict | None = None,
-                 ahora: datetime | None = None):
+                 ahora: datetime | None = None, sonidos: dict | None = None):
         self.cfg = cfg
         self.ahora = (ahora or datetime.now(timezone.utc)).astimezone(ZoneInfo(cfg["zona_horaria"]))
         self.locales = {k: v for k, v in locales.items() if not k.startswith("_")}
         self.fotos = {k: v for k, v in (fotos or {}).items() if v.get("archivo")}
+        self.sonidos = {k: v for k, v in (sonidos or {}).items() if v.get("archivo")}
         self.tz = ZoneInfo(cfg["zona_horaria"])
         crudos = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(dir_dias.glob("*.json"))]
         self.dias = [self._resumir(d) for d in crudos]
@@ -131,7 +132,8 @@ class Estacion:
         # nombre: el de Guatemala si lo hay; si no, el de iNaturalist (español de América); si no, el de BirdNET
         nombre = loc.get("nombre") or (foto or {}).get("nombre_inat") or oficial
         return {"cientifico": cientifico, "slug": slug(cientifico), "oficial": oficial,
-                "nombre": nombre, "articulo": loc.get("articulo"), "foto": foto}
+                "nombre": nombre, "articulo": loc.get("articulo"), "foto": foto,
+                "sonido": self.sonidos.get(cientifico)}
 
     def _resumir(self, dia: dict) -> dict:
         especies = []
@@ -184,7 +186,7 @@ class Estacion:
                 v = self.vida.get(esp["cientifico"])
                 if v is None:
                     v = self.vida[esp["cientifico"]] = {
-                        **{k: esp[k] for k in ("cientifico", "slug", "oficial", "nombre", "articulo", "foto")},
+                        **{k: esp[k] for k in ("cientifico", "slug", "oficial", "nombre", "articulo", "foto", "sonido")},
                         "primera_fecha": dia["fecha"], "primera_hora": esp["primera"],
                         "dias": 0, "detecciones": 0, "mejor": None, "mejor_fecha": None,
                     }
@@ -336,8 +338,40 @@ def tira_horas(horas: list[int]) -> str:
             '<span>18</span><span>24</span></div>')
 
 
-def reproductor(mejor: dict | None, nombre: str, etiqueta: str = "Mejor grabación del día") -> str:
+ICONO_SONAR = ('<svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M8 5v14l11-7z"/>'
+               '<path class="i-pausa" d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>')
+
+
+def botones_escuchar(esp: dict, mejor: dict | None, propia: str = "Escuchar la grabación de hoy") -> str:
+    """Botones para oír el canto: lo que grabó la sonda y una grabación de referencia de iNaturalist."""
+    partes = []
+    if mejor:
+        partes.append(f'<button type="button" class="sonar propia" data-src="{e(mejor["clip"])}" '
+                      f'aria-label="{e(propia)}: {e(esp["nombre"])}">{ICONO_SONAR}<span>{e(propia)}</span></button>')
+    if esp.get("sonido"):
+        partes.append(f'<button type="button" class="sonar referencia" data-src="/{e(esp["sonido"]["archivo"])}" '
+                      f'aria-label="Así suena: {e(esp["nombre"])}">{ICONO_SONAR}<span>Así suena</span></button>')
+    return f'<div class="escuchar">{"".join(partes)}</div>' if partes else ""
+
+
+def creditos(esp: dict) -> str:
+    partes = []
+    if esp.get("foto"):
+        partes.append(credito(esp["foto"]))
+    s = esp.get("sonido")
+    if s:
+        lugar = f', {e(s["lugar"])}' if s.get("lugar") else ""
+        partes.append(f'Canto de referencia: <a href="{e(s["fuente"])}" rel="noopener">{e(s["autor"])}</a>{lugar} · '
+                      f'{e(s["licencia"])} · iNaturalist')
+    return f'<p class="credito">{"<br>".join(partes)}</p>' if partes else ""
+
+
+def reproductor(mejor: dict | None, nombre: str, etiqueta: str = "Mejor grabación del día",
+                hay_referencia: bool = False) -> str:
     if not mejor:
+        if hay_referencia:
+            return ('<p class="sin-clip">Hoy no quedó una grabación propia que se pueda compartir (había voces '
+                    'cerca o el canto era débil). Toca «Así suena» para oír cómo canta.</p>')
         return '<p class="sin-clip">Sin clip (había voces cerca o el canto era muy débil).</p>'
     return (f'<figure class="espectro" data-src="{e(mejor["clip"])}">'
             f'<div class="lienzo"><img src="{e(mejor["espectro"])}" alt="Espectrograma del canto: {e(nombre)}" '
@@ -378,11 +412,12 @@ def tarjeta(esp: dict, nueva: bool) -> str:
         <p class="ave-sub">{oficial}<i>{e(esp["cientifico"])}</i> · <a href="{wiki}" rel="noopener">Wikipedia</a></p>
       </div>
     </div>
-    {reproductor(esp["mejor"], esp["nombre"])}
+    {botones_escuchar(esp, esp["mejor"])}
+    {reproductor(esp["mejor"], esp["nombre"], hay_referencia=bool(esp.get("sonido")))}
     <p class="ave-datos">{miles(esp["n"])} {"detección" if esp["n"] == 1 else "detecciones"} · {rango} ·
       confianza máx. {round(esp["conf_max"] * 100)}%</p>
     {tira_horas(esp["horas"])}
-    {f'<p class="credito">{credito(esp["foto"])}</p>' if esp.get("foto") else ""}
+    {creditos(esp)}
   </div>
 </li>'''
 
@@ -588,8 +623,9 @@ class Sitio:
     </div>
     <p class="ave-datos">Primera vez: <a href="/dia/{v["primera_fecha"]}/#{v["slug"]}">{fecha_corta(d0, True)}</a>, a las {hora(v["primera_hora"])} ·
       {v["dias"]} {"día" if v["dias"] == 1 else "días"} · {miles(v["detecciones"])} detecciones</p>
+    {botones_escuchar(v, v["mejor"], "Escuchar la mejor grabación")}
     {reproductor(v["mejor"], v["nombre"], "Mejor grabación: " + fecha_corta(date.fromisoformat(v["mejor_fecha"]))) if v["mejor"] else ""}
-    {f'<p class="credito">{credito(v["foto"])}</p>' if v.get("foto") else ""}
+    {creditos(v)}
   </div>
 </li>''')
         partes.append(f'<ol class="aves">{"".join(items)}</ol>')
@@ -647,8 +683,9 @@ class Sitio:
 <p>Algunas especies aparecen con su nombre de aquí (cenzontle, zanate, cristofué…); las demás, con el nombre en
   español de <a href="https://www.inaturalist.org/">iNaturalist</a> o, si no hay, el de BirdNET. El nombre científico
   siempre acompaña.</p>
-<p>Las fotos no son de la estación: son de personas que las compartieron en iNaturalist con licencias Creative Commons
-  que permiten reutilizarlas con crédito. Cada foto indica su autor y licencia, con enlace al original.</p>
+<p>Las fotos y los cantos de referencia («Así suena») no son de la estación: son de personas que los compartieron en
+  iNaturalist con licencias Creative Commons que permiten reutilizarlos con crédito. Cada uno indica su autor y
+  licencia, con enlace al original. «Escuchar la grabación de hoy» sí es la sonda: el mejor canto del día.</p>
 <h2>Advertencia</h2>
 <p>Es una identificación automática con el micrófono de la sonda: puede confundir especies o perder cantos lejanos.
   Úsalo como curiosidad, no como registro científico.</p>
@@ -671,6 +708,8 @@ class Sitio:
             shutil.copyfile(p, self.salida / p.name)
         if self.dir_fotos.is_dir():
             shutil.copytree(self.dir_fotos, self.salida / "fotos", dirs_exist_ok=True)
+        if (self.dir_fotos.parent / "sonidos").is_dir():
+            shutil.copytree(self.dir_fotos.parent / "sonidos", self.salida / "sonidos", dirs_exist_ok=True)
         (self.salida / "telefono").mkdir(exist_ok=True)
         for p in (RAIZ / "telefono").glob("*.sh"):
             shutil.copyfile(p, self.salida / "telefono" / p.name)
@@ -785,7 +824,9 @@ def main(argv=None):
     locales = json.loads((RAIZ / "nombres_locales.json").read_text(encoding="utf-8"))
     indice_fotos = args.datos.parent / "fotos.json"
     fotos = json.loads(indice_fotos.read_text(encoding="utf-8")) if indice_fotos.is_file() else {}
-    est = Estacion(cfg, locales, args.datos, fotos)
+    indice_sonidos = args.datos.parent / "sonidos.json"
+    sonidos = json.loads(indice_sonidos.read_text(encoding="utf-8")) if indice_sonidos.is_file() else {}
+    est = Estacion(cfg, locales, args.datos, fotos, sonidos=sonidos)
     Sitio(est, args.salida, args.datos.parent / "fotos").generar()
     print(f"Sitio generado en {args.salida} ({len(est.dias)} días, {len(est.vida)} especies)")
 
