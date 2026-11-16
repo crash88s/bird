@@ -178,6 +178,18 @@ h2 { font: 600 1.15rem var(--serif); margin: 38px 0 12px; }
 .grafica .sol circle { fill: var(--ambar); }
 .grafica .sol line { stroke: var(--ambar); stroke-width: 1.5; stroke-linecap: round; }
 .grafica .linea-sol { stroke: color-mix(in srgb, var(--ambar) 45%, transparent); stroke-width: 1; }
+.grafica .futuro { fill: color-mix(in srgb, var(--superficie) 45%, transparent); }
+.grafica .ahora { stroke: var(--tenue); stroke-width: 1; }
+.grafica .ahora-txt { fill: var(--tinta-2); font-weight: 600; }
+.grafica .cara circle { fill: var(--superficie); }
+.grafica .cara { pointer-events: none; }
+.leyenda-graf { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 6px 0 0; font-size: .78rem; color: var(--tenue); }
+.leyenda-graf span { display: inline-flex; align-items: center; gap: 6px; }
+.leyenda-graf i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; }
+.ley-sol { background: var(--ambar); border-radius: 50% !important; width: 9px !important; height: 9px !important; }
+.ley-noche { background: color-mix(in srgb, var(--tinta) 9%, var(--superficie)); border: 1px solid var(--linea); }
+.ley-sin { border: 1px solid var(--linea); background: repeating-linear-gradient(45deg,
+  color-mix(in srgb, var(--tenue) 40%, transparent) 0 1.5px, transparent 1.5px 5px); }
 @media (max-width: 560px) {
   .grafica .eje { font-size: 19px; }
   .grafica .valor { font-size: 22px; }
@@ -290,20 +302,39 @@ a.ave-foto-grande:hover img { transform: scale(1.03); }
 
 details.posibles { margin: 18px 0 0; padding-top: 14px; border-top: 1px solid var(--linea); color: var(--tinta-2); font-size: .92rem; }
 details.posibles summary { cursor: pointer; color: var(--tenue); }
-details.posibles ul { list-style: none; padding: 0; margin: 10px 0 0; }
-details.posibles li { padding: 3px 0; }
-details.posibles time { display: inline-block; width: 62px; font-variant-numeric: tabular-nums; color: var(--tenue); }
-details.posibles i { color: var(--tenue); }
+details.posibles ul { list-style: none; padding: 0; margin: 12px 0 0; display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+details.posibles li { display: flex; align-items: center; gap: 10px; padding: 8px; border: 1px solid var(--linea);
+  border-radius: 12px; background: var(--superficie); }
+.p-foto { width: 48px; height: 48px; border-radius: 10px; object-fit: cover; flex: none; background: var(--linea); }
+.p-foto.sin-foto { display: grid; place-items: center; }
+.p-foto.sin-foto svg { width: 70%; height: 70%; }
+.p-txt { display: flex; flex-direction: column; min-width: 0; line-height: 1.3; }
+.p-txt strong { font-weight: 600; color: var(--tinta); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.p-txt i { color: var(--tenue); font-size: .82rem; }
+.p-txt small { color: var(--tenue); font-size: .78rem; font-variant-numeric: tabular-nums; }
 
 nav.dias { display: flex; justify-content: space-between; margin: 40px 0 0; padding-top: 18px; border-top: 1px solid var(--linea); font-size: .95rem; }
 
 /* archivo */
 ul.archivo { list-style: none; padding: 0; margin: 0; }
-ul.archivo a { display: grid; grid-template-columns: 62px 38px 40px 1fr; gap: 10px; align-items: baseline; padding: 10px 0;
+ul.archivo a { display: grid; grid-template-columns: 62px 104px 40px 1fr; gap: 10px; align-items: center; padding: 10px 0;
   border-top: 1px solid var(--linea); text-decoration: none; }
 ul.archivo a:hover .a-txt { text-decoration: underline; text-underline-offset: 3px; }
 .a-fecha { color: var(--tenue); font-size: .9rem; }
 .a-foto { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; align-self: center; background: var(--linea); }
+/* las caras del día: hasta 4 fotos encimadas, la más escuchada primero */
+.a-caras { display: flex; align-items: center; }
+.a-caras .a-foto { position: relative; box-shadow: 0 0 0 2px var(--papel); }
+.a-caras .a-foto:nth-child(1) { z-index: 4; } .a-caras .a-foto:nth-child(2) { z-index: 3; }
+.a-caras .a-foto:nth-child(3) { z-index: 2; }
+.a-caras .a-foto + .a-foto { margin-left: -10px; }
+.a-caras .sin-foto svg { width: 70%; height: 70%; }
+@media (max-width: 560px) {
+  ul.archivo a { grid-template-columns: 50px 70px 30px 1fr; gap: 8px; }
+  .a-caras .a-foto { width: 28px; height: 28px; }
+  .a-caras .a-foto:nth-child(n+4) { display: none; }
+}
 .a-n { font: 600 1.25rem var(--sans); }
 .a-txt { color: var(--tinta-2); }
 

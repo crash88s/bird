@@ -467,7 +467,8 @@ def sol_del_dia(d: date, lat: float, lon: float, tz) -> tuple[float, float] | No
 
 
 def grafica_horas(dia: dict, sol: tuple[float, float] | None = None) -> str:
-    """Columnas: detecciones por hora, sobre el día y la noche, y marcando las horas sin grabación."""
+    """Columnas: detecciones por hora, con la foto del ave que más cantó en cada hora, sobre el día y la
+    noche, y marcando las horas en que la sonda no grababa (para no confundirlas con silencio)."""
     datos = dia["por_hora"]
     grabadas = set(dia["horas_grabadas"])
     con_algo = [h for h in range(24) if datos[h]] + dia["horas_grabadas"]
@@ -477,18 +478,25 @@ def grafica_horas(dia: dict, sol: tuple[float, float] | None = None) -> str:
     maximo = max([datos[h] for h in horas] + [1])
     paso = _paso_bonito(maximo)
     tope = paso * math.ceil(maximo / paso)
-    ancho, alto, izq, abajo, arriba = 640, 230, 30, 26, 34
+    # arriba: los soles; aire: espacio sobre la barra más alta para su foto y su número
+    ancho, alto, izq, abajo, arriba, aire = 640, 256, 30, 26, 26, 40
     banda = (ancho - izq) / len(horas)
     barra = min(22, banda - 6)
     base = alto - abajo
-    y = lambda v: arriba + (base - arriba) * (1 - v / tope)
+    y = lambda v: arriba + aire + (base - arriba - aire) * (1 - v / tope)
     xh = lambda hh: izq + (hh - h0) * banda  # borde izquierdo de la hora hh (admite fracciones)
-    # hasta dónde llega el día (en curso: no se marca "sin grabar" lo que todavía no pasa)
-    limite = math.ceil(dia["hasta"] / 3600) if dia.get("en_curso") else 24
+    en_curso = bool(dia.get("en_curso"))
+    ahora_h = dia["hasta"] / 3600 if en_curso else None
+    limite = math.ceil(ahora_h) if en_curso else 24  # lo que todavía no pasa no es "sin grabar"
+    # quién cantó cada hora (para la foto de la columna y el detalle al pasar el mouse)
+    por_hora = {h: sorted(((x["horas"][h], x) for x in dia["confirmadas"] if x["horas"][h]),
+                          key=lambda par: -par[0]) for h in horas}
     partes = [f'<svg class="grafica" viewBox="0 0 {ancho} {alto}" role="img" '
               f'aria-label="{t("Detecciones por hora", "Detections per hour")}">'
               '<defs><pattern id="rayado" width="7" height="7" patternUnits="userSpaceOnUse" '
-              'patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" class="raya"/></pattern></defs>']
+              'patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" class="raya"/></pattern>'
+              '<clipPath id="redondo" clipPathUnits="objectBoundingBox"><circle cx=".5" cy=".5" r=".5"/></clipPath>'
+              '</defs>']
     # noche: antes del amanecer y después del atardecer
     if sol:
         sale, pone = sol
@@ -498,7 +506,7 @@ def grafica_horas(dia: dict, sol: tuple[float, float] | None = None) -> str:
         if pone < h1 + 1:
             partes.append(f'<rect class="noche" x="{xh(pone):.1f}" y="{arriba}" '
                           f'width="{max(0, ancho - xh(pone)):.1f}" height="{base - arriba}"/>')
-    # horas sin audio (la sonda no estaba grabando): rayadas, para no confundirlas con silencio
+    # horas sin audio, rayadas
     tramos, inicio = [], None
     for hh in horas + [None]:
         sin = hh is not None and hh not in grabadas and hh < limite and not datos[hh]
@@ -511,26 +519,32 @@ def grafica_horas(dia: dict, sol: tuple[float, float] | None = None) -> str:
         partes.append(f'<rect class="sin-grabar" x="{xh(a) + 1:.1f}" y="{arriba}" width="{(b - a) * banda - 2:.1f}" '
                       f'height="{base - arriba}" rx="4"/>')
         if b - a >= 3:
-            partes.append(f'<text class="nota-graf" x="{xh(a) + (b - a) * banda / 2:.1f}" y="{arriba + 16}" '
+            partes.append(f'<text class="nota-graf" x="{xh(a) + (b - a) * banda / 2:.1f}" y="{base - 10}" '
                           f'text-anchor="middle">{t("sin grabar", "not recording")}</text>')
+    # lo que falta del día (en curso): más tenue
+    if en_curso and ahora_h < h1 + 1:
+        partes.append(f'<rect class="futuro" x="{xh(ahora_h):.1f}" y="{arriba}" width="{ancho - xh(ahora_h):.1f}" '
+                      f'height="{base - arriba}"/>')
     # rejilla
     for v in range(0, tope + 1, paso):
         partes.append(f'<line class="rejilla{" base" if v == 0 else ""}" x1="{izq}" x2="{ancho}" y1="{y(v):.1f}" '
                       f'y2="{y(v):.1f}"/><text class="eje" x="{izq - 8}" y="{y(v) + 4:.1f}" text-anchor="end">{v}</text>')
-    # amanecer y atardecer, arriba
+    # amanecer y atardecer: un sol arriba y una línea fina (las horas van en la nota de la gráfica)
     if sol:
-        for hh, etiqueta in ((sol[0], t("amanecer", "sunrise")), (sol[1], t("atardecer", "sunset"))):
+        for hh in sol:
             if h0 <= hh <= h1 + 1:
                 cx = xh(hh)
-                partes.append(f'<g class="sol" transform="translate({cx:.1f} 12)"><circle r="4"/>'
-                              + "".join(f'<line x1="{6 * math.cos(a):.1f}" y1="{6 * math.sin(a):.1f}" '
-                                        f'x2="{8.5 * math.cos(a):.1f}" y2="{8.5 * math.sin(a):.1f}"/>'
-                                        for a in [k * math.pi / 4 for k in range(8)])
-                              + (f'</g><text class="eje" x="{cx - 13:.1f}" y="16" text-anchor="end">'
-                                 if cx > ancho * 0.66 else f'</g><text class="eje" x="{cx + 13:.1f}" y="16">')
-                              + f'{etiqueta} {hora(hh * 3600)}</text>'
-                              f'<line class="linea-sol" x1="{cx:.1f}" x2="{cx:.1f}" y1="{arriba}" y2="{base}"/>')
+                partes.append(f'<line class="linea-sol" x1="{cx:.1f}" x2="{cx:.1f}" y1="{arriba}" y2="{base}"/>'
+                              f'<g class="sol" transform="translate({cx:.1f} {arriba - 12})"><circle r="3.6"/>'
+                              + "".join(f'<line x1="{5.6 * math.cos(a):.1f}" y1="{5.6 * math.sin(a):.1f}" '
+                                        f'x2="{8 * math.cos(a):.1f}" y2="{8 * math.sin(a):.1f}"/>'
+                                        for a in [k * math.pi / 4 for k in range(8)]) + '</g>')
+    if en_curso and h0 <= ahora_h <= h1 + 1:
+        cx = xh(ahora_h)
+        partes.append(f'<line class="ahora" x1="{cx:.1f}" x2="{cx:.1f}" y1="{arriba}" y2="{base}"/>'
+                      f'<text class="eje ahora-txt" x="{cx + 5:.1f}" y="{arriba + 12}">{t("ahora", "now")}</text>')
     pico = max(horas, key=lambda h: datos[h])
+    r_foto = 11
     for i, h in enumerate(horas):
         v = datos[h]
         cx = izq + banda * i + banda / 2
@@ -541,24 +555,44 @@ def grafica_horas(dia: dict, sol: tuple[float, float] | None = None) -> str:
             d = (f"M{x0:.1f},{base:.1f} V{top + r:.1f} Q{x0:.1f},{top:.1f} {x0 + r:.1f},{top:.1f} "
                  f"H{x1 - r:.1f} Q{x1:.1f},{top:.1f} {x1:.1f},{top + r:.1f} V{base:.1f} Z")
             partes.append(f'<path class="barra{" pico" if h == pico else ""}" d="{d}"/>')
+            # la foto del ave que más cantó en esa hora, sobre su columna
+            quien = next((x for _, x in por_hora[h] if x.get("foto")), None)
+            cy = top - r_foto - 3
+            if quien:
+                partes.append(f'<g class="cara"><circle cx="{cx:.1f}" cy="{cy:.1f}" r="{r_foto + 1.5}"/>'
+                              f'<image href="/{e(quien["foto"]["archivo"])}" x="{cx - r_foto:.1f}" y="{cy - r_foto:.1f}" '
+                              f'width="{2 * r_foto}" height="{2 * r_foto}" preserveAspectRatio="xMidYMid slice" '
+                              f'clip-path="url(#redondo)"/></g>')
             if h == pico:
-                partes.append(f'<text class="valor" x="{cx:.1f}" y="{top - 6:.1f}" text-anchor="middle">{v}</text>')
+                partes.append(f'<text class="valor" x="{cx:.1f}" y="{(cy - r_foto - 5) if quien else (top - 6):.1f}" '
+                              f'text-anchor="middle">{v}</text>')
         sp = dia["especies_por_hora"][h]
+        rango = f"{h}:00–{h + 1}:00"
         if v:
-            info = (f"{h}:00–{h + 1}:00 · {v} {plural(v, 'detección', 'detecciones', 'detection', 'detections')}"
-                    f" · {sp} {plural(sp, 'especie', 'especies', 'species', 'species')}")
+            quienes = ", ".join(f'{nombre_en_frase(x["nombre"])} ({n})' for n, x in por_hora[h][:3])
+            if len(por_hora[h]) > 3:
+                quienes += t(f" y {len(por_hora[h]) - 3} más", f" and {len(por_hora[h]) - 3} more")
+            info = f"{rango} · {v} {plural(v, 'detección', 'detecciones', 'detection', 'detections')}: {quienes}"
         elif h in grabadas:
-            info = f"{h}:00–{h + 1}:00 · " + t("sin cantos confirmados", "no confirmed songs")
+            info = f"{rango} · " + t("sin cantos confirmados", "no confirmed songs")
         elif h >= limite:
-            info = f"{h}:00–{h + 1}:00 · " + t("todavía no", "not yet")
+            info = f"{rango} · " + t("todavía no", "not yet")
         else:
-            info = f"{h}:00–{h + 1}:00 · " + t("la sonda no estaba grabando", "the probe wasn't recording")
+            info = f"{rango} · " + t("la sonda no estaba grabando", "the probe wasn't recording")
         partes.append(f'<rect class="zona" x="{izq + banda * i:.1f}" y="{arriba}" width="{banda:.1f}" '
                       f'height="{base - arriba}" data-info="{e(info)}"><title>{e(info)}</title></rect>')
         if h % 2 == 0:  # la hora va en el borde de su columna: la barra de las 6 ocupa de 6:00 a 7:00
             partes.append(f'<line class="marca" x1="{xh(h):.1f}" x2="{xh(h):.1f}" y1="{base}" y2="{base + 4}"/>'
                           f'<text class="eje" x="{xh(h):.1f}" y="{alto - 7}" text-anchor="middle">{h}:00</text>')
     partes.append("</svg>")
+    leyenda = []
+    if sol:
+        leyenda.append(f'<span><i class="ley-sol"></i>{t("amanecer", "sunrise")} {hora(sol[0] * 3600)} · '
+                       f'{t("atardecer", "sunset")} {hora(sol[1] * 3600)}</span>')
+        leyenda.append(f'<span><i class="ley-noche"></i>{t("noche", "night")}</span>')
+    if tramos:
+        leyenda.append(f'<span><i class="ley-sin"></i>{t("sin grabar", "not recording")}</span>')
+    partes.append(f'<p class="leyenda-graf">{"".join(leyenda)}</p>' if leyenda else "")
     filas = "".join(f"<tr><td>{h}:00–{h + 1}:00</td><td>{datos[h]}</td><td>{dia['especies_por_hora'][h]}</td></tr>"
                     for h in horas)
     tabla = (f'<details class="tabla"><summary>{t("Ver como tabla", "Show as a table")}</summary><table><thead><tr>'
@@ -827,8 +861,9 @@ class Sitio:
         posibles = ""
         if dia["posibles"]:
             items = "".join(
-                f'<li><time>{hora(x["primera"])}</time> {e(x["nombre"])} <i>{e(x["cientifico"])}</i> · '
-                f'{round(x["conf_max"] * 100)}%</li>' for x in dia["posibles"])
+                f'<li>{miniatura(x, "p-foto")}<span class="p-txt"><strong>{e(x["nombre"])}</strong>'
+                f'<i>{e(x["cientifico"])}</i><small>{hora(x["primera"])} · {round(x["conf_max"] * 100)}%</small>'
+                f'</span></li>' for x in dia["posibles"])
             np_ = len(dia["posibles"])
             posibles = (f'<details class="posibles"><summary>'
                         + t(f'Quizá también: {np_} {"especie" if np_ == 1 else "especies"} con una sola detección dudosa',
@@ -844,10 +879,10 @@ class Sitio:
         if dia["detecciones"]:
             pico = max(range(24), key=lambda h: dia["por_hora"][h])
             bloque_grafica = (f'<section class="panel"><h2>{t("Actividad por hora", "Activity by hour")}</h2>'
-                              f'<p class="nota">' + t(f'Detecciones de las especies confirmadas. La hora más movida fue '
-                                                      f'de {pico}:00 a {pico + 1}:00.',
-                                                      f'Detections of confirmed species. The busiest hour was '
-                                                      f'{pico}:00 to {pico + 1}:00.')
+                              f'<p class="nota">' + t(f'Cantos de las especies confirmadas; la foto es el ave que más '
+                                                      f'cantó en cada hora. La más movida fue de {pico}:00 a {pico + 1}:00.',
+                                                      f'Songs of confirmed species; the photo is the bird heard most in '
+                                                      f'each hour. The busiest was {pico}:00 to {pico + 1}:00.')
                               + f'</p>{grafica_horas(dia, self.sol(dia))}</section>')
         lista = (f'<section><h2>{t("En orden de aparición", "In order of appearance")}</h2><ol class="aves">{tarjetas}</ol>'
                  f'{posibles}</section>' if conf else posibles)
@@ -855,18 +890,22 @@ class Sitio:
             lista = self.bloque_mapa(t("Dónde se escuchó", "Where it was heard"), fecha=dia["fecha"], alto=300,
                                      selector=False) + lista
         portada = ""
-        if conf and conf[0].get("foto"):
-            p = conf[0]
+        p = self.estrella(dia)
+        if p:
             f_ = p["foto"]
+            rango_p = (t(f'de {hora(p["primera"])} a {hora(p["ultima"])}', f'from {hora(p["primera"])} to {hora(p["ultima"])}')
+                       if p["ultima"] - p["primera"] >= 60 else t(f'a las {hora(p["primera"])}', f'at {hora(p["primera"])}'))
+            titulo_p = (t("La más escuchada hasta ahora", "Most heard so far") if dia["en_curso"]
+                        else t("La más escuchada del día", "Most heard of the day"))
             fondo = (f'background-color:{f_["color"]};' if f_.get("color") else "") + (
                 f'background-image:url({f_["lqip"]});' if f_.get("lqip") else "")
             portada = (f'<figure class="portada"><div class="portada-marco" style="{fondo}">'
                        f'<img src="/{e(f_["archivo"])}" alt="{t("Foto", "Photo")}: {e(p["nombre"])}" class="aparece" '
                        f'fetchpriority="high" decoding="async" onload="this.classList.add(\'lista\')" '
                        f'width="{f_["ancho"]}" height="{f_["alto"]}"></div>'
-                       f'<figcaption><strong>{t("La primera del día", "First of the day")}:</strong> {e(p["nombre"])}, '
-                       f'<i>{e(p["cientifico"])}</i>, {t("a las", "at")} {hora(p["primera"])}. {credito(p["foto"])}'
-                       f'</figcaption></figure>')
+                       f'<figcaption><strong>{titulo_p}:</strong> {e(p["nombre"])}, <i>{e(p["cientifico"])}</i> · '
+                       f'{miles(p["n"])} {plural(p["n"], "detección", "detecciones", "detection", "detections")}, {rango_p}. '
+                       f'{credito(p["foto"])}</figcaption></figure>')
         lugares_dia = (" · " + e(enumerar(dia["lugares_nombres"]))) if dia["lugares_nombres"] else ""
         barra = ""
         if dia["fecha"] == self.est.ahora.date().isoformat() or dia is self.est.dias[-1]:
@@ -934,13 +973,15 @@ class Sitio:
             filas = []
             for d in dias:
                 c = d["confirmadas"]
-                primera = (t(f'primera: {e(en_frase(c[0]["nombre"]))} a las {hora(c[0]["primera"])}',
-                             f'first: {e(c[0]["nombre"])} at {hora(c[0]["primera"])}') if c
+                top = max(c, key=lambda x: x["n"]) if c else None
+                primera = (t(f'más escuchada: {e(en_frase(top["nombre"]))}', f'most heard: {e(top["nombre"])}') if top
                            else t("sin especies confirmadas", "no confirmed species"))
                 nn = len(d["nuevas"])
                 nuevas = (f' · <span class="sello">{nn} {plural(nn, "nueva", "nuevas", "new", "new")}</span>'
                           if d["nuevas"] and d is not self.est.dias[0] else "")
-                mini = miniatura(c[0], "a-foto") if c else '<span class="a-foto sin-foto"></span>'
+                caras = sorted(c, key=lambda x: -x["n"])[:4]
+                mini = (f'<span class="a-caras">{"".join(miniatura(x, "a-foto") for x in caras)}</span>' if c
+                        else '<span class="a-caras"><span class="a-foto sin-foto"></span></span>')
                 dia_sem = t(DIAS_SEMANA[d["d"].weekday()][:3], WEEKDAYS[d["d"].weekday()][:3])
                 filas.append(f'<li><a href="{u("/dia/" + d["fecha"] + "/")}"><span class="a-fecha">{dia_sem} {d["d"].day}</span>{mini}'
                              f'<span class="a-n">{len(c)}</span><span class="a-txt">{primera}{nuevas}</span></a></li>')
@@ -1398,9 +1439,14 @@ class Sitio:
                 f'<p class="nota mapa-resumen"></p></section>')
 
     @staticmethod
-    def imagen(dia: dict) -> str | None:
-        conf = dia["confirmadas"]
-        return conf[0]["foto"]["archivo"] if conf and conf[0].get("foto") else None
+    def estrella(dia: dict) -> dict | None:
+        """La especie más escuchada del día que tenga foto (la de la portada)."""
+        con_foto = [x for x in dia["confirmadas"] if x.get("foto")]
+        return max(con_foto, key=lambda x: (x["n"], x["conf_max"])) if con_foto else None
+
+    def imagen(self, dia: dict) -> str | None:
+        p = self.estrella(dia)
+        return p["foto"]["archivo"] if p else None
 
     def feed(self) -> str:
         cfg = self.cfg
