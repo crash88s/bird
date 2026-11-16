@@ -174,6 +174,50 @@
     }
   }
 
+  // ---------- fechas relativas ("hoy", "ayer") según el día de quien mira, en hora de Guatemala
+  const diaGT = (d) => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Guatemala" }).format(d);
+  const hoyGT = diaGT(new Date()), ayerGT = diaGT(new Date(Date.now() - 864e5));
+  document.querySelectorAll("time[data-relativa]").forEach((t) => {
+    if (t.dateTime === hoyGT) t.textContent = "hoy";
+    else if (t.dateTime === ayerGT) t.textContent = "ayer";
+  });
+
+  // ---------- especies: ordenar la lista (recientes, primeras, más escuchadas, A–Z)
+  const orden = document.querySelector(".orden");
+  const lista = document.querySelector("ol.aves");
+  if (orden && lista) {
+    const NOTAS = {
+      recientes: "La que se escuchó más recientemente va primero.",
+      primeras: "En el orden en que la estación las escuchó por primera vez.",
+      mas: "De la que tiene más detecciones a la que tiene menos.",
+      nombre: "Por nombre, de la A a la Z.",
+    };
+    const nota = document.querySelector(".orden-nota");
+    const comparar = {
+      recientes: (a, b) => b.dataset.ultima.localeCompare(a.dataset.ultima),
+      primeras: (a, b) => a.dataset.primera.localeCompare(b.dataset.primera),
+      mas: (a, b) => b.dataset.n - a.dataset.n || b.dataset.ultima.localeCompare(a.dataset.ultima),
+      nombre: (a, b) => a.dataset.nombre.localeCompare(b.dataset.nombre, "es"),
+    };
+    const aplicar = (clave, guardar = true) => {
+      if (!comparar[clave]) clave = "recientes";
+      lista.append(...[...lista.children].sort(comparar[clave]));
+      orden.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.orden === clave)));
+      if (nota) nota.textContent = NOTAS[clave];
+      if (guardar) {
+        const url = new URL(location.href);
+        clave === "recientes" ? url.searchParams.delete("orden") : url.searchParams.set("orden", clave);
+        history.replaceState(null, "", url);
+      }
+    };
+    orden.addEventListener("click", (ev) => {
+      const b = ev.target.closest("button[data-orden]");
+      if (b) aplicar(b.dataset.orden);
+    });
+    const pedido = new URLSearchParams(location.search).get("orden");
+    if (pedido) aplicar(pedido, false);
+  }
+
   // ---------- página de la sonda: salud del Android que escucha afuera
   const sonda = document.querySelector(".sonda");
   if (sonda) {

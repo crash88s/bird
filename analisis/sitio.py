@@ -230,6 +230,7 @@ class Estacion:
                 v["dias"] += 1
                 v["detecciones"] += esp["n"]
                 v["ultima_fecha"] = dia["fecha"]
+                v["ultima_hora"] = esp["ultima"]
                 m = esp["mejor"]
                 if m and (v["mejor"] is None or m["confianza"] > v["mejor"]["confianza"]):
                     v["mejor"], v["mejor_fecha"] = m, dia["fecha"]
@@ -664,7 +665,14 @@ class Sitio:
         return "".join(partes)
 
     def cuerpo_especies(self) -> str:
-        vida = sorted(self.est.vida.values(), key=lambda v: (v["primera_fecha"], v["primera_hora"]))
+        # número de descubrimiento (1 = la primera que escuchó la estación) y orden inicial: la más reciente primero
+        descubrimiento = {v["cientifico"]: i for i, v in enumerate(
+            sorted(self.est.vida.values(), key=lambda v: (v["primera_fecha"], v["primera_hora"])), 1)}
+        vida = sorted(self.est.vida.values(), key=lambda v: (v["ultima_fecha"], v["ultima_hora"]), reverse=True)
+
+        def cuando(fecha_iso: str) -> str:  # app.js lo cambia a "hoy" o "ayer" según la fecha de quien lo ve
+            return (f'<time datetime="{fecha_iso}" data-relativa>'
+                    f'{fecha_corta(date.fromisoformat(fecha_iso), True)}</time>')
         total = self.cfg["especies_en_guatemala"]
         n = len(vida)
         pct = n / total * 100
@@ -672,15 +680,25 @@ class Sitio:
                   f'<p class="lead lead-chico">{n} {"especie" if n == 1 else "especies"} de las más de {total} '
                   f'que tiene Guatemala.</p>',
                   f'<div class="medidor" role="img" aria-label="{n} de {total}"><span style="width:{min(100, pct):.2f}%"></span></div>',
-                  '<p class="nota">En el orden en que la estación las escuchó por primera vez.</p>']
+                  '<div class="orden" role="group" aria-label="Ordenar">'
+                  '<span class="orden-txt">Ordenar:</span>'
+                  '<button type="button" data-orden="recientes" aria-pressed="true">Recientes</button>'
+                  '<button type="button" data-orden="primeras" aria-pressed="false">Primeras</button>'
+                  '<button type="button" data-orden="mas" aria-pressed="false">Más escuchadas</button>'
+                  '<button type="button" data-orden="nombre" aria-pressed="false">A–Z</button></div>',
+                  '<p class="nota orden-nota">La que se escuchó más recientemente va primero.</p>']
         if not vida:
             partes.append('<p class="relato">Todavía ninguna.</p>')
         items = []
-        for i, v in enumerate(vida, 1):
+        for v in vida:
+            i = descubrimiento[v["cientifico"]]
             d0 = date.fromisoformat(v["primera_fecha"])
             oficial = "" if v["oficial"] == v["nombre"] else f'{e(v["oficial"])} · '
-            items.append(f'''<li class="ave ave-vida" id="{v["slug"]}">
-  <span class="ave-num">{i}</span>
+            ultima = (f'Última vez: <a href="/dia/{v["ultima_fecha"]}/#{v["slug"]}">{cuando(v["ultima_fecha"])}</a>, '
+                      f'a las {hora(v["ultima_hora"])} · ')
+            items.append(f'''<li class="ave ave-vida" id="{v["slug"]}" data-ultima="{v["ultima_fecha"]}T{int(v["ultima_hora"]):05d}"
+    data-primera="{v["primera_fecha"]}T{int(v["primera_hora"]):05d}" data-n="{v["detecciones"]}" data-nombre="{e(v["nombre"])}">
+  <span class="ave-num" title="La {i}.ª especie que escuchó la estación"><small>n.º</small>{i}</span>
   <div class="ave-cuerpo">
     <div class="ave-cabeza">
       {miniatura(v)}
@@ -689,8 +707,8 @@ class Sitio:
         <p class="ave-sub">{oficial}<i>{e(v["cientifico"])}</i></p>
       </div>
     </div>
-    <p class="ave-datos">Primera vez: <a href="/dia/{v["primera_fecha"]}/#{v["slug"]}">{fecha_corta(d0, True)}</a>, a las {hora(v["primera_hora"])} ·
-      {v["dias"]} {"día" if v["dias"] == 1 else "días"} · {miles(v["detecciones"])} detecciones</p>
+    <p class="ave-datos">{ultima}Primera vez: <a href="/dia/{v["primera_fecha"]}/#{v["slug"]}">{fecha_corta(d0, True)}</a>, a las {hora(v["primera_hora"])} ·
+      {v["dias"]} {"día" if v["dias"] == 1 else "días"} · {miles(v["detecciones"])} {"detección" if v["detecciones"] == 1 else "detecciones"}</p>
     {botones_escuchar(v, v["mejor"], "Escuchar la mejor grabación")}
     {reproductor(v["mejor"], v["nombre"], "Mejor grabación: " + fecha_corta(date.fromisoformat(v["mejor_fecha"]))) if v["mejor"] else ""}
     {creditos(v)}
@@ -1020,15 +1038,19 @@ class Sitio:
         cfg = self.cfg
         base = cfg["sitio_url"].rstrip("/")
         items = []
-        for d in list(reversed(self.est.dias))[:30]:
+        # solo días terminados: un lector de RSS no vuelve a leer una entrada que ya bajó
+        for d in [x for x in reversed(self.est.dias) if not x["en_curso"]][:30]:
             lead, resto = self.est.relato(d)
             fecha = datetime(d["d"].year, d["d"].month, d["d"].day, 21, 0, tzinfo=self.est.tz)
-            items.append(f'''<item><title>{e(fecha_corta(d["d"], True).capitalize())}: {len(d["confirmadas"])} especies</title>
+            n = len(d["confirmadas"])
+            items.append(f'''<item><title>{e(fecha_corta(d["d"], True).capitalize())}: {n} {"especie" if n == 1 else "especies"}</title>
 <link>{base}/dia/{d["fecha"]}/</link><guid>{base}/dia/{d["fecha"]}/</guid>
 <pubDate>{format_datetime(fecha)}</pubDate><description>{e(" ".join([lead] + resto))}</description></item>''')
         return f'''<?xml version="1.0" encoding="utf-8"?>
-<rss version="2.0"><channel><title>{e(cfg["titulo"])} · {e(cfg["lugar"])}</title><link>{base}/</link>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>{e(cfg["titulo"])} · {e(cfg["lugar"])}</title><link>{base}/</link>
+<atom:link href="{base}/feed.xml" rel="self" type="application/rss+xml"/>
 <description>Lo que escucha una estación de aves en {e(cfg["lugar"])}.</description><language>es</language>
+<lastBuildDate>{format_datetime(self.est.ahora)}</lastBuildDate>
 {"".join(items)}
 </channel></rss>
 '''
