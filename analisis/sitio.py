@@ -688,6 +688,9 @@ class Sitio:
             + ('<div class="t-escala" hidden><span class="z-ok"></span><span class="z-tibia"></span>'
                '<span class="z-caliente"></span><i></i></div><div class="t-escala-eje" hidden>'
                '<span>15°</span><span>35°</span><span>42°</span><span>55°</span></div>' if k == "temperatura" else "")
+            + ('<div class="t-senal" hidden><span></span><span></span><span></span><span></span></div>'
+               '<div class="t-senal-eje" hidden><span>débil</span><span>aceptable</span><span>buena</span>'
+               '<span>excelente</span></div>' if k == "conexion" else "")
             + '<p class="t-detalle"></p></div>'
             for k, nombre in tarjetas)
         return f'''<article class="texto sonda-pagina">

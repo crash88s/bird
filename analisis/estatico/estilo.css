@@ -256,6 +256,21 @@ ul.archivo a:hover .a-txt { text-decoration: underline; text-underline-offset: 3
 .t-escala-eje span:nth-child(2) { left: 50%; }
 .t-escala-eje span:nth-child(3) { left: 67.5%; }
 .t-escala-eje span:nth-child(4) { right: 0; left: auto; transform: none; }
+/* señal: cuatro barras que suben, como el ícono del teléfono */
+.t-senal { display: flex; align-items: flex-end; gap: 4px; height: 16px; margin-top: 9px; }
+.t-senal span { flex: 1; border-radius: 3px; background: var(--linea); transition: background .4s; }
+.t-senal span:nth-child(1) { height: 5px; }
+.t-senal span:nth-child(2) { height: 8px; }
+.t-senal span:nth-child(3) { height: 12px; }
+.t-senal span:nth-child(4) { height: 16px; }
+.t-senal span.on { background: var(--verde); }
+.tarjeta.alerta .t-senal span.on { background: var(--ambar); }
+.tarjeta.critico .t-senal span.on { background: var(--rojo); }
+.t-senal-eje { display: flex; gap: 4px; margin-top: 4px; font-size: 10px; color: var(--tenue); }
+.t-senal-eje span { flex: 1; min-width: 0; display: flex; justify-content: center; white-space: nowrap; }
+.t-senal-eje span:first-child { justify-content: flex-start; }
+.t-senal-eje span:last-child { justify-content: flex-end; }  /* si no cabe, crece hacia adentro de la tarjeta */
+.t-senal-eje span.actual { color: var(--tinta); font-weight: 600; }
 
 /* mapa */
 .mapa { margin-top: 36px; }
@@ -282,6 +297,8 @@ ul.archivo a:hover .a-txt { text-decoration: underline; text-underline-offset: 3
 
 @media (max-width: 560px) {
   .sonda-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .t-senal { gap: 3px; }
+  .t-senal-eje span:not(.actual) { visibility: hidden; }  /* en tarjetas angostas, solo la etiqueta de la señal actual */
   .tarjeta { padding: 10px 12px; }
   .t-valor { font-size: 1.08rem; }
   .t-nombre { flex-wrap: wrap; }

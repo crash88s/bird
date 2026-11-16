@@ -262,19 +262,30 @@
         const mal = /DISCHARGING|NOT_CHARGING/.test(t.estado_bateria || "");
         pintar("bateria", `${t.bateria}%`, est, mal ? "alerta" : nivel(t.bateria, 40, 20, true), t.bateria);
       } else pintar("bateria", "—", "Instala Termux:API para verla", "apagado");
-      // conexión: Wi-Fi o datos móviles
+      // conexión: Wi-Fi o datos móviles, con barras de señal (0 a 4, como en el teléfono)
       const red = { lte: "4G", nr: "5G", nr_nsa: "5G", hspap: "3G", hspa: "3G", umts: "3G", edge: "2G", gprs: "2G" }[(t.red_movil || "").toLowerCase()] || (t.red_movil || "").toUpperCase();
-      if (t.conexion === "wifi" && t.wifi_dbm != null) {
-        const w = t.wifi_dbm;
-        const [txt, cl] = w >= -60 ? ["excelente", "ok"] : w >= -67 ? ["buena", "ok"] : w >= -75 ? ["aceptable", "ok"] : w >= -85 ? ["débil", "alerta"] : ["muy débil", "critico"];
-        pintar("conexion", `Wi-Fi · ${w} dBm`, `señal ${txt}${t.operador ? ` · datos de respaldo: ${t.operador}` : ""}`, cl);
+      const CALIDAD = ["muy débil", "débil", "aceptable", "buena", "excelente"];
+      const escalon = (v, cortes) => (v == null ? null : cortes.filter((c) => v >= c).length);
+      const enWifi = t.conexion === "wifi" || (!t.conexion && t.wifi_dbm != null && t.wifi_dbm > -100);
+      let barras = null;
+      if (enWifi && t.wifi_dbm != null) {
+        barras = escalon(t.wifi_dbm, [-85, -75, -67, -60]);
+        pintar("conexion", `Wi-Fi · señal ${CALIDAD[barras]}`,
+          `${t.wifi_dbm} dBm${t.operador ? ` · si se cae, sube por datos de ${t.operador}` : ""}`,
+          barras >= 2 ? "ok" : barras === 1 ? "alerta" : "critico");
       } else if (t.conexion === "datos") {
-        const barras = t.senal_nivel != null ? `${t.senal_nivel} de 4 barras` : "";
-        const cl = t.senal_nivel == null ? "" : t.senal_nivel >= 2 ? "ok" : t.senal_nivel === 1 ? "alerta" : "critico";
-        pintar("conexion", `Datos${red ? " · " + red : ""}${t.senal_dbm != null ? ` · ${t.senal_dbm} dBm` : ""}`,
-          [t.operador, barras, `graba a ${t.bitrate} para gastar menos`].filter(Boolean).join(" · "), cl);
-      } else pintar("conexion", t.wifi_dbm != null ? `Wi-Fi · ${t.wifi_dbm} dBm` : "—",
-        t.termux_api ? "" : "Instala Termux:API para verla", t.termux_api ? "" : "apagado");
+        barras = t.senal_nivel != null ? Math.max(0, Math.min(4, t.senal_nivel)) : escalon(t.senal_dbm, [-120, -110, -100, -90]);
+        pintar("conexion", `${red || "Datos"}${barras != null ? ` · señal ${CALIDAD[barras]}` : ""}`,
+          [`datos móviles${t.operador ? " de " + t.operador : ""}`, t.senal_dbm != null ? `${t.senal_dbm} dBm` : "",
+            `graba a ${t.bitrate} para gastar menos`].filter(Boolean).join(" · "),
+          barras == null ? "" : barras >= 2 ? "ok" : barras === 1 ? "alerta" : "critico");
+      } else pintar("conexion", "—", t.termux_api ? "todavía no se sabe si va por Wi-Fi o datos" : "Instala Termux:API para verla", "apagado");
+      const tc = sonda.querySelector('.tarjeta[data-k="conexion"]');
+      tc.querySelector(".t-senal").hidden = tc.querySelector(".t-senal-eje").hidden = barras == null;
+      if (barras != null) {
+        tc.querySelectorAll(".t-senal span").forEach((b, n) => b.classList.toggle("on", n < barras));
+        tc.querySelectorAll(".t-senal-eje span").forEach((b, n) => b.classList.toggle("actual", n === barras - 1));
+      }
 
       // ubicación (pública, redondeada a ~1 km)
       if (t.lat != null && t.lon != null) {
