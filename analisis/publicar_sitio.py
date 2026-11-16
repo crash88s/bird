@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import http.client
 import json
 import os
 import sys
@@ -21,7 +22,8 @@ AGENTE = "estacion-aves/1.0"
 OMITIR = {"clips"}  # clips de prueba locales: en producción viven en R2 aparte
 
 
-def pedir(url: str, token: str, metodo: str = "GET", datos: bytes | None = None, intentos: int = 5):
+def pedir(url: str, token: str, metodo: str = "GET", datos: bytes | None = None, intentos: int = 6):
+    """Una petición al Worker, con reintentos ante cortes de red (p. ej. "Connection reset by peer")."""
     cab = {"Authorization": f"Bearer {token}", "User-Agent": AGENTE}
     for i in range(intentos):
         try:
@@ -29,11 +31,12 @@ def pedir(url: str, token: str, metodo: str = "GET", datos: bytes | None = None,
             with urllib.request.urlopen(req, timeout=120) as r:
                 return r.read()
         except urllib.error.HTTPError as e:
-            if e.code < 500 or i == intentos - 1:
+            if (e.code < 500 and e.code != 429) or i == intentos - 1:
                 raise
-        except urllib.error.URLError:
+        except (urllib.error.URLError, ConnectionError, TimeoutError, http.client.HTTPException) as e:
             if i == intentos - 1:
                 raise
+            print(f"  (reintento {i + 1}: {e.__class__.__name__})", flush=True)
         time.sleep(2 ** i)
 
 
@@ -55,7 +58,9 @@ def main(argv=None):
     subir = [r for r, p in locales.items() if remotos.get(r) != hashlib.md5(p.read_bytes()).hexdigest()]
     retirar = [r for r in remotos if r not in locales]
     # primero lo que enlazan las páginas, al final las páginas (nunca una página apuntando a algo que falta)
-    subir.sort(key=lambda r: (r.endswith(".html") or r.endswith(".xml"), r == "index.html", r))
+    # actualizado.json va al final: el botón "Escuchar lo de hoy ahora" da por terminado cuando lo ve
+    subir.sort(key=lambda r: (r == "datos/actualizado.json", r.endswith(".html") or r.endswith(".xml"),
+                              r == "index.html", r))
     print(f"{len(locales)} archivos · {len(subir)} por subir · {len(retirar)} por retirar")
     if args.simular:
         for r in subir:
