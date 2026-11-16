@@ -466,18 +466,18 @@ def sol_del_dia(d: date, lat: float, lon: float, tz) -> tuple[float, float] | No
     return ((720 - 4 * (lon + ha) - eq + desfase) / 60, (720 - 4 * (lon - ha) - eq + desfase) / 60)
 
 
-def grafica_horas(dia: dict, sol: tuple[float, float] | None = None) -> str:
+def grafica_horas(dia: dict, sol: tuple[float, float] | None = None, horario: tuple[int, int] = (0, 24)) -> str:
     """Columnas: detecciones por hora, con la foto del ave que más cantó en cada hora, sobre el día y la
     noche, y marcando las horas en que la sonda no grababa (para no confundirlas con silencio)."""
     datos = dia["por_hora"]
     grabadas = set(dia["horas_grabadas"])
     con_algo = [h for h in range(24) if datos[h]] + dia["horas_grabadas"]
-    h0 = min([4] + con_algo)
-    h1 = max([20] + con_algo)
+    h0 = min([horario[0]] + con_algo)  # el horario de grabación completo (24 h: de 0:00 a 24:00)
+    h1 = max([horario[1] - 1] + con_algo)
     horas = list(range(h0, h1 + 1))
     maximo = max([datos[h] for h in horas] + [1])
     paso = _paso_bonito(maximo)
-    tope = paso * math.ceil(maximo / paso)
+    tope = paso * (maximo // paso + 1)  # siempre un escalón arriba del máximo: la barra más alta respira
     # arriba: los soles; aire: espacio sobre la barra más alta para su foto y su número
     ancho, alto, izq, abajo, arriba, aire = 640, 256, 30, 26, 26, 40
     banda = (ancho - izq) / len(horas)
@@ -496,16 +496,30 @@ def grafica_horas(dia: dict, sol: tuple[float, float] | None = None) -> str:
               '<defs><pattern id="rayado" width="7" height="7" patternUnits="userSpaceOnUse" '
               'patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" class="raya"/></pattern>'
               '<clipPath id="redondo" clipPathUnits="objectBoundingBox"><circle cx=".5" cy=".5" r=".5"/></clipPath>'
+              '<linearGradient id="alba"><stop offset="0" class="g-noche"/><stop offset="1" class="g-dia"/></linearGradient>'
+              '<linearGradient id="ocaso"><stop offset="0" class="g-dia"/><stop offset="1" class="g-noche"/></linearGradient>'
               '</defs>']
-    # noche: antes del amanecer y después del atardecer
+    # noche: antes del amanecer y después del atardecer, con su crepúsculo (media hora que se aclara)
+    lunas = []
     if sol:
         sale, pone = sol
+        crep = 0.5
         if sale > h0:
-            partes.append(f'<rect class="noche" x="{izq}" y="{arriba}" width="{max(0, xh(sale) - izq):.1f}" '
-                          f'height="{base - arriba}"/>')
+            fin_noche = max(h0, sale - crep)
+            partes.append(f'<rect class="noche" x="{izq}" y="{arriba}" width="{max(0, xh(fin_noche) - izq):.1f}" '
+                          f'height="{base - arriba}"/>'
+                          f'<rect fill="url(#alba)" x="{xh(fin_noche):.1f}" y="{arriba}" '
+                          f'width="{xh(sale) - xh(fin_noche):.1f}" height="{base - arriba}"/>')
+            if xh(sale) - izq > 60:
+                lunas.append((izq + xh(sale)) / 2)
         if pone < h1 + 1:
-            partes.append(f'<rect class="noche" x="{xh(pone):.1f}" y="{arriba}" '
-                          f'width="{max(0, ancho - xh(pone)):.1f}" height="{base - arriba}"/>')
+            ini_noche = min(h1 + 1, pone + crep)
+            partes.append(f'<rect fill="url(#ocaso)" x="{xh(pone):.1f}" y="{arriba}" '
+                          f'width="{xh(ini_noche) - xh(pone):.1f}" height="{base - arriba}"/>'
+                          f'<rect class="noche" x="{xh(ini_noche):.1f}" y="{arriba}" '
+                          f'width="{max(0, ancho - xh(ini_noche)):.1f}" height="{base - arriba}"/>')
+            if ancho - xh(pone) > 60:
+                lunas.append((xh(pone) + ancho) / 2)
     # horas sin audio, rayadas
     tramos, inicio = [], None
     for hh in horas + [None]:
@@ -539,12 +553,16 @@ def grafica_horas(dia: dict, sol: tuple[float, float] | None = None) -> str:
                               + "".join(f'<line x1="{5.6 * math.cos(a):.1f}" y1="{5.6 * math.sin(a):.1f}" '
                                         f'x2="{8 * math.cos(a):.1f}" y2="{8 * math.sin(a):.1f}"/>'
                                         for a in [k * math.pi / 4 for k in range(8)]) + '</g>')
+    for lx in lunas:  # una luna creciente arriba de cada tramo de noche
+        partes.append(f'<path class="luna" transform="translate({lx:.1f} {arriba - 12})" '
+                      f'd="M2.2-5.6A6 6 0 1 0 5.6 2.4 4.6 4.6 0 0 1 2.2-5.6Z"/>')
     if en_curso and h0 <= ahora_h <= h1 + 1:
         cx = xh(ahora_h)
         partes.append(f'<line class="ahora" x1="{cx:.1f}" x2="{cx:.1f}" y1="{arriba}" y2="{base}"/>'
                       f'<text class="eje ahora-txt" x="{cx + 5:.1f}" y="{arriba + 12}">{t("ahora", "now")}</text>')
     pico = max(horas, key=lambda h: datos[h])
-    r_foto = 11
+    cada = 3 if len(horas) > 18 else 2
+    r_foto = 11 if banda >= 30 else 9
     for i, h in enumerate(horas):
         v = datos[h]
         cx = izq + banda * i + banda / 2
@@ -581,9 +599,12 @@ def grafica_horas(dia: dict, sol: tuple[float, float] | None = None) -> str:
             info = f"{rango} · " + t("la sonda no estaba grabando", "the probe wasn't recording")
         partes.append(f'<rect class="zona" x="{izq + banda * i:.1f}" y="{arriba}" width="{banda:.1f}" '
                       f'height="{base - arriba}" data-info="{e(info)}"><title>{e(info)}</title></rect>')
-        if h % 2 == 0:  # la hora va en el borde de su columna: la barra de las 6 ocupa de 6:00 a 7:00
+        if h % cada == 0:  # la hora va en el borde de su columna: la barra de las 6 ocupa de 6:00 a 7:00
             partes.append(f'<line class="marca" x1="{xh(h):.1f}" x2="{xh(h):.1f}" y1="{base}" y2="{base + 4}"/>'
                           f'<text class="eje" x="{xh(h):.1f}" y="{alto - 7}" text-anchor="middle">{h}:00</text>')
+    if (h1 + 1) % cada == 0:
+        partes.append(f'<line class="marca" x1="{xh(h1 + 1):.1f}" x2="{xh(h1 + 1):.1f}" y1="{base}" y2="{base + 4}"/>'
+                      f'<text class="eje" x="{xh(h1 + 1) - 2:.1f}" y="{alto - 7}" text-anchor="end">{h1 + 1}:00</text>')
     partes.append("</svg>")
     leyenda = []
     if sol:
@@ -861,14 +882,17 @@ class Sitio:
         posibles = ""
         if dia["posibles"]:
             items = "".join(
-                f'<li>{miniatura(x, "p-foto")}<span class="p-txt"><strong>{e(x["nombre"])}</strong>'
-                f'<i>{e(x["cientifico"])}</i><small>{hora(x["primera"])} · {round(x["conf_max"] * 100)}%</small>'
+                f'<li>{foto_grande(x)}<span class="p-txt"><strong>{e(x["nombre"])}</strong>'
+                f'<i>{e(x["cientifico"])}</i><small>{t("se oyó a las", "heard at")} {hora(x["primera"])}</small>'
                 f'</span></li>' for x in dia["posibles"])
             np_ = len(dia["posibles"])
-            posibles = (f'<details class="posibles"><summary>'
-                        + t(f'Quizá también: {np_} {"especie" if np_ == 1 else "especies"} con una sola detección dudosa',
-                            f'Maybe also: {np_} {"species"} with a single uncertain detection')
-                        + f'</summary><ul>{items}</ul></details>')
+            posibles = (f'<details class="posibles" open><summary><span class="p-titulo">'
+                        f'{t("Visitas fugaces", "Fleeting visitors")}</span><span class="p-cuenta">{np_}</span></summary>'
+                        f'<p class="nota">' + t("Se oyeron una sola vez, sin la seguridad suficiente para entrar al diario. "
+                                                "¿Andaban por ahí? Puede que sí.",
+                                                "Heard just once, without enough certainty to make the diary. "
+                                                "Were they around? Maybe.")
+                        + f'</p><ul>{items}</ul></details>')
         nav = '<nav class="dias">'
         nav += (f'<a href="{u("/dia/" + anterior["fecha"] + "/")}" rel="prev">← {fecha_corta(anterior["d"])}</a>'
                 if anterior else "<span></span>")
@@ -883,7 +907,7 @@ class Sitio:
                                                       f'cantó en cada hora. La más movida fue de {pico}:00 a {pico + 1}:00.',
                                                       f'Songs of confirmed species; the photo is the bird heard most in '
                                                       f'each hour. The busiest was {pico}:00 to {pico + 1}:00.')
-                              + f'</p>{grafica_horas(dia, self.sol(dia))}</section>')
+                              + f'</p>{grafica_horas(dia, self.sol(dia), self.horario_horas())}</section>')
         lista = (f'<section><h2>{t("En orden de aparición", "In order of appearance")}</h2><ol class="aves">{tarjetas}</ol>'
                  f'{posibles}</section>' if conf else posibles)
         if any(x["por_lugar"] for x in conf):
@@ -923,6 +947,12 @@ class Sitio:
   {lista}
   {nav}
 </article>'''
+
+    def horario_horas(self) -> tuple[int, int]:
+        """Horas enteras del horario de grabación, p. ej. (0, 24) o (4, 20)."""
+        h = self.cfg["horario"]
+        ini, fin = int(h["inicio"][:2]), int(h["fin"][:2]) + (1 if int(h["fin"][3:5]) else 0)
+        return (0, 24) if fin <= ini else (ini, fin)
 
     def sol(self, dia: dict) -> tuple[float, float] | None:
         """Amanecer y atardecer donde estaba la sonda ese día (o en el punto de config.json)."""
@@ -1178,9 +1208,9 @@ class Sitio:
                                        "It only considers the species its geographic model expects where the probe "
                                        "was, in that week of the year.")),
             criterio(f"{minima}%", t(f"Una especie entra al diario con dos detecciones de {minima}% de confianza o "
-                                     f"más, o con una sola de {sola}% o más. Las demás quedan en «Quizá también».",
+                                     f"más, o con una sola de {sola}% o más. Las demás quedan como «Visitas fugaces».",
                                      f"A species enters the diary with two detections at {minima}% confidence or "
-                                     f"more, or a single one at {sola}% or more. The rest go to “Maybe also”.")),
+                                     f"more, or a single one at {sola}% or more. The rest show up as “Fleeting visitors”.")),
             criterio("6 s", t("Del mejor canto de cada especie se guarda un clip de seis segundos con su "
                               "espectrograma: es lo que suena en «Escuchar la grabación de hoy».",
                               "From each species' best song, a six-second clip is kept with its spectrogram: it's "
