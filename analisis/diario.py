@@ -586,6 +586,8 @@ def main(argv=None):
     ap.add_argument("--anotar", type=Path, help="anotar en este archivo los bloques procesados (para borrarlos después)")
     ap.add_argument("--borrar-de", type=Path, help="solo borrar los bloques listados en este archivo y salir")
     ap.add_argument("--fecha", help="procesar solo esta fecha (AAAA-MM-DD)")
+    ap.add_argument("--solo-dias-cerrados", action="store_true",
+                    help="solo días que ya terminaron (la corrida de medianoche); el audio de hoy espera")
     args = ap.parse_args(argv)
 
     cfg = leer_config(args.config)
@@ -618,6 +620,9 @@ def main(argv=None):
     pendientes = fuente.pendientes()
     if args.fecha:
         pendientes = {k: v for k, v in pendientes.items() if k == args.fecha}
+    if args.solo_dias_cerrados:
+        hoy = datetime.now(tz).date().isoformat()
+        pendientes = {k: v for k, v in pendientes.items() if k < hoy}
     if not pendientes:
         log("No hay audio pendiente.")
         return

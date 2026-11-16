@@ -4,7 +4,7 @@ name: Vigilar la estación
 # sin subir nada, el workflow falla y GitHub te manda un correo.
 on:
   schedule:
-    - cron: "41 13-23/2 * * *" # 7:41, 9:41 … 17:41 en Guatemala
+    - cron: "41 */2 * * *" # cada 2 horas, día y noche (la sonda graba las 24 horas)
   workflow_dispatch:
 
 jobs:

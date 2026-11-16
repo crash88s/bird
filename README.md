@@ -9,8 +9,8 @@ No depende de ninguna computadora encendida: solo de la sonda. Su salud (memoria
 temperatura, señal Wi-Fi o de datos, ubicación, micrófono, cola de subida) se ve en https://aves.selvinmejia.com/sonda/
 
 ```
-Teléfono (IP Webcam + Termux)        Cloudflare (Worker + R2)              GitHub Actions (21:17 cada noche)
- graba 4:00–20:00, bloques 10 min ──► /api/subir ──► R2 crudo/ ─────────► BirdNET v2.4 + filtro geográfico
+Teléfono (IP Webcam + Termux)        Cloudflare (Worker + R2)              GitHub Actions (0:20 cada noche)
+ graba las 24 h, bloques de 10 min ──► /api/subir ──► R2 crudo/ ─────────► BirdNET v2.4 + filtro geográfico
                                                                           fotos de iNaturalist (CC, con crédito)
  aves.selvinmejia.com ◄── Worker ◄── R2 sitio/ + clips/ ◄──────────────── diario JSON (en git) + sitio
 ```
@@ -105,7 +105,7 @@ Android no deja que una app como Termux los modifique.
 
 En la portada hay un botón que pide a GitHub Actions procesar ya el audio que el teléfono ha subido (el mismo
 workflow de la noche). En ~5 minutos la página se recarga con el día "en curso" (*Hasta las 13:40 cantaron…*).
-A las 21:17 se completa solo, se presione o no el botón.
+A las 0:20 se cierra solo el día anterior, se presione o no el botón.
 
 - La clave del botón la muestra `publicar.sh` al final (se escribe una vez por navegador).
 - El Worker usa un token de GitHub que solo puede correr el workflow del repo `bird` (Actions: read/write).
@@ -114,7 +114,7 @@ A las 21:17 se completa solo, se presione o no el botón.
 
 ## Cada día
 
-- **21:17** — *Diario de aves* (GitHub Actions): BirdNET, fotos nuevas, commit de `data/`, sitio publicado.
+- **0:20** — *Diario de aves* (GitHub Actions): BirdNET, fotos nuevas, commit de `data/`, sitio publicado.
 - **Cada 2 h de día** — *Vigilar la estación*: si el teléfono lleva más de una hora sin subir audio, el workflow
   falla y GitHub te manda un correo.
 - A mano: Actions → *Diario de aves* → Run workflow (con *solo sitio* para republicar sin procesar audio).

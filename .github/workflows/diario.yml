@@ -2,7 +2,7 @@ name: Diario de aves
 
 on:
   schedule:
-    - cron: "17 3 * * *" # 21:17 en Guatemala (UTC-6, sin horario de verano)
+    - cron: "20 6 * * *" # 0:20 en Guatemala (UTC-6): el día anterior ya terminó (la sonda graba 24 h)
   workflow_dispatch:
     inputs:
       solo_sitio:
@@ -58,7 +58,8 @@ jobs:
         if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !inputs.solo_sitio)
         env:
           AVES_ADMIN_TOKEN: ${{ secrets.AVES_ADMIN_TOKEN }}
-        run: python analisis/diario.py --fuente worker --anotar .procesados
+        # a medianoche se cierra el día anterior; el audio de hoy espera al botón o a la próxima noche
+        run: python analisis/diario.py --fuente worker --anotar .procesados ${{ github.event_name == 'schedule' && '--solo-dias-cerrados' || '' }}
 
       - name: Fotos de las especies nuevas (iNaturalist)
         if: ${{ !cancelled() }}

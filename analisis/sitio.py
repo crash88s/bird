@@ -933,8 +933,11 @@ class Sitio:
 
     def barra_actualizar(self, en_curso: bool = False) -> str:
         """Botón "Escuchar lo de hoy ahora" (ver app.js y /api/actualizar del Worker)."""
-        curso = (t('<span class="sello">En curso</span> El diario se completa solo esta noche. ',
-                   '<span class="sello">In progress</span> The diary completes itself tonight. ') if en_curso else "")
+        h = self.cfg["horario"]
+        medianoche = h["fin"] in ("24:00", "00:00") or h["inicio"] == h["fin"]
+        cuando = (t("a medianoche", "at midnight") if medianoche else t("esta noche", "tonight"))
+        curso = (t(f'<span class="sello">En curso</span> El diario se completa solo {cuando}. ',
+                   f'<span class="sello">In progress</span> The diary completes itself {cuando}. ') if en_curso else "")
         clave = t("Clave del botón", "Button password")
         return (f'<div class="actualizar" data-generado="{self.generado}">'
                 f'<p class="act-texto">{curso}<span class="act-hora">{t("Actualizado", "Updated")}: '
@@ -1114,6 +1117,7 @@ class Sitio:
         minima, sola = round(cfg["confianza_minima"] * 100), round(cfg["confianza_sola"] * 100)
         n_dias, n_esp = len(self.est.dias), len(self.est.vida)
         a, b = hhmm(ini), hhmm(fin)
+        todo_el_dia = horas >= 24 or ini == fin
         lugar = e(cfg["lugar"])
 
         def paso(n: int, icono: str, titulo: str, texto: str) -> str:
@@ -1128,8 +1132,10 @@ class Sitio:
 
         flujo = "".join([
             paso(1, ICONOS["mic"], t("Escuchar", "Listen"),
-                 t(f"La sonda graba de {a} a {b} y corta el audio en bloques de {bloque_min} minutos.",
-                   f"The probe records from {a} to {b} and cuts the audio into {bloque_min}-minute blocks.")),
+                 t(f"La sonda graba {'las 24 horas' if todo_el_dia else f'de {a} a {b}'} y corta el audio en "
+                   f"bloques de {bloque_min} minutos.",
+                   f"The probe records {'around the clock' if todo_el_dia else f'from {a} to {b}'} and cuts the "
+                   f"audio into {bloque_min}-minute blocks.")),
             paso(2, ICONOS["nube"], t("Guardar", "Store"),
                  t("Cada bloque sube a Cloudflare con la hora y el lugar donde se grabó. Sin internet, espera en la sonda.",
                    "Each block is uploaded to Cloudflare with the time and place it was recorded. Offline, it waits "
@@ -1146,8 +1152,10 @@ class Sitio:
                                         "Android phone with IP Webcam (microphone) and Termux (recording and upload)")),
             ("Audio", t(f"44.1 kHz mono, guardado en Opus a {kbps} kbps; 64 kbps con datos móviles",
                         f"44.1 kHz mono, stored as Opus at {kbps} kbps; 64 kbps on mobile data")),
-            (t("Horario", "Schedule"), t(f"De {a} a {b}, todos los días, en bloques de {bloque_min} minutos",
-                                         f"{a} to {b}, every day, in {bloque_min}-minute blocks")),
+            (t("Horario", "Schedule"), t(f"{'Las 24 horas' if todo_el_dia else f'De {a} a {b}'}, todos los días, "
+                                         f"en bloques de {bloque_min} minutos",
+                                         f"{'Around the clock' if todo_el_dia else f'{a} to {b}'}, every day, in "
+                                         f"{bloque_min}-minute blocks")),
             (t("Conexión", "Connection"), t(f"Wi-Fi o datos móviles; sin señal guarda hasta {cola_gb} GB y los sube después",
                                             f"Wi-Fi or mobile data; without signal it keeps up to {cola_gb} GB and "
                                             f"uploads later")),

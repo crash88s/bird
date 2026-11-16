@@ -10,8 +10,8 @@
   "longitud": -90.51,
   "zona_horaria": "America/Guatemala",
   "horario": {
-    "inicio": "04:00",
-    "fin": "20:00"
+    "inicio": "00:00",
+    "fin": "24:00"
   },
   "telefono": {
     "bitrate": "96k",
