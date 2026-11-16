@@ -135,6 +135,8 @@ fi
 git remote get-url origin >/dev/null 2>&1 || git remote add origin "https://github.com/$REPO.git"
 printf '%s' "$ADMIN_TOKEN" | "$GH" secret set AVES_ADMIN_TOKEN -R "$REPO"
 ok "secreto AVES_ADMIN_TOKEN en GitHub"
+# GitHub Actions también hace commits (el diario de cada noche): traerlos antes de subir
+git ls-remote --exit-code origin main >/dev/null 2>&1 && git pull -q --rebase --autostash origin main
 git push -q -u origin main
 ok "código en https://github.com/$REPO"
 
