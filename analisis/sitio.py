@@ -271,12 +271,27 @@ class Estacion:
             "segundos": dia.get("segundos_grabados", 0), "bloques": len(dia["bloques"]),
             "horas_grabadas": sorted(horas_grabadas),
             "lugares": dia.get("lugares", []),
+            "lugares_nombres": [x for x in dict.fromkeys(dia.get("lugares_nombres") or []) if x],
+            "lugar_final": self._lugar_final(dia),
             "en_curso": en_curso,
             "hasta": fin_ultimo,
             "detecciones": sum(x["n"] for x in confirmadas),
             "por_hora": [sum(x["horas"][h] for x in confirmadas) for h in range(24)],
             "especies_por_hora": [sum(1 for x in confirmadas if x["horas"][h]) for h in range(24)],
         }
+
+    @staticmethod
+    def _lugar_final(dia: dict) -> str | None:
+        """Nombre del lugar del último bloque del día (dónde estaba la sonda al final)."""
+        nombres, por_bloque = dia.get("lugares_nombres") or [], dia.get("bloque_lugar") or {}
+        if not por_bloque:
+            return None
+        i = por_bloque[max(por_bloque)]
+        return nombres[i] if i < len(nombres) else None
+
+    @property
+    def lugar_actual(self) -> str | None:
+        return next((d["lugar_final"] for d in reversed(self.dias) if d["lugar_final"]), None)
 
     def _vida(self):
         self.vida: dict[str, dict] = {}
@@ -640,7 +655,7 @@ class Sitio:
         inicio = int(str(cfg.get("desde", "2026"))[:4])
         anios = f"{inicio}" if self.est.ahora.year <= inicio else f"{inicio}–{self.est.ahora.year}"
         titulo_sitio = t(cfg["titulo"], cfg.get("titulo_en", "Bird diary"))
-        lugar = cfg["lugar"]
+        lugar = self.est.lugar_actual or cfg["lugar"]  # dónde está la sonda (cambia si viaja)
         # el mismo contenido en el otro idioma
         otra = ruta if en else "/en" + ruta
         idioma = (f'<a class="idioma" href="{otra}" hreflang="{"es" if en else "en"}" lang="{"es" if en else "en"}" '
@@ -772,11 +787,12 @@ class Sitio:
                        f'<figcaption><strong>{t("La primera del día", "First of the day")}:</strong> {e(p["nombre"])}, '
                        f'<i>{e(p["cientifico"])}</i>, {t("a las", "at")} {hora(p["primera"])}. {credito(p["foto"])}'
                        f'</figcaption></figure>')
+        lugares_dia = (" · " + e(enumerar(dia["lugares_nombres"]))) if dia["lugares_nombres"] else ""
         barra = ""
         if dia["fecha"] == self.est.ahora.date().isoformat() or dia is self.est.dias[-1]:
             barra = self.barra_actualizar(dia["en_curso"])
         return f'''<article class="entrada">
-  <p class="fecha"><a href="{u("/dia/" + dia["fecha"] + "/")}">{fecha_larga(dia["d"])}</a></p>
+  <p class="fecha"><a href="{u("/dia/" + dia["fecha"] + "/")}">{fecha_larga(dia["d"])}</a>{lugares_dia}</p>
   {barra}
   <h1 class="lead">{e(lead)}</h1>
   {"".join(f"<p class='relato'>{e(r)}</p>" for r in resto)}
@@ -1075,10 +1091,10 @@ class Sitio:
 <header class="acerca-cabeza">
   <h1 class="titulo-grande">{t("Un micrófono afuera, una red neuronal y un diario que se escribe solo",
                                 "A microphone outdoors, a neural network and a diary that writes itself")}</h1>
-  <p class="relato">{t(f"Una sonda acústica escucha todos los días en {lugar}. Cada canto que reconoce queda "
-                       f"registrado con su hora, su lugar y, cuando se puede, la foto del ave.",
-                       f"An acoustic probe listens every day in {lugar}. Every song it recognizes is logged with its "
-                       f"time, its place and, when possible, a photo of the bird.")}</p>
+  <p class="relato">{t("Una sonda acústica escucha todos los días, en casa o de viaje. Cada canto que reconoce "
+                       "queda registrado con su hora, su lugar y, cuando se puede, la foto del ave.",
+                       "An acoustic probe listens every day, at home or on the road. Every song it recognizes is "
+                       "logged with its time, its place and, when possible, a photo of the bird.")}</p>
 </header>
 {cifras([(t("Horas de escucha al día", "Listening hours per day"), str(horas)),
          (t("Especies que reconoce BirdNET", "Species BirdNET knows"), t("6.522", "6,522")),
@@ -1197,13 +1213,12 @@ class Sitio:
         else:
             inicio = self.pagina(f'{titulo_sitio} · {self.cfg["lugar"]}', self.cuerpo_vacio(), "", "/", "hoy")
         self.escribir("index.html", inicio)
-        lugar = self.cfg["lugar"]
         nv = len(est.vida)
         self.escribir("archivo/index.html", self.pagina(f'{t("Archivo", "Archive")} · {titulo_sitio}',
                                                         self.cuerpo_archivo(), ruta="/archivo/", activa="archivo"))
         self.escribir("especies/index.html", self.pagina(
             f'{t("Especies", "Species")} · {titulo_sitio}', self.cuerpo_especies(),
-            t(f"{nv} especies escuchadas en {lugar}.", f"{nv} species heard in {lugar}."), "/especies/", "especies"))
+            t(f"{nv} especies escuchadas por la estación.", f"{nv} species heard by the station."), "/especies/", "especies"))
         self.escribir("acerca/index.html", self.pagina(f'{t("Cómo funciona", "How it works")} · {titulo_sitio}',
                                                        self.cuerpo_acerca(), ruta="/acerca/", activa="acerca"))
         self.escribir("mapa/index.html", self.pagina(

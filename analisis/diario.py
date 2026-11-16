@@ -375,6 +375,57 @@ def indice_lugar(dia: dict, punto: tuple[float, float] | None) -> int | None:
     return len(lugares) - 1
 
 
+NOMBRES_LUGAR = RAIZ / "data" / "lugares_nombres.json"
+
+
+def nombre_lugar(lat: float, lon: float) -> str | None:
+    """'Sacatepéquez, Guatemala' o 'San Salvador, El Salvador' para un punto (OpenStreetMap), con caché.
+
+    Solo se consulta con ~1 km de precisión y una vez por lugar: el resultado queda en data/lugares_nombres.json."""
+    clave = f"{lat:.2f},{lon:.2f}"
+    cache = json.loads(NOMBRES_LUGAR.read_text(encoding="utf-8")) if NOMBRES_LUGAR.is_file() else {}
+    if clave in cache:
+        return cache[clave]
+    url = "https://nominatim.openstreetmap.org/reverse?" + urllib.parse.urlencode(
+        {"format": "jsonv2", "lat": f"{lat:.2f}", "lon": f"{lon:.2f}", "zoom": 8, "accept-language": "es"})
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "aves.selvinmejia.com (estacion de aves)"})
+        with urllib.request.urlopen(req, timeout=20) as r:
+            dir_ = json.load(r).get("address", {})
+    except Exception as e:  # sin nombre no pasa nada: el sitio usa el de config.json
+        log(f"   (sin nombre para el lugar {clave}: {e})")
+        return None
+    finally:
+        time.sleep(1.1)  # política de uso de Nominatim: máximo una consulta por segundo
+    pais = dir_.get("country")
+    depto = dir_.get("state") or dir_.get("province") or dir_.get("county") or dir_.get("region")
+    if depto:
+        depto = re.sub(r"^(Departamento|Department) (de |del |of )?", "", depto)
+    nombre = pais if not depto or depto == pais else f"{depto}, {pais}" if pais else depto
+    if nombre:
+        cache[clave] = nombre
+        NOMBRES_LUGAR.parent.mkdir(parents=True, exist_ok=True)
+        NOMBRES_LUGAR.write_text(json.dumps(cache, ensure_ascii=False, indent=1, sort_keys=True) + "\n",
+                                 encoding="utf-8")
+    return nombre
+
+
+def fusionar_solapadas(aves: list, ventana: float = 3.0) -> list:
+    """Con ventanas solapadas, un mismo canto aparece en dos ventanas seguidas: cuenta una vez (la más segura)."""
+    salida, ancla = [], {}
+    for item in sorted(aves, key=lambda x: (x[0], x[3], x[1])):
+        nombre, ini, _, etiqueta, conf = item
+        k = (nombre, etiqueta)
+        if k in ancla and ini - ancla[k][0] < ventana:
+            j = ancla[k][1]
+            if conf > salida[j][4]:
+                salida[j] = item
+            continue
+        ancla[k] = (ini, len(salida))
+        salida.append(item)
+    return salida
+
+
 def cargar_dia(fecha: str) -> dict:
     ruta = DIAS / f"{fecha}.json"
     if ruta.is_file():
@@ -460,6 +511,8 @@ def procesar_fecha(fecha: str, claves: list[str], fuente, bn: BirdNET, cfg: dict
                 # el clip dura 6 s centrado en la detección (de ini-1.5 a fin+1.5): ninguna voz puede caer ahí
                 return any(a - margen < fin and ini < b + margen for a, b in voces.get(nombre, []))
 
+            if cfg.get("solapamiento_s", 0) > 0:
+                aves = fusionar_solapadas(aves, 3.0 + cfg["solapamiento_s"])  # ~ las mismas cuentas que sin solape
             minimo = cfg["confianza_minima"]
             candidatos = defaultdict(list)  # cientifico -> [(conf, nombre, ini, fin, seg)]
             for nombre, ini, fin, etiqueta, conf in aves:
@@ -510,6 +563,15 @@ def procesar_fecha(fecha: str, claves: list[str], fuente, bn: BirdNET, cfg: dict
         listo(lote)
 
     listo(repetidas)
+    # nombre de cada lugar del día (departamento y país), para el sitio
+    nombres = dia.get("lugares_nombres", [])
+    for i, (la, lo) in enumerate(dia.get("lugares", [])):
+        if i >= len(nombres):
+            nombres.append(None)
+        if not nombres[i]:
+            nombres[i] = nombre_lugar(la, lo)
+    if dia.get("lugares"):
+        dia["lugares_nombres"] = nombres
     guardar_dia(dia)
     return dia
 
