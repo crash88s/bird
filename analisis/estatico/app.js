@@ -97,9 +97,11 @@
         return;
       }
       const min = d.minutos;
+      const tel = d.telefono || {};
+      const bateria = tel.bateria != null && tel.minutos <= 30 ? ` · batería ${tel.bateria}%` : "";
       if (enHorario && min <= 25) {
         estado.classList.add("en-linea");
-        texto.textContent = `Escuchando ahora · último audio hace ${hace(min)}`;
+        texto.textContent = `Escuchando ahora · último audio hace ${hace(min)}${bateria}`;
       } else if (enHorario) {
         estado.classList.add("sin-senal");
         texto.textContent = `Sin señal del teléfono desde hace ${hace(min)}`;

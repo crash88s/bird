@@ -10,9 +10,23 @@ DIR="$HOME/aves"
 
 echo "== Estación de aves: instalación =="
 echo
-echo "1/4 Instalando paquetes (ffmpeg, curl, flock)..."
-pkg update -y >/dev/null 2>&1 || true
-pkg install -y ffmpeg curl util-linux termux-tools >/dev/null
+echo "1/4 Instalando paquetes (ffmpeg, curl)..."
+FALTAN=""
+command -v ffmpeg >/dev/null || FALTAN="$FALTAN ffmpeg"
+command -v curl >/dev/null || FALTAN="$FALTAN curl"
+if [[ -n "$FALTAN" ]]; then
+  # shellcheck disable=SC2086
+  if ! pkg install -y $FALTAN; then
+    # Algunos mirrors de Termux quedan a medio sincronizar (paquetes que no cuadran entre sí):
+    # se usa el repositorio principal (packages-cf.termux.dev) y se actualiza todo.
+    echo "   Cambio al repositorio principal de Termux y actualizo (puede tardar unos minutos)..."
+    echo "deb https://packages-cf.termux.dev/apt/termux-main stable main" > "$PREFIX/etc/apt/sources.list"
+    apt update
+    yes | apt full-upgrade -y -o Dpkg::Options::=--force-confold
+    # shellcheck disable=SC2086
+    apt install -y $FALTAN
+  fi
+fi
 
 echo "2/4 Descargando la estación..."
 mkdir -p "$DIR"
@@ -24,10 +38,21 @@ if [[ -f "$DIR/config" ]]; then
   echo "   Ya existe $DIR/config; lo conservo."
 else
   read -r -p "   Token de subida (SUBIDA_TOKEN): " TOKEN
-  read -r -p "   Fuente de audio [http://127.0.0.1:8080/audio.wav]: " FUENTE
-  FUENTE="${FUENTE:-http://127.0.0.1:8080/audio.wav}"
+  echo "   Si le pusiste usuario y contraseña a IP Webcam, escríbelos (solo letras, números, . _ -)."
+  read -r -p "   Usuario de IP Webcam (Enter si no tiene): " IPW_U
+  FUENTE="http://127.0.0.1:8080/audio.wav"
+  if [[ -n "$IPW_U" ]]; then
+    read -r -s -p "   Contraseña de IP Webcam: " IPW_P; echo
+    if [[ "$IPW_U" =~ ^[A-Za-z0-9._-]+$ && "$IPW_P" =~ ^[A-Za-z0-9._-]+$ ]]; then
+      FUENTE="http://$IPW_U:$IPW_P@127.0.0.1:8080/audio.wav"
+    else
+      echo "   Usuario o contraseña con caracteres no permitidos; ponlos después con ~/aves/estacion.sh clave"
+    fi
+  fi
   cat > "$DIR/config" <<EOF
-# Configuración de la estación. Después de cambiarla: ~/aves/estacion.sh detener && ~/aves/estacion.sh &
+# Configuración local de la estación. Horario y calidad se manejan desde el sitio
+# (config.json del repo → /telefono/estacion.env) y ganan sobre estos valores.
+# Después de cambiar algo aquí: ~/aves/estacion.sh reiniciar
 AVES_URL="$URL_BASE"
 SUBIDA_TOKEN="$TOKEN"
 FUENTE="$FUENTE"

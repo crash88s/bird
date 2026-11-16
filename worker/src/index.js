@@ -2,7 +2,8 @@
 //
 //   PUT    /api/subir/<AAAAMMDDTHHMMSSZ>.opus   el teléfono sube un bloque de audio   (SUBIDA_TOKEN)
 //   GET    /api/verificar                       el teléfono comprueba su token        (SUBIDA_TOKEN)
-//   GET    /api/estado                          última subida (para el sitio)          (público)
+//   PUT    /api/telefono                        el teléfono reporta cola, espacio, batería (SUBIDA_TOKEN)
+//   GET    /api/estado                          última subida y estado del teléfono    (público)
 //   GET    /api/admin/pendientes                audio por procesar, agrupado por fecha (ADMIN_TOKEN)
 //   GET    /api/admin/crudo/<clave>             baja un bloque                         (ADMIN_TOKEN)
 //   DELETE /api/admin/crudo/<clave>             borra un bloque ya procesado           (ADMIN_TOKEN)
@@ -34,6 +35,7 @@ const TIPOS = {
   webp: "image/webp",
   mp3: "audio/mpeg",
   sh: "text/plain; charset=utf-8",
+  env: "text/plain; charset=utf-8",
   txt: "text/plain; charset=utf-8",
 };
 
@@ -43,6 +45,7 @@ export default {
     try {
       if (p.startsWith("/api/subir/")) return await subir(req, env, p.slice("/api/subir/".length));
       if (p === "/api/estado") return await estado(env);
+      if (p === "/api/telefono") return await telefono(req, env);
       if (p === "/api/verificar") {
         return (await autorizado(req, env.SUBIDA_TOKEN)) ? json({ ok: true }) : json({ error: "token inválido" }, 401);
       }
@@ -91,11 +94,50 @@ async function subir(req, env, nombre) {
 }
 
 async function estado(env) {
-  const obj = await env.BUCKET.get("estado/latido.json");
-  if (!obj) return json({ ultima_subida: null }, 200, { "cache-control": "no-store" });
-  const lat = await obj.json();
-  const minutos = Math.round((Date.now() - Date.parse(lat.ts)) / 6e4);
-  return json({ ultima_subida: lat.ts, minutos, bloque: lat.bloque }, 200, { "cache-control": "no-store" });
+  const [obj, tel] = await Promise.all([env.BUCKET.get("estado/latido.json"), env.BUCKET.get("estado/telefono.json")]);
+  const hace = (ts) => Math.round((Date.now() - Date.parse(ts)) / 6e4);
+  const salida = { ultima_subida: null };
+  if (obj) {
+    const lat = await obj.json();
+    Object.assign(salida, { ultima_subida: lat.ts, minutos: hace(lat.ts), bloque: lat.bloque });
+  }
+  if (tel) {
+    const t = await tel.json();
+    salida.telefono = { ...t, minutos: hace(t.ts) };
+  }
+  return json(salida, 200, { "cache-control": "no-store" });
+}
+
+async function telefono(req, env) {
+  if (req.method !== "PUT") return json({ error: "usa PUT" }, 405);
+  if (!(await autorizado(req, env.SUBIDA_TOKEN))) return json({ error: "token inválido" }, 401);
+  const texto = await req.text();
+  if (texto.length > 4000) return json({ error: "demasiado grande" }, 413);
+  let d;
+  try {
+    d = JSON.parse(texto);
+  } catch {
+    return json({ error: "JSON inválido" }, 400);
+  }
+  const num = (v) => (typeof v === "number" && Number.isFinite(v) ? v : null);
+  const txt = (v) => (typeof v === "string" ? v.slice(0, 40) : null);
+  const limpio = {
+    ts: new Date().toISOString(),
+    version: txt(d.version),
+    grabando: d.grabando === true,
+    cola: num(d.cola),
+    cola_mb: num(d.cola_mb),
+    libre_mb: num(d.libre_mb),
+    bateria: num(d.bateria),
+    estado_bateria: txt(d.estado_bateria) || null,
+    temperatura: num(d.temperatura),
+    horario: txt(d.horario),
+    bitrate: txt(d.bitrate),
+  };
+  await env.BUCKET.put("estado/telefono.json", JSON.stringify(limpio), {
+    httpMetadata: { contentType: "application/json" },
+  });
+  return json({ ok: true });
 }
 
 // ------------------------------------------------------------------ análisis nocturno
@@ -180,8 +222,8 @@ async function sitio(req, env, ruta) {
     if (head) return Response.redirect(new URL(`/${clave}/`, req.url).toString(), 301);
     return noEncontrado(env);
   }
-  const html = clave.endsWith(".html") || clave.endsWith(".xml") || clave.endsWith(".json");
-  const res = await servir(req, env, "sitio/" + clave, html ? "public, max-age=300" : "public, max-age=3600");
+  const corto = /\.(html|xml|json)$/.test(clave) || clave.startsWith("telefono/");
+  const res = await servir(req, env, "sitio/" + clave, corto ? "public, max-age=60" : "public, max-age=3600");
   return res.status === 404 ? noEncontrado(env) : res;
 }
 

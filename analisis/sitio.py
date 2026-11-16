@@ -587,6 +587,15 @@ class Sitio:
         (self.salida / "telefono").mkdir(exist_ok=True)
         for p in (RAIZ / "telefono").glob("*.sh"):
             shutil.copyfile(p, self.salida / "telefono" / p.name)
+        # ajustes que el teléfono toma cada 15 min (ver telefono/estacion.sh)
+        tel = self.cfg.get("telefono", {})
+        self.escribir("telefono/estacion.env", "".join(f"{k}={v}\n" for k, v in [
+            ("INICIO", self.cfg["horario"]["inicio"].replace(":", "")),
+            ("FIN", self.cfg["horario"]["fin"].replace(":", "")),
+            ("BITRATE", tel.get("bitrate", "96k")),
+            ("BLOQUE_S", int(tel.get("bloque_s", 600))),
+            ("MAX_COLA_MB", int(tel.get("max_cola_mb", 3000))),
+        ]))
 
         dias = est.dias
         for i, dia in enumerate(dias):

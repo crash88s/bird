@@ -55,6 +55,7 @@ Ya tienes Termux y Termux:Boot (de F-Droid). Falta:
    ```
    Pega el token de subida cuando lo pida. Al final prueba el micrófono y el token.
 3. Arranca: `nohup ~/aves/estacion.sh >/dev/null 2>&1 &` · Ver cómo va: `~/aves/estacion.sh estado`.
+   Otros comandos: `prueba`, `clave` (usuario/contraseña de IP Webcam), `token`, `reiniciar`, `detener`.
 4. HyperOS: Ajustes → Aplicaciones → **IP Webcam**, **Termux** y **Termux:Boot** → *Inicio automático* activado y
    *Ahorro de batería: Sin restricciones*. En recientes, mantén presionado IP Webcam y Termux y toca el candado.
 
@@ -62,6 +63,30 @@ Puede ser el mismo teléfono del dashboard de la red: no chocan (IP Webcam usa e
 
 **Dónde ponerlo:** conectado a la corriente, a la sombra, protegido de la lluvia (un recipiente plástico con la
 abertura hacia abajo funciona), lejos del compresor del aire o de la calle, y donde llegue el WiFi.
+
+## Manejarlo a distancia (sin tocar el teléfono)
+
+- **Ajustes:** el horario (`horario` en `config.json`) y la calidad (`telefono` en `config.json`) se publican en
+  `/telefono/estacion.env`. El teléfono los revisa cada 15 minutos y, si cambiaron, reinicia la grabación.
+- **Código:** si cambia `telefono/estacion.sh`, el teléfono baja la versión nueva (cada 15 min), revisa que sea
+  un script válido, se reemplaza y se reinicia solo. Para apagar esto: `AUTOACTUALIZAR=0` en `~/aves/config`.
+- **Estado:** cada 10 minutos el teléfono reporta versión, cola, espacio libre, horario y batería
+  (la batería solo si está instalado Termux:API). Se ve en https://aves.selvinmejia.com/api/estado
+- Para publicar un cambio: editar en la Mac y `git push` (GitHub Actions publica el sitio en ~3 min).
+
+Lo que no se puede cambiar a distancia son los ajustes del propio Android/HyperOS (batería, inicio automático):
+Android no deja que una app como Termux los modifique.
+
+## Seguridad
+
+- **IP Webcam con contraseña:** en la app, *Usuario/contraseña* (solo letras, números, `.` `_` `-`). Luego en
+  Termux `~/aves/estacion.sh clave` con los mismos datos y `~/aves/estacion.sh reiniciar`. Tapa el lente:
+  solo se usa el micrófono.
+- **Tokens:** `SUBIDA_TOKEN` (teléfono → Worker) y `ADMIN_TOKEN` (GitHub Actions → Worker) viven en `.tokens`,
+  en los secretos del Worker y, el de admin, en GitHub. Para cambiarlos: `bash publicar.sh --rotar` y en el
+  teléfono `~/aves/estacion.sh token`. No los pegues en chats.
+- El teléfono guarda su configuración con permisos privados y nunca muestra la contraseña de IP Webcam en
+  pantalla ni la envía al Worker.
 
 ## Cada día
 

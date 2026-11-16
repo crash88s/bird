@@ -11,6 +11,9 @@
 #      GitHub Actions procesa el audio y publica el diario (sin token de Cloudflare).
 #
 # Se puede volver a correr cuando cambie el Worker: lo que ya existe se respeta.
+#
+#   bash ~/Proyectos/bird/publicar.sh --rotar   genera tokens nuevos (luego en el teléfono:
+#                                               ~/aves/estacion.sh token)
 set -euo pipefail
 cd "$(dirname "$0")"
 DIR="$(pwd)"
@@ -28,11 +31,13 @@ command -v python3 >/dev/null || die "Necesitas python3 (xcode-select --install)
 
 # ---------------------------------------------------------------- tokens
 say "Tokens de la estación"
-if [[ ! -f .tokens ]]; then
+ROTAR=0
+[[ "${1:-}" == "--rotar" ]] && ROTAR=1
+if [[ ! -f .tokens || "$ROTAR" == 1 ]]; then
   umask 077
   printf 'SUBIDA_TOKEN=%s\nADMIN_TOKEN=%s\n' "$(openssl rand -hex 24)" "$(openssl rand -hex 24)" > .tokens
   umask 022
-  ok "generados en .tokens"
+  if [[ "$ROTAR" == 1 ]]; then ok "tokens NUEVOS en .tokens (los anteriores dejan de servir)"; else ok "generados en .tokens"; fi
 else
   ok "ya existían (.tokens)"
 fi
@@ -118,7 +123,9 @@ ok "sesión: $USUARIO"
 git config user.name >/dev/null || git config user.name "$("$GH" api user --jq '.name // .login')"
 git config user.email >/dev/null || git config user.email "$("$GH" api user --jq '"\(.id)+\(.login)@users.noreply.github.com"')"
 git add -A
-git diff --cached --quiet || git commit -qm "Estación de aves: teléfono, Worker, BirdNET, fotos y sitio"
+if git rev-parse -q --verify HEAD >/dev/null; then MENSAJE="Actualización de la estación ($(date +%F))"
+else MENSAJE="Estación de aves: teléfono, Worker, BirdNET, fotos y sitio"; fi
+git diff --cached --quiet || git commit -qm "$MENSAJE"
 ok "commit $(git log -1 --format='%h')"
 
 if ! "$GH" repo view "$REPO" >/dev/null 2>&1; then
@@ -130,6 +137,19 @@ printf '%s' "$ADMIN_TOKEN" | "$GH" secret set AVES_ADMIN_TOKEN -R "$REPO"
 ok "secreto AVES_ADMIN_TOKEN en GitHub"
 git push -q -u origin main
 ok "código en https://github.com/$REPO"
+
+if [[ "$ROTAR" == 1 ]]; then
+  cat <<TXT
+
+$(printf '\033[1;32m')Tokens cambiados.$(printf '\033[0m') El teléfono dejará de subir audio hasta que le pongas el nuevo.
+En Termux:   ~/aves/estacion.sh token     y pega este (sin compartirlo en ningún chat):
+
+  $SUBIDA_TOKEN
+
+Luego:       ~/aves/estacion.sh reiniciar
+TXT
+  exit 0
+fi
 
 cat <<TXT
 
