@@ -1,0 +1,407 @@
+#!/usr/bin/env python3
+"""Procesa el audio pendiente de la estación y escribe el diario del día.
+
+Para cada fecha con audio pendiente:
+  1. baja los bloques de audio (10 min, Opus) que subió el teléfono,
+  2. corre BirdNET v2.4 filtrando por las especies esperables en la ubicación
+     y semana del año (modelo geográfico de BirdNET),
+  3. junta las detecciones con las que ya había para ese día,
+  4. corta un clip (mp3 + espectrograma) de la mejor detección de cada especie,
+     evitando cualquier tramo donde se oigan voces humanas,
+  5. escribe data/dias/AAAA-MM-DD.json y borra el audio crudo.
+
+Uso:
+  python analisis/diario.py --fuente worker --anotar .procesados   # producción (GitHub Actions)
+  python analisis/diario.py --fuente worker --borrar-de .procesados  # tras guardar el diario en git
+  python analisis/diario.py --fuente carpeta --carpeta DIR    # pruebas locales
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+from collections import defaultdict
+from datetime import date, datetime, timedelta, timezone
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+RAIZ = Path(__file__).resolve().parent.parent
+DIAS = RAIZ / "data" / "dias"
+AGENTE = "estacion-aves/1.0 (+https://github.com)"
+NOMBRE_BLOQUE = re.compile(r"^(\d{8}T\d{6}Z)\.(opus|ogg|wav|flac|mp3|m4a)$")
+
+
+def leer_config(ruta: Path | None = None) -> dict:
+    return json.loads((ruta or RAIZ / "config.json").read_text(encoding="utf-8"))
+
+
+def inicio_bloque(nombre: str) -> datetime:
+    """'20261115T104000Z.opus' -> datetime en UTC."""
+    m = NOMBRE_BLOQUE.match(nombre)
+    if not m:
+        raise ValueError(f"nombre de bloque inválido: {nombre}")
+    return datetime.strptime(m.group(1), "%Y%m%dT%H%M%SZ").replace(tzinfo=timezone.utc)
+
+
+def semana_birdnet(d: date) -> int:
+    """BirdNET divide el año en 48 semanas (4 por mes)."""
+    return min(48, (d.month - 1) * 4 + min(4, (d.day - 1) // 7 + 1))
+
+
+def slug(cientifico: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", cientifico.lower()).strip("-")
+
+
+def log(*a):
+    print(*a, file=sys.stderr, flush=True)
+
+
+# --------------------------------------------------------------------------- fuentes
+
+
+class FuenteWorker:
+    """Audio guardado en R2, accesible por los endpoints /api/admin del Worker."""
+
+    def __init__(self, url: str, token: str):
+        self.url = url.rstrip("/")
+        self.token = token
+
+    def _pedir(self, metodo: str, ruta: str, datos: bytes | None = None, tipo: str | None = None,
+               intentos: int = 4):
+        cab = {"Authorization": f"Bearer {self.token}", "User-Agent": AGENTE}
+        if tipo:
+            cab["Content-Type"] = tipo
+        for i in range(intentos):
+            try:
+                req = urllib.request.Request(self.url + ruta, data=datos, method=metodo, headers=cab)
+                return urllib.request.urlopen(req, timeout=300)
+            except urllib.error.HTTPError as e:
+                if e.code < 500 or i == intentos - 1:
+                    raise
+            except urllib.error.URLError:
+                if i == intentos - 1:
+                    raise
+            time.sleep(2 ** i)
+
+    def pendientes(self) -> dict[str, list[str]]:
+        with self._pedir("GET", "/api/admin/pendientes") as r:
+            return json.load(r)["fechas"]
+
+    def bajar(self, clave: str, destino: Path):
+        with self._pedir("GET", "/api/admin/" + urllib.parse.quote(clave)) as r, open(destino, "wb") as f:
+            shutil.copyfileobj(r, f)
+
+    def borrar(self, clave: str):
+        self._pedir("DELETE", "/api/admin/" + urllib.parse.quote(clave)).close()
+
+    def subir_clip(self, ruta: str, archivo: Path, tipo: str):
+        self._pedir("PUT", "/api/admin/clips/" + ruta, archivo.read_bytes(), tipo).close()
+
+
+class FuenteCarpeta:
+    """Para pruebas: una carpeta con bloques AAAAMMDDTHHMMSSZ.opus. Los clips van a site/clips."""
+
+    def __init__(self, carpeta: Path, tz: ZoneInfo, salida_clips: Path):
+        self.carpeta = carpeta
+        self.tz = tz
+        self.salida_clips = salida_clips
+
+    def pendientes(self) -> dict[str, list[str]]:
+        fechas: dict[str, list[str]] = defaultdict(list)
+        for p in sorted(self.carpeta.iterdir()):
+            if NOMBRE_BLOQUE.match(p.name):
+                fechas[inicio_bloque(p.name).astimezone(self.tz).date().isoformat()].append(p.name)
+        return dict(fechas)
+
+    def bajar(self, clave: str, destino: Path):
+        shutil.copyfile(self.carpeta / clave, destino)
+
+    def borrar(self, clave: str):
+        pass
+
+    def subir_clip(self, ruta: str, archivo: Path, tipo: str):
+        destino = self.salida_clips / ruta
+        destino.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(archivo, destino)
+
+
+# --------------------------------------------------------------------------- BirdNET
+
+
+class BirdNET:
+    def __init__(self, cfg: dict):
+        import birdnet  # import tardío: tarda en cargar
+
+        self.cfg = cfg
+        self.acustico = birdnet.load("acoustic", "2.4", "tf", lang="es", library="litert")
+        self._geo = None
+        self._etiquetas_geo: list[str] = []
+
+    def _cargar_geo(self):
+        if self._geo is not None:
+            return
+        import birdnet
+        from ai_edge_litert.interpreter import Interpreter
+        from birdnet.utils.local_data import get_lang_dir, get_model_path
+
+        ruta = get_model_path("geo", "2.4", "tf", "fp32")
+        if not ruta.is_file():
+            birdnet.load("geo", "2.4", "tf", lang="es", library="litert")  # descarga el modelo
+        self._etiquetas_geo = (get_lang_dir("geo", "2.4", "tf") / "es.txt").read_text(encoding="utf-8").splitlines()
+        self._geo = Interpreter(model_path=str(ruta))
+        self._geo.allocate_tensors()
+
+    def especies_posibles(self, d: date) -> list[str]:
+        """Especies que el modelo geográfico considera posibles aquí esta semana."""
+        import numpy as np
+
+        self._cargar_geo()
+        ent = self._geo.get_input_details()[0]
+        sal = self._geo.get_output_details()[0]
+        x = np.array([[self.cfg["latitud"], self.cfg["longitud"], semana_birdnet(d)]], dtype=np.float32)
+        self._geo.set_tensor(ent["index"], x)
+        self._geo.invoke()
+        prob = self._geo.get_tensor(sal["index"])[0]
+        excluir = set(self.cfg["excluir"])
+        return [e for e, p in zip(self._etiquetas_geo, prob) if p >= self.cfg["geo_umbral"] and e not in excluir]
+
+    def analizar(self, rutas: list[Path], posibles: list[str]):
+        """Devuelve (aves, humanos): filas (archivo, inicio_s, fin_s, etiqueta, confianza)."""
+        lista = sorted(set(posibles) | set(self.cfg["etiquetas_humanas"]))
+        res = self.acustico.predict(
+            [str(r) for r in rutas],
+            top_k=5,
+            default_confidence_threshold=min(self.cfg["privacidad_umbral"], self.cfg["confianza_minima"]),
+            custom_species_list=lista,
+            overlap_duration_s=self.cfg.get("solapamiento_s", 0.0),
+            n_workers=max(1, (os.cpu_count() or 2)),
+            batch_size=16,
+        )
+        df = res.to_dataframe()
+        humanas = set(self.cfg["etiquetas_humanas"])
+        aves, humanos = [], []
+        for fila in df.itertuples(index=False):
+            nombre = Path(fila.input).name
+            item = (nombre, float(fila.start_time), float(fila.end_time), fila.species_name, float(fila.confidence))
+            if fila.species_name in humanas:
+                humanos.append(item)
+            elif fila.confidence >= self.cfg["confianza_minima"]:
+                aves.append(item)
+        return aves, humanos
+
+
+# --------------------------------------------------------------------------- clips
+
+
+def duracion_audio(ruta: Path) -> float:
+    try:
+        import soundfile as sf
+
+        return float(sf.info(str(ruta)).duration)
+    except Exception:
+        out = subprocess.run(
+            ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(ruta)],
+            capture_output=True, text=True,
+        )
+        return float(out.stdout.strip() or 0)
+
+
+def espectrograma(ruta: Path, desde: float, largo: float, salida: Path,
+                  ancho: int = 900, alto: int = 220, fmin: int = 400, fmax: int = 11000,
+                  tinta: tuple[int, int, int] = (46, 64, 40)):
+    """Espectrograma tipo libreta de campo: tinta sobre fondo transparente (WebP)."""
+    import numpy as np
+    import soundfile as sf
+    from PIL import Image
+    from scipy.signal import stft
+
+    sr = sf.info(str(ruta)).samplerate
+    x, sr = sf.read(str(ruta), start=int(desde * sr), frames=int(largo * sr), dtype="float32", always_2d=True)
+    f, _, z = stft(x.mean(axis=1), fs=sr, nperseg=1024, noverlap=768, window="hann")
+    banda = (f >= fmin) & (f <= fmax)
+    s = 20 * np.log10(np.abs(z)[banda] + 1e-9)
+    s = s - np.median(s, axis=1, keepdims=True)  # quita el ruido de fondo constante (viento, tráfico)
+    lo, hi = np.percentile(s, 85), np.percentile(s, 99.9)
+    v = np.clip((s - lo) / max(hi - lo, 1e-6), 0, 1) ** 0.9
+    capa = Image.fromarray((v[::-1] * 255).astype(np.uint8)).resize((ancho, alto), Image.BICUBIC)
+    rgba = np.zeros((alto, ancho, 4), dtype=np.uint8)
+    rgba[..., :3] = tinta
+    rgba[..., 3] = np.asarray(capa)
+    Image.fromarray(rgba, "RGBA").save(str(salida), "WEBP", quality=80)
+
+
+def cortar_clip(origen: Path, inicio: float, fin: float, mp3: Path, imagen: Path, dur_total: float):
+    """Clip de 6 s centrado en la detección (mp3) + su espectrograma (WebP)."""
+    largo = 6.0
+    centro = (inicio + fin) / 2
+    desde = max(0.0, min(centro - largo / 2, max(0.0, dur_total - largo)))
+    subprocess.run(
+        ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-ss", f"{desde:.2f}", "-t", f"{largo}",
+         "-i", str(origen), "-ac", "1", "-af", "highpass=f=150,afade=t=in:d=0.25,afade=t=out:st=5.75:d=0.25",
+         "-c:a", "libmp3lame", "-b:a", "96k", str(mp3)],
+        check=True,
+    )
+    espectrograma(origen, desde, largo, imagen)
+    return round(desde, 2)
+
+
+# --------------------------------------------------------------------------- día
+
+
+def cargar_dia(fecha: str) -> dict:
+    ruta = DIAS / f"{fecha}.json"
+    if ruta.is_file():
+        return json.loads(ruta.read_text(encoding="utf-8"))
+    return {"fecha": fecha, "bloques": [], "segundos_grabados": 0.0, "especies": {}}
+
+
+def guardar_dia(dia: dict):
+    DIAS.mkdir(parents=True, exist_ok=True)
+    dia["bloques"] = sorted(set(dia["bloques"]))
+    for esp in dia["especies"].values():
+        esp["detecciones"].sort()
+    texto = json.dumps(dia, ensure_ascii=False, separators=(",", ":"), sort_keys=True)
+    (DIAS / f"{dia['fecha']}.json").write_text(texto + "\n", encoding="utf-8")
+
+
+def procesar_fecha(fecha: str, claves: list[str], fuente, bn: BirdNET, cfg: dict, tz: ZoneInfo,
+                   listo, tamano_lote: int = 12):
+    """`listo(claves)` se llama con los bloques ya guardados en el diario (para borrarlos o anotarlos)."""
+    dia = cargar_dia(fecha)
+    ya = set(dia["bloques"])
+    nuevas = [c for c in claves if c.rsplit("/", 1)[-1] not in ya]
+    repetidas = [c for c in claves if c.rsplit("/", 1)[-1] in ya]
+    log(f"== {fecha}: {len(nuevas)} bloques nuevos, {len(repetidas)} ya procesados")
+    d = date.fromisoformat(fecha)
+    medianoche = datetime(d.year, d.month, d.day, tzinfo=tz)
+    posibles = bn.especies_posibles(d)
+    log(f"   {len(posibles)} especies posibles (semana {semana_birdnet(d)})")
+
+    for i in range(0, len(nuevas), tamano_lote):
+        lote = nuevas[i:i + tamano_lote]
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            rutas, duraciones = [], {}
+            for clave in lote:
+                nombre = clave.rsplit("/", 1)[-1]
+                ruta = tmp / nombre
+                fuente.bajar(clave, ruta)
+                duraciones[nombre] = duracion_audio(ruta)
+                if duraciones[nombre] < 3:
+                    log(f"   (descarto {nombre}: muy corto)")
+                    continue
+                rutas.append(ruta)
+            aves, humanos = bn.analizar(rutas, posibles) if rutas else ([], [])
+            log(f"   lote {i // tamano_lote + 1}: {len(rutas)} bloques, {len(aves)} detecciones de aves, "
+                f"{len(humanos)} ventanas con voces")
+
+            voces = defaultdict(list)
+            for nombre, ini, fin, _, _ in humanos:
+                voces[nombre].append((ini, fin))
+
+            def hay_voz(nombre, ini, fin, margen=4.5):
+                return any(a - margen < fin and ini < b + margen for a, b in voces.get(nombre, []))
+
+            candidatos = defaultdict(list)  # cientifico -> [(conf, nombre, ini, fin)]
+            for nombre, ini, fin, etiqueta, conf in aves:
+                cientifico, comun = etiqueta.split("_", 1)
+                t = inicio_bloque(nombre) + timedelta(seconds=ini)
+                seg = round((t.astimezone(tz) - medianoche).total_seconds(), 1)
+                if not 0 <= seg < 86400:
+                    continue  # el bloque cruzó la medianoche
+                esp = dia["especies"].setdefault(
+                    cientifico, {"nombre_oficial": comun, "detecciones": [], "mejor": None})
+                esp["detecciones"].append([seg, round(conf, 3)])
+                if not hay_voz(nombre, ini, fin):
+                    candidatos[cientifico].append((conf, nombre, ini, fin, seg))
+
+            for cientifico, lista in candidatos.items():
+                conf, nombre, ini, fin, seg = max(lista)
+                esp = dia["especies"][cientifico]
+                if esp["mejor"] and esp["mejor"]["confianza"] >= conf:
+                    continue
+                s = slug(cientifico)
+                mp3, img = tmp / f"{s}.mp3", tmp / f"{s}.webp"
+                try:
+                    cortar_clip(tmp / nombre, ini, fin, mp3, img, duraciones[nombre])
+                    fuente.subir_clip(f"{fecha}/{s}.mp3", mp3, "audio/mpeg")
+                    fuente.subir_clip(f"{fecha}/{s}.webp", img, "image/webp")
+                except Exception as e:  # un clip fallido no debe tumbar el diario
+                    log(f"   ! no pude cortar el clip de {cientifico}: {e}")
+                    continue
+                esp["mejor"] = {"seg": seg, "confianza": round(conf, 3),
+                                "clip": f"/clips/{fecha}/{s}.mp3", "espectro": f"/clips/{fecha}/{s}.webp"}
+
+            for nombre, dur in duraciones.items():
+                dia["bloques"].append(nombre)
+                dia["segundos_grabados"] = round(dia["segundos_grabados"] + dur, 1)
+            guardar_dia(dia)  # guardado parcial: si algo falla, no se repite el trabajo
+
+        listo(lote)
+
+    listo(repetidas)
+    guardar_dia(dia)
+    return dia
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--fuente", choices=["worker", "carpeta"], default="worker")
+    ap.add_argument("--carpeta", type=Path, help="carpeta con bloques (modo carpeta)")
+    ap.add_argument("--clips", type=Path, default=RAIZ / "site" / "clips", help="dónde dejar los clips (modo carpeta)")
+    ap.add_argument("--config", type=Path, default=None)
+    ap.add_argument("--borrar", action="store_true", help="borrar el audio crudo apenas se procesa")
+    ap.add_argument("--anotar", type=Path, help="anotar en este archivo los bloques procesados (para borrarlos después)")
+    ap.add_argument("--borrar-de", type=Path, help="solo borrar los bloques listados en este archivo y salir")
+    ap.add_argument("--fecha", help="procesar solo esta fecha (AAAA-MM-DD)")
+    args = ap.parse_args(argv)
+
+    cfg = leer_config(args.config)
+    tz = ZoneInfo(cfg["zona_horaria"])
+    if args.fuente == "worker":
+        url, token = os.environ.get("AVES_URL"), os.environ.get("AVES_ADMIN_TOKEN")
+        if not url or not token:
+            sys.exit("Faltan AVES_URL y AVES_ADMIN_TOKEN")
+        fuente = FuenteWorker(url, token)
+    else:
+        if not args.carpeta:
+            sys.exit("--carpeta es obligatorio en modo carpeta")
+        fuente = FuenteCarpeta(args.carpeta, tz, args.clips)
+
+    if args.borrar_de:
+        claves = [c for c in args.borrar_de.read_text().split() if c] if args.borrar_de.is_file() else []
+        for c in claves:
+            fuente.borrar(c)
+        log(f"Borrados {len(claves)} bloques ya guardados en el diario.")
+        return
+
+    def listo(claves):
+        if args.borrar:
+            for c in claves:
+                fuente.borrar(c)
+        if args.anotar and claves:
+            with open(args.anotar, "a") as f:
+                f.write("\n".join(claves) + "\n")
+
+    pendientes = fuente.pendientes()
+    if args.fecha:
+        pendientes = {k: v for k, v in pendientes.items() if k == args.fecha}
+    if not pendientes:
+        log("No hay audio pendiente.")
+        return
+    bn = BirdNET(cfg)
+    for fecha in sorted(pendientes):
+        procesar_fecha(fecha, sorted(pendientes[fecha]), fuente, bn, cfg, tz, listo)
+
+
+if __name__ == "__main__":
+    main()

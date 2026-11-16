@@ -1,0 +1,666 @@
+#!/usr/bin/env python3
+"""Genera el sitio estático del diario (carpeta site/) a partir de data/dias/*.json.
+
+No necesita BirdNET: solo lee los JSON del diario. Uso:
+  python analisis/sitio.py [--salida site] [--datos data/dias]
+"""
+from __future__ import annotations
+
+import argparse
+import html
+import json
+import math
+import re
+import shutil
+from datetime import date, datetime, timezone
+from email.utils import format_datetime
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+RAIZ = Path(__file__).resolve().parent.parent
+
+DIAS_SEMANA = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"]
+MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto",
+         "septiembre", "octubre", "noviembre", "diciembre"]
+A_TONICA = {"águila", "aura", "ave", "ánade", "ánsar", "ara", "alca", "ánima"}  # el/un aunque sean femeninas
+FEMENINAS = {"perdiz", "codorniz"}
+
+e = html.escape
+ACTUAL = ' aria-current="page"'
+
+AVE_SVG = ('<svg viewBox="0 0 32 32" aria-hidden="true" fill="currentColor"><circle cx="20" cy="11" r="5"/>'
+           '<path d="M24.4 9.6 30.5 11.2 24.6 12.9Z"/><path d="M5.5 21.5C7.5 14.5 13.5 11.2 19.6 13c3.4 1 4.6 '
+           '4.8 2.6 8-2.8 4.4-10.2 5.6-16.7.5Z"/><path d="M7.2 20.4 1 25.6l8.4-2.2Z"/><path d="M14.6 25.4 13.8 30M18 '
+           '25l.7 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" fill="none"/>'
+           '<circle cx="21.3" cy="10" r="1.05" fill="var(--papel)"/></svg>')
+
+
+# --------------------------------------------------------------------------- texto
+
+
+def slug(cientifico: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", cientifico.lower()).strip("-")
+
+
+def fecha_larga(d: date) -> str:
+    return f"{DIAS_SEMANA[d.weekday()].capitalize()} {d.day} de {MESES[d.month - 1]} de {d.year}"
+
+
+def fecha_corta(d: date, anio: bool = False) -> str:
+    return f"{d.day} de {MESES[d.month - 1]}" + (f" de {d.year}" if anio else "")
+
+
+def hora(seg: float) -> str:
+    seg = int(seg)
+    return f"{seg // 3600}:{seg % 3600 // 60:02d}"
+
+
+def hhmm(texto: str) -> str:
+    h, m = texto.split(":")
+    return f"{int(h)}:{m}"
+
+
+def duracion(seg: float) -> str:
+    minutos = int(round(seg / 60))
+    h, m = divmod(minutos, 60)
+    if h and m:
+        return f"{h} h {m} min"
+    return f"{h} h" if h else f"{m} min"
+
+
+def miles(n: int) -> str:
+    return f"{n:,}".replace(",", " ") if n >= 10000 else str(n)
+
+
+def en_frase(nombre: str) -> str:
+    """'Reinita de Wilson' -> 'reinita de Wilson' (minúsculas salvo nombres propios tras 'de')."""
+    palabras = nombre.split(" ")
+    out = []
+    for i, w in enumerate(palabras):
+        if i > 0 and palabras[i - 1].lower() in ("de", "del") and w[:1].isupper():
+            out.append(w)
+        else:
+            out.append(w[:1].lower() + w[1:])
+    return " ".join(out)
+
+
+def articulo(esp: dict, definido: bool = False) -> str:
+    forzado = esp.get("articulo")
+    primera = esp["nombre"].split(" ")[0].lower()
+    if forzado in ("un", "una"):
+        fem = forzado == "una"
+    else:
+        fem = primera.endswith("a") or primera in FEMENINAS
+    if primera in A_TONICA:
+        fem = False
+    if definido:
+        return "la" if fem else "el"
+    return "una" if fem else "un"
+
+
+def con_articulo(esp: dict, definido: bool = False) -> str:
+    return f"{articulo(esp, definido)} {en_frase(esp['nombre'])}"
+
+
+def enumerar(items: list[str]) -> str:
+    if len(items) <= 1:
+        return "".join(items)
+    return ", ".join(items[:-1]) + " y " + items[-1]
+
+
+# --------------------------------------------------------------------------- datos
+
+
+class Estacion:
+    def __init__(self, cfg: dict, locales: dict, dir_dias: Path, fotos: dict | None = None):
+        self.cfg = cfg
+        self.locales = {k: v for k, v in locales.items() if not k.startswith("_")}
+        self.fotos = {k: v for k, v in (fotos or {}).items() if v.get("archivo")}
+        self.tz = ZoneInfo(cfg["zona_horaria"])
+        crudos = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(dir_dias.glob("*.json"))]
+        self.dias = [self._resumir(d) for d in crudos]
+        self.dias.sort(key=lambda d: d["fecha"])
+        self._vida()
+
+    def _especie(self, cientifico: str, oficial: str) -> dict:
+        loc = self.locales.get(cientifico, {})
+        foto = self.fotos.get(cientifico)
+        # nombre: el de Guatemala si lo hay; si no, el de iNaturalist (español de América); si no, el de BirdNET
+        nombre = loc.get("nombre") or (foto or {}).get("nombre_inat") or oficial
+        return {"cientifico": cientifico, "slug": slug(cientifico), "oficial": oficial,
+                "nombre": nombre, "articulo": loc.get("articulo"), "foto": foto}
+
+    def _resumir(self, dia: dict) -> dict:
+        especies = []
+        for cientifico, datos in dia["especies"].items():
+            dets = sorted(datos["detecciones"])
+            if not dets:
+                continue
+            horas = [0] * 24
+            for seg, _ in dets:
+                horas[min(23, int(seg // 3600))] += 1
+            esp = self._especie(cientifico, datos["nombre_oficial"])
+            esp.update({
+                "n": len(dets), "primera": dets[0][0], "ultima": dets[-1][0],
+                "conf_max": max(c for _, c in dets), "horas": horas, "mejor": datos.get("mejor"),
+            })
+            esp["confirmada"] = esp["n"] >= 2 or esp["conf_max"] >= self.cfg["confianza_sola"]
+            especies.append(esp)
+        confirmadas = sorted((x for x in especies if x["confirmada"]), key=lambda x: x["primera"])
+        posibles = sorted((x for x in especies if not x["confirmada"]), key=lambda x: x["primera"])
+        horas_grabadas = set()
+        for b in dia["bloques"]:
+            t = datetime.strptime(b[:16], "%Y%m%dT%H%M%SZ").replace(tzinfo=timezone.utc).astimezone(self.tz)
+            horas_grabadas.add(t.hour)
+        return {
+            "fecha": dia["fecha"], "d": date.fromisoformat(dia["fecha"]),
+            "confirmadas": confirmadas, "posibles": posibles,
+            "segundos": dia.get("segundos_grabados", 0), "bloques": len(dia["bloques"]),
+            "horas_grabadas": sorted(horas_grabadas),
+            "detecciones": sum(x["n"] for x in confirmadas),
+            "por_hora": [sum(x["horas"][h] for x in confirmadas) for h in range(24)],
+            "especies_por_hora": [sum(1 for x in confirmadas if x["horas"][h]) for h in range(24)],
+        }
+
+    def _vida(self):
+        self.vida: dict[str, dict] = {}
+        for dia in self.dias:
+            nuevas = []
+            for esp in dia["confirmadas"]:
+                v = self.vida.get(esp["cientifico"])
+                if v is None:
+                    v = self.vida[esp["cientifico"]] = {
+                        **{k: esp[k] for k in ("cientifico", "slug", "oficial", "nombre", "articulo", "foto")},
+                        "primera_fecha": dia["fecha"], "primera_hora": esp["primera"],
+                        "dias": 0, "detecciones": 0, "mejor": None, "mejor_fecha": None,
+                    }
+                    nuevas.append(esp["cientifico"])
+                v["dias"] += 1
+                v["detecciones"] += esp["n"]
+                v["ultima_fecha"] = dia["fecha"]
+                m = esp["mejor"]
+                if m and (v["mejor"] is None or m["confianza"] > v["mejor"]["confianza"]):
+                    v["mejor"], v["mejor_fecha"] = m, dia["fecha"]
+            dia["nuevas"] = nuevas
+            dia["acumuladas"] = len(self.vida)
+
+    # ------------------------------------------------------------------ relato
+
+    def relato(self, dia: dict) -> tuple[str, list[str]]:
+        conf = dia["confirmadas"]
+        n = len(conf)
+        if dia["segundos"] < 60:
+            return "Hoy la estación casi no grabó.", []
+        if n == 0:
+            extra = [] if not dia["posibles"] else [
+                "Hubo algunos cantos, pero ninguno con suficiente claridad para estar seguros."]
+            return "Hoy no pudimos confirmar ninguna especie.", extra
+        primera = conf[0]
+        if n == 1:
+            lead = (f"Hoy cantó una sola especie: {con_articulo(primera)}. "
+                    f"La escuchamos por primera vez a las {hora(primera['primera'])}.")
+        else:
+            lead = (f"Hoy cantaron {n} especies. La primera fue {con_articulo(primera)} "
+                    f"a las {hora(primera['primera'])}.")
+        resto = []
+        if n >= 2:
+            activa = max(conf, key=lambda x: x["n"])
+            if activa is primera:
+                resto.append(f"También fue la más activa, con {miles(activa['n'])} detecciones.")
+            else:
+                resto.append(f"La más activa fue {con_articulo(activa, True)}, con {miles(activa['n'])} detecciones.")
+        es_primer_dia = self.dias and dia["fecha"] == self.dias[0]["fecha"]
+        if es_primer_dia:
+            resto.append("Es el primer día de la estación: todo lo que se oyó hoy es nuevo.")
+        elif dia["nuevas"]:
+            nuevas = [x for x in conf if x["cientifico"] in dia["nuevas"]]
+            nombres = [con_articulo(x) for x in nuevas[:3]]
+            if len(nuevas) > 3:
+                nombres.append(f"{len(nuevas) - 3} más")
+            resto.append(f"Por primera vez escuchamos {enumerar(nombres)}.")
+        if n >= 2:
+            ultima = max(conf, key=lambda x: x["ultima"])
+            if ultima is not primera:
+                resto.append(f"La última en cantar fue {con_articulo(ultima)}, a las {hora(ultima['ultima'])}.")
+        return lead, resto
+
+
+# --------------------------------------------------------------------------- piezas HTML
+
+
+def grafica_horas(dia: dict) -> str:
+    """Columnas: detecciones por hora. Un solo color; etiqueta solo en la hora pico."""
+    datos = dia["por_hora"]
+    con_algo = [h for h in range(24) if datos[h]] + dia["horas_grabadas"]
+    h0 = min([4] + con_algo)
+    h1 = max([20] + con_algo)
+    horas = list(range(h0, h1 + 1))
+    maximo = max([datos[h] for h in horas] + [1])
+    paso = _paso_bonito(maximo)
+    tope = paso * math.ceil(maximo / paso)
+    ancho, alto, izq, abajo, arriba = 640, 200, 34, 24, 18
+    banda = (ancho - izq) / len(horas)
+    barra = min(24, banda - 2)
+    y = lambda v: arriba + (alto - arriba - abajo) * (1 - v / tope)
+    partes = [f'<svg class="grafica" viewBox="0 0 {ancho} {alto}" role="img" '
+              f'aria-label="Detecciones por hora">']
+    for v in range(0, tope + 1, paso):
+        partes.append(f'<line class="rejilla" x1="{izq}" x2="{ancho}" y1="{y(v):.1f}" y2="{y(v):.1f}"/>'
+                      f'<text class="eje" x="{izq - 6}" y="{y(v) + 4:.1f}" text-anchor="end">{v}</text>')
+    pico = max(horas, key=lambda h: datos[h])
+    for i, h in enumerate(horas):
+        v = datos[h]
+        cx = izq + banda * i + banda / 2
+        if v:
+            top, base = y(v), y(0)
+            r = min(4, (base - top))
+            x0, x1 = cx - barra / 2, cx + barra / 2
+            d = (f"M{x0:.1f},{base:.1f} V{top + r:.1f} Q{x0:.1f},{top:.1f} {x0 + r:.1f},{top:.1f} "
+                 f"H{x1 - r:.1f} Q{x1:.1f},{top:.1f} {x1:.1f},{top + r:.1f} V{base:.1f} Z")
+            partes.append(f'<path class="barra" d="{d}"/>')
+            if h == pico:
+                partes.append(f'<text class="valor" x="{cx:.1f}" y="{top - 5:.1f}" text-anchor="middle">{v}</text>')
+        sp = dia["especies_por_hora"][h]
+        info = f"{h}:00–{h + 1}:00 · {v} detecciones" + (f" · {sp} especies" if v else "")
+        partes.append(f'<rect class="zona" x="{izq + banda * i:.1f}" y="{arriba}" width="{banda:.1f}" '
+                      f'height="{alto - arriba - abajo}" data-info="{e(info)}"><title>{e(info)}</title></rect>')
+        if h % 2 == 0:
+            partes.append(f'<text class="eje" x="{cx:.1f}" y="{alto - 6}" text-anchor="middle">{h}</text>')
+    partes.append("</svg>")
+    filas = "".join(f"<tr><td>{h}:00–{h + 1}:00</td><td>{datos[h]}</td><td>{dia['especies_por_hora'][h]}</td></tr>"
+                    for h in horas)
+    tabla = (f'<details class="tabla"><summary>Ver como tabla</summary><table><thead><tr><th>Hora</th>'
+             f'<th>Detecciones</th><th>Especies</th></tr></thead><tbody>{filas}</tbody></table></details>')
+    return "".join(partes) + tabla
+
+
+def _paso_bonito(maximo: int) -> int:
+    for paso in (1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000, 5000):
+        if maximo / paso <= 4:
+            return paso
+    return 10000
+
+
+def tira_horas(horas: list[int]) -> str:
+    """Tira de 24 celdas: cuándo cantó la especie (intensidad = detecciones)."""
+    maximo = max(horas) or 1
+    celdas = []
+    for h, v in enumerate(horas):
+        op = 0 if not v else 0.25 + 0.75 * (v / maximo)
+        celdas.append(f'<rect x="{h * 10}" y="0" width="8" height="10" rx="1.5" class="celda" '
+                      f'style="opacity:{op:.2f}"/>' if v else
+                      f'<rect x="{h * 10}" y="4" width="8" height="2" class="celda-vacia"/>')
+    return (f'<svg class="tira" viewBox="0 0 238 10" aria-hidden="true">{"".join(celdas)}</svg>'
+            '<div class="tira-eje" aria-hidden="true"><span>0</span><span>6</span><span>12</span>'
+            '<span>18</span><span>24</span></div>')
+
+
+def reproductor(mejor: dict | None, nombre: str, etiqueta: str = "Mejor grabación del día") -> str:
+    if not mejor:
+        return '<p class="sin-clip">Sin clip (había voces cerca o el canto era muy débil).</p>'
+    return (f'<figure class="espectro" data-src="{e(mejor["clip"])}">'
+            f'<div class="lienzo"><img src="{e(mejor["espectro"])}" alt="Espectrograma del canto: {e(nombre)}" '
+            f'loading="lazy" width="900" height="220"><span class="cabezal"></span>'
+            f'<button class="play" type="button" aria-label="Escuchar: {e(nombre)}">'
+            f'<svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M8 5v14l11-7z"/>'
+            f'<path class="i-pausa" d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button></div>'
+            f'<figcaption>{etiqueta} · {hora(mejor["seg"])} · {round(mejor["confianza"] * 100)}% de confianza'
+            f' · <a href="{e(mejor["clip"])}" download>mp3</a></figcaption></figure>')
+
+
+def credito(foto: dict) -> str:
+    return (f'Foto: <a href="{e(foto["fuente"])}" rel="noopener">{e(foto["autor"])}</a> · '
+            f'{e(foto["licencia"])} · iNaturalist')
+
+
+def miniatura(esp: dict, clase: str = "ave-foto") -> str:
+    foto = esp.get("foto")
+    if not foto:
+        return f'<span class="{clase} sin-foto" aria-hidden="true">{AVE_SVG}</span>'
+    return (f'<img class="{clase}" src="/{e(foto["archivo"])}" alt="Foto: {e(esp["nombre"])}" loading="lazy" '
+            f'width="{foto["ancho"]}" height="{foto["alto"]}">')
+
+
+def tarjeta(esp: dict, nueva: bool) -> str:
+    sello = '<span class="sello">Primera vez</span>' if nueva else ""
+    oficial = "" if esp["oficial"] == esp["nombre"] else f'{e(esp["oficial"])} · '
+    rango = (f'de {hora(esp["primera"])} a {hora(esp["ultima"])}' if esp["ultima"] - esp["primera"] >= 60
+             else f'a las {hora(esp["primera"])}')
+    wiki = "https://es.wikipedia.org/wiki/" + esp["cientifico"].replace(" ", "_")
+    return f'''<li class="ave" id="{esp["slug"]}">
+  <time class="ave-hora">{hora(esp["primera"])}</time>
+  <div class="ave-cuerpo">
+    <div class="ave-cabeza">
+      {miniatura(esp)}
+      <div>
+        <h3><a href="/especies/#{esp["slug"]}">{e(esp["nombre"])}</a>{sello}</h3>
+        <p class="ave-sub">{oficial}<i>{e(esp["cientifico"])}</i> · <a href="{wiki}" rel="noopener">Wikipedia</a></p>
+      </div>
+    </div>
+    {reproductor(esp["mejor"], esp["nombre"])}
+    <p class="ave-datos">{miles(esp["n"])} {"detección" if esp["n"] == 1 else "detecciones"} · {rango} ·
+      confianza máx. {round(esp["conf_max"] * 100)}%</p>
+    {tira_horas(esp["horas"])}
+    {f'<p class="credito">{credito(esp["foto"])}</p>' if esp.get("foto") else ""}
+  </div>
+</li>'''
+
+
+def cifras(items: list[tuple[str, str]]) -> str:
+    return '<dl class="cifras">' + "".join(
+        f'<div><dt>{e(k)}</dt><dd>{v}</dd></div>' for k, v in items) + "</dl>"
+
+
+# --------------------------------------------------------------------------- páginas
+
+
+class Sitio:
+    def __init__(self, est: Estacion, salida: Path, dir_fotos: Path):
+        self.est = est
+        self.dir_fotos = dir_fotos
+        self.cfg = est.cfg
+        self.salida = salida
+
+    def escribir(self, ruta: str, contenido: str):
+        destino = self.salida / ruta
+        destino.parent.mkdir(parents=True, exist_ok=True)
+        destino.write_text(contenido, encoding="utf-8")
+
+    def pagina(self, titulo: str, cuerpo: str, descripcion: str = "", ruta: str = "/", activa: str = "",
+               imagen: str | None = None) -> str:
+        cfg = self.cfg
+        url = cfg["sitio_url"].rstrip("/") + ruta
+        og_imagen = (f'<meta property="og:image" content="{e(cfg["sitio_url"].rstrip("/") + "/" + imagen)}">\n'
+                     f'<meta name="twitter:card" content="summary_large_image">\n') if imagen else ""
+        nav = "".join(
+            f'<a href="{href}"{ACTUAL if clave == activa else ""}>{txt}</a>'
+            for clave, href, txt in [("hoy", "/", "Hoy"), ("archivo", "/archivo/", "Archivo"),
+                                     ("especies", "/especies/", "Especies"), ("acerca", "/acerca/", "Cómo funciona")])
+        desc = e(descripcion or f"Lo que escucha una estación de aves en {cfg['lugar']}.")
+        return f'''<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{e(titulo)}</title>
+<meta name="description" content="{desc}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{e(titulo)}">
+<meta property="og:description" content="{desc}">
+<meta property="og:url" content="{e(url)}">
+<meta property="og:locale" content="es_GT">
+{og_imagen}<link rel="canonical" href="{e(url)}">
+<link rel="alternate" type="application/rss+xml" title="{e(cfg["titulo"])}" href="/feed.xml">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#f6f1e7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141812" media="(prefers-color-scheme: dark)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/estilo.css?v={self.version}">
+</head>
+<body>
+<header class="cabecera">
+  <a class="marca" href="/">{AVE_SVG}
+    <span><strong>{e(cfg["titulo"])}</strong><small>{e(cfg["lugar"])}</small></span></a>
+  <nav>{nav}</nav>
+</header>
+<main>
+{cuerpo}
+</main>
+<footer class="pie">
+  <p class="estado" data-inicio="{e(cfg.get("horario", {}).get("inicio", "04:00"))}" data-fin="{e(cfg.get("horario", {}).get("fin", "20:00"))}">
+    <span class="punto"></span><span class="estado-texto">Consultando la estación…</span></p>
+  <p>Un teléfono viejo escucha afuera; cada noche <a href="https://birdnet.cornell.edu/">BirdNET</a>
+    (Cornell Lab of Ornithology y Universidad Tecnológica de Chemnitz) identifica los cantos y este diario se escribe solo.
+    Las identificaciones automáticas pueden equivocarse. · <a href="/feed.xml">RSS</a></p>
+</footer>
+<script src="/app.js?v={self.version}" defer></script>
+</body>
+</html>
+'''
+
+    # ------------------------------------------------------------------ día
+
+    def cuerpo_dia(self, dia: dict, anterior: dict | None, siguiente: dict | None) -> str:
+        lead, resto = self.est.relato(dia)
+        conf = dia["confirmadas"]
+        primer_dia = dia["fecha"] == self.est.dias[0]["fecha"]
+        tarjetas = "\n".join(tarjeta(x, x["cientifico"] in dia["nuevas"] and not primer_dia) for x in conf)
+        posibles = ""
+        if dia["posibles"]:
+            items = "".join(
+                f'<li><time>{hora(x["primera"])}</time> {e(x["nombre"])} <i>{e(x["cientifico"])}</i> · '
+                f'{round(x["conf_max"] * 100)}%</li>' for x in dia["posibles"])
+            posibles = (f'<details class="posibles"><summary>Quizá también: {len(dia["posibles"])} '
+                        f'{"especie" if len(dia["posibles"]) == 1 else "especies"} con una sola detección dudosa'
+                        f'</summary><ul>{items}</ul></details>')
+        nav = '<nav class="dias">'
+        nav += (f'<a href="/dia/{anterior["fecha"]}/" rel="prev">← {fecha_corta(anterior["d"])}</a>'
+                if anterior else "<span></span>")
+        nav += (f'<a href="/dia/{siguiente["fecha"]}/" rel="next">{fecha_corta(siguiente["d"])} →</a>'
+                if siguiente else "<span></span>")
+        nav += "</nav>"
+        bloque_grafica = ""
+        if dia["detecciones"]:
+            pico = max(range(24), key=lambda h: dia["por_hora"][h])
+            bloque_grafica = (f'<section class="panel"><h2>Actividad por hora</h2>'
+                              f'<p class="nota">Detecciones de las especies confirmadas. La hora más movida fue '
+                              f'de {pico}:00 a {pico + 1}:00.</p>{grafica_horas(dia)}</section>')
+        lista = (f'<section><h2>En orden de aparición</h2><ol class="aves">{tarjetas}</ol>{posibles}</section>'
+                 if conf else posibles)
+        portada = ""
+        if conf and conf[0].get("foto"):
+            p = conf[0]
+            portada = (f'<figure class="portada"><img src="/{e(p["foto"]["archivo"])}" alt="Foto: {e(p["nombre"])}" '
+                       f'width="{p["foto"]["ancho"]}" height="{p["foto"]["alto"]}">'
+                       f'<figcaption><strong>La primera del día:</strong> {e(p["nombre"])}, <i>{e(p["cientifico"])}</i>, '
+                       f'a las {hora(p["primera"])}. {credito(p["foto"])}</figcaption></figure>')
+        return f'''<article class="entrada">
+  <p class="fecha"><a href="/dia/{dia["fecha"]}/">{fecha_larga(dia["d"])}</a></p>
+  <h1 class="lead">{e(lead)}</h1>
+  {"".join(f"<p class='relato'>{e(r)}</p>" for r in resto)}
+  {portada}
+  {cifras([("Especies", str(len(conf))), ("Detecciones", miles(dia["detecciones"])),
+           ("Grabación", duracion(dia["segundos"])),
+           ("Especies en la estación", f'{dia["acumuladas"]}')])}
+  {bloque_grafica}
+  {lista}
+  {nav}
+</article>'''
+
+    # ------------------------------------------------------------------ resto
+
+    def cuerpo_vacio(self) -> str:
+        return '''<article class="entrada">
+  <p class="fecha">Muy pronto</p>
+  <h1 class="lead">La estación todavía no ha escuchado nada.</h1>
+  <p class="relato">El teléfono graba desde temprano y, cada noche, BirdNET revisa el audio del día.
+  La primera entrada de este diario aparece la noche del primer día de grabación.</p>
+  <p class="relato"><a href="/acerca/">Cómo funciona →</a></p>
+</article>'''
+
+    def cuerpo_archivo(self) -> str:
+        if not self.est.dias:
+            return '<h1 class="titulo">Archivo</h1><p class="relato">Todavía no hay días en el diario.</p>'
+        meses: dict[tuple[int, int], list[dict]] = {}
+        for d in reversed(self.est.dias):
+            meses.setdefault((d["d"].year, d["d"].month), []).append(d)
+        partes = ['<h1 class="titulo">Archivo</h1>',
+                  f'<p class="relato">{len(self.est.dias)} días escuchados desde el '
+                  f'{fecha_corta(self.est.dias[0]["d"], True)}.</p>']
+        for (a, m), dias in meses.items():
+            filas = []
+            for d in dias:
+                c = d["confirmadas"]
+                primera = (f'primera: {e(en_frase(c[0]["nombre"]))} a las {hora(c[0]["primera"])}' if c else "sin especies confirmadas")
+                nuevas = f' · <span class="sello">{len(d["nuevas"])} {"nueva" if len(d["nuevas"]) == 1 else "nuevas"}</span>' if d["nuevas"] and d is not self.est.dias[0] else ""
+                mini = miniatura(c[0], "a-foto") if c else '<span class="a-foto sin-foto"></span>'
+                filas.append(f'<li><a href="/dia/{d["fecha"]}/"><span class="a-fecha">{DIAS_SEMANA[d["d"].weekday()][:3]} {d["d"].day}</span>{mini}'
+                             f'<span class="a-n">{len(c)}</span><span class="a-txt">{primera}{nuevas}</span></a></li>')
+            partes.append(f'<section><h2>{MESES[m - 1].capitalize()} {a}</h2><ul class="archivo">{"".join(filas)}</ul></section>')
+        return "".join(partes)
+
+    def cuerpo_especies(self) -> str:
+        vida = sorted(self.est.vida.values(), key=lambda v: (v["primera_fecha"], v["primera_hora"]))
+        total = self.cfg["especies_en_guatemala"]
+        n = len(vida)
+        pct = n / total * 100
+        partes = [f'<h1 class="titulo">Especies</h1>',
+                  f'<p class="lead lead-chico">{n} {"especie" if n == 1 else "especies"} de las más de {total} '
+                  f'que tiene Guatemala.</p>',
+                  f'<div class="medidor" role="img" aria-label="{n} de {total}"><span style="width:{min(100, pct):.2f}%"></span></div>',
+                  '<p class="nota">En el orden en que la estación las escuchó por primera vez.</p>']
+        if not vida:
+            partes.append('<p class="relato">Todavía ninguna.</p>')
+        items = []
+        for i, v in enumerate(vida, 1):
+            d0 = date.fromisoformat(v["primera_fecha"])
+            oficial = "" if v["oficial"] == v["nombre"] else f'{e(v["oficial"])} · '
+            items.append(f'''<li class="ave ave-vida" id="{v["slug"]}">
+  <span class="ave-num">{i}</span>
+  <div class="ave-cuerpo">
+    <div class="ave-cabeza">
+      {miniatura(v)}
+      <div>
+        <h3>{e(v["nombre"])}</h3>
+        <p class="ave-sub">{oficial}<i>{e(v["cientifico"])}</i></p>
+      </div>
+    </div>
+    <p class="ave-datos">Primera vez: <a href="/dia/{v["primera_fecha"]}/#{v["slug"]}">{fecha_corta(d0, True)}</a>, a las {hora(v["primera_hora"])} ·
+      {v["dias"]} {"día" if v["dias"] == 1 else "días"} · {miles(v["detecciones"])} detecciones</p>
+    {reproductor(v["mejor"], v["nombre"], "Mejor grabación: " + fecha_corta(date.fromisoformat(v["mejor_fecha"]))) if v["mejor"] else ""}
+    {f'<p class="credito">{credito(v["foto"])}</p>' if v.get("foto") else ""}
+  </div>
+</li>''')
+        partes.append(f'<ol class="aves">{"".join(items)}</ol>')
+        return "".join(partes)
+
+    def cuerpo_acerca(self) -> str:
+        cfg = self.cfg
+        return f'''<article class="texto">
+<h1 class="titulo">Cómo funciona</h1>
+<p class="lead lead-chico">Un teléfono Android viejo, conectado a la corriente, escucha afuera todos los días.</p>
+<ol class="pasos">
+  <li><strong>Escuchar.</strong> El teléfono graba de {hhmm(cfg["horario"]["inicio"])} a
+    {hhmm(cfg["horario"]["fin"])} y sube el audio en bloques de diez minutos.</li>
+  <li><strong>Identificar.</strong> Cada noche, <a href="https://birdnet.cornell.edu/">BirdNET</a> —una red neuronal del
+    Centro K. Lisa Yang de Bioacústica del Cornell Lab of Ornithology y la Universidad Tecnológica de Chemnitz— revisa el
+    audio en ventanas de tres segundos. Solo considera las especies que su modelo geográfico espera en
+    {e(cfg["lugar"])} en esa semana del año.</li>
+  <li><strong>Confirmar.</strong> Una especie entra al diario si BirdNET la detecta al menos dos veces con
+    {round(cfg["confianza_minima"] * 100)}% de confianza o más, o una sola vez con {round(cfg["confianza_sola"] * 100)}% o más.
+    Las demás quedan en «Quizá también».</li>
+  <li><strong>Escribir.</strong> Se guarda un clip de seis segundos del mejor canto de cada especie, se escribe la entrada
+    del día y se publica aquí.</li>
+</ol>
+<h2>Privacidad</h2>
+<p>El audio completo se borra apenas se procesa. BirdNET también reconoce voces humanas: cualquier clip donde se
+  oiga a una persona se descarta, y en su lugar se usa otro canto de la misma especie o ninguno.</p>
+<h2>Nombres y fotos</h2>
+<p>Algunas especies aparecen con su nombre de aquí (cenzontle, zanate, cristofué…); las demás, con el nombre en
+  español de <a href="https://www.inaturalist.org/">iNaturalist</a> o, si no hay, el de BirdNET. El nombre científico
+  siempre acompaña.</p>
+<p>Las fotos no son de la estación: son de personas que las compartieron en iNaturalist con licencias Creative Commons
+  que permiten reutilizarlas con crédito. Cada foto indica su autor y licencia, con enlace al original.</p>
+<h2>Advertencia</h2>
+<p>Es una identificación automática con un micrófono de teléfono: puede confundir especies o perder cantos lejanos.
+  Úsalo como curiosidad, no como registro científico.</p>
+</article>'''
+
+    # ------------------------------------------------------------------ todo
+
+    def generar(self):
+        est = self.est
+        if self.salida.exists():
+            for hijo in self.salida.iterdir():
+                if hijo.name == "clips":
+                    continue  # clips locales de prueba
+                shutil.rmtree(hijo) if hijo.is_dir() else hijo.unlink()
+        self.salida.mkdir(parents=True, exist_ok=True)
+        estaticos = Path(__file__).resolve().parent / "estatico"
+        self.version = str(int(max(p.stat().st_mtime for p in estaticos.iterdir())))
+        for p in estaticos.iterdir():
+            shutil.copyfile(p, self.salida / p.name)
+        if self.dir_fotos.is_dir():
+            shutil.copytree(self.dir_fotos, self.salida / "fotos", dirs_exist_ok=True)
+        (self.salida / "telefono").mkdir(exist_ok=True)
+        for p in (RAIZ / "telefono").glob("*.sh"):
+            shutil.copyfile(p, self.salida / "telefono" / p.name)
+
+        dias = est.dias
+        for i, dia in enumerate(dias):
+            ant = dias[i - 1] if i else None
+            sig = dias[i + 1] if i + 1 < len(dias) else None
+            lead, _ = est.relato(dia)
+            titulo = f'{fecha_corta(dia["d"], True).capitalize()} · {self.cfg["titulo"]}'
+            self.escribir(f'dia/{dia["fecha"]}/index.html',
+                          self.pagina(titulo, self.cuerpo_dia(dia, ant, sig), lead, f'/dia/{dia["fecha"]}/',
+                                      imagen=self.imagen(dia)))
+        if dias:
+            ult = dias[-1]
+            lead, _ = est.relato(ult)
+            inicio = self.pagina(f'{self.cfg["titulo"]} · {self.cfg["lugar"]}',
+                                 self.cuerpo_dia(ult, dias[-2] if len(dias) > 1 else None, None), lead, "/", "hoy",
+                                 imagen=self.imagen(ult))
+        else:
+            inicio = self.pagina(f'{self.cfg["titulo"]} · {self.cfg["lugar"]}', self.cuerpo_vacio(), "", "/", "hoy")
+        self.escribir("index.html", inicio)
+        self.escribir("archivo/index.html", self.pagina(f'Archivo · {self.cfg["titulo"]}', self.cuerpo_archivo(),
+                                                        ruta="/archivo/", activa="archivo"))
+        self.escribir("especies/index.html", self.pagina(f'Especies · {self.cfg["titulo"]}', self.cuerpo_especies(),
+                                                         f"{len(est.vida)} especies escuchadas en {self.cfg['lugar']}.",
+                                                         "/especies/", "especies"))
+        self.escribir("acerca/index.html", self.pagina(f'Cómo funciona · {self.cfg["titulo"]}', self.cuerpo_acerca(),
+                                                       ruta="/acerca/", activa="acerca"))
+        self.escribir("404.html", self.pagina(f'No encontrado · {self.cfg["titulo"]}',
+                                              '<h1 class="titulo">Aquí no canta nadie.</h1><p class="relato">'
+                                              'Esa página no existe. <a href="/">Volver al diario →</a></p>'))
+        self.escribir("feed.xml", self.feed())
+        self.escribir("datos/resumen.json", json.dumps([
+            {"fecha": d["fecha"], "especies": len(d["confirmadas"]), "detecciones": d["detecciones"],
+             "segundos_grabados": d["segundos"], "relato": " ".join([est.relato(d)[0]] + est.relato(d)[1]),
+             "lista": [{"cientifico": x["cientifico"], "nombre": x["nombre"], "primera": hora(x["primera"]),
+                        "detecciones": x["n"]} for x in d["confirmadas"]]}
+            for d in dias], ensure_ascii=False, indent=1))
+
+    @staticmethod
+    def imagen(dia: dict) -> str | None:
+        conf = dia["confirmadas"]
+        return conf[0]["foto"]["archivo"] if conf and conf[0].get("foto") else None
+
+    def feed(self) -> str:
+        cfg = self.cfg
+        base = cfg["sitio_url"].rstrip("/")
+        items = []
+        for d in list(reversed(self.est.dias))[:30]:
+            lead, resto = self.est.relato(d)
+            fecha = datetime(d["d"].year, d["d"].month, d["d"].day, 21, 0, tzinfo=self.est.tz)
+            items.append(f'''<item><title>{e(fecha_corta(d["d"], True).capitalize())}: {len(d["confirmadas"])} especies</title>
+<link>{base}/dia/{d["fecha"]}/</link><guid>{base}/dia/{d["fecha"]}/</guid>
+<pubDate>{format_datetime(fecha)}</pubDate><description>{e(" ".join([lead] + resto))}</description></item>''')
+        return f'''<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0"><channel><title>{e(cfg["titulo"])} · {e(cfg["lugar"])}</title><link>{base}/</link>
+<description>Lo que escucha una estación de aves en {e(cfg["lugar"])}.</description><language>es</language>
+{"".join(items)}
+</channel></rss>
+'''
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--salida", type=Path, default=RAIZ / "site")
+    ap.add_argument("--datos", type=Path, default=RAIZ / "data" / "dias")
+    ap.add_argument("--config", type=Path, default=RAIZ / "config.json")
+    args = ap.parse_args(argv)
+    cfg = json.loads(args.config.read_text(encoding="utf-8"))
+    locales = json.loads((RAIZ / "nombres_locales.json").read_text(encoding="utf-8"))
+    indice_fotos = args.datos.parent / "fotos.json"
+    fotos = json.loads(indice_fotos.read_text(encoding="utf-8")) if indice_fotos.is_file() else {}
+    est = Estacion(cfg, locales, args.datos, fotos)
+    Sitio(est, args.salida, args.datos.parent / "fotos").generar()
+    print(f"Sitio generado en {args.salida} ({len(est.dias)} días, {len(est.vida)} especies)")
+
+
+if __name__ == "__main__":
+    main()

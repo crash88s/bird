@@ -1,0 +1,89 @@
+name: Diario de aves
+
+on:
+  schedule:
+    - cron: "17 3 * * *" # 21:17 en Guatemala (UTC-6, sin horario de verano)
+  workflow_dispatch:
+    inputs:
+      solo_sitio:
+        description: "Solo regenerar y publicar el sitio (sin procesar audio)"
+        type: boolean
+        default: false
+  push:
+    branches: [main]
+    paths: ["analisis/**", "telefono/**", "config.json", "nombres_locales.json"]
+
+concurrency:
+  group: diario
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+env:
+  AVES_URL: https://aves.selvinmejia.com
+  BIRDNET_APP_DATA: ${{ github.workspace }}/.birdnet
+
+jobs:
+  diario:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: analisis/requirements.txt
+
+      - name: Instalar ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+
+      - name: Caché de modelos BirdNET
+        uses: actions/cache@v4
+        with:
+          path: .birdnet
+          key: birdnet-v2.4-${{ hashFiles('analisis/requirements.txt') }}
+
+      - name: Instalar dependencias
+        run: pip install -r analisis/requirements.txt
+
+      - name: Escuchar el audio del día con BirdNET
+        id: analisis
+        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !inputs.solo_sitio)
+        env:
+          AVES_ADMIN_TOKEN: ${{ secrets.AVES_ADMIN_TOKEN }}
+        run: python analisis/diario.py --fuente worker --anotar .procesados
+
+      - name: Fotos de las especies nuevas (iNaturalist)
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        run: python analisis/fotos.py
+
+      # Se guarda aunque el análisis haya fallado a medias: lo procesado no se pierde
+      # y el audio que falte se vuelve a procesar mañana.
+      - name: Guardar el diario en el repositorio
+        if: ${{ !cancelled() }}
+        run: |
+          git config user.name "estacion-aves[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data
+          if git diff --cached --quiet; then echo "Sin cambios en el diario."; exit 0; fi
+          git commit -m "Diario del $(TZ=America/Guatemala date +%F)"
+          git pull --rebase --autostash
+          git push
+
+      - name: Borrar el audio ya guardado
+        if: ${{ success() && steps.analisis.outcome == 'success' }}
+        env:
+          AVES_ADMIN_TOKEN: ${{ secrets.AVES_ADMIN_TOKEN }}
+        run: python analisis/diario.py --fuente worker --borrar-de .procesados
+
+      - name: Generar el sitio
+        run: python analisis/sitio.py
+
+      - name: Publicar en aves.selvinmejia.com
+        env:
+          AVES_ADMIN_TOKEN: ${{ secrets.AVES_ADMIN_TOKEN }}
+        run: python analisis/publicar_sitio.py

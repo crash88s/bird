@@ -1,0 +1,39 @@
+{
+  "titulo": "Diario de aves",
+  "lugar": "Ciudad de Guatemala",
+  "sitio_url": "https://aves.selvinmejia.com",
+  "autor": "Selvin Mejía",
+  "latitud": 14.63,
+  "longitud": -90.51,
+  "zona_horaria": "America/Guatemala",
+  "horario": { "inicio": "04:00", "fin": "20:00" },
+
+  "confianza_minima": 0.7,
+  "confianza_sola": 0.85,
+  "geo_umbral": 0.03,
+  "solapamiento_s": 0.0,
+  "privacidad_umbral": 0.03,
+
+  "especies_en_guatemala": 700,
+
+  "excluir": [
+    "Dog_Dog",
+    "Engine_Engine",
+    "Environmental_Environmental",
+    "Fireworks_Fireworks",
+    "Gun_Gun",
+    "Human non-vocal_Human non-vocal",
+    "Human vocal_Human vocal",
+    "Human whistle_Human whistle",
+    "Noise_Noise",
+    "Power tools_Power tools",
+    "Siren_Siren",
+    "Gryllus assimilis_Gryllus assimilis",
+    "Miogryllus saussurei_Miogryllus saussurei"
+  ],
+  "etiquetas_humanas": [
+    "Human non-vocal_Human non-vocal",
+    "Human vocal_Human vocal",
+    "Human whistle_Human whistle"
+  ]
+}

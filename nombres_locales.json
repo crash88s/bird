@@ -1,0 +1,11 @@
+{
+  "_nota": "Nombres como se dicen en Guatemala. BirdNET usa los nombres oficiales en español (de España); aquí los cambias por el nombre local. 'articulo' es opcional (un/una) por si la regla automática se equivoca.",
+  "Mimus gilvus": { "nombre": "Cenzontle" },
+  "Quiscalus mexicanus": { "nombre": "Zanate" },
+  "Pitangus sulphuratus": { "nombre": "Cristofué" },
+  "Melanerpes aurifrons": { "nombre": "Cheje" },
+  "Crotophaga sulcirostris": { "nombre": "Pijuy" },
+  "Coragyps atratus": { "nombre": "Zope" },
+  "Columbina inca": { "nombre": "Tortolita" },
+  "Pharomachrus mocinno": { "nombre": "Quetzal" }
+}

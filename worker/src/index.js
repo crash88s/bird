@@ -1,0 +1,253 @@
+// Estación de aves — Worker de Cloudflare para aves.selvinmejia.com
+//
+//   PUT    /api/subir/<AAAAMMDDTHHMMSSZ>.opus   el teléfono sube un bloque de audio   (SUBIDA_TOKEN)
+//   GET    /api/verificar                       el teléfono comprueba su token        (SUBIDA_TOKEN)
+//   GET    /api/estado                          última subida (para el sitio)          (público)
+//   GET    /api/admin/pendientes                audio por procesar, agrupado por fecha (ADMIN_TOKEN)
+//   GET    /api/admin/crudo/<clave>             baja un bloque                         (ADMIN_TOKEN)
+//   DELETE /api/admin/crudo/<clave>             borra un bloque ya procesado           (ADMIN_TOKEN)
+//   PUT    /api/admin/clips/<fecha>/<archivo>   sube un clip o espectrograma           (ADMIN_TOKEN)
+//   GET    /api/admin/sitio                     lista los archivos publicados (md5)    (ADMIN_TOKEN)
+//   PUT    /api/admin/sitio/<ruta>              publica un archivo del sitio           (ADMIN_TOKEN)
+//   DELETE /api/admin/sitio/<ruta>              retira un archivo del sitio            (ADMIN_TOKEN)
+//   GET    /clips/<fecha>/<archivo>             clips públicos (con soporte de Range)
+//   todo lo demás                               el sitio, guardado en R2 bajo sitio/
+//
+// El sitio vive en R2 (no como assets del Worker) para que GitHub Actions lo publique cada
+// noche solo con ADMIN_TOKEN, sin necesitar un token de Cloudflare.
+
+const BLOQUE = /^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})Z\.(opus|ogg|wav|flac|mp3|m4a)$/;
+const CLAVE_CRUDO = /^crudo\/\d{4}-\d{2}-\d{2}\/\d{8}T\d{6}Z\.(opus|ogg|wav|flac|mp3|m4a)$/;
+const CLIP = /^\d{4}-\d{2}-\d{2}\/[a-z0-9-]+\.(mp3|webp)$/;
+const RUTA_SITIO = /^(?!.*\.\.)[A-Za-z0-9._\-\/]+$/;
+const MAX_BLOQUE = 60 * 1024 * 1024;
+const TIPOS = {
+  html: "text/html; charset=utf-8",
+  css: "text/css; charset=utf-8",
+  js: "text/javascript; charset=utf-8",
+  json: "application/json; charset=utf-8",
+  xml: "application/rss+xml; charset=utf-8",
+  svg: "image/svg+xml",
+  jpg: "image/jpeg",
+  jpeg: "image/jpeg",
+  png: "image/png",
+  webp: "image/webp",
+  mp3: "audio/mpeg",
+  sh: "text/plain; charset=utf-8",
+  txt: "text/plain; charset=utf-8",
+};
+
+export default {
+  async fetch(req, env) {
+    const p = new URL(req.url).pathname;
+    try {
+      if (p.startsWith("/api/subir/")) return await subir(req, env, p.slice("/api/subir/".length));
+      if (p === "/api/estado") return await estado(env);
+      if (p === "/api/verificar") {
+        return (await autorizado(req, env.SUBIDA_TOKEN)) ? json({ ok: true }) : json({ error: "token inválido" }, 401);
+      }
+      if (p.startsWith("/api/admin/")) return await admin(req, env, decodeURIComponent(p.slice("/api/admin/".length)));
+      if (p.startsWith("/api/")) return json({ error: "no existe" }, 404);
+      if (p.startsWith("/clips/")) {
+        const ruta = p.slice("/clips/".length);
+        if (!CLIP.test(ruta)) return new Response("No encontrado", { status: 404 });
+        return await servir(req, env, "clips/" + ruta, "public, max-age=86400");
+      }
+      return await sitio(req, env, decodeURIComponent(p));
+    } catch (e) {
+      console.error(e);
+      return json({ error: "error interno" }, 500);
+    }
+  },
+};
+
+// ------------------------------------------------------------------ teléfono
+
+async function subir(req, env, nombre) {
+  if (req.method !== "PUT") return json({ error: "usa PUT" }, 405);
+  if (!(await autorizado(req, env.SUBIDA_TOKEN))) return json({ error: "token inválido" }, 401);
+  const m = BLOQUE.exec(nombre);
+  if (!m) return json({ error: "nombre inválido, se espera AAAAMMDDTHHMMSSZ.opus" }, 400);
+  const largo = Number(req.headers.get("content-length") || 0);
+  if (!largo) return json({ error: "falta Content-Length" }, 411);
+  if (largo > MAX_BLOQUE) return json({ error: "bloque demasiado grande" }, 413);
+
+  const inicio = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]));
+  const ahora = Date.now();
+  if (inicio.getTime() > ahora + 36e5 || inicio.getTime() < ahora - 30 * 864e5) {
+    return json({ error: "la hora del teléfono parece incorrecta", hora_bloque: inicio.toISOString() }, 422);
+  }
+  const fecha = fechaLocal(inicio, env.ZONA_HORARIA);
+  const clave = `crudo/${fecha}/${nombre}`;
+  await env.BUCKET.put(clave, req.body, {
+    httpMetadata: { contentType: req.headers.get("content-type") || "audio/ogg" },
+  });
+  await env.BUCKET.put(
+    "estado/latido.json",
+    JSON.stringify({ ts: new Date(ahora).toISOString(), bloque: nombre, bytes: largo }),
+    { httpMetadata: { contentType: "application/json" } },
+  );
+  return json({ ok: true, clave }, 201);
+}
+
+async function estado(env) {
+  const obj = await env.BUCKET.get("estado/latido.json");
+  if (!obj) return json({ ultima_subida: null }, 200, { "cache-control": "no-store" });
+  const lat = await obj.json();
+  const minutos = Math.round((Date.now() - Date.parse(lat.ts)) / 6e4);
+  return json({ ultima_subida: lat.ts, minutos, bloque: lat.bloque }, 200, { "cache-control": "no-store" });
+}
+
+// ------------------------------------------------------------------ análisis nocturno
+
+async function admin(req, env, ruta) {
+  if (!(await autorizado(req, env.ADMIN_TOKEN))) return json({ error: "token inválido" }, 401);
+
+  if (ruta === "pendientes" && req.method === "GET") {
+    const fechas = {};
+    for (const o of await listar(env, "crudo/")) {
+      const fecha = o.key.split("/")[1];
+      (fechas[fecha] ||= []).push(o.key);
+    }
+    return json({ fechas });
+  }
+
+  if (ruta.startsWith("crudo/")) {
+    if (!CLAVE_CRUDO.test(ruta)) return json({ error: "clave inválida" }, 400);
+    if (req.method === "GET") {
+      const obj = await env.BUCKET.get(ruta);
+      if (!obj) return json({ error: "no existe" }, 404);
+      return new Response(obj.body, {
+        headers: { "content-type": "application/octet-stream", "content-length": String(obj.size) },
+      });
+    }
+    if (req.method === "DELETE") {
+      await env.BUCKET.delete(ruta);
+      return json({ ok: true });
+    }
+  }
+
+  if (ruta.startsWith("clips/") && req.method === "PUT") {
+    if (!CLIP.test(ruta.slice("clips/".length))) return json({ error: "ruta de clip inválida" }, 400);
+    await env.BUCKET.put(ruta, req.body, { httpMetadata: { contentType: tipo(ruta) } });
+    return json({ ok: true }, 201);
+  }
+
+  if (ruta === "sitio" && req.method === "GET") {
+    const archivos = {};
+    for (const o of await listar(env, "sitio/")) archivos[o.key.slice("sitio/".length)] = o.etag;
+    return json({ archivos });
+  }
+
+  if (ruta.startsWith("sitio/")) {
+    const archivo = ruta.slice("sitio/".length);
+    if (!RUTA_SITIO.test(archivo)) return json({ error: "ruta inválida" }, 400);
+    if (req.method === "PUT") {
+      await env.BUCKET.put(ruta, req.body, { httpMetadata: { contentType: tipo(archivo) } });
+      return json({ ok: true }, 201);
+    }
+    if (req.method === "DELETE") {
+      await env.BUCKET.delete(ruta);
+      return json({ ok: true });
+    }
+  }
+
+  return json({ error: "no existe" }, 404);
+}
+
+async function listar(env, prefijo) {
+  const todos = [];
+  let cursor;
+  do {
+    const lista = await env.BUCKET.list({ prefix: prefijo, cursor, limit: 1000 });
+    todos.push(...lista.objects);
+    cursor = lista.truncated ? lista.cursor : undefined;
+  } while (cursor);
+  return todos;
+}
+
+// ------------------------------------------------------------------ sitio y clips
+
+async function sitio(req, env, ruta) {
+  if (req.method !== "GET" && req.method !== "HEAD") return new Response(null, { status: 405 });
+  let clave = ruta.replace(/^\/+/, "");
+  if (clave === "" || clave.endsWith("/")) clave += "index.html";
+  if (!RUTA_SITIO.test(clave)) return noEncontrado(env);
+
+  if (!clave.split("/").pop().includes(".")) {
+    // /dia/2026-11-15 → /dia/2026-11-15/
+    const head = await env.BUCKET.head(`sitio/${clave}/index.html`);
+    if (head) return Response.redirect(new URL(`/${clave}/`, req.url).toString(), 301);
+    return noEncontrado(env);
+  }
+  const html = clave.endsWith(".html") || clave.endsWith(".xml") || clave.endsWith(".json");
+  const res = await servir(req, env, "sitio/" + clave, html ? "public, max-age=300" : "public, max-age=3600");
+  return res.status === 404 ? noEncontrado(env) : res;
+}
+
+async function noEncontrado(env) {
+  const obj = await env.BUCKET.get("sitio/404.html");
+  return new Response(obj ? obj.body : "No encontrado", {
+    status: 404,
+    headers: { "content-type": "text/html; charset=utf-8" },
+  });
+}
+
+async function servir(req, env, clave, cache) {
+  const obj = await env.BUCKET.get(clave, { range: req.headers, onlyIf: req.headers });
+  if (!obj) return new Response("No encontrado", { status: 404 });
+
+  const h = new Headers();
+  obj.writeHttpMetadata(h);
+  if (!h.has("content-type")) h.set("content-type", tipo(clave));
+  h.set("etag", obj.httpEtag);
+  h.set("accept-ranges", "bytes");
+  h.set("cache-control", cache);
+  if (!("body" in obj)) return new Response(null, { status: 304, headers: h });
+
+  let status = 200;
+  if (req.headers.has("range") && obj.range) {
+    let { offset, length, suffix } = obj.range;
+    if (suffix !== undefined) {
+      offset = obj.size - suffix;
+      length = suffix;
+    }
+    offset ??= 0;
+    length ??= obj.size - offset;
+    h.set("content-range", `bytes ${offset}-${offset + length - 1}/${obj.size}`);
+    h.set("content-length", String(length));
+    status = 206;
+  } else {
+    h.set("content-length", String(obj.size));
+  }
+  return new Response(req.method === "HEAD" ? null : obj.body, { status, headers: h });
+}
+
+// ------------------------------------------------------------------ utilidades
+
+function tipo(ruta) {
+  return TIPOS[ruta.split(".").pop().toLowerCase()] || "application/octet-stream";
+}
+
+function json(datos, status = 200, extra = {}) {
+  return new Response(JSON.stringify(datos), {
+    status,
+    headers: { "content-type": "application/json; charset=utf-8", ...extra },
+  });
+}
+
+function fechaLocal(d, zona) {
+  // en-CA da AAAA-MM-DD
+  return new Intl.DateTimeFormat("en-CA", { timeZone: zona || "America/Guatemala" }).format(d);
+}
+
+async function autorizado(req, secreto) {
+  if (!secreto) return false;
+  const dado = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
+  const enc = new TextEncoder();
+  const [a, b] = await Promise.all([
+    crypto.subtle.digest("SHA-256", enc.encode(dado)),
+    crypto.subtle.digest("SHA-256", enc.encode(secreto)),
+  ]);
+  return crypto.subtle.timingSafeEqual(a, b);
+}

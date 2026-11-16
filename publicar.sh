@@ -1,0 +1,147 @@
+#!/bin/bash
+# Publica la estación de aves desde la Terminal de tu Mac:
+#
+#   bash ~/Proyectos/bird/publicar.sh
+#
+# Usa tu sesión de Cloudflare en wrangler (la misma de amigo-secreto) y gh para GitHub.
+#   1. Genera los tokens de la estación (quedan en .tokens, fuera de git).
+#   2. Cloudflare: bucket R2 "aves-estacion", Worker en aves.selvinmejia.com y sus secretos.
+#   3. Publica la primera versión del sitio.
+#   4. GitHub: repo privado "bird", secreto AVES_ADMIN_TOKEN y push. Desde ahí, cada noche
+#      GitHub Actions procesa el audio y publica el diario (sin token de Cloudflare).
+#
+# Se puede volver a correr cuando cambie el Worker: lo que ya existe se respeta.
+set -euo pipefail
+cd "$(dirname "$0")"
+DIR="$(pwd)"
+REPO_NOMBRE="${REPO_NOMBRE:-bird}"
+SITIO="https://aves.selvinmejia.com"
+
+say() { printf '\n\033[1;32m▸ %s\033[0m\n' "$*"; }
+ok() { printf '  \033[32m✓\033[0m %s\n' "$*"; }
+die() { printf '\n\033[1;31m✗ %s\033[0m\n' "$*"; exit 1; }
+
+command -v node >/dev/null || die "Necesitas Node.js 20 o más nuevo (brew install node)."
+command -v git >/dev/null || die "Necesitas git (xcode-select --install)."
+command -v openssl >/dev/null || die "Necesitas openssl."
+command -v python3 >/dev/null || die "Necesitas python3 (xcode-select --install)."
+
+# ---------------------------------------------------------------- tokens
+say "Tokens de la estación"
+if [[ ! -f .tokens ]]; then
+  umask 077
+  printf 'SUBIDA_TOKEN=%s\nADMIN_TOKEN=%s\n' "$(openssl rand -hex 24)" "$(openssl rand -hex 24)" > .tokens
+  umask 022
+  ok "generados en .tokens"
+else
+  ok "ya existían (.tokens)"
+fi
+# shellcheck disable=SC1091
+source .tokens
+
+# ---------------------------------------------------------------- Cloudflare
+say "Cloudflare (wrangler)"
+cd worker
+npm install --silent --no-fund --no-audit
+if ! npx wrangler whoami 2>/dev/null | grep -qi "associated with the email\|logged in"; then
+  npx wrangler login
+fi
+if npx wrangler r2 bucket info aves-estacion >/dev/null 2>&1; then
+  ok "bucket aves-estacion (ya existía)"
+elif SALIDA="$(npx wrangler r2 bucket create aves-estacion 2>&1)"; then
+  ok "bucket aves-estacion creado"
+else
+  printf '%s\n' "$SALIDA" | grep -v '^\s*$' | tail -n 12
+  if printf '%s' "$SALIDA" | grep -qiE "enable R2|10042|purchase|subscription"; then
+    open "https://dash.cloudflare.com/?to=/:account/r2/overview" 2>/dev/null || true
+    die "R2 no está activado en tu cuenta. En el panel de Cloudflare → R2 Object Storage, actívalo (plan gratis: 10 GB) y vuelve a correr este script."
+  fi
+  die "No pude crear el bucket aves-estacion (arriba está el error de Cloudflare)."
+fi
+if npx wrangler r2 bucket lifecycle list aves-estacion 2>/dev/null | grep -q borrar-crudo; then
+  ok "regla de limpieza (ya existía)"
+elif npx wrangler r2 bucket lifecycle add aves-estacion borrar-crudo crudo/ --expire-days 14 --force >/dev/null 2>&1; then
+  ok "regla: el audio crudo olvidado se borra a los 14 días"
+else
+  echo "  (no pude poner la regla de limpieza automática; no es grave, el audio se borra cada noche)"
+fi
+npx wrangler deploy
+printf '%s' "$SUBIDA_TOKEN" | npx wrangler secret put SUBIDA_TOKEN >/dev/null
+printf '%s' "$ADMIN_TOKEN" | npx wrangler secret put ADMIN_TOKEN >/dev/null
+ok "secretos SUBIDA_TOKEN y ADMIN_TOKEN"
+cd "$DIR"
+
+# ---------------------------------------------------------------- sitio
+say "Primera publicación del sitio"
+python3 analisis/sitio.py
+# El Worker nuevo (con sus secretos) tarda unos segundos en llegar a todos los servidores de Cloudflare:
+# se espera a que acepte el token antes de publicar.
+printf '  Esperando a que %s acepte el token' "$SITIO"
+LISTO=0
+for _ in $(seq 1 36); do
+  CODIGO="$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $ADMIN_TOKEN" "$SITIO/api/admin/sitio" || true)"
+  if [[ "$CODIGO" == 200 ]]; then LISTO=1; break; fi
+  printf '.'; sleep 5
+done
+echo
+[[ "$LISTO" == 1 ]] || die "El Worker no acepta el token después de 3 minutos (último código: $CODIGO). Vuelve a correr el script; si sigue igual, pégame este mensaje."
+AVES_URL="$SITIO" AVES_ADMIN_TOKEN="$ADMIN_TOKEN" python3 analisis/publicar_sitio.py \
+  || die "No pude publicar el sitio. Si el dominio es nuevo, espera un par de minutos y vuelve a correr este script."
+
+# ---------------------------------------------------------------- GitHub
+say "GitHub"
+GH="$(command -v gh || true)"
+if [[ -z "$GH" ]]; then
+  if command -v brew >/dev/null; then
+    brew install gh
+    GH="$(command -v gh)"
+  else
+    mkdir -p .herramientas
+    URL=$(curl -fsSL https://api.github.com/repos/cli/cli/releases/latest |
+      grep -o '"browser_download_url": *"[^"]*macOS_universal.zip"' | head -1 | cut -d'"' -f4)
+    [[ -n "$URL" ]] || die "No encontré la descarga de gh para macOS."
+    curl -fsSL -o .herramientas/gh.zip "$URL" && (cd .herramientas && unzip -oq gh.zip)
+    GH="$(find "$DIR/.herramientas" -type f -path '*/bin/gh' | head -1)"
+  fi
+fi
+if ! "$GH" auth status -h github.com >/dev/null 2>&1; then
+  echo "  Se abrirá el navegador para autorizar a gh en tu cuenta de GitHub."
+  "$GH" auth login -h github.com --git-protocol https --web --scopes workflow
+fi
+"$GH" auth status -h github.com 2>&1 | grep -q "'workflow'" || "$GH" auth refresh -h github.com -s workflow
+"$GH" auth setup-git -h github.com >/dev/null
+USUARIO="$("$GH" api user --jq .login)"
+REPO="$USUARIO/$REPO_NOMBRE"
+ok "sesión: $USUARIO"
+
+[[ -d .git ]] || git init -q -b main
+git config user.name >/dev/null || git config user.name "$("$GH" api user --jq '.name // .login')"
+git config user.email >/dev/null || git config user.email "$("$GH" api user --jq '"\(.id)+\(.login)@users.noreply.github.com"')"
+git add -A
+git diff --cached --quiet || git commit -qm "Estación de aves: teléfono, Worker, BirdNET, fotos y sitio"
+ok "commit $(git log -1 --format='%h')"
+
+if ! "$GH" repo view "$REPO" >/dev/null 2>&1; then
+  "$GH" repo create "$REPO_NOMBRE" --private --description "Estación de aves con BirdNET · $SITIO" >/dev/null
+  ok "repo creado: https://github.com/$REPO"
+fi
+git remote get-url origin >/dev/null 2>&1 || git remote add origin "https://github.com/$REPO.git"
+printf '%s' "$ADMIN_TOKEN" | "$GH" secret set AVES_ADMIN_TOKEN -R "$REPO"
+ok "secreto AVES_ADMIN_TOKEN en GitHub"
+git push -q -u origin main
+ok "código en https://github.com/$REPO"
+
+cat <<TXT
+
+$(printf '\033[1;32m')Listo.$(printf '\033[0m')  $SITIO
+
+Ahora el teléfono. En Termux:
+
+  curl -fsSLo instalar.sh $SITIO/telefono/instalar.sh && bash instalar.sh
+
+Cuando pida el token de subida, pega este:
+
+  $SUBIDA_TOKEN
+
+(Está en ~/Proyectos/bird/.tokens; no se sube a GitHub.)
+TXT

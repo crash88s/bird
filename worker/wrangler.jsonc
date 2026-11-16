@@ -1,0 +1,12 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "aves",
+  "main": "src/index.js",
+  "compatibility_date": "2026-09-01",
+  "r2_buckets": [{ "binding": "BUCKET", "bucket_name": "aves-estacion" }],
+  "vars": { "ZONA_HORARIA": "America/Guatemala" },
+  "routes": [{ "pattern": "aves.selvinmejia.com", "custom_domain": true }],
+  "observability": { "enabled": true }
+  // Secretos (no van aquí): SUBIDA_TOKEN y ADMIN_TOKEN → los pone publicar.sh con wrangler.
+  // El sitio no va como assets: lo sube GitHub Actions a R2 (sitio/) cada noche.
+}

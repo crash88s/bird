@@ -1,0 +1,96 @@
+# Estación de aves · aves.selvinmejia.com
+
+Un Android escucha afuera. Cada noche BirdNET (Cornell Lab of Ornithology + TU Chemnitz) identifica los cantos
+y se publica un diario con la foto de cada ave: *"Hoy cantaron 11 especies. La primera fue un cenzontle a las 5:42."*
+
+No depende de ninguna computadora encendida: solo del teléfono.
+
+```
+Teléfono (IP Webcam + Termux)        Cloudflare (Worker + R2)              GitHub Actions (21:17 cada noche)
+ graba 4:00–20:00, bloques 10 min ──► /api/subir ──► R2 crudo/ ─────────► BirdNET v2.4 + filtro geográfico
+                                                                          fotos de iNaturalist (CC, con crédito)
+ aves.selvinmejia.com ◄── Worker ◄── R2 sitio/ + clips/ ◄──────────────── diario JSON (en git) + sitio
+```
+
+## Qué hay en el repo
+
+| Archivo | Qué hace |
+|---|---|
+| `publicar.sh` | **Puesta en marcha desde la Mac** (una vez; repetir si cambia el Worker) |
+| `telefono/` | `instalar.sh` y `estacion.sh` para Termux: graba, corta en bloques Opus de 96 kbps y sube con reintentos |
+| `worker/` | Worker de Cloudflare: recibe el audio, lo guarda en R2 y sirve el sitio, los clips y las fotos |
+| `analisis/diario.py` | Baja el audio pendiente, corre BirdNET, junta detecciones, corta clips y escribe `data/dias/AAAA-MM-DD.json` |
+| `analisis/fotos.py` | Una foto por especie desde iNaturalist, solo con licencias CC que permiten reutilizarla con crédito |
+| `analisis/sitio.py` | Genera el sitio estático desde los JSON: día, archivo, especies, RSS |
+| `analisis/publicar_sitio.py` | Sube a R2 solo los archivos del sitio que cambiaron |
+| `config.json` | Ubicación, umbrales de confianza, horario |
+| `nombres_locales.json` | Nombres de Guatemala (cenzontle, zanate, cristofué…) |
+
+## 1. Publicar (Mac, una vez)
+
+```sh
+bash ~/Proyectos/bird/publicar.sh
+```
+
+Usa tu sesión de wrangler (la de amigo-secreto; si expiró, abre el navegador para entrar) y `gh`
+(si no lo tienes lo instala con brew y te pide autorizarlo en el navegador). Hace:
+
+1. Genera los tokens de la estación en `.tokens` (fuera de git).
+2. Crea el bucket R2 `aves-estacion`, publica el Worker en `aves.selvinmejia.com` y le pone los tokens.
+3. Publica la primera versión del sitio.
+4. Crea el repo privado `bird` en GitHub, guarda el secreto `AVES_ADMIN_TOKEN` y sube el código.
+
+Al final muestra el comando para el teléfono y su token. GitHub Actions no necesita ningún token de Cloudflare:
+publica el sitio a través del Worker con `AVES_ADMIN_TOKEN`.
+
+## 2. El teléfono
+
+Ya tienes Termux y Termux:Boot (de F-Droid). Falta:
+
+1. **IP Webcam** (Play Store): en sus ajustes activa el audio, deja que siga con la pantalla apagada y baja el
+   video a la resolución mínima. Toca **Iniciar servidor**.
+2. En **Termux**:
+   ```sh
+   curl -fsSLo instalar.sh https://aves.selvinmejia.com/telefono/instalar.sh && bash instalar.sh
+   ```
+   Pega el token de subida cuando lo pida. Al final prueba el micrófono y el token.
+3. Arranca: `nohup ~/aves/estacion.sh >/dev/null 2>&1 &` · Ver cómo va: `~/aves/estacion.sh estado`.
+4. HyperOS: Ajustes → Aplicaciones → **IP Webcam**, **Termux** y **Termux:Boot** → *Inicio automático* activado y
+   *Ahorro de batería: Sin restricciones*. En recientes, mantén presionado IP Webcam y Termux y toca el candado.
+
+Puede ser el mismo teléfono del dashboard de la red: no chocan (IP Webcam usa el puerto 8080; el dashboard, 8787).
+
+**Dónde ponerlo:** conectado a la corriente, a la sombra, protegido de la lluvia (un recipiente plástico con la
+abertura hacia abajo funciona), lejos del compresor del aire o de la calle, y donde llegue el WiFi.
+
+## Cada día
+
+- **21:17** — *Diario de aves* (GitHub Actions): BirdNET, fotos nuevas, commit de `data/`, sitio publicado.
+- **Cada 2 h de día** — *Vigilar la estación*: si el teléfono lleva más de una hora sin subir audio, el workflow
+  falla y GitHub te manda un correo.
+- A mano: Actions → *Diario de aves* → Run workflow (con *solo sitio* para republicar sin procesar audio).
+
+## Ajustes
+
+- `config.json` → `confianza_minima` (0.7), `confianza_sola` (0.85: una sola detección basta si supera esto),
+  ubicación y `horario` (el que muestra el sitio; el real se cambia en `~/aves/config` del teléfono).
+- `nombres_locales.json` → nombres guatemaltecos. Si no hay, se usa el nombre en español de iNaturalist, y si
+  tampoco, el de BirdNET (español de España).
+- Calidad del audio: **no bajar de 64 kbps**. Probado con BirdNET: a 32–48 kbps pierde especies y aparecen
+  falsos positivos por la compresión.
+- Cambios al Worker (`worker/`): `bash publicar.sh` otra vez. Cambios al sitio o al análisis: solo `git push`.
+
+## Privacidad y créditos
+
+El audio crudo se borra después de guardarse el diario (y R2 lo borra solo a los 14 días si algo falla).
+Cualquier clip donde BirdNET detecte voz humana se descarta. Las fotos son de iNaturalist con licencias
+Creative Commons (CC0, BY, BY-SA, BY-NC, BY-NC-SA); cada una muestra autor, licencia y enlace al original.
+
+## Probar en local
+
+```sh
+pip install -r analisis/requirements.txt
+python analisis/diario.py --fuente carpeta --carpeta ./bloques   # bloques AAAAMMDDTHHMMSSZ.opus
+python analisis/fotos.py && python analisis/sitio.py             # sitio en ./site
+cd worker && npm i && npx wrangler dev                           # API local en http://localhost:8787
+```
