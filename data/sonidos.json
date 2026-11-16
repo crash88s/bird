@@ -1,4 +1,12 @@
 {
+ "Nycticorax nycticorax": {
+  "archivo": "sonidos/nycticorax-nycticorax.mp3",
+  "autor": "Nelson Conceição",
+  "duracion": 12.5,
+  "fuente": "https://www.inaturalist.org/observations/36862413",
+  "licencia": "CC BY-NC",
+  "lugar": "Conceição, 8800, Portugal"
+ },
  "Piranga rubra": {
   "archivo": "sonidos/piranga-rubra.mp3",
   "autor": "Lisa",
