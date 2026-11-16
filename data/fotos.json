@@ -1,1 +1,13 @@
-{}
+{
+ "Piranga rubra": {
+  "alto": 338,
+  "ancho": 500,
+  "archivo": "fotos/piranga-rubra.jpg",
+  "atribucion": "(c) Ricardo Arredondo T., some rights reserved (CC BY-NC), uploaded by Ricardo Arredondo T.",
+  "autor": "Ricardo Arredondo T.",
+  "fuente": "https://www.inaturalist.org/photos/255951686",
+  "licencia": "CC BY-NC",
+  "nombre_inat": "Piranga roja",
+  "taxon": "https://www.inaturalist.org/taxa/9915"
+ }
+}
