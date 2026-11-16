@@ -18,7 +18,7 @@
 #   ./estacion.sh reiniciar  detiene y vuelve a arrancar
 #   ./estacion.sh detener    detiene todo
 
-VERSION="2026-11-16.3"
+VERSION="2026-11-16.4"
 set -u
 umask 077
 DIR="$(cd "$(dirname "$0")" && pwd)"
@@ -185,7 +185,8 @@ reportar() {
   local n mb libre grab=false bat="" est="" temp="" b
   n=$(ls -1 "$COLA"/*.opus 2>/dev/null | wc -l | tr -d ' ')
   mb=$(du -sm "$COLA" | cut -f1)
-  libre=$(df -Pm "$HOME" | awk 'NR==2 {print $4}')
+  libre=$(stat -f -c '%a %S' "$HOME" 2>/dev/null | awk '{printf "%d", $1 * $2 / 1048576}')
+  [[ -z "$libre" ]] && libre=$(df -Pk "$HOME" 2>/dev/null | awk 'END {printf "%d", $4 / 1024}')
   ffmpeg_corriendo && grab=true
   if (( SIN_API_BATERIA == 0 )) && command -v termux-battery-status >/dev/null; then
     b="$(timeout 15 termux-battery-status 2>/dev/null || true)"
@@ -199,7 +200,7 @@ reportar() {
   fi
   curl -fsS -m 20 -o /dev/null -X PUT -H "Authorization: Bearer $SUBIDA_TOKEN" -H "Content-Type: application/json" \
     --data "$(printf '{"version":"%s","grabando":%s,"cola":%s,"cola_mb":%s,"libre_mb":%s,"bateria":%s,"estado_bateria":"%s","temperatura":%s,"horario":"%s-%s","bitrate":"%s"}' \
-      "$VERSION" "$grab" "${n:-0}" "${mb:-0}" "${libre:-0}" "${bat:-null}" "$est" "${temp:-null}" "$INICIO" "$FIN" "$BITRATE")" \
+      "$VERSION" "$grab" "${n:-0}" "${mb:-0}" "${libre:-null}" "${bat:-null}" "$est" "${temp:-null}" "$INICIO" "$FIN" "$BITRATE")" \
     "$AVES_URL/api/telefono" 2>/dev/null || true
 }
 
