@@ -412,10 +412,14 @@
       const horasHoy = (d.subidos_hoy || 0) * (t.bloque_s || 600) / 3600;
       const [hi, hf] = ((t.horario || "0400-2000").match(/\d{4}/g) || ["0400", "2000"]).map((x) => +x.slice(0, 2) + +x.slice(2) / 60);
       const horasDia = hf > hi ? hf - hi : 16;
+      // es tráfico de internet de la sonda (Wi-Fi o plan de datos), no espacio en la nube: el audio se borra al procesarlo
+      const viaDatos = t.conexion === "datos";
       pintar("datos", tamano(mb),
-        horasHoy >= 0.5
-          ? L(`subidos hoy · a este ritmo ≈ ${tamano(mb / horasHoy * horasDia * 30)} al mes`, `uploaded today · at this rate ≈ ${tamano(mb / horasHoy * horasDia * 30)} a month`)
-          : L("subidos hoy · la estimación mensual sale tras media hora", "uploaded today · monthly estimate after half an hour"));
+        (horasHoy >= 0.5
+          ? L(`audio subido · a este ritmo ≈ ${tamano(mb / horasHoy * horasDia * 30)} al mes`, `audio uploaded · at this rate ≈ ${tamano(mb / horasHoy * horasDia * 30)} a month`)
+          : L("audio subido · la estimación mensual sale tras media hora", "audio uploaded · monthly estimate after half an hour"))
+        + (viaDatos ? L(" de tu plan de datos", " of your data plan") : L(" por Wi-Fi", " over Wi-Fi"))
+        + L(" · no se acumula: se borra al procesarlo", " · it doesn't pile up: deleted once processed"));
 
       // micrófono y formato del audio
       const [, hz, canales] = (t.fuente || "").split(",");

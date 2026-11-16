@@ -943,7 +943,7 @@ class Sitio:
             ("almacenamiento", t("Almacenamiento", "Storage")), ("memoria", t("Memoria", "Memory")), ("cpu", "CPU"),
             ("temperatura", t("Temperatura", "Temperature")), ("bateria", t("Batería", "Battery")),
             ("conexion", t("Conexión", "Connection")), ("ubicacion", t("Ubicación", "Location")),
-            ("datos", t("Datos de hoy", "Data today")), ("microfono", t("Micrófono", "Microphone")),
+            ("datos", t("Internet usado hoy", "Internet used today")), ("microfono", t("Micrófono", "Microphone")),
             ("cola", t("Cola de subida", "Upload queue")), ("hoy", t("Audio de hoy", "Audio today")),
             ("estabilidad", t("Estabilidad", "Stability")),
         ]
