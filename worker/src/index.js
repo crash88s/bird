@@ -334,22 +334,23 @@ async function sitio(req, env, ruta) {
   if (req.method !== "GET" && req.method !== "HEAD") return new Response(null, { status: 405 });
   let clave = ruta.replace(/^\/+/, "");
   if (clave === "" || clave.endsWith("/")) clave += "index.html";
-  if (!RUTA_SITIO.test(clave)) return noEncontrado(env);
+  const ingles = clave === "en" || clave.startsWith("en/");
+  if (!RUTA_SITIO.test(clave)) return noEncontrado(env, ingles);
 
   if (!clave.split("/").pop().includes(".")) {
     // /dia/2026-11-15 → /dia/2026-11-15/
     const head = await env.BUCKET.head(`sitio/${clave}/index.html`);
     if (head) return Response.redirect(new URL(`/${clave}/`, req.url).toString(), 301);
-    return noEncontrado(env);
+    return noEncontrado(env, ingles);
   }
   const corto = /\.(html|xml|json)$/.test(clave) || clave.startsWith("telefono/");
   const res = await servir(req, env, "sitio/" + clave, corto ? "public, max-age=60" : "public, max-age=3600");
-  return res.status === 404 ? noEncontrado(env) : res;
+  return res.status === 404 ? noEncontrado(env, ingles) : res;
 }
 
-async function noEncontrado(env) {
-  const obj = await env.BUCKET.get("sitio/404.html");
-  return new Response(obj ? obj.body : "No encontrado", {
+async function noEncontrado(env, ingles = false) {
+  const obj = (ingles && (await env.BUCKET.get("sitio/en/404.html"))) || (await env.BUCKET.get("sitio/404.html"));
+  return new Response(obj ? obj.body : ingles ? "Not found" : "No encontrado", {
     status: 404,
     headers: { "content-type": "text/html; charset=utf-8" },
   });

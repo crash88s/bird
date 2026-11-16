@@ -4,11 +4,16 @@
   if (!nodos.length || !window.L) return;
 
   const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
-  const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+  const EN = document.documentElement.lang === "en";
+  const T = (es, en) => (EN ? en : es);
+  const pre = EN ? "/en" : "";
+  const MESES = EN ? ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+    : ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
   const fecha = (f) => {
     const [, m, d] = f.split("-").map(Number);
-    return `${d} ${MESES[m - 1]}`;
+    return EN ? `${MESES[m - 1]} ${d}` : `${d} ${MESES[m - 1]}`;
   };
+  const cuantas = (n) => `${n} ${n === 1 ? T("especie", "species") : T("especies", "species")}`;
   const el = (tag, props = {}, ...hijos) => {
     const n = Object.assign(document.createElement(tag), props);
     n.append(...hijos.filter((h) => h != null));
@@ -17,17 +22,17 @@
 
   const popup = (lugar, especies, km) =>
     el("div", { className: "mapa-popup" },
-      el("p", { className: "mp-titulo" }, `${especies.length} ${especies.length === 1 ? "especie" : "especies"}`),
-      el("p", { className: "mp-nota" }, `Zona aproximada (~${km} km) · ${lugar.dias.length} ${lugar.dias.length === 1 ? "día" : "días"}`),
+      el("p", { className: "mp-titulo" }, cuantas(especies.length)),
+      el("p", { className: "mp-nota" }, `${T("Zona aproximada", "Approximate area")} (~${km} km) · ${lugar.dias.length} ${lugar.dias.length === 1 ? T("día", "day") : T("días", "days")}`),
       el("ul", {}, ...especies.slice(0, 12).map((x) =>
         el("li", {},
           x.foto ? el("img", { src: x.foto, alt: "", loading: "lazy" }) : el("span", { className: "mp-sin-foto" }),
           el("span", {},
-            el("a", { href: `/especies/#${x.slug}` }, x.nombre),
-            el("small", {}, ` · ${x.n} ${x.n === 1 ? "detección" : "detecciones"} · última: ${fecha(x.ultima)}`))))),
-      especies.length > 12 ? el("p", { className: "mp-nota" }, `y ${especies.length - 12} más`) : null);
+            el("a", { href: `${pre}/especies/#${x.slug}` }, x.nombre),
+            el("small", {}, ` · ${x.n} ${x.n === 1 ? T("detección", "detection") : T("detecciones", "detections")} · ${T("última", "last")}: ${fecha(x.ultima)}`))))),
+      especies.length > 12 ? el("p", { className: "mp-nota" }, T(`y ${especies.length - 12} más`, `and ${especies.length - 12} more`)) : null);
 
-  fetch("/datos/mapa.json", { cache: "no-store" })
+  fetch(nodos[0].dataset.datos || "/datos/mapa.json", { cache: "no-store" })
     .then((r) => r.json())
     .then((datos) => nodos.forEach((nodo) => pintar(nodo, datos)))
     .catch(() => {});
@@ -39,7 +44,7 @@
     // teselas de OpenStreetMap (sin llave); el tono de papel y el modo oscuro se los da el CSS
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
       maxZoom: 16,
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">colaboradores de OpenStreetMap</a>',
+      attribution: `&copy; <a href="https://www.openstreetmap.org/copyright">${T("colaboradores de OpenStreetMap", "OpenStreetMap contributors")}</a>`,
     }).addTo(mapa);
     mapa.attributionControl.setPrefix(false);
     const capa = L.layerGroup().addTo(mapa);
@@ -64,16 +69,20 @@
           fillOpacity: 0.85,
         });
         m.bindPopup(popup(lugar, especies, km), { maxWidth: 300 });
-        m.bindTooltip(`${especies.length} ${especies.length === 1 ? "especie" : "especies"}`);
+        m.bindTooltip(cuantas(especies.length));
         m.addTo(capa);
         puntos.push([lugar.lat, lugar.lon]);
       }
       if (puntos.length) mapa.fitBounds(puntos, { padding: [50, 50], maxZoom: 13 });
       else mapa.setView(datos.centro, 11);
+      const zonas = `${puntos.length} ${puntos.length === 1 ? T("zona", "area") : T("zonas", "areas")}`;
       resumen.textContent = puntos.length
-        ? `${total.size} ${total.size === 1 ? "especie" : "especies"} en ${puntos.length} ${puntos.length === 1 ? "zona" : "zonas"}. Toca un punto para ver cuáles.`
-        : "Todavía no hay ubicaciones para mostrar.";
+        ? T(`${cuantas(total.size)} en ${zonas}. Toca un punto para ver cuáles.`, `${cuantas(total.size)} in ${zonas}. Tap a point to see which.`)
+        : T("Todavía no hay ubicaciones para mostrar.", "No locations to show yet.");
     };
+    // al cambiar de claro a oscuro, los puntos toman los colores nuevos
+    document.addEventListener("aves:tema", () =>
+      capa.eachLayer((m) => m.setStyle({ color: css("--superficie"), fillColor: css("--verde") })));
 
     if (select) {
       const inicial = new URLSearchParams(location.search).get("especie") || "";

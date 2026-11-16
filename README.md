@@ -3,6 +3,8 @@
 Una sonda acústica (un Android con su micrófono) escucha afuera. Cada noche BirdNET (Cornell Lab of Ornithology + TU Chemnitz) identifica los cantos
 y se publica un diario con la foto de cada ave: *"Hoy cantaron 11 especies. La primera fue un cenzontle a las 5:42."*
 
+El sitio está en español (/) y en inglés (/en/), con modo claro, oscuro o automático. Los nombres en inglés vienen de BirdNET (`nombres_en.json`).
+
 No depende de ninguna computadora encendida: solo de la sonda. Su salud (memoria, CPU, almacenamiento,
 temperatura, señal Wi-Fi o de datos, ubicación, micrófono, cola de subida) se ve en https://aves.selvinmejia.com/sonda/
 

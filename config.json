@@ -1,6 +1,8 @@
 {
   "titulo": "Diario de aves",
+  "titulo_en": "Bird Diary",
   "lugar": "Ciudad de Guatemala",
+  "lugar_en": "Guatemala City",
   "autor": "Selvin Mejía",
   "desde": "2026",
   "sitio_url": "https://aves.selvinmejia.com",
