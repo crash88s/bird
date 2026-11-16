@@ -262,7 +262,28 @@ a.ave-foto-grande:hover img { transform: scale(1.03); }
 .ave h3 a { text-decoration: none; }
 .ave-sub { margin: 2px 0 12px; color: var(--tenue); font-size: .9rem; }
 .ave-datos { margin: 10px 0 6px; font-size: .88rem; color: var(--tinta-2); }
-.sello-rara { background: color-mix(in srgb, var(--ambar) 22%, var(--superficie)) !important; color: var(--tinta) !important; }
+/* rareza, como cartas coleccionables: gris, verde, azul, morado y dorado */
+.rareza { --r: #8a8f86; display: inline-flex; align-items: center; gap: 5px; vertical-align: 2px; margin-left: 8px;
+  padding: 2px 9px 2px 7px; border-radius: 999px; font: 600 .68rem/1.5 var(--sans); letter-spacing: .04em;
+  text-transform: uppercase; white-space: nowrap; color: var(--tinta);
+  background: color-mix(in srgb, var(--r) 16%, var(--superficie)); border: 1px solid color-mix(in srgb, var(--r) 45%, transparent); }
+.rareza .gemas { color: var(--r); font-size: .62rem; letter-spacing: -.5px; }
+.r-comun { --r: #3f9b4f; }
+.r-poco-comun { --r: #3b82c4; }
+.r-rara { --r: #8b5cf6; }
+.r-muy-rara { --r: #d4a017; background: linear-gradient(110deg, color-mix(in srgb, #f6d365 30%, var(--superficie)) 0%,
+  color-mix(in srgb, #fda085 26%, var(--superficie)) 50%, color-mix(in srgb, #f6d365 30%, var(--superficie)) 100%);
+  background-size: 200% 100%; animation: brillo 4s ease-in-out infinite; }
+@keyframes brillo { 0%, 100% { background-position: 0% 0; } 50% { background-position: 100% 0; } }
+@media (prefers-reduced-motion: reduce) { .r-muy-rara { animation: none; } }
+h3 .rareza { font-size: .62rem; }
+.p-txt small .rareza, .portada figcaption .rareza { margin-left: 0; margin-right: 4px; font-size: .6rem; vertical-align: 1px; }
+.mapa-popup .rareza { margin-left: 6px; font-size: .56rem; padding: 1px 7px 1px 5px; vertical-align: 1px; }
+.leyenda-rareza { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 14px; }
+.leyenda-rareza .rareza { margin-left: 0; }
+/* la ficha de la mejor grabación (se escucha con el botón) */
+.grabacion { margin: 0 0 6px; font-size: .78rem; color: var(--tenue); }
+.grabacion a { color: inherit; }
 .raras { margin: 26px 0 8px; }
 .raras h2 { margin-top: 0; }
 .sello { display: inline-block; vertical-align: 3px; margin-left: 10px; padding: 2px 9px; border-radius: 999px;

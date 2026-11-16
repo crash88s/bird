@@ -628,14 +628,9 @@ def reproductor(mejor: dict | None, nombre: str, etiqueta: str | None = None,
                      'faint). Tap “What it sounds like” to hear it.</p>')
         return t('<p class="sin-clip">Sin clip (había voces cerca o el canto era muy débil).</p>',
                  '<p class="sin-clip">No clip (there were voices nearby or the song was very faint).</p>')
-    return (f'<figure class="espectro" data-src="{e(mejor["clip"])}">'
-            f'<div class="lienzo"><img src="{e(mejor["espectro"])}" alt="{t("Espectrograma del canto", "Spectrogram of the song")}: {e(nombre)}" '
-            f'loading="lazy" width="900" height="220"><span class="cabezal"></span>'
-            f'<button class="play" type="button" aria-label="{t("Escuchar", "Play")}: {e(nombre)}">'
-            f'<svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M8 5v14l11-7z"/>'
-            f'<path class="i-pausa" d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button></div>'
-            f'<figcaption>{etiqueta} · {hora(mejor["seg"])} · {round(mejor["confianza"] * 100)}% {t("de confianza", "confidence")}'
-            f' · <a href="{e(mejor["clip"])}" download>mp3</a></figcaption></figure>')
+    # solo la ficha de la grabación: se escucha con el botón de arriba (el espectrograma era redundante)
+    return (f'<p class="grabacion">{etiqueta} · {hora(mejor["seg"])} · {round(mejor["confianza"] * 100)}% '
+            f'{t("de confianza", "confidence")} · <a href="{e(mejor["clip"])}" download>{t("descargar mp3", "download mp3")}</a></p>')
 
 
 def credito(foto: dict) -> str:
@@ -651,18 +646,36 @@ def miniatura(esp: dict, clase: str = "ave-foto") -> str:
             f'width="{foto["ancho"]}" height="{foto["alto"]}">')
 
 
-RARA, MUY_RARA = 0.10, 0.06  # probabilidad del modelo geográfico por debajo de la cual una especie es rara
+RARA = 0.10  # probabilidad del modelo geográfico por debajo de la cual una especie es rara
+# niveles de rareza, como cartas coleccionables: (tope de probabilidad, clave, español, inglés, gemas)
+NIVELES = [(0.06, "muy-rara", "muy rara", "very rare", 5), (0.10, "rara", "rara", "rare", 4),
+           (0.25, "poco-comun", "poco común", "uncommon", 3), (0.60, "comun", "común", "common", 2),
+           (1.01, "muy-comun", "muy común", "very common", 1)]
 
 
-def rareza(esp: dict) -> str:
-    """Sello «rara» / «muy rara» para especies que el modelo geográfico casi no espera ahí en esa época."""
-    g = esp.get("geo")
-    if g is None or g >= RARA:
+def nivel(geo: float | None) -> tuple | None:
+    if geo is None:
+        return None
+    return next(n for n in NIVELES if geo < n[0])
+
+
+def rareza(esp: dict, explicar: bool = True) -> str:
+    """Insignia de rareza (muy común … muy rara) según qué tan esperable era el ave ahí en esa época."""
+    n = nivel(esp.get("geo"))
+    if not n:
         return ""
-    titulo = t(f"El modelo geográfico de BirdNET le da {round(g * 100)}% de probabilidad aquí en esta época",
-               f"BirdNET's geographic model gives it a {round(g * 100)}% chance here at this time of year")
-    texto = t("muy rara", "very rare") if g < MUY_RARA else t("rara", "rare")
-    return f'<span class="sello sello-rara" title="{e(titulo)}">✦ {texto}</span>'
+    _, clave, es, en, gemas = n
+    pct = round(esp["geo"] * 100)
+    texto_titulo = t(f"El modelo geográfico de BirdNET le da {pct}% de probabilidad aquí en esta época",
+                     f"BirdNET geographic model: {pct}% chance here at this time of year")
+    titulo = f' title="{e(texto_titulo)}"' if explicar else ""
+    return (f'<span class="rareza r-{clave}"{titulo}><span class="gemas" aria-hidden="true">{"◆" * gemas}</span>'
+            f'{t(es, en)}</span>')
+
+
+def leyenda_rareza() -> str:
+    return ('<p class="leyenda-rareza">' + "".join(rareza({"geo": tope - 0.001}, explicar=False)
+                                                  for tope, *_ in reversed(NIVELES)) + '</p>')
 
 
 def foto_grande(esp: dict, enlace: str | None = None) -> str:
@@ -841,7 +854,7 @@ class Sitio:
         if dia["posibles"]:
             items = "".join(
                 f'<li>{foto_grande(x)}<span class="p-txt"><strong>{e(x["nombre"])}</strong>'
-                f'<i>{e(x["cientifico"])}</i><small>{t("se oyó a las", "heard at")} {hora(x["primera"])}</small>'
+                f'<i>{e(x["cientifico"])}</i><small>{rareza(x)} {t("se oyó a las", "heard at")} {hora(x["primera"])}</small>'
                 f'</span></li>' for x in dia["posibles"])
             np_ = len(dia["posibles"])
             posibles = (f'<details class="posibles" open><summary><span class="p-titulo">'
@@ -885,7 +898,7 @@ class Sitio:
                        f'<img src="/{e(f_["archivo"])}" alt="{t("Foto", "Photo")}: {e(p["nombre"])}" class="aparece" '
                        f'fetchpriority="high" decoding="async" onload="this.classList.add(\'lista\')" '
                        f'width="{f_["ancho"]}" height="{f_["alto"]}"></div>'
-                       f'<figcaption><strong>{titulo_p}:</strong> {e(p["nombre"])}, <i>{e(p["cientifico"])}</i> · '
+                       f'<figcaption><strong>{titulo_p}:</strong> {e(p["nombre"])} {rareza(p)}, <i>{e(p["cientifico"])}</i> · '
                        f'{miles(p["n"])} {plural(p["n"], "detección", "detecciones", "detection", "detections")}, {rango_p}. '
                        f'{credito(p["foto"])}</figcaption></figure>')
         lugares_dia = (" · " + e(enumerar(dia["lugares_nombres"]))) if dia["lugares_nombres"] else ""
@@ -1002,6 +1015,7 @@ class Sitio:
                                                     f'que tiene Guatemala.',
                                                     f'{n} of the more than {total} bird species in Guatemala.') + '</p>',
                   f'<div class="medidor" role="img" aria-label="{n} / {total}"><span style="width:{min(100, pct):.2f}%"></span></div>',
+                  leyenda_rareza(),
                   f'<div class="orden" role="group" aria-label="{ordenar}"><span class="orden-txt">{ordenar}:</span>{botones}</div>',
                   f'<p class="nota orden-nota">{t("La que se escuchó más recientemente va primero.", "Most recently heard first.")}</p>']
         if not vida:
@@ -1012,7 +1026,7 @@ class Sitio:
                 f'<li><a href="#{v["slug"]}">{foto_grande(v)}</a><span class="p-txt"><strong>{e(v["nombre"])}</strong>'
                 f'<i>{e(v["cientifico"])}</i><small>{rareza(v)} · {fecha_corta(date.fromisoformat(v["primera_fecha"]))}'
                 f'</small></span></li>' for v in raras)
-            partes.insert(3,
+            partes.insert(4,
                 f'<section class="raras"><h2>✦ {t("Las más exóticas hasta ahora", "The most exotic so far")}</h2>'
                 f'<p class="nota">' + t(f"Especies que casi no se esperan aquí en esa época del año: el modelo geográfico "
                                         f"de BirdNET, que aprende de millones de avistamientos de eBird, les da menos de "
@@ -1260,6 +1274,11 @@ class Sitio:
 <section>
   <h2>{t("Cómo decide qué ave es", "How it decides which bird it is")}</h2>
   <div class="criterios">{criterios}</div>
+  <p class="nota-pie">{t("Cada ave lleva además su rareza, según qué tan probable es encontrarla en ese lugar y esa semana del "
+                         "año (modelo geográfico de BirdNET, entrenado con millones de avistamientos de eBird):",
+                         "Each bird also carries its rarity, from how likely it is to be found in that place and week of "
+                         "the year (BirdNET's geographic model, trained on millions of eBird sightings):")}</p>
+  {leyenda_rareza()}
   <p class="nota-pie">{t("Los nombres usan el nombre local cuando lo hay (cenzontle, zanate, cristofué…); si no, el "
                          "de iNaturalist en español o el de BirdNET. El nombre científico siempre acompaña.",
                          "Names are BirdNET's English common names; local Guatemalan names (cenzontle, zanate, "
@@ -1428,6 +1447,10 @@ class Sitio:
                         "slug": esp["slug"], "nombre": esp["nombre"], "cientifico": esp["cientifico"],
                         "foto": ("/" + esp["foto"]["archivo"]) if esp.get("foto") else None, "n": 0, "dias": 0})
                     e_["n"] += n
+                    if esp.get("geo") is not None:  # rareza: la más baja de los días en que se oyó ahí
+                        e_["geo"] = min(e_.get("geo") or 1.0, esp["geo"])
+                        _, clave, r_es, r_en, gemas = nivel(e_["geo"])
+                        e_["rareza"] = [clave, t(r_es, r_en), gemas]
                     e_["dias"] += 1
                     e_["ultima"] = dia["fecha"]
                     z["por_dia"].setdefault(dia["fecha"], []).append(esp["slug"])
