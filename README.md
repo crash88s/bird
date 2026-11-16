@@ -4,7 +4,7 @@ Una sonda acústica (un Android con su micrófono) escucha afuera. Cada noche Bi
 y se publica un diario con la foto de cada ave: *"Hoy cantaron 11 especies. La primera fue un cenzontle a las 5:42."*
 
 No depende de ninguna computadora encendida: solo de la sonda. Su salud (memoria, CPU, almacenamiento,
-temperatura, Wi-Fi, micrófono, cola de subida) se ve en https://aves.selvinmejia.com/sonda/
+temperatura, señal Wi-Fi o de datos, ubicación, micrófono, cola de subida) se ve en https://aves.selvinmejia.com/sonda/
 
 ```
 Teléfono (IP Webcam + Termux)        Cloudflare (Worker + R2)              GitHub Actions (21:17 cada noche)
@@ -65,6 +65,15 @@ Puede ser el mismo teléfono del dashboard de la red: no chocan (IP Webcam usa e
 **Dónde ponerlo:** conectado a la corriente, a la sombra, protegido de la lluvia (un recipiente plástico con la
 abertura hacia abajo funciona), lejos del compresor del aire o de la calle, y donde llegue el WiFi.
 
+**Con datos móviles:** también funciona. Si no hay Wi-Fi, la sonda sube por datos y baja la calidad a 64 kbps
+(`BITRATE_DATOS`) para gastar menos: ≈ 30 MB por hora, ≈ 470 MB por día de 16 horas, ≈ 14 GB al mes. Si se queda
+sin señal, guarda los bloques en la cola (hasta 3 GB) y los sube cuando vuelve.
+
+**Ubicación y mapa:** con Termux:API y el permiso de ubicación *Permitir todo el tiempo*, cada bloque lleva su lugar
+GPS. Cada detección conserva el lugar donde se grabó (no se sobrescribe), el filtro geográfico de BirdNET usa ese lugar
+y https://aves.selvinmejia.com/mapa/ acumula todos los sitios. El mapa público redondea a zonas de ~1 km
+(`precision_mapa_m` en `config.json`).
+
 ## Manejarlo a distancia (sin tocar el teléfono)
 
 - **Ajustes:** el horario (`horario` en `config.json`) y la calidad (`telefono` en `config.json`) se publican en
@@ -72,8 +81,8 @@ abertura hacia abajo funciona), lejos del compresor del aire o de la calle, y do
 - **Código:** si cambia `telefono/estacion.sh`, el teléfono baja la versión nueva (cada 15 min), revisa que sea
   un script válido, se reemplaza y se reinicia solo. Para apagar esto: `AUTOACTUALIZAR=0` en `~/aves/config`.
 - **Salud:** cada 10 minutos la sonda reporta memoria, CPU, almacenamiento, temperatura, nivel del micrófono,
-  cola de subida, fallos de la última hora y formato del audio. Batería y Wi-Fi necesitan la app Termux:API
-  (F-Droid) y `pkg install termux-api`. Se ve en https://aves.selvinmejia.com/sonda/ (datos en `/api/estado`).
+  cola de subida, fallos de la última hora y formato del audio. Batería, señal (Wi-Fi o datos), ubicación y datos
+  gastados necesitan la app Termux:API (F-Droid), `pkg install termux-api` y sus permisos de Ubicación y Teléfono. Se ve en https://aves.selvinmejia.com/sonda/ (datos en `/api/estado`).
 - Para publicar un cambio: editar en la Mac y `git push` (GitHub Actions publica el sitio en ~3 min).
 
 Lo que no se puede cambiar a distancia son los ajustes del propio Android/HyperOS (batería, inicio automático):

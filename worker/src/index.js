@@ -85,16 +85,21 @@ async function subir(req, env, nombre) {
   }
   const fecha = fechaLocal(inicio, env.ZONA_HORARIA);
   const clave = `crudo/${fecha}/${nombre}`;
+  // "lat,lon,precisión,epoch" de cuando se grabó el bloque (privado: solo lo lee el análisis)
+  const ubicacion = req.headers.get("x-ubicacion") || "";
+  const ubicacionValida = /^-?\d{1,2}(\.\d+)?,-?\d{1,3}(\.\d+)?,\d+(\.\d+)?,\d{9,11}$/.test(ubicacion);
   await env.BUCKET.put(clave, req.body, {
     httpMetadata: { contentType: req.headers.get("content-type") || "audio/ogg" },
+    customMetadata: ubicacionValida ? { ubicacion } : {},
   });
   const hoy = fechaLocal(new Date(ahora), env.ZONA_HORARIA);
   const previo = await env.BUCKET.get("estado/latido.json");
   const p = previo ? await previo.json().catch(() => ({})) : {};
   const subidos_hoy = p.fecha === hoy ? (p.subidos_hoy || 0) + 1 : 1;
+  const bytes_hoy = (p.fecha === hoy ? p.bytes_hoy || 0 : 0) + largo;
   await env.BUCKET.put(
     "estado/latido.json",
-    JSON.stringify({ ts: new Date(ahora).toISOString(), bloque: nombre, bytes: largo, fecha: hoy, subidos_hoy }),
+    JSON.stringify({ ts: new Date(ahora).toISOString(), bloque: nombre, bytes: largo, fecha: hoy, subidos_hoy, bytes_hoy }),
     { httpMetadata: { contentType: "application/json" } },
   );
   return json({ ok: true, clave }, 201);
@@ -117,6 +122,7 @@ async function estado(env) {
       minutos: hace(lat.ts),
       bloque: lat.bloque,
       subidos_hoy: lat.fecha === hoy ? lat.subidos_hoy || 0 : 0,
+      mb_hoy: lat.fecha === hoy ? Math.round((lat.bytes_hoy || 0) / 1048576) : 0,
     });
   }
   if (tel) {
@@ -146,11 +152,13 @@ async function telefono(req, env) {
   const txt = (v) => (typeof v === "string" && v ? v.slice(0, 40) : null);
   const NUMEROS = ["cola", "cola_mb", "libre_mb", "total_mb", "mem_total_mb", "mem_disp_mb", "carga", "nucleos",
     "cpu_audio", "temp_cpu", "bateria", "temperatura", "wifi_dbm", "uptime_s", "estacion_s", "nivel_db",
-    "fallos_1h", "reinicios_1h", "bloque_s"];
-  const TEXTOS = ["version", "estado_bateria", "horario", "bitrate", "fuente"];
+    "fallos_1h", "reinicios_1h", "bloque_s", "senal_dbm", "senal_nivel", "precision_m", "ubicacion_s"];
+  const TEXTOS = ["version", "estado_bateria", "horario", "bitrate", "fuente", "conexion", "operador", "red_movil"];
   const limpio = { ts: new Date().toISOString(), grabando: d.grabando === true, termux_api: d.termux_api === true };
   for (const k of NUMEROS) limpio[k] = num(d[k]);
   for (const k of TEXTOS) limpio[k] = txt(d[k]);
+  // la ubicación pública va redondeada (~1 km): el sitio es público y la sonda puede estar en tu casa
+  for (const k of ["lat", "lon"]) limpio[k] = num(d[k]) == null ? null : Math.round(d[k] * 100) / 100;
   await env.BUCKET.put("estado/telefono.json", JSON.stringify(limpio), {
     httpMetadata: { contentType: "application/json" },
   });
@@ -261,7 +269,11 @@ async function admin(req, env, ruta) {
       const obj = await env.BUCKET.get(ruta);
       if (!obj) return json({ error: "no existe" }, 404);
       return new Response(obj.body, {
-        headers: { "content-type": "application/octet-stream", "content-length": String(obj.size) },
+        headers: {
+          "content-type": "application/octet-stream",
+          "content-length": String(obj.size),
+          "x-ubicacion": obj.customMetadata?.ubicacion || "",
+        },
       });
     }
     if (req.method === "DELETE") {

@@ -97,9 +97,11 @@ class FuenteWorker:
         with self._pedir("GET", "/api/admin/pendientes") as r:
             return json.load(r)["fechas"]
 
-    def bajar(self, clave: str, destino: Path):
+    def bajar(self, clave: str, destino: Path) -> str:
+        """Baja el bloque y devuelve su ubicación ("lat,lon,precisión,epoch") si la sonda la mandó."""
         with self._pedir("GET", "/api/admin/" + urllib.parse.quote(clave)) as r, open(destino, "wb") as f:
             shutil.copyfileobj(r, f)
+            return r.headers.get("x-ubicacion") or ""
 
     def borrar(self, clave: str):
         self._pedir("DELETE", "/api/admin/" + urllib.parse.quote(clave)).close()
@@ -123,8 +125,10 @@ class FuenteCarpeta:
                 fechas[inicio_bloque(p.name).astimezone(self.tz).date().isoformat()].append(p.name)
         return dict(fechas)
 
-    def bajar(self, clave: str, destino: Path):
+    def bajar(self, clave: str, destino: Path) -> str:
         shutil.copyfile(self.carpeta / clave, destino)
+        ubicaciones = self.carpeta / "ubicaciones.json"  # pruebas: {"AAAAMMDDTHHMMSSZ.opus": "lat,lon,prec,epoch"}
+        return json.loads(ubicaciones.read_text()).get(clave, "") if ubicaciones.is_file() else ""
 
     def borrar(self, clave: str):
         pass
@@ -147,6 +151,7 @@ class BirdNET:
         self.candidatas: dict[str, list] = {}
         self._geo = None
         self._etiquetas_geo: list[str] = []
+        self._cache_geo: dict = {}
 
     def _cargar_geo(self):
         if self._geo is not None:
@@ -162,19 +167,26 @@ class BirdNET:
         self._geo = Interpreter(model_path=str(ruta))
         self._geo.allocate_tensors()
 
-    def especies_posibles(self, d: date) -> list[str]:
-        """Especies que el modelo geográfico considera posibles aquí esta semana."""
+    def especies_posibles(self, d: date, lat: float | None = None, lon: float | None = None) -> list[str]:
+        """Especies que el modelo geográfico considera posibles en ese punto (o el de config.json) esta semana."""
         import numpy as np
 
+        lat = self.cfg["latitud"] if lat is None else lat
+        lon = self.cfg["longitud"] if lon is None else lon
+        clave = (round(lat, 1), round(lon, 1), semana_birdnet(d))
+        if clave in self._cache_geo:
+            return self._cache_geo[clave]
         self._cargar_geo()
         ent = self._geo.get_input_details()[0]
         sal = self._geo.get_output_details()[0]
-        x = np.array([[self.cfg["latitud"], self.cfg["longitud"], semana_birdnet(d)]], dtype=np.float32)
+        x = np.array([[lat, lon, semana_birdnet(d)]], dtype=np.float32)
         self._geo.set_tensor(ent["index"], x)
         self._geo.invoke()
         prob = self._geo.get_tensor(sal["index"])[0]
         excluir = set(self.cfg["excluir"])
-        return [e for e, p in zip(self._etiquetas_geo, prob) if p >= self.cfg["geo_umbral"] and e not in excluir]
+        self._cache_geo[clave] = [e for e, p in zip(self._etiquetas_geo, prob)
+                                  if p >= self.cfg["geo_umbral"] and e not in excluir]
+        return self._cache_geo[clave]
 
     def analizar(self, rutas: list[Path], posibles: list[str]):
         """Devuelve (aves, humanos): filas (ruta, inicio_s, fin_s, etiqueta, confianza).
@@ -341,6 +353,28 @@ def cortar_clip(origen: Path, inicio: float, fin: float, mp3: Path, imagen: Path
 # --------------------------------------------------------------------------- día
 
 
+def leer_ubicacion(texto: str, max_precision_m: float = 5000) -> tuple[float, float] | None:
+    """'14.1234,-90.4321,18,1794859000' -> (14.12, -90.43) redondeado a ~100 m; None si no sirve."""
+    try:
+        lat, lon, prec = (float(x) for x in texto.split(",")[:3])
+    except (ValueError, AttributeError):
+        return None
+    if not (-90 <= lat <= 90 and -180 <= lon <= 180) or prec > max_precision_m or (lat == 0 and lon == 0):
+        return None
+    return round(lat, 3), round(lon, 3)
+
+
+def indice_lugar(dia: dict, punto: tuple[float, float] | None) -> int | None:
+    if punto is None:
+        return None
+    lugares = dia.setdefault("lugares", [])
+    for i, (la, lo) in enumerate(lugares):
+        if abs(la - punto[0]) < 0.0015 and abs(lo - punto[1]) < 0.0015:  # ~150 m: el mismo lugar
+            return i
+    lugares.append([punto[0], punto[1]])
+    return len(lugares) - 1
+
+
 def cargar_dia(fecha: str) -> dict:
     ruta = DIAS / f"{fecha}.json"
     if ruta.is_file():
@@ -367,18 +401,20 @@ def procesar_fecha(fecha: str, claves: list[str], fuente, bn: BirdNET, cfg: dict
     log(f"== {fecha}: {len(nuevas)} bloques nuevos, {len(repetidas)} ya procesados")
     d = date.fromisoformat(fecha)
     medianoche = datetime(d.year, d.month, d.day, tzinfo=tz)
-    posibles = bn.especies_posibles(d)
-    log(f"   {len(posibles)} especies posibles (semana {semana_birdnet(d)})")
+    log(f"   {len(bn.especies_posibles(d))} especies posibles en el punto de config.json (semana {semana_birdnet(d)})")
 
     for i in range(0, len(nuevas), tamano_lote):
         lote = nuevas[i:i + tamano_lote]
         with tempfile.TemporaryDirectory() as tmp:
             tmp = Path(tmp)
-            rutas, duraciones, archivo_de, nombre_de = [], {}, {}, {}
+            rutas, duraciones, archivo_de, nombre_de, lugar_de = [], {}, {}, {}, {}
             for clave in lote:
                 nombre = clave.rsplit("/", 1)[-1]
                 ruta = tmp / nombre
-                fuente.bajar(clave, ruta)
+                punto = leer_ubicacion(fuente.bajar(clave, ruta))
+                lugar_de[nombre] = indice_lugar(dia, punto)
+                if lugar_de[nombre] is not None:
+                    dia.setdefault("bloque_lugar", {})[nombre] = lugar_de[nombre]
                 usable = sanear(ruta)
                 if usable is None:
                     log(f"   ! {nombre} está dañado y no se pudo reparar; lo descarto")
@@ -397,7 +433,19 @@ def procesar_fecha(fecha: str, claves: list[str], fuente, bn: BirdNET, cfg: dict
                 if q:
                     diag = dia.setdefault("diagnostico", {})
                     diag.setdefault("calidad", {})[nombre] = q
-            aves, humanos = bn.analizar(rutas, posibles) if rutas else ([], [])
+            # cada grupo de bloques se analiza con las especies posibles en el lugar donde se grabó
+            grupos: dict = defaultdict(list)
+            for r in rutas:
+                lg = lugar_de.get(nombre_de[str(r)])
+                grupos[tuple(dia["lugares"][lg]) if lg is not None else None].append(r)
+            aves, humanos = [], []
+            for punto, rs in grupos.items():
+                posibles = bn.especies_posibles(d, *(punto or (None, None)))
+                a, h = bn.analizar(rs, posibles)
+                aves += a
+                humanos += h
+                if punto:
+                    log(f"   {len(rs)} bloques grabados en {punto[0]:.3f}, {punto[1]:.3f} ({len(posibles)} especies posibles)")
             aves = [(nombre_de[r], *resto) for r, *resto in aves if r in nombre_de]
             humanos = [(nombre_de[r], *resto) for r, *resto in humanos if r in nombre_de]
             log(f"   lote {i // tamano_lote + 1}: {len(rutas)} bloques, "
@@ -423,7 +471,8 @@ def procesar_fecha(fecha: str, claves: list[str], fuente, bn: BirdNET, cfg: dict
                 if conf >= minimo:
                     esp = dia["especies"].setdefault(
                         cientifico, {"nombre_oficial": comun, "detecciones": [], "mejor": None})
-                    esp["detecciones"].append([seg, round(conf, 3)])
+                    lg = lugar_de.get(nombre)
+                    esp["detecciones"].append([seg, round(conf, 3)] + ([lg] if lg is not None else []))
                 if not hay_voz(nombre, ini, fin):
                     candidatos[cientifico].append((conf, nombre, ini, fin, seg))
             # solo especies que el día ya tiene (las de confianza media no crean especies nuevas)

@@ -8,8 +8,13 @@
 # Se maneja a distancia desde el repo: cada 15 minutos toma los ajustes publicados
 # en /telefono/estacion.env (horario, calidad) y, si hay una versión nueva de este
 # script en /telefono/estacion.sh, se actualiza solo. Cada 10 minutos reporta su
-# salud (memoria, CPU, almacenamiento, temperatura, Wi-Fi, micrófono…) en /api/estado,
+# salud (memoria, CPU, almacenamiento, temperatura, red, micrófono…) en /api/estado,
 # que se ve en aves.selvinmejia.com/sonda/.
+#
+# Con Termux:API (permiso de Ubicación "todo el tiempo" y de Teléfono) cada 15 minutos
+# anota dónde está; cada bloque viaja con la ubicación de cuando se grabó, para el mapa.
+# Funciona con Wi-Fi o con datos móviles; con datos baja la calidad a BITRATE_DATOS (64k)
+# para gastar menos (~470 MB por día de 16 h, contra ~700 MB a 96k).
 #
 #   ./estacion.sh            arranca (lo hace solo al encender, vía Termux:Boot)
 #   ./estacion.sh estado     cómo va: cola, ajustes, últimas líneas del registro
@@ -19,7 +24,7 @@
 #   ./estacion.sh reiniciar  detiene y vuelve a arrancar
 #   ./estacion.sh detener    detiene todo
 
-VERSION="2026-11-16.6"
+VERSION="2026-11-16.8"
 set -u
 umask 077
 DIR="$(cd "$(dirname "$0")" && pwd)"
@@ -28,6 +33,8 @@ REMOTO="$DIR/remoto.env"
 [[ -f "$CONFIG" ]] || { echo "Falta $CONFIG — corre instalar.sh primero."; exit 1; }
 
 cargar_config() {
+  # se lee desde cero cada vez: si no, un ajuste viejo (p. ej. la calidad para datos) se quedaría pegado
+  unset FUENTE INICIO FIN BITRATE BITRATE_DATOS BLOQUE_S MAX_COLA_MB
   # shellcheck disable=SC1090
   source "$CONFIG"
   # ajustes publicados en el sitio (ganan sobre los locales); ya vienen validados
@@ -37,8 +44,10 @@ cargar_config() {
   INICIO="${INICIO:-0400}"          # HHMM, hora local del teléfono
   FIN="${FIN:-2000}"
   BITRATE="${BITRATE:-96k}"         # por debajo de 64k BirdNET pierde especies
+  BITRATE_DATOS="${BITRATE_DATOS:-64k}"
   BLOQUE_S="${BLOQUE_S:-600}"
   MAX_COLA_MB="${MAX_COLA_MB:-3000}"
+  if [[ "$(cat "$DIR/.conexion" 2>/dev/null)" == datos ]]; then BITRATE="$BITRATE_DATOS"; fi
 }
 cargar_config
 : "${AVES_URL:?}" "${SUBIDA_TOKEN:?}"
@@ -133,14 +142,25 @@ grabar() {
 
 # ------------------------------------------------------------------ subir
 
+ubicacion_de_bloque() {  # "lat,lon,precisión,epoch" más cercana a cuando se grabó el bloque (máx. 3 h)
+  local n="$1" t
+  [[ -f "$DIR/.ubicaciones" ]] || return 0
+  t=$(date -d "${n:0:4}-${n:4:2}-${n:6:2} ${n:9:2}:${n:11:2}:${n:13:2} UTC" +%s 2>/dev/null) || return 0
+  awk -v t="$t" '{d = $1 - t; if (d < 0) d = -d; if (min == "" || d < min) {min = d; l = $2 "," $3 "," $4 "," $1}}
+    END {if (min != "" && min <= 10800) print l}' "$DIR/.ubicaciones"
+}
+
 subir_bloque() {
-  local f="$1" nombre code nivel
+  local f="$1" nombre code nivel u
+  local extra=()
   nombre=$(basename "$f")
+  u=$(ubicacion_de_bloque "$nombre")
+  [[ -n "$u" ]] && extra=(-H "X-Ubicacion: $u")
   nivel=$(ffmpeg -hide_banner -nostdin -i "$f" -af volumedetect -f null - 2>&1 |
     grep -o 'mean_volume: -\?[0-9.]*' | grep -o -- '-\?[0-9.]*$' || true)
   [[ -n "$nivel" ]] && printf '%s' "$nivel" > "$DIR/.nivel"
   code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 600 --retry 2 \
-    -H "Authorization: Bearer $SUBIDA_TOKEN" -H "Content-Type: audio/ogg" \
+    -H "Authorization: Bearer $SUBIDA_TOKEN" -H "Content-Type: audio/ogg" "${extra[@]}" \
     --upload-file "$f" "$AVES_URL/api/subir/$nombre" 2>> "$LOG")
   case "$code" in
     201) rm -f "$f"; log "subido $nombre"; return 0 ;;
@@ -163,6 +183,46 @@ limpiar_cola() {
   done
 }
 
+# ------------------------------------------------------------------ ubicación y red (Termux:API)
+
+hay_api() { command -v "$1" >/dev/null && [[ ! -f "$DIR/.sin_api" ]]; }
+
+campo() { grep -o "\"$1\": *-\?[0-9.]*" | head -n 1 | grep -o -- '-\?[0-9.]*$'; }
+
+actualizar_ubicacion() {  # en segundo plano: el GPS puede tardar
+  hay_api termux-location || return 0
+  local j lat lon acc
+  j="$(timeout 45 termux-location -p network -r once 2>/dev/null || true)"
+  lat=$(printf '%s' "$j" | campo latitude)
+  if [[ -z "$lat" ]]; then
+    j="$(timeout 120 termux-location -p gps -r once 2>/dev/null || true)"
+    lat=$(printf '%s' "$j" | campo latitude)
+  fi
+  lon=$(printf '%s' "$j" | campo longitude)
+  acc=$(printf '%s' "$j" | campo accuracy)
+  [[ -n "$lat" && -n "$lon" ]] || return 0
+  printf '%s %s %s %s\n' "$(date +%s)" "$lat" "$lon" "${acc:-0}" >> "$DIR/.ubicaciones"
+  tail -n 300 "$DIR/.ubicaciones" > "$DIR/.ubicaciones.tmp" && mv "$DIR/.ubicaciones.tmp" "$DIR/.ubicaciones"
+}
+
+conexion() {  # wifi | datos | (vacío si no se sabe)
+  hay_api termux-wifi-connectioninfo || return 0
+  if timeout 15 termux-wifi-connectioninfo 2>/dev/null | grep -q '"supplicant_state": *"COMPLETED"'; then
+    echo wifi
+  else
+    echo datos
+  fi
+}
+
+revisar_conexion() {  # con datos móviles se graba a BITRATE_DATOS para gastar menos
+  local c
+  c=$(conexion)
+  [[ -z "$c" || "$c" == "$(cat "$DIR/.conexion" 2>/dev/null)" ]] && return 0
+  printf '%s' "$c" > "$DIR/.conexion"
+  log "conexión: $c"
+  reiniciar_ffmpeg
+}
+
 # ------------------------------------------------------------------ a distancia
 
 reiniciar_ffmpeg() { ffmpeg_corriendo && kill "$(cat "$PID_FFMPEG")" 2>/dev/null; return 0; }
@@ -170,7 +230,7 @@ reiniciar_ffmpeg() { ffmpeg_corriendo && kill "$(cat "$PID_FFMPEG")" 2>/dev/null
 actualizar_ajustes() {
   local nuevo
   nuevo="$(curl -fsS -m 20 "$AVES_URL/telefono/estacion.env" 2>/dev/null |
-    grep -E '^(INICIO|FIN)=[0-9]{4}$|^BITRATE=[0-9]{2,3}k$|^(BLOQUE_S|MAX_COLA_MB)=[0-9]{2,5}$' || true)"
+    grep -E '^(INICIO|FIN)=[0-9]{4}$|^(BITRATE|BITRATE_DATOS)=[0-9]{2,3}k$|^(BLOQUE_S|MAX_COLA_MB)=[0-9]{2,5}$' || true)"
   [[ -z "$nuevo" ]] && return 0
   if [[ "$nuevo" != "$(cat "$REMOTO" 2>/dev/null)" ]]; then
     printf '%s\n' "$nuevo" > "$REMOTO"
@@ -196,7 +256,7 @@ autoactualizar() {
   kill -TERM "$(cat "$PID_ESTACION")" 2>/dev/null
 }
 
-SIN_API=0  # 1 si Termux:API no está instalado (batería y Wi-Fi quedan sin dato)
+SIN_API_HASTA=0  # si Termux:API no responde, se vuelve a intentar en una hora (no se queda colgado cada reporte)
 
 num() { [[ "${1:-}" =~ ^-?[0-9]+(\.[0-9]+)?$ ]] && printf '%s' "$1" || printf 'null'; }
 txt() { printf '"%s"' "$(printf '%s' "${1:-}" | tr -dc 'A-Za-z0-9 _.,:+-')"; }
@@ -225,22 +285,32 @@ temperatura_cpu() {  # la más alta de las zonas térmicas que Android deje leer
 
 reportar() {
   local n mb libre total grab=false bat="" est="" temp="" b="" wifi="" hace_1h fallos reinicios api=false
+  local operador="" red="" senal="" nivel_red="" ubi=""
   n=$(ls -1 "$COLA"/*.opus 2>/dev/null | wc -l | tr -d ' ')
   mb=$(du -sm "$COLA" | cut -f1)
   libre=$(stat -f -c '%a %S' "$HOME" 2>/dev/null | awk '{printf "%d", $1 * $2 / 1048576}')
   total=$(stat -f -c '%b %S' "$HOME" 2>/dev/null | awk '{printf "%d", $1 * $2 / 1048576}')
   [[ -z "$libre" ]] && libre=$(df -Pk "$HOME" 2>/dev/null | awk 'END {printf "%d", $4 / 1024}')
   ffmpeg_corriendo && grab=true
-  if (( SIN_API == 0 )) && command -v termux-battery-status >/dev/null; then
+  if (( $(date +%s) >= SIN_API_HASTA )) && command -v termux-battery-status >/dev/null; then
     b="$(timeout 15 termux-battery-status 2>/dev/null || true)"
     bat=$(printf '%s' "$b" | grep -o '"percentage": *[0-9]*' | grep -o '[0-9]*$' || true)
     est=$(printf '%s' "$b" | grep -o '"status": *"[A-Z_]*"' | grep -o '[A-Z_]*"$' | tr -d '"' || true)
     temp=$(printf '%s' "$b" | grep -o '"temperature": *[0-9.]*' | grep -o '[0-9.]*$' || true)
     if [[ -z "$bat" ]]; then
-      SIN_API=1
+      SIN_API_HASTA=$(( $(date +%s) + 3600 ))
+      touch "$DIR/.sin_api"
     else
       api=true
+      rm -f "$DIR/.sin_api"
       wifi=$(timeout 15 termux-wifi-connectioninfo 2>/dev/null | grep -o '"rssi": *-\?[0-9]*' | grep -o -- '-\?[0-9]*$' || true)
+      local dev cel
+      dev="$(timeout 15 termux-telephony-deviceinfo 2>/dev/null || true)"
+      operador=$(printf '%s' "$dev" | grep -o '"network_operator_name": *"[^"]*"' | sed 's/.*: *"//; s/"$//')
+      red=$(printf '%s' "$dev" | grep -o '"network_type": *"[^"]*"' | sed 's/.*: *"//; s/"$//')
+      cel="$(timeout 15 termux-telephony-cellinfo 2>/dev/null | tr -d '\n' | sed 's/},/}\n/g' | grep '"registered": *true' | head -n 1 || true)"
+      senal=$(printf '%s' "$cel" | campo dbm)
+      nivel_red=$(printf '%s' "$cel" | campo level)
     fi
   fi
   if [[ -z "$bat" && -r /sys/class/power_supply/battery/capacity ]]; then
@@ -263,6 +333,13 @@ reportar() {
   j+="\"estacion_s\":$(num "$(( $(date +%s) - $(cat "$DIR/.inicio" 2>/dev/null || date +%s) ))"),"
   j+="\"nivel_db\":$(num "$(cat "$DIR/.nivel" 2>/dev/null)"),\"fallos_1h\":$(num "$fallos"),\"reinicios_1h\":$(num "$reinicios"),"
   j+="\"horario\":$(txt "$INICIO-$FIN"),\"bitrate\":$(txt "$BITRATE"),\"bloque_s\":$(num "$BLOQUE_S"),"
+  j+="\"conexion\":$(txt "$(cat "$DIR/.conexion" 2>/dev/null)"),\"operador\":$(txt "$operador"),\"red_movil\":$(txt "$red"),"
+  j+="\"senal_dbm\":$(num "$senal"),\"senal_nivel\":$(num "$nivel_red"),"
+  ubi=$(tail -n 1 "$DIR/.ubicaciones" 2>/dev/null)
+  if [[ -n "$ubi" ]]; then
+    read -r ut ulat ulon uacc <<< "$ubi"
+    j+="\"lat\":$(num "$ulat"),\"lon\":$(num "$ulon"),\"precision_m\":$(num "${uacc%.*}"),\"ubicacion_s\":$(num "$(( $(date +%s) - ut ))"),"
+  fi
   j+="\"fuente\":$(txt "$(cat "$DIR/.fuente_info" 2>/dev/null)")}"
   curl -fsS -m 20 -o /dev/null -X PUT -H "Authorization: Bearer $SUBIDA_TOKEN" -H "Content-Type: application/json" \
     --data "$j" "$AVES_URL/api/telefono" 2>/dev/null || true
@@ -277,6 +354,8 @@ subir() {
     if (( ahora - ultima_revision >= 900 )); then
       ultima_revision=$ahora
       actualizar_ajustes
+      revisar_conexion
+      ( actualizar_ubicacion ) &
       autoactualizar
     fi
     mapfile -t archivos < <(ls -1 "$COLA"/*.opus 2>/dev/null | sort)
@@ -388,6 +467,7 @@ if estacion_corriendo; then echo "La estación ya está corriendo."; exit 0; fi
 termux-wake-lock 2>/dev/null || true
 echo $$ > "$PID_ESTACION"
 date +%s > "$DIR/.inicio"
+rm -f "$DIR/.sin_api"  # se vuelve a probar Termux:API en cada arranque
 log "=== estación $VERSION iniciada (horario $INICIO–$FIN, $BITRATE)"
 terminar() {
   log "=== estación detenida"

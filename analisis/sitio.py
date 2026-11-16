@@ -112,6 +112,14 @@ def enumerar(items: list[str]) -> str:
 # --------------------------------------------------------------------------- datos
 
 
+def zona_publica(lat: float, lon: float, metros: float) -> tuple[float, float]:
+    """Centro del cuadro de ~`metros` que contiene el punto: el mapa público nunca muestra el punto exacto."""
+    paso_lat = metros / 111_320
+    paso_lon = metros / (111_320 * max(0.2, math.cos(math.radians(lat))))
+    return (round((math.floor(lat / paso_lat) + 0.5) * paso_lat, 4),
+            round((math.floor(lon / paso_lon) + 0.5) * paso_lon, 4))
+
+
 class Estacion:
     def __init__(self, cfg: dict, locales: dict, dir_dias: Path, fotos: dict | None = None,
                  ahora: datetime | None = None, sonidos: dict | None = None):
@@ -142,12 +150,16 @@ class Estacion:
             if not dets:
                 continue
             horas = [0] * 24
-            for seg, _ in dets:
-                horas[min(23, int(seg // 3600))] += 1
+            por_lugar: dict[int, int] = {}
+            for det in dets:
+                horas[min(23, int(det[0] // 3600))] += 1
+                if len(det) > 2:
+                    por_lugar[det[2]] = por_lugar.get(det[2], 0) + 1
             esp = self._especie(cientifico, datos["nombre_oficial"])
             esp.update({
                 "n": len(dets), "primera": dets[0][0], "ultima": dets[-1][0],
-                "conf_max": max(c for _, c in dets), "horas": horas, "mejor": datos.get("mejor"),
+                "conf_max": max(d[1] for d in dets), "horas": horas, "mejor": datos.get("mejor"),
+                "por_lugar": por_lugar,
             })
             esp["confirmada"] = esp["n"] >= 2 or esp["conf_max"] >= self.cfg["confianza_sola"]
             especies.append(esp)
@@ -171,6 +183,7 @@ class Estacion:
             "confirmadas": confirmadas, "posibles": posibles,
             "segundos": dia.get("segundos_grabados", 0), "bloques": len(dia["bloques"]),
             "horas_grabadas": sorted(horas_grabadas),
+            "lugares": dia.get("lugares", []),
             "en_curso": en_curso,
             "hasta": fin_ultimo,
             "detecciones": sum(x["n"] for x in confirmadas),
@@ -445,13 +458,20 @@ class Sitio:
     def pagina(self, titulo: str, cuerpo: str, descripcion: str = "", ruta: str = "/", activa: str = "",
                imagen: str | None = None) -> str:
         cfg = self.cfg
+        con_mapa = 'class="mapa"' in cuerpo
+        extra_head = (f'<link rel="preload" as="image" href="/{e(imagen)}" fetchpriority="high">\n' if imagen else "")
+        if con_mapa:
+            extra_head += f'<link rel="stylesheet" href="/leaflet.css?v={self.version}">\n'
+        extra_js = (f'<script src="/leaflet.js?v={self.version}" defer></script>\n'
+                    f'<script src="/mapa.js?v={self.version}" defer></script>\n') if con_mapa else ""
         url = cfg["sitio_url"].rstrip("/") + ruta
         og_imagen = (f'<meta property="og:image" content="{e(cfg["sitio_url"].rstrip("/") + "/" + imagen)}">\n'
                      f'<meta name="twitter:card" content="summary_large_image">\n') if imagen else ""
         nav = "".join(
             f'<a href="{href}"{ACTUAL if clave == activa else ""}>{txt}</a>'
             for clave, href, txt in [("hoy", "/", "Hoy"), ("archivo", "/archivo/", "Archivo"),
-                                     ("especies", "/especies/", "Especies"), ("sonda", "/sonda/", "Sonda"),
+                                     ("especies", "/especies/", "Especies"), ("mapa", "/mapa/", "Mapa"),
+                                     ("sonda", "/sonda/", "Sonda"),
                                      ("acerca", "/acerca/", "Cómo funciona")])
         desc = e(descripcion or f"Lo que escucha una estación de aves en {cfg['lugar']}.")
         return f'''<!DOCTYPE html>
@@ -475,6 +495,7 @@ class Sitio:
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/estilo.css?v={self.version}">
+{extra_head}
 </head>
 <body>
 <header class="cabecera">
@@ -493,6 +514,7 @@ class Sitio:
     Las identificaciones automáticas pueden equivocarse. · <a href="/feed.xml">RSS</a></p>
 </footer>
 <script src="/app.js?v={self.version}" defer></script>
+{extra_js}
 </body>
 </html>
 '''
@@ -526,11 +548,18 @@ class Sitio:
                               f'de {pico}:00 a {pico + 1}:00.</p>{grafica_horas(dia)}</section>')
         lista = (f'<section><h2>En orden de aparición</h2><ol class="aves">{tarjetas}</ol>{posibles}</section>'
                  if conf else posibles)
+        if any(x["por_lugar"] for x in conf):
+            lista = self.bloque_mapa("Dónde se escuchó", fecha=dia["fecha"], alto=300, selector=False) + lista
         portada = ""
         if conf and conf[0].get("foto"):
             p = conf[0]
-            portada = (f'<figure class="portada"><img src="/{e(p["foto"]["archivo"])}" alt="Foto: {e(p["nombre"])}" '
-                       f'width="{p["foto"]["ancho"]}" height="{p["foto"]["alto"]}">'
+            f_ = p["foto"]
+            fondo = (f'background-color:{f_["color"]};' if f_.get("color") else "") + (
+                f'background-image:url({f_["lqip"]});' if f_.get("lqip") else "")
+            portada = (f'<figure class="portada"><div class="portada-marco" style="{fondo}">'
+                       f'<img src="/{e(f_["archivo"])}" alt="Foto: {e(p["nombre"])}" class="aparece" '
+                       f'fetchpriority="high" decoding="async" onload="this.classList.add(\'lista\')" '
+                       f'width="{f_["ancho"]}" height="{f_["alto"]}"></div>'
                        f'<figcaption><strong>La primera del día:</strong> {e(p["nombre"])}, <i>{e(p["cientifico"])}</i>, '
                        f'a las {hora(p["primera"])}. {credito(p["foto"])}</figcaption></figure>')
         barra = ""
@@ -626,22 +655,40 @@ class Sitio:
     {botones_escuchar(v, v["mejor"], "Escuchar la mejor grabación")}
     {reproductor(v["mejor"], v["nombre"], "Mejor grabación: " + fecha_corta(date.fromisoformat(v["mejor_fecha"]))) if v["mejor"] else ""}
     {creditos(v)}
+    {f'<p class="ave-datos"><a href="/mapa/?especie={v["slug"]}">Ver dónde se escuchó →</a></p>' if v["slug"] in self.slugs_mapa else ""}
   </div>
 </li>''')
         partes.append(f'<ol class="aves">{"".join(items)}</ol>')
         return "".join(partes)
 
+    def cuerpo_mapa(self) -> str:
+        n = len(self.mapa["lugares"])
+        aviso = ("" if n else '<p class="relato">Todavía no hay ubicaciones. La sonda las manda cuando Termux:API tiene '
+                 'permiso de ubicación «todo el tiempo»; aparecen aquí después del siguiente procesamiento.</p>')
+        return f'''<article class="texto mapa-pagina">
+<h1 class="titulo">Mapa</h1>
+<p class="relato">Dónde ha escuchado la sonda cada especie. Para no revelar dónde vive la sonda, cada punto es una
+  zona aproximada de unos {round(self.mapa["precision_m"] / 1000, 1):g} km, no el lugar exacto.</p>
+{aviso}
+{self.bloque_mapa("Zonas con aves", alto=480)}
+</article>'''
+
     def cuerpo_sonda(self) -> str:
         cfg = self.cfg
         tarjetas = [
             ("almacenamiento", "Almacenamiento"), ("memoria", "Memoria"), ("cpu", "CPU"),
-            ("temperatura", "Temperatura"), ("bateria", "Batería"), ("wifi", "Wi-Fi"),
-            ("microfono", "Micrófono"), ("cola", "Cola de subida"), ("hoy", "Hoy"),
-            ("audio", "Audio"), ("encendida", "Encendida"), ("errores", "Última hora"),
+            ("temperatura", "Temperatura"), ("bateria", "Batería"), ("conexion", "Conexión"),
+            ("ubicacion", "Ubicación"), ("datos", "Datos de hoy"), ("microfono", "Micrófono"),
+            ("cola", "Cola de subida"), ("hoy", "Hoy"), ("audio", "Audio"), ("encendida", "Encendida"),
+            ("errores", "Última hora"),
         ]
         celdas = "".join(
             f'<div class="tarjeta" data-k="{k}"><p class="t-nombre">{e(nombre)}</p><p class="t-valor">—</p>'
-            f'<div class="t-medidor" hidden><span></span></div><p class="t-detalle"></p></div>'
+            f'<div class="t-medidor" hidden><span></span></div>'
+            + ('<div class="t-escala" hidden><span class="z-ok"></span><span class="z-tibia"></span>'
+               '<span class="z-caliente"></span><i></i></div><div class="t-escala-eje" hidden>'
+               '<span>15°</span><span>35°</span><span>42°</span><span>55°</span></div>' if k == "temperatura" else "")
+            + '<p class="t-detalle"></p></div>'
             for k, nombre in tarjetas)
         return f'''<article class="texto sonda-pagina">
 <h1 class="titulo">Sonda</h1>
@@ -669,7 +716,7 @@ class Sitio:
   <li><strong>Identificar.</strong> Cada noche, <a href="https://birdnet.cornell.edu/">BirdNET</a> —una red neuronal del
     Centro K. Lisa Yang de Bioacústica del Cornell Lab of Ornithology y la Universidad Tecnológica de Chemnitz— revisa el
     audio en ventanas de tres segundos. Solo considera las especies que su modelo geográfico espera en
-    {e(cfg["lugar"])} en esa semana del año.</li>
+    el lugar donde estaba la sonda en esa semana del año.</li>
   <li><strong>Confirmar.</strong> Una especie entra al diario si BirdNET la detecta al menos dos veces con
     {round(cfg["confianza_minima"] * 100)}% de confianza o más, o una sola vez con {round(cfg["confianza_sola"] * 100)}% o más.
     Las demás quedan en «Quizá también».</li>
@@ -679,6 +726,10 @@ class Sitio:
 <h2>Privacidad</h2>
 <p>El audio completo se borra apenas se procesa. BirdNET también reconoce voces humanas: cualquier clip donde se
   oiga a una persona se descarta, y en su lugar se usa otro canto de la misma especie o ninguno.</p>
+<p>La sonda puede viajar: si tiene GPS, cada bloque de audio lleva el lugar donde se grabó y cada detección conserva el
+  suyo, así que el <a href="/mapa/">mapa</a> acumula todos los sitios donde se escuchó cada especie. Para no revelar
+  la casa de nadie, el mapa público solo muestra zonas de unos {round(cfg.get("precision_mapa_m", 1000) / 1000, 1):g} km,
+  nunca el punto exacto.</p>
 <h2>Nombres y fotos</h2>
 <p>Algunas especies aparecen con su nombre de aquí (cenzontle, zanate, cristofué…); las demás, con el nombre en
   español de <a href="https://www.inaturalist.org/">iNaturalist</a> o, si no hay, el de BirdNET. El nombre científico
@@ -705,7 +756,11 @@ class Sitio:
         self.version = str(int(max(p.stat().st_mtime for p in estaticos.iterdir())))
         self.generado = self.est.ahora.isoformat(timespec="seconds")
         for p in estaticos.iterdir():
-            shutil.copyfile(p, self.salida / p.name)
+            if p.is_file():
+                shutil.copyfile(p, self.salida / p.name)
+        self.mapa = self.datos_mapa()
+        self.slugs_mapa = {x["slug"] for x in self.mapa["especies"]}
+        self.escribir("datos/mapa.json", json.dumps(self.mapa, ensure_ascii=False))
         if self.dir_fotos.is_dir():
             shutil.copytree(self.dir_fotos, self.salida / "fotos", dirs_exist_ok=True)
         if (self.dir_fotos.parent / "sonidos").is_dir():
@@ -748,6 +803,8 @@ class Sitio:
                                                          "/especies/", "especies"))
         self.escribir("acerca/index.html", self.pagina(f'Cómo funciona · {self.cfg["titulo"]}', self.cuerpo_acerca(),
                                                        ruta="/acerca/", activa="acerca"))
+        self.escribir("mapa/index.html", self.pagina(f'Mapa · {self.cfg["titulo"]}', self.cuerpo_mapa(),
+                                                     "Dónde ha escuchado la sonda cada especie.", "/mapa/", "mapa"))
         self.escribir("sonda/index.html", self.pagina(f'Sonda · {self.cfg["titulo"]}', self.cuerpo_sonda(),
                                                       "Salud de la sonda acústica: memoria, CPU, almacenamiento, "
                                                       "temperatura, Wi-Fi y micrófono.", "/sonda/", "sonda"))
@@ -790,6 +847,41 @@ class Sitio:
             "candidatas": [{"especie": k, "max": v[0], "n": v[1]} for k, v in
                            sorted(diag.get("candidatas", {}).items(), key=lambda kv: -kv[1][0])[:20]],
         }
+
+    def datos_mapa(self) -> dict:
+        metros = float(self.cfg.get("precision_mapa_m", 1000))
+        zonas: dict[tuple, dict] = {}
+        for dia in self.est.dias:
+            publicos = [zona_publica(la, lo, metros) for la, lo in dia["lugares"]]
+            for esp in dia["confirmadas"]:
+                for idx, n in esp["por_lugar"].items():
+                    if idx >= len(publicos):
+                        continue
+                    z = zonas.setdefault(publicos[idx], {"lat": publicos[idx][0], "lon": publicos[idx][1],
+                                                          "especies": {}, "por_dia": {}})
+                    e_ = z["especies"].setdefault(esp["slug"], {
+                        "slug": esp["slug"], "nombre": esp["nombre"], "cientifico": esp["cientifico"],
+                        "foto": ("/" + esp["foto"]["archivo"]) if esp.get("foto") else None, "n": 0, "dias": 0})
+                    e_["n"] += n
+                    e_["dias"] += 1
+                    e_["ultima"] = dia["fecha"]
+                    z["por_dia"].setdefault(dia["fecha"], []).append(esp["slug"])
+        lugares = []
+        for z in zonas.values():
+            z["especies"] = sorted(z["especies"].values(), key=lambda x: -x["n"])
+            z["dias"] = sorted(z["por_dia"])
+            lugares.append(z)
+        especies = sorted({(x["slug"], x["nombre"]) for z in lugares for x in z["especies"]}, key=lambda t: t[1])
+        return {"precision_m": metros, "centro": [self.cfg["latitud"], self.cfg["longitud"]],
+                "lugares": lugares, "especies": [{"slug": a, "nombre": b} for a, b in especies]}
+
+    def bloque_mapa(self, titulo: str, fecha: str = "", alto: int = 420, selector: bool = True) -> str:
+        opciones = '<option value="">Todas las especies</option>' + "".join(
+            f'<option value="{e(x["slug"])}">{e(x["nombre"])}</option>' for x in self.mapa["especies"])
+        filtro = (f'<label class="mapa-filtro">Especie <select>{opciones}</select></label>' if selector else "")
+        return (f'<section class="mapa" data-fecha="{e(fecha)}"><div class="mapa-cabeza"><h2>{e(titulo)}</h2>{filtro}</div>'
+                f'<div class="mapa-lienzo" style="height:{alto}px"></div>'
+                f'<p class="nota mapa-resumen"></p></section>')
 
     @staticmethod
     def imagen(dia: dict) -> str | None:

@@ -122,7 +122,12 @@ ol.aves { list-style: none; padding: 0; margin: 0; }
 .credito { font-size: .74rem; color: var(--tenue); margin: 8px 0 0; }
 .credito a { color: inherit; }
 .portada { margin: 26px 0 0; }
-.portada img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; max-height: 380px; object-fit: cover; border-radius: 16px; background: var(--linea); }
+.portada-marco { border-radius: 16px; overflow: hidden; background: var(--linea) center / cover no-repeat;
+  aspect-ratio: 16 / 10; max-height: 380px; }
+.portada img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; }
+.aparece { opacity: 0; transition: opacity .45s ease; }
+.aparece.lista { opacity: 1; }
+@media (scripting: none) { .aparece { opacity: 1; } }
 .portada figcaption { font-size: .82rem; color: var(--tenue); margin-top: 8px; }
 .portada figcaption strong { color: var(--tinta-2); font-weight: 600; }
 .portada figcaption a { color: inherit; }
@@ -238,6 +243,43 @@ ul.archivo a:hover .a-txt { text-decoration: underline; text-underline-offset: 3
 .tarjeta.alerta .t-medidor span { background: var(--ambar); }
 .tarjeta.critico .t-medidor { background: color-mix(in srgb, var(--rojo) 18%, var(--superficie)); }
 .tarjeta.critico .t-medidor span { background: var(--rojo); }
+.t-escala { position: relative; display: flex; gap: 2px; height: 8px; margin-top: 10px; }
+.t-escala span { display: block; height: 100%; }
+.t-escala .z-ok { flex: 20; background: var(--verde); border-radius: 4px 0 0 4px; }
+.t-escala .z-tibia { flex: 7; background: var(--ambar); }
+.t-escala .z-caliente { flex: 13; background: var(--rojo); border-radius: 0 4px 4px 0; }
+.t-escala i { position: absolute; top: -4px; width: 4px; height: 16px; margin-left: -2px; border-radius: 2px;
+  background: var(--tinta); box-shadow: 0 0 0 2px var(--superficie); }
+.t-escala-eje { position: relative; height: 14px; margin-top: 3px; font-size: 10px; color: var(--tenue); }
+.t-escala-eje span { position: absolute; transform: translateX(-50%); font-variant-numeric: tabular-nums; }
+.t-escala-eje span:nth-child(1) { left: 0; transform: none; }
+.t-escala-eje span:nth-child(2) { left: 50%; }
+.t-escala-eje span:nth-child(3) { left: 67.5%; }
+.t-escala-eje span:nth-child(4) { right: 0; left: auto; transform: none; }
+
+/* mapa */
+.mapa { margin-top: 36px; }
+.mapa-cabeza { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 16px; }
+.mapa-cabeza h2 { margin: 0 0 12px; }
+.mapa-filtro { font-size: .88rem; color: var(--tenue); display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+.mapa-filtro select { font: inherit; color: var(--tinta); background: var(--superficie); border: 1px solid var(--linea);
+  border-radius: 999px; padding: 6px 12px; max-width: 240px; }
+.mapa-lienzo { border-radius: 14px; border: 1px solid var(--linea); overflow: hidden; background: var(--superficie); z-index: 0; }
+.mapa-pagina { max-width: none; }
+.mapa .leaflet-container { font: inherit; background: var(--superficie); }
+.mapa .leaflet-popup-content-wrapper, .mapa .leaflet-popup-tip { background: var(--superficie); color: var(--tinta); }
+.mapa .leaflet-container a.leaflet-popup-close-button { color: var(--tenue); }
+.mapa .leaflet-container .leaflet-control-attribution { background: color-mix(in srgb, var(--superficie) 85%, transparent); color: var(--tenue); }
+.mapa .leaflet-container .leaflet-control-attribution a { color: inherit; }
+.mapa-popup p { margin: 0; }
+.mapa-popup .mp-titulo { font: 600 1rem var(--serif); }
+.mapa-popup .mp-nota { font-size: .75rem; color: var(--tenue); margin: 2px 0 8px; }
+.mapa-popup ul { list-style: none; padding: 0; margin: 0; }
+.mapa-popup li { display: flex; align-items: center; gap: 8px; padding: 4px 0; border-top: 1px solid var(--linea); font-size: .82rem; }
+.mapa-popup li img, .mp-sin-foto { width: 30px; height: 30px; border-radius: 6px; object-fit: cover; flex: none; background: var(--linea); }
+.mapa-popup li small { color: var(--tenue); }
+.mapa .leaflet-container .mapa-popup a { color: var(--tinta); font-weight: 600; }
+
 @media (max-width: 560px) {
   .sonda-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .tarjeta { padding: 10px 12px; }

@@ -17,6 +17,7 @@
   "clip_minimo": 0.5,
 
   "especies_en_guatemala": 700,
+  "precision_mapa_m": 1000,
 
   "excluir": [
     "Dog_Dog",

@@ -102,8 +102,21 @@ def guardar_jpg(contenido: bytes, destino: Path, ancho: int = 720):
     if img.width > ancho:
         img = img.resize((ancho, round(img.height * ancho / img.width)), Image.LANCZOS)
     destino.parent.mkdir(parents=True, exist_ok=True)
-    img.save(destino, "JPEG", quality=82, optimize=True, progressive=True)
+    img.save(destino, "JPEG", quality=82, optimize=True)  # sin "progressive": se pinta de una vez, sin pasadas
     return img.width, img.height
+
+
+def vista_previa(ruta: Path) -> dict:
+    """Color promedio y una miniatura difuminada (data URI de ~1 KB) para mostrar mientras carga la foto."""
+    import base64
+    from PIL import Image, ImageFilter
+
+    img = Image.open(ruta).convert("RGB")
+    r, g, b = img.resize((1, 1), Image.BOX).getpixel((0, 0))
+    mini = img.resize((24, max(1, round(24 * img.height / img.width))), Image.BOX).filter(ImageFilter.GaussianBlur(1))
+    buf = io.BytesIO()
+    mini.save(buf, "JPEG", quality=45)
+    return {"color": f"#{r:02x}{g:02x}{b:02x}", "lqip": "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode()}
 
 
 def buscar_sonido(taxon_id: int) -> tuple[dict, dict] | None:
@@ -203,6 +216,9 @@ def main(argv=None):
 
     indice = json.loads(INDICE.read_text(encoding="utf-8")) if INDICE.is_file() else {}
     especies = args.especies or especies_del_diario()
+    for v in indice.values():  # fotos que ya estaban: agregarles la vista previa
+        if v.get("archivo") and "lqip" not in v and (RAIZ / "data" / v["archivo"]).is_file():
+            v.update(vista_previa(RAIZ / "data" / v["archivo"]))
     nuevas = 0
     for cientifico in especies:
         actual = indice.get(cientifico)
@@ -219,6 +235,7 @@ def main(argv=None):
                 continue
             s = slug(cientifico)
             ancho, alto = guardar_jpg(obtener(url_tamano(foto, "medium")), FOTOS / f"{s}.jpg")
+            previa = vista_previa(FOTOS / f"{s}.jpg")
             licencia = LICENCIAS[foto["license_code"].lower()]
             indice[cientifico] = {
                 "archivo": f"fotos/{s}.jpg",
@@ -230,6 +247,7 @@ def main(argv=None):
                 "fuente": f"https://www.inaturalist.org/photos/{foto['id']}" if foto.get("id") else "https://www.inaturalist.org",
                 "taxon": f"https://www.inaturalist.org/taxa/{taxon['id']}",
                 "taxon_id": taxon["id"],
+                **previa,
                 "nombre_inat": taxon.get("preferred_common_name"),
             }
             nuevas += 1

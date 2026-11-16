@@ -246,9 +246,15 @@
       // CPU y temperatura
       const extra = [t.nucleos ? `${t.nucleos} núcleos` : "", t.carga != null ? `carga ${t.carga}` : ""].filter(Boolean).join(" · ");
       pintar("cpu", t.cpu_audio != null ? `${t.cpu_audio}%` : "—", `de un núcleo para grabar${extra ? " · " + extra : ""}`, nivel(t.cpu_audio, 80, 150));
-      const temp = t.temperatura ?? t.temp_cpu;
+      // temperatura de la batería (la del procesador que deja ver Android no es confiable)
+      const temp = t.temperatura;
+      const tt = sonda.querySelector('.tarjeta[data-k="temperatura"]');
+      const estadoTemp = temp == null ? "" : temp < 35 ? "normal" : temp < 42 ? "tibia: está bien, pero vigílala" : temp < 45 ? "caliente: dale sombra" : "muy caliente: sácala del sol";
       pintar("temperatura", temp != null ? `${Math.round(temp)} °C` : "—",
-        temp == null ? "Android no deja leerla" : t.temperatura != null ? "de la batería" : "del procesador", nivel(temp, 45, 55));
+        temp == null ? "Instala Termux:API para verla" : `de la batería · ${estadoTemp}`,
+        temp == null ? "apagado" : temp < 35 ? "ok" : temp < 45 ? "alerta" : "critico");
+      tt.querySelector(".t-escala").hidden = tt.querySelector(".t-escala-eje").hidden = temp == null;
+      if (temp != null) tt.querySelector(".t-escala i").style.left = `${Math.max(0, Math.min(100, ((temp - 15) / 40) * 100))}%`;
 
       // batería y Wi-Fi (necesitan Termux:API)
       if (t.bateria != null) {
@@ -256,11 +262,36 @@
         const mal = /DISCHARGING|NOT_CHARGING/.test(t.estado_bateria || "");
         pintar("bateria", `${t.bateria}%`, est, mal ? "alerta" : nivel(t.bateria, 40, 20, true), t.bateria);
       } else pintar("bateria", "—", "Instala Termux:API para verla", "apagado");
-      if (t.wifi_dbm != null) {
+      // conexión: Wi-Fi o datos móviles
+      const red = { lte: "4G", nr: "5G", nr_nsa: "5G", hspap: "3G", hspa: "3G", umts: "3G", edge: "2G", gprs: "2G" }[(t.red_movil || "").toLowerCase()] || (t.red_movil || "").toUpperCase();
+      if (t.conexion === "wifi" && t.wifi_dbm != null) {
         const w = t.wifi_dbm;
         const [txt, cl] = w >= -60 ? ["excelente", "ok"] : w >= -67 ? ["buena", "ok"] : w >= -75 ? ["aceptable", "ok"] : w >= -85 ? ["débil", "alerta"] : ["muy débil", "critico"];
-        pintar("wifi", `${w} dBm`, `señal ${txt}`, cl);
-      } else pintar("wifi", "—", "Instala Termux:API para verla", "apagado");
+        pintar("conexion", `Wi-Fi · ${w} dBm`, `señal ${txt}${t.operador ? ` · datos de respaldo: ${t.operador}` : ""}`, cl);
+      } else if (t.conexion === "datos") {
+        const barras = t.senal_nivel != null ? `${t.senal_nivel} de 4 barras` : "";
+        const cl = t.senal_nivel == null ? "" : t.senal_nivel >= 2 ? "ok" : t.senal_nivel === 1 ? "alerta" : "critico";
+        pintar("conexion", `Datos${red ? " · " + red : ""}${t.senal_dbm != null ? ` · ${t.senal_dbm} dBm` : ""}`,
+          [t.operador, barras, `graba a ${t.bitrate} para gastar menos`].filter(Boolean).join(" · "), cl);
+      } else pintar("conexion", t.wifi_dbm != null ? `Wi-Fi · ${t.wifi_dbm} dBm` : "—",
+        t.termux_api ? "" : "Instala Termux:API para verla", t.termux_api ? "" : "apagado");
+
+      // ubicación (pública, redondeada a ~1 km)
+      if (t.lat != null && t.lon != null) {
+        const edad = t.ubicacion_s != null ? Math.round(t.ubicacion_s / 60) : null;
+        pintar("ubicacion", `${t.lat.toFixed(2)}, ${t.lon.toFixed(2)}`,
+          `aproximada (~1 km) · precisión del teléfono ±${t.precision_m ?? "?"} m${edad != null ? ` · hace ${hace(edad)}` : ""}`,
+          edad != null && edad > 180 ? "alerta" : "");
+      } else pintar("ubicacion", "—", t.termux_api ? "Dale a Termux:API permiso de ubicación «todo el tiempo»" : "Instala Termux:API para verla", "apagado");
+
+      // datos usados hoy (importa con datos móviles)
+      const mb = d.mb_hoy ?? 0;
+      const tamano = (m) => m >= 1024 ? `${(m / 1024).toFixed(1)} GB` : `${Math.round(m)} MB`;
+      const horasHoy = (d.subidos_hoy || 0) * (t.bloque_s || 600) / 3600;
+      const [hi, hf] = ((t.horario || "0400-2000").match(/\d{4}/g) || ["0400", "2000"]).map((x) => +x.slice(0, 2) + +x.slice(2) / 60);
+      const horasDia = hf > hi ? hf - hi : 16;
+      pintar("datos", tamano(mb),
+        horasHoy >= 0.5 ? `subidos hoy · a este ritmo ≈ ${tamano(mb / horasHoy * horasDia * 30)} al mes` : "subidos hoy · la estimación mensual sale tras media hora");
 
       // audio
       if (t.nivel_db != null) {
@@ -271,7 +302,7 @@
       const cola = t.cola ?? 0;
       pintar("cola", `${cola} ${cola === 1 ? "bloque" : "bloques"}`, `${t.cola_mb ?? 0} MB por subir (incluye el que se está grabando)`, nivel(cola, 4, 12));
       const bloque = t.bloque_s || 600;
-      pintar("hoy", `${d.subidos_hoy ?? 0} bloques`, `≈ ${dur((d.subidos_hoy ?? 0) * bloque)} de audio subido`);
+      pintar("hoy", `${d.subidos_hoy ?? 0} ${d.subidos_hoy === 1 ? "bloque" : "bloques"}`, `≈ ${dur((d.subidos_hoy ?? 0) * bloque)} de audio subido`);
       const [codec, hz, canales] = (t.fuente || "").split(",");
       pintar("audio", hz ? `${(hz / 1000).toFixed(1)} kHz · ${canales === "1" ? "mono" : "estéreo"}` : "—",
         `de IP Webcam${codec ? " (" + codec + ")" : ""} · se guarda en Opus ${t.bitrate || ""}`, hz && hz < 32000 ? "alerta" : "");
