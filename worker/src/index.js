@@ -3,7 +3,8 @@
 //   PUT    /api/subir/<AAAAMMDDTHHMMSSZ>.opus   el teléfono sube un bloque de audio   (SUBIDA_TOKEN)
 //   GET    /api/verificar                       el teléfono comprueba su token        (SUBIDA_TOKEN)
 //   PUT    /api/telefono                        el teléfono reporta cola, espacio, batería (SUBIDA_TOKEN)
-//   GET    /api/estado                          última subida y estado del teléfono    (público)
+//   GET    /api/estado                          última subida, teléfono y actualización (público)
+//   POST   /api/actualizar                      botón del sitio: procesar el audio ya   (clave del botón)
 //   GET    /api/admin/pendientes                audio por procesar, agrupado por fecha (ADMIN_TOKEN)
 //   GET    /api/admin/crudo/<clave>             baja un bloque                         (ADMIN_TOKEN)
 //   DELETE /api/admin/crudo/<clave>             borra un bloque ya procesado           (ADMIN_TOKEN)
@@ -46,6 +47,7 @@ export default {
       if (p.startsWith("/api/subir/")) return await subir(req, env, p.slice("/api/subir/".length));
       if (p === "/api/estado") return await estado(env);
       if (p === "/api/telefono") return await telefono(req, env);
+      if (p === "/api/actualizar") return await actualizar(req, env);
       if (p === "/api/verificar") {
         return (await autorizado(req, env.SUBIDA_TOKEN)) ? json({ ok: true }) : json({ error: "token inválido" }, 401);
       }
@@ -94,7 +96,12 @@ async function subir(req, env, nombre) {
 }
 
 async function estado(env) {
-  const [obj, tel] = await Promise.all([env.BUCKET.get("estado/latido.json"), env.BUCKET.get("estado/telefono.json")]);
+  const [obj, tel, act, gen] = await Promise.all([
+    env.BUCKET.get("estado/latido.json"),
+    env.BUCKET.get("estado/telefono.json"),
+    env.BUCKET.get("estado/actualizacion.json"),
+    env.BUCKET.head("sitio/datos/actualizado.json"),
+  ]);
   const hace = (ts) => Math.round((Date.now() - Date.parse(ts)) / 6e4);
   const salida = { ultima_subida: null };
   if (obj) {
@@ -105,6 +112,10 @@ async function estado(env) {
     const t = await tel.json();
     salida.telefono = { ...t, minutos: hace(t.ts) };
   }
+  salida.actualizacion = {
+    pedida: act ? (await act.json()).pedida : null,
+    publicada: gen ? gen.uploaded.toISOString() : null,
+  };
   return json(salida, 200, { "cache-control": "no-store" });
 }
 
@@ -138,6 +149,60 @@ async function telefono(req, env) {
     httpMetadata: { contentType: "application/json" },
   });
   return json({ ok: true });
+}
+
+// ------------------------------------------------------------------ botón "escuchar ahora"
+// Pide a GitHub Actions que procese ya el audio recibido (el mismo workflow de cada noche).
+// Protegido con una clave y con espera entre pedidos, para que nadie gaste los minutos de Actions.
+
+const ESPERA_MIN = 10;
+
+async function actualizar(req, env) {
+  if (req.method !== "POST") return json({ error: "usa POST" }, 405);
+  if (!env.GITHUB_TOKEN || !env.ACTUALIZAR_CLAVE) return json({ error: "el botón no está configurado" }, 503);
+
+  const intentosObj = await env.BUCKET.get("estado/intentos.json");
+  const intentos = intentosObj ? await intentosObj.json() : { n: 0, desde: Date.now() };
+  if (Date.now() - intentos.desde > 36e5) Object.assign(intentos, { n: 0, desde: Date.now() });
+  if (intentos.n >= 10) return json({ error: "demasiados intentos; prueba en una hora" }, 429);
+
+  let clave = "";
+  try {
+    clave = String((await req.json()).clave || "");
+  } catch {}
+  if (!(await iguales(clave, env.ACTUALIZAR_CLAVE))) {
+    intentos.n += 1;
+    await env.BUCKET.put("estado/intentos.json", JSON.stringify(intentos));
+    return json({ error: "clave incorrecta" }, 401);
+  }
+
+  const previa = await env.BUCKET.get("estado/actualizacion.json");
+  if (previa) {
+    const { pedida } = await previa.json();
+    const min = (Date.now() - Date.parse(pedida)) / 6e4;
+    if (min < ESPERA_MIN) return json({ error: "ya se pidió hace poco", pedida, esperar_min: Math.ceil(ESPERA_MIN - min) }, 429);
+  }
+  const hay = await env.BUCKET.list({ prefix: "crudo/", limit: 1 });
+  if (!hay.objects.length) return json({ error: "no hay audio nuevo desde la última vez" }, 409);
+
+  const api = env.GITHUB_API || "https://api.github.com";
+  const r = await fetch(`${api}/repos/${env.GITHUB_REPO}/actions/workflows/diario.yml/dispatches`, {
+    method: "POST",
+    headers: {
+      authorization: `Bearer ${env.GITHUB_TOKEN}`,
+      accept: "application/vnd.github+json",
+      "user-agent": "estacion-aves",
+      "x-github-api-version": "2022-11-28",
+    },
+    body: JSON.stringify({ ref: "main", inputs: { solo_sitio: false } }),
+  });
+  if (!r.ok) {
+    console.error("GitHub", r.status, await r.text());
+    return json({ error: `GitHub respondió ${r.status}` }, 502);
+  }
+  const pedida = new Date().toISOString();
+  await env.BUCKET.put("estado/actualizacion.json", JSON.stringify({ pedida }));
+  return json({ ok: true, pedida }, 202);
 }
 
 // ------------------------------------------------------------------ análisis nocturno
@@ -285,7 +350,10 @@ function fechaLocal(d, zona) {
 
 async function autorizado(req, secreto) {
   if (!secreto) return false;
-  const dado = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
+  return iguales((req.headers.get("authorization") || "").replace(/^Bearer\s+/i, ""), secreto);
+}
+
+async function iguales(dado, secreto) {
   const enc = new TextEncoder();
   const [a, b] = await Promise.all([
     crypto.subtle.digest("SHA-256", enc.encode(dado)),

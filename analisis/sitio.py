@@ -112,8 +112,10 @@ def enumerar(items: list[str]) -> str:
 
 
 class Estacion:
-    def __init__(self, cfg: dict, locales: dict, dir_dias: Path, fotos: dict | None = None):
+    def __init__(self, cfg: dict, locales: dict, dir_dias: Path, fotos: dict | None = None,
+                 ahora: datetime | None = None):
         self.cfg = cfg
+        self.ahora = (ahora or datetime.now(timezone.utc)).astimezone(ZoneInfo(cfg["zona_horaria"]))
         self.locales = {k: v for k, v in locales.items() if not k.startswith("_")}
         self.fotos = {k: v for k, v in (fotos or {}).items() if v.get("archivo")}
         self.tz = ZoneInfo(cfg["zona_horaria"])
@@ -149,14 +151,25 @@ class Estacion:
         confirmadas = sorted((x for x in especies if x["confirmada"]), key=lambda x: x["primera"])
         posibles = sorted((x for x in especies if not x["confirmada"]), key=lambda x: x["primera"])
         horas_grabadas = set()
+        fin_ultimo = 0.0
+        bloque_s = int(self.cfg.get("telefono", {}).get("bloque_s", 600))
         for b in dia["bloques"]:
             t = datetime.strptime(b[:16], "%Y%m%dT%H%M%SZ").replace(tzinfo=timezone.utc).astimezone(self.tz)
             horas_grabadas.add(t.hour)
+            fin_ultimo = max(fin_ultimo, t.hour * 3600 + t.minute * 60 + t.second + bloque_s)
+        # el día sigue "en curso" si se publica antes de que termine el horario de grabación
+        h_fin, m_fin = (int(x) for x in self.cfg["horario"]["fin"].split(":"))
+        en_curso = (dia["fecha"] == self.ahora.date().isoformat()
+                    and self.ahora.hour * 60 + self.ahora.minute < h_fin * 60 + m_fin + 30)
+        if en_curso:  # un bloque cortado no llega más allá de "ahora"
+            fin_ultimo = min(fin_ultimo, self.ahora.hour * 3600 + self.ahora.minute * 60)
         return {
             "fecha": dia["fecha"], "d": date.fromisoformat(dia["fecha"]),
             "confirmadas": confirmadas, "posibles": posibles,
             "segundos": dia.get("segundos_grabados", 0), "bloques": len(dia["bloques"]),
             "horas_grabadas": sorted(horas_grabadas),
+            "en_curso": en_curso,
+            "hasta": fin_ultimo,
             "detecciones": sum(x["n"] for x in confirmadas),
             "por_hora": [sum(x["horas"][h] for x in confirmadas) for h in range(24)],
             "especies_por_hora": [sum(1 for x in confirmadas if x["horas"][h]) for h in range(24)],
@@ -189,6 +202,8 @@ class Estacion:
     def relato(self, dia: dict) -> tuple[str, list[str]]:
         conf = dia["confirmadas"]
         n = len(conf)
+        if dia["en_curso"]:
+            return self._relato_en_curso(dia)
         if dia["segundos"] < 60:
             return "Hoy la estación casi no grabó.", []
         if n == 0:
@@ -222,6 +237,31 @@ class Estacion:
             ultima = max(conf, key=lambda x: x["ultima"])
             if ultima is not primera:
                 resto.append(f"La última en cantar fue {con_articulo(ultima)}, a las {hora(ultima['ultima'])}.")
+        return lead, resto
+
+    def _relato_en_curso(self, dia: dict) -> tuple[str, list[str]]:
+        conf = dia["confirmadas"]
+        n = len(conf)
+        hasta = hora(dia["hasta"])
+        if dia["segundos"] < 60:
+            return "Hoy la estación apenas está empezando a grabar.", []
+        if n == 0:
+            return f"Hasta las {hasta} todavía no hemos confirmado ninguna especie.", []
+        primera = conf[0]
+        if n == 1:
+            lead = f"Hasta las {hasta} cantó una sola especie: {con_articulo(primera)}, a las {hora(primera['primera'])}."
+        else:
+            lead = (f"Hasta las {hasta} cantaron {n} especies. La primera fue {con_articulo(primera)} "
+                    f"a las {hora(primera['primera'])}.")
+        resto = []
+        if n >= 2:
+            activa = max(conf, key=lambda x: x["n"])
+            resto.append(f"Por ahora, la más activa es {con_articulo(activa, True)}, con {miles(activa['n'])} detecciones.")
+        es_primer_dia = self.dias and dia["fecha"] == self.dias[0]["fecha"]
+        if dia["nuevas"] and not es_primer_dia:
+            nuevas = [x for x in conf if x["cientifico"] in dia["nuevas"]]
+            nombres = [con_articulo(x) for x in nuevas[:3]] + ([f"{len(nuevas) - 3} más"] if len(nuevas) > 3 else [])
+            resto.append(f"Por primera vez escuchamos {enumerar(nombres)}.")
         return lead, resto
 
 
@@ -456,8 +496,21 @@ class Sitio:
                        f'width="{p["foto"]["ancho"]}" height="{p["foto"]["alto"]}">'
                        f'<figcaption><strong>La primera del día:</strong> {e(p["nombre"])}, <i>{e(p["cientifico"])}</i>, '
                        f'a las {hora(p["primera"])}. {credito(p["foto"])}</figcaption></figure>')
+        barra = ""
+        if dia["fecha"] == self.est.ahora.date().isoformat() or dia is self.est.dias[-1]:
+            curso = ('<span class="sello">En curso</span> El diario se completa solo esta noche. '
+                     if dia["en_curso"] else "")
+            barra = (f'<div class="actualizar" data-generado="{self.generado}">'
+                     f'<p class="act-texto">{curso}<span class="act-hora">Actualizado: '
+                     f'{hora(self.est.ahora.hour * 3600 + self.est.ahora.minute * 60)}</span></p>'
+                     f'<button type="button" class="act-boton">Escuchar lo de hoy ahora</button>'
+                     f'<form class="act-clave" hidden><input type="password" autocomplete="current-password" '
+                     f'placeholder="Clave del botón" aria-label="Clave del botón" required>'
+                     f'<button type="submit">Guardar</button></form>'
+                     f'<p class="act-mensaje" role="status" aria-live="polite"></p></div>')
         return f'''<article class="entrada">
   <p class="fecha"><a href="/dia/{dia["fecha"]}/">{fecha_larga(dia["d"])}</a></p>
+  {barra}
   <h1 class="lead">{e(lead)}</h1>
   {"".join(f"<p class='relato'>{e(r)}</p>" for r in resto)}
   {portada}
@@ -580,6 +633,7 @@ class Sitio:
         self.salida.mkdir(parents=True, exist_ok=True)
         estaticos = Path(__file__).resolve().parent / "estatico"
         self.version = str(int(max(p.stat().st_mtime for p in estaticos.iterdir())))
+        self.generado = self.est.ahora.isoformat(timespec="seconds")
         for p in estaticos.iterdir():
             shutil.copyfile(p, self.salida / p.name)
         if self.dir_fotos.is_dir():
@@ -626,6 +680,13 @@ class Sitio:
                                               '<h1 class="titulo">Aquí no canta nadie.</h1><p class="relato">'
                                               'Esa página no existe. <a href="/">Volver al diario →</a></p>'))
         self.escribir("feed.xml", self.feed())
+        ultimo = dias[-1] if dias else None
+        self.escribir("datos/actualizado.json", json.dumps({
+            "generado": self.generado,
+            "fecha": ultimo["fecha"] if ultimo else None,
+            "hasta": hora(ultimo["hasta"]) if ultimo else None,
+            "en_curso": bool(ultimo and ultimo["en_curso"]),
+        }, ensure_ascii=False))
         self.escribir("datos/resumen.json", json.dumps([
             {"fecha": d["fecha"], "especies": len(d["confirmadas"]), "detecciones": d["detecciones"],
              "segundos_grabados": d["segundos"], "relato": " ".join([est.relato(d)[0]] + est.relato(d)[1]),

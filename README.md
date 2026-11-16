@@ -88,6 +88,17 @@ Android no deja que una app como Termux los modifique.
 - El teléfono guarda su configuración con permisos privados y nunca muestra la contraseña de IP Webcam en
   pantalla ni la envía al Worker.
 
+## Botón "Escuchar lo de hoy ahora"
+
+En la portada hay un botón que pide a GitHub Actions procesar ya el audio que el teléfono ha subido (el mismo
+workflow de la noche). En ~5 minutos la página se recarga con el día "en curso" (*Hasta las 13:40 cantaron…*).
+A las 21:17 se completa solo, se presione o no el botón.
+
+- La clave del botón la muestra `publicar.sh` al final (se escribe una vez por navegador).
+- El Worker usa un token de GitHub que solo puede correr el workflow del repo `bird` (Actions: read/write).
+  Para cambiarlo: `NUEVO_TOKEN_GITHUB=1 bash publicar.sh`.
+- Entre un pedido y otro hay que esperar 10 minutos, y 10 claves malas bloquean el botón una hora.
+
 ## Cada día
 
 - **21:17** — *Diario de aves* (GitHub Actions): BirdNET, fotos nuevas, commit de `data/`, sitio publicado.

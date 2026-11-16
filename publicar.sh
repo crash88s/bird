@@ -43,6 +43,11 @@ else
 fi
 # shellcheck disable=SC1091
 source .tokens
+if [[ -z "${ACTUALIZAR_CLAVE:-}" ]]; then  # clave del botón "Escuchar lo de hoy ahora" del sitio
+  ACTUALIZAR_CLAVE="$(openssl rand -base64 12 | tr -dc 'A-Za-z0-9' | cut -c1-10)"
+  printf 'ACTUALIZAR_CLAVE=%s\n' "$ACTUALIZAR_CLAVE" >> .tokens
+  ok "clave nueva para el botón del sitio"
+fi
 
 # ---------------------------------------------------------------- Cloudflare
 say "Cloudflare (wrangler)"
@@ -73,7 +78,36 @@ fi
 npx wrangler deploy
 printf '%s' "$SUBIDA_TOKEN" | npx wrangler secret put SUBIDA_TOKEN >/dev/null
 printf '%s' "$ADMIN_TOKEN" | npx wrangler secret put ADMIN_TOKEN >/dev/null
-ok "secretos SUBIDA_TOKEN y ADMIN_TOKEN"
+printf '%s' "$ACTUALIZAR_CLAVE" | npx wrangler secret put ACTUALIZAR_CLAVE >/dev/null
+ok "secretos SUBIDA_TOKEN, ADMIN_TOKEN y ACTUALIZAR_CLAVE"
+
+# Token de GitHub para el botón: solo puede correr el workflow del repo bird (Actions: read/write).
+if [[ "${NUEVO_TOKEN_GITHUB:-0}" == 1 ]] || ! npx wrangler secret list 2>/dev/null | grep -q '"GITHUB_TOKEN"'; then
+  cat <<'TXT'
+
+  El botón del sitio necesita un token de GitHub que SOLO pueda correr el workflow del repo "bird".
+  Se abre la página para crearlo:
+    Token name: aves-boton   ·   Expiration: la más larga que deje
+    Repository access: Only select repositories → bird
+    Permissions → Repository permissions → Actions: Read and write
+    Generate token → copia el token (empieza con github_pat_)
+TXT
+  open "https://github.com/settings/personal-access-tokens/new" 2>/dev/null || true
+  read -r -s -p "  Pega el token aquí (no se verá; Enter vacío para saltar el botón): " GH_BOTON
+  echo
+  if [[ -n "$GH_BOTON" ]]; then
+    CODIGO="$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $GH_BOTON" \
+      -H "Accept: application/vnd.github+json" "https://api.github.com/repos/crash88s/bird/actions/workflows")"
+    [[ "$CODIGO" == 200 ]] || die "GitHub no aceptó ese token para el repo bird (código $CODIGO). Revisa el acceso al repo y el permiso Actions."
+    printf '%s' "$GH_BOTON" | npx wrangler secret put GITHUB_TOKEN >/dev/null
+    unset GH_BOTON
+    ok "token del botón guardado en el Worker (no queda en tu Mac)"
+  else
+    echo "  (sin token: el botón del sitio no funcionará hasta correr esto con NUEVO_TOKEN_GITHUB=1)"
+  fi
+else
+  ok "token del botón (ya estaba; para cambiarlo: NUEVO_TOKEN_GITHUB=1 bash publicar.sh)"
+fi
 cd "$DIR"
 
 # ---------------------------------------------------------------- sitio
@@ -156,6 +190,10 @@ fi
 cat <<TXT
 
 $(printf '\033[1;32m')Listo.$(printf '\033[0m')  $SITIO
+
+Clave del botón "Escuchar lo de hoy ahora" (se escribe una sola vez en cada navegador):
+
+  $ACTUALIZAR_CLAVE
 
 Ahora el teléfono. En Termux:
 

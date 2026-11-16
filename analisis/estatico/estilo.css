@@ -9,6 +9,7 @@
   --sello-fondo: #efe0bd;
   --sello: #5e420f;
   --ambar: #b7791f;
+  --sobre-verde: #ffffff;
   --serif: "Fraunces", "Iowan Old Style", Georgia, serif;
   --sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
   color-scheme: light dark;
@@ -25,6 +26,7 @@
     --sello-fondo: #3b311f;
     --sello: #f0dcae;
     --ambar: #e0a84a;
+    --sobre-verde: #10140f;
   }
   .espectro img { filter: invert(1) hue-rotate(180deg) brightness(1.1); }
 }
@@ -68,6 +70,21 @@ h2 { font: 600 1.2rem var(--serif); margin: 44px 0 14px; }
 .cifras dt { color: var(--tenue); font-size: .8rem; }
 .cifras dd { margin: 2px 0 0; font: 600 1.55rem/1.2 var(--sans); }
 @media (max-width: 560px) { .cifras { grid-template-columns: repeat(2, 1fr); } }
+
+/* botón de actualizar */
+.actualizar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 0 0 18px; padding: 10px 14px;
+  background: var(--superficie); border: 1px solid var(--linea); border-radius: 12px; font-size: .88rem; }
+.act-texto { margin: 0; color: var(--tenue); flex: 1 1 260px; }
+.act-texto .sello { margin: 0 6px 0 0; }
+.act-boton, .act-clave button { font: 600 .88rem var(--sans); border: 0; border-radius: 999px; padding: 8px 16px;
+  background: var(--verde); color: var(--sobre-verde); cursor: pointer; }
+.act-boton:disabled { opacity: .6; cursor: progress; }
+.act-clave { display: flex; gap: 8px; flex: 1 1 100%; }
+.act-clave[hidden] { display: none; }
+.act-clave input { flex: 1; min-width: 0; font: inherit; padding: 7px 12px; border-radius: 999px; border: 1px solid var(--linea);
+  background: var(--papel); color: var(--tinta); }
+.act-mensaje { margin: 0; flex: 1 1 100%; color: var(--tinta-2); }
+.act-mensaje:empty { display: none; }
 
 /* gráfica */
 .panel { background: var(--superficie); border: 1px solid var(--linea); border-radius: 14px; padding: 4px 18px 14px; margin-top: 36px; }
