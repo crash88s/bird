@@ -144,6 +144,7 @@ class BirdNET:
 
         self.cfg = cfg
         self.acustico = birdnet.load("acoustic", "2.4", "tf", lang="es", library="litert")
+        self.candidatas: dict[str, list] = {}
         self._geo = None
         self._etiquetas_geo: list[str] = []
 
@@ -215,7 +216,11 @@ class BirdNET:
             item = (str(fila.input), float(fila.start_time), float(fila.end_time), fila.species_name, float(fila.confidence))
             if fila.species_name in humanas:
                 humanos.append(item)
-            elif fila.confidence >= self.cfg["confianza_minima"]:
+                continue
+            c = self.candidatas.setdefault(fila.species_name, [0.0, 0])  # diagnóstico: todo lo que BirdNET sospecha
+            c[0] = max(c[0], round(float(fila.confidence), 3))
+            c[1] += 1
+            if fila.confidence >= self.cfg["confianza_minima"]:
                 aves.append(item)
         return aves, humanos
 
@@ -234,6 +239,29 @@ def lee_completo(ruta: Path) -> bool:
         return True
     except Exception:
         return False
+
+
+def calidad(ruta: Path) -> dict | None:
+    """Nivel (dBFS) y "agudos": energía de 5–10 kHz frente a 1–4 kHz. Si los agudos están muy abajo
+    (menos de -35 dB), la fuente graba a baja frecuencia de muestreo y BirdNET casi no oye aves."""
+    import numpy as np
+    import soundfile as sf
+
+    try:
+        info = sf.info(str(ruta))
+        sr = info.samplerate
+        medio = max(0, int(info.frames / 2 - 15 * sr))
+        x, sr = sf.read(str(ruta), start=medio, frames=30 * sr, dtype="float32", always_2d=True)
+        x = x.mean(axis=1)
+        if len(x) < sr:
+            return None
+        rms = float(np.sqrt(np.mean(x ** 2)) + 1e-12)
+        esp = np.abs(np.fft.rfft(x * np.hanning(len(x)))) ** 2
+        f = np.fft.rfftfreq(len(x), 1 / sr)
+        agudos = esp[(f >= 5000) & (f < 10000)].sum() / max(esp[(f >= 1000) & (f < 4000)].sum(), 1e-20)
+        return {"nivel_db": round(20 * np.log10(rms), 1), "agudos_db": round(10 * np.log10(agudos + 1e-20), 1)}
+    except Exception:
+        return None
 
 
 def guardar_malo(ruta: Path):
@@ -365,6 +393,10 @@ def procesar_fecha(fecha: str, claves: list[str], fuente, bn: BirdNET, cfg: dict
                 rutas.append(usable)
                 archivo_de[nombre] = usable
                 nombre_de[str(usable)] = nombre
+                q = calidad(usable)
+                if q:
+                    diag = dia.setdefault("diagnostico", {})
+                    diag.setdefault("calidad", {})[nombre] = q
             aves, humanos = bn.analizar(rutas, posibles) if rutas else ([], [])
             aves = [(nombre_de[r], *resto) for r, *resto in aves if r in nombre_de]
             humanos = [(nombre_de[r], *resto) for r, *resto in humanos if r in nombre_de]
@@ -408,6 +440,13 @@ def procesar_fecha(fecha: str, claves: list[str], fuente, bn: BirdNET, cfg: dict
                 esp["mejor"] = {"seg": seg, "confianza": round(conf, 3),
                                 "clip": f"/clips/{fecha}/{s}.mp3", "espectro": f"/clips/{fecha}/{s}.webp"}
 
+            diag = dia.setdefault("diagnostico", {})
+            todas = diag.setdefault("candidatas", {})
+            for especie, (maximo, n) in bn.candidatas.items():
+                previa = todas.get(especie, [0.0, 0])
+                todas[especie] = [max(previa[0], maximo), previa[1] + n]
+            bn.candidatas.clear()
+            diag["candidatas"] = dict(sorted(todas.items(), key=lambda kv: -kv[1][0])[:25])
             for nombre, dur in duraciones.items():
                 dia["bloques"].append(nombre)
                 dia["segundos_grabados"] = round(dia["segundos_grabados"] + dur, 1)

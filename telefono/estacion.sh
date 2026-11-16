@@ -18,7 +18,7 @@
 #   ./estacion.sh reiniciar  detiene y vuelve a arrancar
 #   ./estacion.sh detener    detiene todo
 
-VERSION="2026-11-16.4"
+VERSION="2026-11-16.5"
 set -u
 umask 077
 DIR="$(cd "$(dirname "$0")" && pwd)"
@@ -95,6 +95,17 @@ opciones_entrada() {
 
 # ------------------------------------------------------------------ grabar
 
+sondear_fuente() {  # formato que entrega IP Webcam (frecuencia de muestreo): se reporta al sitio
+  local info
+  # shellcheck disable=SC2046
+  info="$(timeout 20 ffprobe -v error $(opciones_entrada) -select_streams a:0 \
+    -show_entries stream=codec_name,sample_rate,channels -of csv=p=0 "$FUENTE" 2>/dev/null | head -n 1)"
+  if [[ -n "$info" ]]; then
+    printf '%s' "$info" > "$DIR/.fuente_info"
+    log "fuente de audio: $info"
+  fi
+}
+
 grabar() {
   while true; do
     cargar_config
@@ -103,6 +114,7 @@ grabar() {
       continue
     fi
     local segs
+    sondear_fuente
     segs=$(segundos_hasta_fin)
     log "grabando: $(fuente_visible), $BITRATE, bloques de $BLOQUE_S s, hasta las $FIN"
     # shellcheck disable=SC2046
@@ -199,13 +211,14 @@ reportar() {
     bat=$(tr -dc '0-9' < /sys/class/power_supply/battery/capacity)
   fi
   curl -fsS -m 20 -o /dev/null -X PUT -H "Authorization: Bearer $SUBIDA_TOKEN" -H "Content-Type: application/json" \
-    --data "$(printf '{"version":"%s","grabando":%s,"cola":%s,"cola_mb":%s,"libre_mb":%s,"bateria":%s,"estado_bateria":"%s","temperatura":%s,"horario":"%s-%s","bitrate":"%s"}' \
-      "$VERSION" "$grab" "${n:-0}" "${mb:-0}" "${libre:-null}" "${bat:-null}" "$est" "${temp:-null}" "$INICIO" "$FIN" "$BITRATE")" \
+    --data "$(printf '{"version":"%s","grabando":%s,"cola":%s,"cola_mb":%s,"libre_mb":%s,"bateria":%s,"estado_bateria":"%s","temperatura":%s,"horario":"%s-%s","bitrate":"%s","fuente":"%s"}' \
+      "$VERSION" "$grab" "${n:-0}" "${mb:-0}" "${libre:-null}" "${bat:-null}" "$est" "${temp:-null}" "$INICIO" "$FIN" "$BITRATE" "$(tr -dc 'a-z0-9_,' < "$DIR/.fuente_info" 2>/dev/null)")" \
     "$AVES_URL/api/telefono" 2>/dev/null || true
 }
 
 subir() {
-  local ultimo_reporte=0 ultima_revision=0 ahora
+  local ultimo_reporte ultima_revision=0 ahora
+  ultimo_reporte=$(( $(date +%s) - 540 ))  # primer reporte al minuto, cuando ya se sabe el formato del audio
   while true; do
     cargar_config
     ahora=$(date +%s)

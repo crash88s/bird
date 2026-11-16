@@ -146,6 +146,7 @@ async function telefono(req, env) {
     temperatura: num(d.temperatura),
     horario: txt(d.horario),
     bitrate: txt(d.bitrate),
+    fuente: txt(d.fuente),
   };
   await env.BUCKET.put("estado/telefono.json", JSON.stringify(limpio), {
     httpMetadata: { contentType: "application/json" },

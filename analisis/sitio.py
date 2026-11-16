@@ -686,6 +686,7 @@ class Sitio:
                                               'Esa página no existe. <a href="/">Volver al diario →</a></p>'))
         self.escribir("feed.xml", self.feed())
         ultimo = dias[-1] if dias else None
+        self.escribir("datos/diagnostico.json", json.dumps(self.diagnostico(), ensure_ascii=False, indent=1))
         self.escribir("datos/actualizado.json", json.dumps({
             "generado": self.generado,
             "fecha": ultimo["fecha"] if ultimo else None,
@@ -699,6 +700,26 @@ class Sitio:
              "lista": [{"cientifico": x["cientifico"], "nombre": x["nombre"], "primera": hora(x["primera"]),
                         "detecciones": x["n"]} for x in d["confirmadas"]]}
             for d in dias], ensure_ascii=False, indent=1))
+
+    def diagnostico(self) -> dict:
+        """Calidad del audio y lo que BirdNET sospechó (aunque no llegue al umbral) en el último día."""
+        archivos = sorted(self.dir_fotos.parent.glob("dias/*.json"))
+        if not archivos:
+            return {}
+        dia = json.loads(archivos[-1].read_text(encoding="utf-8"))
+        diag = dia.get("diagnostico", {})
+        cal = list(diag.get("calidad", {}).values())
+        mediana = lambda k: sorted(c[k] for c in cal if k in c)[len(cal) // 2] if cal else None
+        return {
+            "fecha": dia["fecha"],
+            "bloques": len(dia.get("bloques", [])),
+            "minutos_grabados": round(dia.get("segundos_grabados", 0) / 60),
+            "nivel_db": mediana("nivel_db"),
+            "agudos_db": mediana("agudos_db"),
+            "umbral": self.cfg["confianza_minima"],
+            "candidatas": [{"especie": k, "max": v[0], "n": v[1]} for k, v in
+                           sorted(diag.get("candidatas", {}).items(), key=lambda kv: -kv[1][0])[:20]],
+        }
 
     @staticmethod
     def imagen(dia: dict) -> str | None:
