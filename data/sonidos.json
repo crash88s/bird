@@ -1,4 +1,12 @@
 {
+ "Falco peregrinus": {
+  "archivo": "sonidos/falco-peregrinus.mp3",
+  "autor": "Ian Goddard",
+  "duracion": 20.0,
+  "fuente": "https://www.inaturalist.org/observations/392737168",
+  "licencia": "CC BY-NC",
+  "lugar": "United States"
+ },
  "Nycticorax nycticorax": {
   "archivo": "sonidos/nycticorax-nycticorax.mp3",
   "autor": "Nelson Conceição",
