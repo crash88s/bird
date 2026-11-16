@@ -2,7 +2,7 @@
 //
 //   PUT    /api/subir/<AAAAMMDDTHHMMSSZ>.opus   el teléfono sube un bloque de audio   (SUBIDA_TOKEN)
 //   GET    /api/verificar                       el teléfono comprueba su token        (SUBIDA_TOKEN)
-//   PUT    /api/telefono                        el teléfono reporta cola, espacio, batería (SUBIDA_TOKEN)
+//   PUT    /api/telefono                        la sonda reporta su salud (memoria, CPU…) (SUBIDA_TOKEN)
 //   GET    /api/estado                          última subida, teléfono y actualización (público)
 //   POST   /api/actualizar                      botón del sitio: procesar el audio ya   (clave del botón)
 //   GET    /api/actualizar                      cómo va el último pedido del botón      (público)
@@ -88,9 +88,13 @@ async function subir(req, env, nombre) {
   await env.BUCKET.put(clave, req.body, {
     httpMetadata: { contentType: req.headers.get("content-type") || "audio/ogg" },
   });
+  const hoy = fechaLocal(new Date(ahora), env.ZONA_HORARIA);
+  const previo = await env.BUCKET.get("estado/latido.json");
+  const p = previo ? await previo.json().catch(() => ({})) : {};
+  const subidos_hoy = p.fecha === hoy ? (p.subidos_hoy || 0) + 1 : 1;
   await env.BUCKET.put(
     "estado/latido.json",
-    JSON.stringify({ ts: new Date(ahora).toISOString(), bloque: nombre, bytes: largo }),
+    JSON.stringify({ ts: new Date(ahora).toISOString(), bloque: nombre, bytes: largo, fecha: hoy, subidos_hoy }),
     { httpMetadata: { contentType: "application/json" } },
   );
   return json({ ok: true, clave }, 201);
@@ -107,7 +111,13 @@ async function estado(env) {
   const salida = { ultima_subida: null };
   if (obj) {
     const lat = await obj.json();
-    Object.assign(salida, { ultima_subida: lat.ts, minutos: hace(lat.ts), bloque: lat.bloque });
+    const hoy = fechaLocal(new Date(), env.ZONA_HORARIA);
+    Object.assign(salida, {
+      ultima_subida: lat.ts,
+      minutos: hace(lat.ts),
+      bloque: lat.bloque,
+      subidos_hoy: lat.fecha === hoy ? lat.subidos_hoy || 0 : 0,
+    });
   }
   if (tel) {
     const t = await tel.json();
@@ -133,21 +143,14 @@ async function telefono(req, env) {
     return json({ error: "JSON inválido" }, 400);
   }
   const num = (v) => (typeof v === "number" && Number.isFinite(v) ? v : null);
-  const txt = (v) => (typeof v === "string" ? v.slice(0, 40) : null);
-  const limpio = {
-    ts: new Date().toISOString(),
-    version: txt(d.version),
-    grabando: d.grabando === true,
-    cola: num(d.cola),
-    cola_mb: num(d.cola_mb),
-    libre_mb: num(d.libre_mb),
-    bateria: num(d.bateria),
-    estado_bateria: txt(d.estado_bateria) || null,
-    temperatura: num(d.temperatura),
-    horario: txt(d.horario),
-    bitrate: txt(d.bitrate),
-    fuente: txt(d.fuente),
-  };
+  const txt = (v) => (typeof v === "string" && v ? v.slice(0, 40) : null);
+  const NUMEROS = ["cola", "cola_mb", "libre_mb", "total_mb", "mem_total_mb", "mem_disp_mb", "carga", "nucleos",
+    "cpu_audio", "temp_cpu", "bateria", "temperatura", "wifi_dbm", "uptime_s", "estacion_s", "nivel_db",
+    "fallos_1h", "reinicios_1h", "bloque_s"];
+  const TEXTOS = ["version", "estado_bateria", "horario", "bitrate", "fuente"];
+  const limpio = { ts: new Date().toISOString(), grabando: d.grabando === true, termux_api: d.termux_api === true };
+  for (const k of NUMEROS) limpio[k] = num(d[k]);
+  for (const k of TEXTOS) limpio[k] = txt(d[k]);
   await env.BUCKET.put("estado/telefono.json", JSON.stringify(limpio), {
     httpMetadata: { contentType: "application/json" },
   });

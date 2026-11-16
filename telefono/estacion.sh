@@ -1,5 +1,5 @@
 #!/data/data/com.termux/files/usr/bin/bash
-# Estación de aves — corre en Termux, en el Android que se queda afuera.
+# Estación de aves — la sonda: corre en Termux, en el Android que se queda afuera.
 #
 # Graba el micrófono (a través de la app IP Webcam), corta el audio en bloques
 # de 10 minutos y los sube al Worker de aves.selvinmejia.com. Si no hay internet,
@@ -8,7 +8,8 @@
 # Se maneja a distancia desde el repo: cada 15 minutos toma los ajustes publicados
 # en /telefono/estacion.env (horario, calidad) y, si hay una versión nueva de este
 # script en /telefono/estacion.sh, se actualiza solo. Cada 10 minutos reporta su
-# estado (cola, espacio, batería) en /api/estado.
+# salud (memoria, CPU, almacenamiento, temperatura, Wi-Fi, micrófono…) en /api/estado,
+# que se ve en aves.selvinmejia.com/sonda/.
 #
 #   ./estacion.sh            arranca (lo hace solo al encender, vía Termux:Boot)
 #   ./estacion.sh estado     cómo va: cola, ajustes, últimas líneas del registro
@@ -18,7 +19,7 @@
 #   ./estacion.sh reiniciar  detiene y vuelve a arrancar
 #   ./estacion.sh detener    detiene todo
 
-VERSION="2026-11-16.5"
+VERSION="2026-11-16.6"
 set -u
 umask 077
 DIR="$(cd "$(dirname "$0")" && pwd)"
@@ -133,8 +134,11 @@ grabar() {
 # ------------------------------------------------------------------ subir
 
 subir_bloque() {
-  local f="$1" nombre code
+  local f="$1" nombre code nivel
   nombre=$(basename "$f")
+  nivel=$(ffmpeg -hide_banner -nostdin -i "$f" -af volumedetect -f null - 2>&1 |
+    grep -o 'mean_volume: -\?[0-9.]*' | grep -o -- '-\?[0-9.]*$' || true)
+  [[ -n "$nivel" ]] && printf '%s' "$nivel" > "$DIR/.nivel"
   code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 600 --retry 2 \
     -H "Authorization: Bearer $SUBIDA_TOKEN" -H "Content-Type: audio/ogg" \
     --upload-file "$f" "$AVES_URL/api/subir/$nombre" 2>> "$LOG")
@@ -192,28 +196,76 @@ autoactualizar() {
   kill -TERM "$(cat "$PID_ESTACION")" 2>/dev/null
 }
 
-SIN_API_BATERIA=0
+SIN_API=0  # 1 si Termux:API no está instalado (batería y Wi-Fi quedan sin dato)
+
+num() { [[ "${1:-}" =~ ^-?[0-9]+(\.[0-9]+)?$ ]] && printf '%s' "$1" || printf 'null'; }
+txt() { printf '"%s"' "$(printf '%s' "${1:-}" | tr -dc 'A-Za-z0-9 _.,:+-')"; }
+
+cpu_audio() {  # % de un núcleo que usa ffmpeg (la grabación), medido en 2 s
+  ffmpeg_corriendo || { printf '0'; return; }
+  local pid t1 t2
+  pid=$(cat "$PID_FFMPEG")
+  t1=$(awk '{print $14 + $15}' "/proc/$pid/stat" 2>/dev/null)
+  sleep 2
+  t2=$(awk '{print $14 + $15}' "/proc/$pid/stat" 2>/dev/null)
+  [[ -n "$t1" && -n "$t2" ]] && awk -v a="$t1" -v b="$t2" 'BEGIN {printf "%.1f", (b - a) / 2}'
+}
+
+temperatura_cpu() {  # la más alta de las zonas térmicas que Android deje leer (°C)
+  local z v max=""
+  for z in /sys/class/thermal/thermal_zone*/temp; do
+    v=$(cat "$z" 2>/dev/null) || continue
+    [[ "$v" =~ ^[0-9]+$ ]] || continue
+    (( v > 1000 )) && v=$(( v / 1000 ))
+    (( v >= 15 && v <= 110 )) || continue
+    if [[ -z "$max" ]] || (( v > max )); then max=$v; fi
+  done
+  printf '%s' "$max"
+}
+
 reportar() {
-  local n mb libre grab=false bat="" est="" temp="" b
+  local n mb libre total grab=false bat="" est="" temp="" b="" wifi="" hace_1h fallos reinicios api=false
   n=$(ls -1 "$COLA"/*.opus 2>/dev/null | wc -l | tr -d ' ')
   mb=$(du -sm "$COLA" | cut -f1)
   libre=$(stat -f -c '%a %S' "$HOME" 2>/dev/null | awk '{printf "%d", $1 * $2 / 1048576}')
+  total=$(stat -f -c '%b %S' "$HOME" 2>/dev/null | awk '{printf "%d", $1 * $2 / 1048576}')
   [[ -z "$libre" ]] && libre=$(df -Pk "$HOME" 2>/dev/null | awk 'END {printf "%d", $4 / 1024}')
   ffmpeg_corriendo && grab=true
-  if (( SIN_API_BATERIA == 0 )) && command -v termux-battery-status >/dev/null; then
+  if (( SIN_API == 0 )) && command -v termux-battery-status >/dev/null; then
     b="$(timeout 15 termux-battery-status 2>/dev/null || true)"
     bat=$(printf '%s' "$b" | grep -o '"percentage": *[0-9]*' | grep -o '[0-9]*$' || true)
     est=$(printf '%s' "$b" | grep -o '"status": *"[A-Z_]*"' | grep -o '[A-Z_]*"$' | tr -d '"' || true)
     temp=$(printf '%s' "$b" | grep -o '"temperature": *[0-9.]*' | grep -o '[0-9.]*$' || true)
-    [[ -z "$bat" ]] && SIN_API_BATERIA=1
+    if [[ -z "$bat" ]]; then
+      SIN_API=1
+    else
+      api=true
+      wifi=$(timeout 15 termux-wifi-connectioninfo 2>/dev/null | grep -o '"rssi": *-\?[0-9]*' | grep -o -- '-\?[0-9]*$' || true)
+    fi
   fi
   if [[ -z "$bat" && -r /sys/class/power_supply/battery/capacity ]]; then
     bat=$(tr -dc '0-9' < /sys/class/power_supply/battery/capacity)
   fi
+  hace_1h=$(date -d '-1 hour' '+%F %T' 2>/dev/null || echo 0)
+  fallos=$(awk -v d="$hace_1h" '$0 >= d && /no se pudo subir|token rechazado/' "$LOG" 2>/dev/null | wc -l | tr -d ' ')
+  reinicios=$(awk -v d="$hace_1h" '$0 >= d && /ffmpeg terminó/' "$LOG" 2>/dev/null | wc -l | tr -d ' ')
+
+  local j="{"
+  j+="\"version\":$(txt "$VERSION"),\"grabando\":$grab,\"cola\":$(num "$n"),\"cola_mb\":$(num "$mb"),"
+  j+="\"libre_mb\":$(num "$libre"),\"total_mb\":$(num "$total"),"
+  j+="\"mem_total_mb\":$(num "$(awk '/^MemTotal:/ {printf "%d", $2 / 1024}' /proc/meminfo 2>/dev/null)"),"
+  j+="\"mem_disp_mb\":$(num "$(awk '/^MemAvailable:/ {printf "%d", $2 / 1024}' /proc/meminfo 2>/dev/null)"),"
+  j+="\"carga\":$(num "$(cut -d' ' -f1 /proc/loadavg 2>/dev/null)"),\"nucleos\":$(num "$(nproc 2>/dev/null)"),"
+  j+="\"cpu_audio\":$(num "$(cpu_audio)"),\"temp_cpu\":$(num "$(temperatura_cpu)"),"
+  j+="\"bateria\":$(num "$bat"),\"estado_bateria\":$(txt "$est"),\"temperatura\":$(num "$temp"),"
+  j+="\"wifi_dbm\":$(num "$wifi"),\"termux_api\":$api,"
+  j+="\"uptime_s\":$(num "$(cut -d' ' -f1 /proc/uptime 2>/dev/null | cut -d. -f1)"),"
+  j+="\"estacion_s\":$(num "$(( $(date +%s) - $(cat "$DIR/.inicio" 2>/dev/null || date +%s) ))"),"
+  j+="\"nivel_db\":$(num "$(cat "$DIR/.nivel" 2>/dev/null)"),\"fallos_1h\":$(num "$fallos"),\"reinicios_1h\":$(num "$reinicios"),"
+  j+="\"horario\":$(txt "$INICIO-$FIN"),\"bitrate\":$(txt "$BITRATE"),\"bloque_s\":$(num "$BLOQUE_S"),"
+  j+="\"fuente\":$(txt "$(cat "$DIR/.fuente_info" 2>/dev/null)")}"
   curl -fsS -m 20 -o /dev/null -X PUT -H "Authorization: Bearer $SUBIDA_TOKEN" -H "Content-Type: application/json" \
-    --data "$(printf '{"version":"%s","grabando":%s,"cola":%s,"cola_mb":%s,"libre_mb":%s,"bateria":%s,"estado_bateria":"%s","temperatura":%s,"horario":"%s-%s","bitrate":"%s","fuente":"%s"}' \
-      "$VERSION" "$grab" "${n:-0}" "${mb:-0}" "${libre:-null}" "${bat:-null}" "$est" "${temp:-null}" "$INICIO" "$FIN" "$BITRATE" "$(tr -dc 'a-z0-9_,' < "$DIR/.fuente_info" 2>/dev/null)")" \
-    "$AVES_URL/api/telefono" 2>/dev/null || true
+    --data "$j" "$AVES_URL/api/telefono" 2>/dev/null || true
 }
 
 subir() {
@@ -335,6 +387,7 @@ if estacion_corriendo; then echo "La estación ya está corriendo."; exit 0; fi
 
 termux-wake-lock 2>/dev/null || true
 echo $$ > "$PID_ESTACION"
+date +%s > "$DIR/.inicio"
 log "=== estación $VERSION iniciada (horario $INICIO–$FIN, $BITRATE)"
 terminar() {
   log "=== estación detenida"

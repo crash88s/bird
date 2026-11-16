@@ -1,9 +1,10 @@
 # Estación de aves · aves.selvinmejia.com
 
-Un Android escucha afuera. Cada noche BirdNET (Cornell Lab of Ornithology + TU Chemnitz) identifica los cantos
+Una sonda acústica (un Android con su micrófono) escucha afuera. Cada noche BirdNET (Cornell Lab of Ornithology + TU Chemnitz) identifica los cantos
 y se publica un diario con la foto de cada ave: *"Hoy cantaron 11 especies. La primera fue un cenzontle a las 5:42."*
 
-No depende de ninguna computadora encendida: solo del teléfono.
+No depende de ninguna computadora encendida: solo de la sonda. Su salud (memoria, CPU, almacenamiento,
+temperatura, Wi-Fi, micrófono, cola de subida) se ve en https://aves.selvinmejia.com/sonda/
 
 ```
 Teléfono (IP Webcam + Termux)        Cloudflare (Worker + R2)              GitHub Actions (21:17 cada noche)
@@ -70,8 +71,9 @@ abertura hacia abajo funciona), lejos del compresor del aire o de la calle, y do
   `/telefono/estacion.env`. El teléfono los revisa cada 15 minutos y, si cambiaron, reinicia la grabación.
 - **Código:** si cambia `telefono/estacion.sh`, el teléfono baja la versión nueva (cada 15 min), revisa que sea
   un script válido, se reemplaza y se reinicia solo. Para apagar esto: `AUTOACTUALIZAR=0` en `~/aves/config`.
-- **Estado:** cada 10 minutos el teléfono reporta versión, cola, espacio libre, horario y batería
-  (la batería solo si está instalado Termux:API). Se ve en https://aves.selvinmejia.com/api/estado
+- **Salud:** cada 10 minutos la sonda reporta memoria, CPU, almacenamiento, temperatura, nivel del micrófono,
+  cola de subida, fallos de la última hora y formato del audio. Batería y Wi-Fi necesitan la app Termux:API
+  (F-Droid) y `pkg install termux-api`. Se ve en https://aves.selvinmejia.com/sonda/ (datos en `/api/estado`).
 - Para publicar un cambio: editar en la Mac y `git push` (GitHub Actions publica el sitio en ~3 min).
 
 Lo que no se puede cambiar a distancia son los ajustes del propio Android/HyperOS (batería, inicio automático):

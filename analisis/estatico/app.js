@@ -171,6 +171,119 @@
     }
   }
 
+  // ---------- página de la sonda: salud del Android que escucha afuera
+  const sonda = document.querySelector(".sonda");
+  if (sonda) {
+    const ini = sonda.dataset.inicio || "04:00";
+    const fin = sonda.dataset.fin || "20:00";
+    const sinCero = (hhmm) => hhmm.replace(/^0(\d)/, "$1");
+    const gb = (mb) => (mb >= 1024 ? `${(mb / 1024).toFixed(mb >= 10240 ? 0 : 1)} GB` : `${Math.round(mb)} MB`);
+    const dur = (s) => {
+      const d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60);
+      return d ? `${d} d ${h} h` : h ? (m ? `${h} h ${m} min` : `${h} h`) : `${m} min`;
+    };
+    const hace = (min) => (min < 1 ? "un momento" : min < 60 ? `${min} min` : min < 2880 ? `${Math.round(min / 60)} h` : `${Math.round(min / 1440)} días`);
+    const nivel = (v, alerta, critico, alReves = false) =>
+      v == null ? "" : alReves ? (v <= critico ? "critico" : v <= alerta ? "alerta" : "ok") : v >= critico ? "critico" : v >= alerta ? "alerta" : "ok";
+    const AVISO = { alerta: "Atención", critico: "Revisar" };
+
+    const pintar = (k, valor, detalle, clase = "", pct = null) => {
+      const t = sonda.querySelector(`.tarjeta[data-k="${k}"]`);
+      if (!t) return;
+      t.className = `tarjeta ${clase}`;
+      t.querySelector(".t-valor").textContent = valor;
+      t.querySelector(".t-detalle").textContent = detalle;
+      const m = t.querySelector(".t-medidor");
+      m.hidden = pct == null;
+      if (pct != null) m.firstElementChild.style.width = `${Math.max(2, Math.min(100, pct))}%`;
+      let aviso = t.querySelector(".t-aviso");
+      if (AVISO[clase]) {
+        if (!aviso) t.querySelector(".t-nombre").append((aviso = Object.assign(document.createElement("span"), { className: "t-aviso" })));
+        aviso.textContent = AVISO[clase];
+      } else if (aviso) aviso.remove();
+    };
+
+    const actualizar = async () => {
+      let d;
+      try {
+        d = await (await fetch("/api/estado", { cache: "no-store" })).json();
+      } catch {
+        return;
+      }
+      const t = d.telefono || {};
+      const ahora = new Intl.DateTimeFormat("en-GB", { timeZone: "America/Guatemala", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date());
+      const enHorario = ahora >= ini && ahora < fin;
+      const rep = t.ts ? t.minutos : null;
+      const aud = d.ultima_subida ? d.minutos : null;
+
+      // estado general
+      let clase, titulo, detalle;
+      if (rep == null) [clase, titulo, detalle] = ["pausa", "Sin datos todavía", "La sonda aún no ha enviado su primer reporte."];
+      else if (rep > 25) [clase, titulo, detalle] = ["critico", "Sin señal", `Último reporte hace ${hace(rep)}. Revisa que tenga corriente y Wi-Fi.`];
+      else if (enHorario && (aud == null || aud > 25))
+        [clase, titulo, detalle] = ["alerta", "En línea, pero sin audio", `No llega audio desde hace ${aud == null ? "rato" : hace(aud)}. Revisa que IP Webcam esté transmitiendo.`];
+      else if (enHorario) [clase, titulo, detalle] = ["ok", "En línea · escuchando", `Último audio hace ${hace(aud)} · último reporte hace ${hace(rep)}`];
+      else [clase, titulo, detalle] = ["pausa", "En línea · en pausa", `Graba de ${sinCero(ini)} a ${sinCero(fin)} · último reporte hace ${hace(rep)}`];
+      const cab = sonda.querySelector(".sonda-estado");
+      cab.className = `sonda-estado ${clase}`;
+      cab.querySelector(".s-titulo").textContent = titulo;
+      cab.querySelector(".s-detalle").textContent = detalle;
+      if (rep == null) return;
+
+      // almacenamiento y memoria
+      if (t.libre_mb != null && t.total_mb) {
+        const usado = Math.round((1 - t.libre_mb / t.total_mb) * 100);
+        pintar("almacenamiento", `${gb(t.libre_mb)} libres`, `de ${gb(t.total_mb)} · ${usado}% usado`, nivel(usado, 85, 95), usado);
+      } else pintar("almacenamiento", t.libre_mb != null ? `${gb(t.libre_mb)} libres` : "—", "");
+      if (t.mem_total_mb && t.mem_disp_mb != null) {
+        const uso = Math.round((1 - t.mem_disp_mb / t.mem_total_mb) * 100);
+        pintar("memoria", `${gb(t.mem_disp_mb)} disponibles`, `de ${gb(t.mem_total_mb)} · ${uso}% en uso`, nivel(uso, 88, 96), uso);
+      } else pintar("memoria", "—", "Android no deja leerla");
+
+      // CPU y temperatura
+      const extra = [t.nucleos ? `${t.nucleos} núcleos` : "", t.carga != null ? `carga ${t.carga}` : ""].filter(Boolean).join(" · ");
+      pintar("cpu", t.cpu_audio != null ? `${t.cpu_audio}%` : "—", `de un núcleo para grabar${extra ? " · " + extra : ""}`, nivel(t.cpu_audio, 80, 150));
+      const temp = t.temperatura ?? t.temp_cpu;
+      pintar("temperatura", temp != null ? `${Math.round(temp)} °C` : "—",
+        temp == null ? "Android no deja leerla" : t.temperatura != null ? "de la batería" : "del procesador", nivel(temp, 45, 55));
+
+      // batería y Wi-Fi (necesitan Termux:API)
+      if (t.bateria != null) {
+        const est = { CHARGING: "cargando", FULL: "llena", DISCHARGING: "descargando: ¿está conectada?", NOT_CHARGING: "no está cargando" }[t.estado_bateria] || "";
+        const mal = /DISCHARGING|NOT_CHARGING/.test(t.estado_bateria || "");
+        pintar("bateria", `${t.bateria}%`, est, mal ? "alerta" : nivel(t.bateria, 40, 20, true), t.bateria);
+      } else pintar("bateria", "—", "Instala Termux:API para verla", "apagado");
+      if (t.wifi_dbm != null) {
+        const w = t.wifi_dbm;
+        const [txt, cl] = w >= -60 ? ["excelente", "ok"] : w >= -67 ? ["buena", "ok"] : w >= -75 ? ["aceptable", "ok"] : w >= -85 ? ["débil", "alerta"] : ["muy débil", "critico"];
+        pintar("wifi", `${w} dBm`, `señal ${txt}`, cl);
+      } else pintar("wifi", "—", "Instala Termux:API para verla", "apagado");
+
+      // audio
+      if (t.nivel_db != null) {
+        const n = t.nivel_db;
+        pintar("microfono", `${Math.round(n)} dB`, n < -70 ? "casi no entra sonido" : n > -15 ? "muy fuerte: ¿viento o ruido?" : "nivel del último bloque",
+          n < -70 || n > -15 ? "alerta" : "ok");
+      } else pintar("microfono", "—", "se mide al subir cada bloque");
+      const cola = t.cola ?? 0;
+      pintar("cola", `${cola} ${cola === 1 ? "bloque" : "bloques"}`, `${t.cola_mb ?? 0} MB por subir (incluye el que se está grabando)`, nivel(cola, 4, 12));
+      const bloque = t.bloque_s || 600;
+      pintar("hoy", `${d.subidos_hoy ?? 0} bloques`, `≈ ${dur((d.subidos_hoy ?? 0) * bloque)} de audio subido`);
+      const [codec, hz, canales] = (t.fuente || "").split(",");
+      pintar("audio", hz ? `${(hz / 1000).toFixed(1)} kHz · ${canales === "1" ? "mono" : "estéreo"}` : "—",
+        `de IP Webcam${codec ? " (" + codec + ")" : ""} · se guarda en Opus ${t.bitrate || ""}`, hz && hz < 32000 ? "alerta" : "");
+      pintar("encendida", t.uptime_s != null ? dur(t.uptime_s) : "—", t.estacion_s != null ? `estación corriendo hace ${dur(t.estacion_s)}` : "");
+      const f = t.fallos_1h ?? 0, r = t.reinicios_1h ?? 0;
+      pintar("errores", f + r === 0 ? "Sin problemas" : `${f} ${f === 1 ? "fallo" : "fallos"} de subida`,
+        `${r} ${r === 1 ? "reinicio" : "reinicios"} de la grabación`, f > 2 || r > 3 ? "alerta" : "");
+      const hora = new Date(t.ts).toLocaleTimeString("es-GT", { hour: "numeric", minute: "2-digit", timeZone: "America/Guatemala" });
+      sonda.querySelector(".s-pie").textContent =
+        `Reporte de las ${hora} · versión ${t.version || "?"} · horario ${(t.horario || "").replace(/(\d\d)(\d\d)/g, "$1:$2").replace(/^0/, "").replace("-0", "–").replace("-", "–")} · bloques de ${Math.round(bloque / 60)} min`;
+    };
+    actualizar();
+    setInterval(actualizar, 30000);
+  }
+
   // ---------- estado de la estación
   const estado = document.querySelector(".estado");
   if (!estado) return;
@@ -209,7 +322,7 @@
         texto.textContent = `Escuchando ahora · último audio hace ${hace(min)}${bateria}`;
       } else if (enHorario) {
         estado.classList.add("sin-senal");
-        texto.textContent = `Sin señal del teléfono desde hace ${hace(min)}`;
+        texto.textContent = `Sin señal de la sonda desde hace ${hace(min)}`;
       } else {
         texto.textContent = `En pausa · graba de ${corta(inicio)} a ${corta(fin)}`;
       }

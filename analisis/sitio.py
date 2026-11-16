@@ -416,7 +416,8 @@ class Sitio:
         nav = "".join(
             f'<a href="{href}"{ACTUAL if clave == activa else ""}>{txt}</a>'
             for clave, href, txt in [("hoy", "/", "Hoy"), ("archivo", "/archivo/", "Archivo"),
-                                     ("especies", "/especies/", "Especies"), ("acerca", "/acerca/", "Cómo funciona")])
+                                     ("especies", "/especies/", "Especies"), ("sonda", "/sonda/", "Sonda"),
+                                     ("acerca", "/acerca/", "Cómo funciona")])
         desc = e(descripcion or f"Lo que escucha una estación de aves en {cfg['lugar']}.")
         return f'''<!DOCTYPE html>
 <html lang="es">
@@ -451,8 +452,8 @@ class Sitio:
 </main>
 <footer class="pie">
   <p class="estado" data-inicio="{e(cfg.get("horario", {}).get("inicio", "04:00"))}" data-fin="{e(cfg.get("horario", {}).get("fin", "20:00"))}">
-    <span class="punto"></span><span class="estado-texto">Consultando la estación…</span></p>
-  <p>Un teléfono viejo escucha afuera; cada noche <a href="https://birdnet.cornell.edu/">BirdNET</a>
+    <span class="punto"></span><a class="estado-texto" href="/sonda/">Consultando la sonda…</a></p>
+  <p>Una sonda acústica escucha afuera; cada noche <a href="https://birdnet.cornell.edu/">BirdNET</a>
     (Cornell Lab of Ornithology y Universidad Tecnológica de Chemnitz) identifica los cantos y este diario se escribe solo.
     Las identificaciones automáticas pueden equivocarse. · <a href="/feed.xml">RSS</a></p>
 </footer>
@@ -533,7 +534,7 @@ class Sitio:
   <p class="fecha">Muy pronto</p>
   {self.barra_actualizar()}
   <h1 class="lead">La estación todavía no ha escuchado nada.</h1>
-  <p class="relato">El teléfono graba desde temprano y, cada noche, BirdNET revisa el audio del día.
+  <p class="relato">La sonda graba desde temprano y, cada noche, BirdNET revisa el audio del día.
   La primera entrada de este diario aparece esa noche, o antes si alguien toca «Escuchar lo de hoy ahora».</p>
   <p class="relato"><a href="/acerca/">Cómo funciona →</a></p>
 </article>'''
@@ -594,13 +595,40 @@ class Sitio:
         partes.append(f'<ol class="aves">{"".join(items)}</ol>')
         return "".join(partes)
 
+    def cuerpo_sonda(self) -> str:
+        cfg = self.cfg
+        tarjetas = [
+            ("almacenamiento", "Almacenamiento"), ("memoria", "Memoria"), ("cpu", "CPU"),
+            ("temperatura", "Temperatura"), ("bateria", "Batería"), ("wifi", "Wi-Fi"),
+            ("microfono", "Micrófono"), ("cola", "Cola de subida"), ("hoy", "Hoy"),
+            ("audio", "Audio"), ("encendida", "Encendida"), ("errores", "Última hora"),
+        ]
+        celdas = "".join(
+            f'<div class="tarjeta" data-k="{k}"><p class="t-nombre">{e(nombre)}</p><p class="t-valor">—</p>'
+            f'<div class="t-medidor" hidden><span></span></div><p class="t-detalle"></p></div>'
+            for k, nombre in tarjetas)
+        return f'''<article class="texto sonda-pagina">
+<h1 class="titulo">Sonda</h1>
+<p class="relato">La sonda es el Android que escucha afuera. Cada 10 minutos reporta cómo está; esta página se
+  actualiza sola cada 30 segundos.</p>
+<div class="sonda" data-inicio="{e(cfg["horario"]["inicio"])}" data-fin="{e(cfg["horario"]["fin"])}">
+  <section class="sonda-estado">
+    <span class="punto"></span>
+    <div><p class="s-titulo">Consultando la sonda…</p><p class="s-detalle"></p></div>
+  </section>
+  <div class="sonda-grid">{celdas}</div>
+  <p class="nota s-pie"></p>
+</div>
+</article>'''
+
     def cuerpo_acerca(self) -> str:
         cfg = self.cfg
         return f'''<article class="texto">
 <h1 class="titulo">Cómo funciona</h1>
-<p class="lead lead-chico">Un teléfono Android viejo, conectado a la corriente, escucha afuera todos los días.</p>
+<p class="lead lead-chico">Una sonda acústica escucha afuera todos los días: un Android con su micrófono, conectado a la
+  corriente. Su salud se ve en <a href="/sonda/">Sonda</a>.</p>
 <ol class="pasos">
-  <li><strong>Escuchar.</strong> El teléfono graba de {hhmm(cfg["horario"]["inicio"])} a
+  <li><strong>Escuchar.</strong> La sonda graba de {hhmm(cfg["horario"]["inicio"])} a
     {hhmm(cfg["horario"]["fin"])} y sube el audio en bloques de diez minutos.</li>
   <li><strong>Identificar.</strong> Cada noche, <a href="https://birdnet.cornell.edu/">BirdNET</a> —una red neuronal del
     Centro K. Lisa Yang de Bioacústica del Cornell Lab of Ornithology y la Universidad Tecnológica de Chemnitz— revisa el
@@ -622,7 +650,7 @@ class Sitio:
 <p>Las fotos no son de la estación: son de personas que las compartieron en iNaturalist con licencias Creative Commons
   que permiten reutilizarlas con crédito. Cada foto indica su autor y licencia, con enlace al original.</p>
 <h2>Advertencia</h2>
-<p>Es una identificación automática con un micrófono de teléfono: puede confundir especies o perder cantos lejanos.
+<p>Es una identificación automática con el micrófono de la sonda: puede confundir especies o perder cantos lejanos.
   Úsalo como curiosidad, no como registro científico.</p>
 </article>'''
 
@@ -681,6 +709,9 @@ class Sitio:
                                                          "/especies/", "especies"))
         self.escribir("acerca/index.html", self.pagina(f'Cómo funciona · {self.cfg["titulo"]}', self.cuerpo_acerca(),
                                                        ruta="/acerca/", activa="acerca"))
+        self.escribir("sonda/index.html", self.pagina(f'Sonda · {self.cfg["titulo"]}', self.cuerpo_sonda(),
+                                                      "Salud de la sonda acústica: memoria, CPU, almacenamiento, "
+                                                      "temperatura, Wi-Fi y micrófono.", "/sonda/", "sonda"))
         self.escribir("404.html", self.pagina(f'No encontrado · {self.cfg["titulo"]}',
                                               '<h1 class="titulo">Aquí no canta nadie.</h1><p class="relato">'
                                               'Esa página no existe. <a href="/">Volver al diario →</a></p>'))

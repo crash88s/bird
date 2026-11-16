@@ -1,6 +1,6 @@
 name: Vigilar la estación
 
-# Cada 2 horas de día revisa que el teléfono siga subiendo audio. Si lleva más de una hora
+# Cada 2 horas de día revisa que la sonda siga subiendo audio. Si lleva más de una hora
 # sin subir nada, el workflow falla y GitHub te manda un correo.
 on:
   schedule:
@@ -11,14 +11,14 @@ jobs:
   vigilar:
     runs-on: ubuntu-latest
     steps:
-      - name: ¿El teléfono está subiendo audio?
+      - name: ¿La sonda está subiendo audio?
         run: |
           r="$(curl -fsS --retry 3 https://aves.selvinmejia.com/api/estado)"
           echo "$r"
           min="$(printf '%s' "$r" | python3 -c 'import sys, json; d = json.load(sys.stdin); print(d["minutos"] if d.get("ultima_subida") else -1)')"
           if [ "$min" -lt 0 ]; then echo "La estación todavía no ha empezado a grabar."; exit 0; fi
           if [ "$min" -gt 60 ]; then
-            echo "::error::El teléfono no sube audio desde hace $min minutos. Revisa IP Webcam y, en Termux, ~/aves/estacion.sh estado"
+            echo "::error::La sonda no sube audio desde hace $min minutos. Mira https://aves.selvinmejia.com/sonda/ y revisa IP Webcam y, en Termux, ~/aves/estacion.sh estado"
             exit 1
           fi
           echo "Todo bien: último audio hace $min min."
