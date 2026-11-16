@@ -97,11 +97,12 @@
         const d = await (await fetch("/api/actualizar", { cache: "no-store" })).json();
         const c = d.corrida;
         const deEstePedido = c && Date.parse(c.creada) >= Date.parse(pedida) - 60e3;
-        if (d.atendida === pedida) {
+        const terminado = deEstePedido && c.estado === "completed";
+        if (d.atendida === pedida || (terminado && c.resultado === "success")) {
           clearInterval(sondeo);
           msg.textContent = "¡Listo! Cargando el diario actualizado…";
           setTimeout(() => location.reload(), 1500);
-        } else if (deEstePedido && c.estado === "completed" && c.resultado !== "success") {
+        } else if (terminado) {
           clearInterval(sondeo);
           msg.innerHTML = "";
           msg.append("No se pudo procesar el audio esta vez. ");
@@ -189,7 +190,12 @@
     .then((d) => {
       const a = d.actualizacion || {};
       if (barra && a.pedida && a.atendida !== a.pedida && Date.now() - Date.parse(a.pedida) < 20 * 60e3) {
-        procesando(a.pedida);  // alguien ya lo pidió: mostrar el progreso
+        // alguien lo pidió hace poco: mostrar el progreso, salvo que GitHub ya haya terminado
+        fetch("/api/actualizar", { cache: "no-store" }).then((r) => r.json()).then((x) => {
+          const c = x.corrida;
+          const terminado = c && c.estado === "completed" && Date.parse(c.creada) >= Date.parse(a.pedida) - 60e3;
+          if (!terminado) procesando(a.pedida);
+        }).catch(() => {});
       }
       if (!d.ultima_subida) {
         texto.textContent = "La estación todavía no ha subido audio.";
