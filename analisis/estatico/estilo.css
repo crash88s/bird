@@ -222,8 +222,10 @@ ol.aves { list-style: none; padding: 0; margin: 0; }
 .ave h3 { font: 600 1.18rem/1.25 var(--serif); margin: 0; }
 /* la ficha: la foto manda; el espectrograma es una tira discreta para escuchar */
 .ave-ficha { display: grid; grid-template-columns: 216px minmax(0, 1fr); gap: 4px 20px; align-items: start; }
-.ave-foto-grande { display: block; aspect-ratio: 4 / 3; border-radius: 14px; overflow: hidden; background: var(--linea); }
-.ave-foto-grande img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .35s ease; }
+.ave-foto-grande { display: block; border-radius: 14px; overflow: hidden; background: var(--linea); }
+.ave-foto-grande img { display: block; width: 100%; height: auto; max-height: 460px; object-fit: contain;
+  transition: transform .35s ease; }
+.ave-foto-grande.sin-foto { aspect-ratio: 4 / 3; }
 a.ave-foto-grande:hover img { transform: scale(1.03); }
 .ave-foto-grande.sin-foto { display: grid; place-items: center; }
 .ave-cuerpo .ave-sub { margin: 3px 0 8px; }
@@ -231,8 +233,11 @@ a.ave-foto-grande:hover img { transform: scale(1.03); }
 .ave-cuerpo .escuchar { margin: 12px 0 8px; }
 .ave-cuerpo .tira, .ave-cuerpo .tira-eje { max-width: 260px; }
 @media (max-width: 640px) {
+  /* en el celular la ficha usa todo el ancho: la hora o el número van arriba, en pequeño */
+  ol.aves .ave { grid-template-columns: 1fr; gap: 8px; }
+  .ave-hora, .ave-num { padding-top: 0; font-size: .9rem; }
+  .ave-num small { display: inline; margin-right: 3px; }
   .ave-ficha { grid-template-columns: 1fr; gap: 12px; }
-  .ave-foto-grande { aspect-ratio: 16 / 10; }
 }
 .ave-cabeza { display: flex; gap: 12px; align-items: center; margin-bottom: 10px; }
 .ave-cabeza .ave-sub { margin: 2px 0 0; }
@@ -257,6 +262,9 @@ a.ave-foto-grande:hover img { transform: scale(1.03); }
 .ave h3 a { text-decoration: none; }
 .ave-sub { margin: 2px 0 12px; color: var(--tenue); font-size: .9rem; }
 .ave-datos { margin: 10px 0 6px; font-size: .88rem; color: var(--tinta-2); }
+.sello-rara { background: color-mix(in srgb, var(--ambar) 22%, var(--superficie)) !important; color: var(--tinta) !important; }
+.raras { margin: 26px 0 8px; }
+.raras h2 { margin-top: 0; }
 .sello { display: inline-block; vertical-align: 3px; margin-left: 10px; padding: 2px 9px; border-radius: 999px;
   background: var(--sello-fondo); color: var(--sello); font: 600 .7rem/1.5 var(--sans); letter-spacing: .04em; text-transform: uppercase; }
 .sin-clip { font-size: .85rem; color: var(--tenue); font-style: italic; margin: 0; }
@@ -285,7 +293,7 @@ a.ave-foto-grande:hover img { transform: scale(1.03); }
   cursor: pointer; box-shadow: 0 0 0 3px var(--superficie); }
 @media (max-width: 560px) {
   .espectro .play { width: 30px; height: 30px; left: 6px; }
-  .ave { grid-template-columns: 48px 1fr; gap: 10px; }
+  .ave { gap: 10px; }
   .ave-foto { width: 60px; height: 60px; border-radius: 12px; }
   .cabecera nav { gap: 4px 14px; }
   main, .cabecera, .pie { padding-left: 18px; padding-right: 18px; }
@@ -313,16 +321,24 @@ details.posibles:not([open]) summary::after { transform: rotate(-45deg); }
 .p-titulo { font: 600 1.15rem var(--serif); color: var(--tinta); }
 .p-cuenta { font: 600 .75rem var(--sans); color: var(--sello); background: var(--sello-fondo); border-radius: 999px; padding: 2px 9px; }
 details.posibles .nota { margin: 6px 0 0; }
-details.posibles ul { list-style: none; padding: 0; margin: 14px 0 0; display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 14px; }
-details.posibles li { display: flex; flex-direction: column; gap: 8px; }
-details.posibles .ave-foto-grande { border-radius: 12px; }
+.tarjetas-mini { list-style: none; padding: 0; margin: 14px 0 0; display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; }
+.tarjetas-mini li { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.tarjetas-mini .ave-foto-grande { border-radius: 14px; }
+.tarjetas-mini .ave-foto-grande img { aspect-ratio: 4 / 3; height: auto; object-fit: cover; }
 details.posibles .ave-foto-grande img { filter: saturate(.85); }
 .p-txt { display: flex; flex-direction: column; min-width: 0; line-height: 1.35; }
 .p-txt strong { font-weight: 600; color: var(--tinta); }
 .p-txt i { color: var(--tenue); font-size: .82rem; }
 .p-txt small { color: var(--tenue); font-size: .78rem; font-variant-numeric: tabular-nums; margin-top: 2px; }
-@media (max-width: 560px) { details.posibles ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } }
+.p-txt small .sello { margin: 0 2px 0 0; vertical-align: 0; }
+/* en el celular: un carrusel que se desliza de lado, con fotos grandes */
+@media (max-width: 560px) {
+  .tarjetas-mini { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 18px; gap: 12px;
+    margin-left: -18px; margin-right: -18px; padding: 0 18px 6px; scrollbar-width: none; }
+  .tarjetas-mini::-webkit-scrollbar { display: none; }
+  .tarjetas-mini li { flex: 0 0 72%; scroll-snap-align: start; }
+}
 
 nav.dias { display: flex; justify-content: space-between; margin: 40px 0 0; padding-top: 18px; border-top: 1px solid var(--linea); font-size: .95rem; }
 

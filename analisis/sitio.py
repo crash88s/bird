@@ -247,6 +247,7 @@ class Estacion:
                 "n": len(dets), "primera": dets[0][0], "ultima": dets[-1][0],
                 "conf_max": max(d[1] for d in dets), "horas": horas, "mejor": datos.get("mejor"),
                 "por_lugar": por_lugar,
+                "geo": datos.get("geo"),  # qué tan esperable era ahí esa semana (modelo geográfico de BirdNET)
             })
             esp["confirmada"] = esp["n"] >= 2 or esp["conf_max"] >= self.cfg["confianza_sola"]
             especies.append(esp)
@@ -307,6 +308,8 @@ class Estacion:
                     }
                     nuevas.append(esp["cientifico"])
                 v["dias"] += 1
+                if esp.get("geo") is not None:
+                    v["geo"] = min(v.get("geo") or 1.0, esp["geo"])
                 v["detecciones"] += esp["n"]
                 v["ultima_fecha"] = dia["fecha"]
                 v["ultima_hora"] = esp["ultima"]
@@ -319,124 +322,65 @@ class Estacion:
     # ------------------------------------------------------------------ relato
 
     def relato(self, dia: dict) -> tuple[str, list[str]]:
-        if IDIOMA[0] == "en":
-            return self._relato_ingles(dia)
+        """El texto del día. La frase principal habla de la más escuchada (la misma de la foto de portada)."""
+        en = IDIOMA[0] == "en"
         conf = dia["confirmadas"]
         n = len(conf)
-        if dia["en_curso"]:
-            return self._relato_en_curso(dia)
-        if dia["segundos"] < 60:
-            return "Hoy la estación casi no grabó.", []
-        if n == 0:
-            extra = [] if not dia["posibles"] else [
-                "Hubo algunos cantos, pero ninguno con suficiente claridad para estar seguros."]
-            return "Hoy no pudimos confirmar ninguna especie.", extra
-        primera = conf[0]
-        if n == 1:
-            lead = (f"Hoy cantó una sola especie: {con_articulo(primera)}. "
-                    f"La escuchamos por primera vez a las {hora(primera['primera'])}.")
-        else:
-            lead = (f"Hoy cantaron {n} especies. La primera fue {con_articulo(primera)} "
-                    f"a las {hora(primera['primera'])}.")
-        resto = []
-        if n >= 2:
-            activa = max(conf, key=lambda x: x["n"])
-            if activa is primera:
-                resto.append(f"También fue la más activa, con {miles(activa['n'])} detecciones.")
-            else:
-                resto.append(f"La más activa fue {con_articulo(activa, True)}, con {miles(activa['n'])} detecciones.")
-        es_primer_dia = self.dias and dia["fecha"] == self.dias[0]["fecha"]
-        if es_primer_dia:
-            resto.append("Es el primer día de la estación: todo lo que se oyó hoy es nuevo.")
-        elif dia["nuevas"]:
-            nuevas = [x for x in conf if x["cientifico"] in dia["nuevas"]]
-            nombres = [con_articulo(x) for x in nuevas[:3]]
-            if len(nuevas) > 3:
-                nombres.append(f"{len(nuevas) - 3} más")
-            resto.append(f"Por primera vez escuchamos {enumerar(nombres)}.")
-        if n >= 2:
-            ultima = max(conf, key=lambda x: x["ultima"])
-            if ultima is not primera:
-                resto.append(f"La última en cantar fue {con_articulo(ultima)}, a las {hora(ultima['ultima'])}.")
-        return lead, resto
-
-    def _relato_en_curso(self, dia: dict) -> tuple[str, list[str]]:
-        conf = dia["confirmadas"]
-        n = len(conf)
+        curso = dia["en_curso"]
         hasta = hora(dia["hasta"])
         if dia["segundos"] < 60:
-            return "Hoy la estación apenas está empezando a grabar.", []
+            return (t("Hoy la estación apenas está empezando a grabar.", "The station is just starting to record today.")
+                    if curso else t("Hoy la estación casi no grabó.", "The station barely recorded today.")), []
         if n == 0:
-            return f"Hasta las {hasta} todavía no hemos confirmado ninguna especie.", []
+            if curso:
+                return t(f"Hasta las {hasta} todavía no hemos confirmado ninguna especie.",
+                         f"As of {hasta}, we haven't confirmed any species yet."), []
+            extra = [] if not dia["posibles"] else [t(
+                "Hubo algunos cantos, pero ninguno con suficiente claridad para estar seguros.",
+                "There were some calls, but none clear enough to be sure.")]
+            return t("Hoy no pudimos confirmar ninguna especie.", "We couldn't confirm any species today."), extra
         primera = conf[0]
+        activa = max(conf, key=lambda x: (x["n"], x["conf_max"]))
+        veces = f"{miles(activa['n'])} {plural(activa['n'], 'detección', 'detecciones', 'detection', 'detections')}"
         if n == 1:
-            lead = f"Hasta las {hasta} cantó una sola especie: {con_articulo(primera)}, a las {hora(primera['primera'])}."
+            lead = (t(f"Hasta las {hasta} cantó una sola especie: {con_articulo(activa)}, con {veces}.",
+                      f"As of {hasta}, only one species has sung: {con_articulo(activa)}, with {veces}.") if curso else
+                    t(f"Hoy cantó una sola especie: {con_articulo(activa)}, con {veces}.",
+                      f"Only one species sang today: {con_articulo(activa)}, with {veces}."))
+        elif curso:
+            lead = t(f"Hasta las {hasta} cantaron {n} especies. La más escuchada por ahora es "
+                     f"{con_articulo(activa, True)}, con {veces}.",
+                     f"As of {hasta}, {n} species have sung. The most heard so far is {con_articulo(activa, True)}, "
+                     f"with {veces}.")
         else:
-            lead = (f"Hasta las {hasta} cantaron {n} especies. La primera fue {con_articulo(primera)} "
-                    f"a las {hora(primera['primera'])}.")
+            lead = t(f"Hoy cantaron {n} especies. La más escuchada fue {con_articulo(activa, True)}, con {veces}.",
+                     f"{n} species sang today. The most heard was {con_articulo(activa, True)}, with {veces}.")
         resto = []
-        if n >= 2:
-            activa = max(conf, key=lambda x: x["n"])
-            resto.append(f"Por ahora, la más activa es {con_articulo(activa, True)}, con {miles(activa['n'])} detecciones.")
-        es_primer_dia = self.dias and dia["fecha"] == self.dias[0]["fecha"]
-        if dia["nuevas"] and not es_primer_dia:
-            nuevas = [x for x in conf if x["cientifico"] in dia["nuevas"]]
-            nombres = [con_articulo(x) for x in nuevas[:3]] + ([f"{len(nuevas) - 3} más"] if len(nuevas) > 3 else [])
-            resto.append(f"Por primera vez escuchamos {enumerar(nombres)}.")
-        return lead, resto
-
-    # ---- English
-    def _relato_ingles(self, dia: dict) -> tuple[str, list[str]]:
-        conf = dia["confirmadas"]
-        n = len(conf)
-        if dia["en_curso"]:
-            hasta = hora(dia["hasta"])
-            if dia["segundos"] < 60:
-                return "The station is just starting to record today.", []
-            if n == 0:
-                return f"As of {hasta}, we haven't confirmed any species yet.", []
-            primera = conf[0]
-            if n == 1:
-                lead = f"As of {hasta}, only one species has sung: {con_articulo(primera)}, at {hora(primera['primera'])}."
-            else:
-                lead = (f"As of {hasta}, {n} species have sung. The first was {con_articulo(primera)} "
-                        f"at {hora(primera['primera'])}.")
-            resto = []
-            if n >= 2:
-                activa = max(conf, key=lambda x: x["n"])
-                resto.append(f"So far, the most active is {con_articulo(activa, True)}, "
-                             f"with {miles(activa['n'])} detections.")
-            es_primer_dia = self.dias and dia["fecha"] == self.dias[0]["fecha"]
-            if dia["nuevas"] and not es_primer_dia:
-                resto.append(f"For the first time we heard {self._nuevas(dia)}.")
-            return lead, resto
-        if dia["segundos"] < 60:
-            return "The station barely recorded today.", []
-        if n == 0:
-            extra = [] if not dia["posibles"] else ["There were some calls, but none clear enough to be sure."]
-            return "We couldn't confirm any species today.", extra
-        primera = conf[0]
         if n == 1:
-            lead = (f"Only one species sang today: {con_articulo(primera)}. "
-                    f"We first heard it at {hora(primera['primera'])}.")
+            resto.append(t(f"La escuchamos por primera vez a las {hora(activa['primera'])}.",
+                           f"We first heard it at {hora(activa['primera'])}."))
+        elif activa is primera:
+            resto.append(t(f"Además fue la primera en cantar, a las {hora(primera['primera'])}.",
+                           f"It was also the first to sing, at {hora(primera['primera'])}."))
         else:
-            lead = f"{n} species sang today. The first was {con_articulo(primera)} at {hora(primera['primera'])}."
-        resto = []
-        if n >= 2:
-            activa = max(conf, key=lambda x: x["n"])
-            if activa is primera:
-                resto.append(f"It was also the most active, with {miles(activa['n'])} detections.")
-            else:
-                resto.append(f"The most active was {con_articulo(activa, True)}, with {miles(activa['n'])} detections.")
+            resto.append(t(f"La primera fue {con_articulo(primera)}, a las {hora(primera['primera'])}.",
+                           f"The first was {con_articulo(primera)}, at {hora(primera['primera'])}."))
         es_primer_dia = self.dias and dia["fecha"] == self.dias[0]["fecha"]
-        if es_primer_dia:
-            resto.append("It's the station's first day: everything heard today is new.")
-        elif dia["nuevas"]:
-            resto.append(f"For the first time we heard {self._nuevas(dia)}.")
-        if n >= 2:
+        if es_primer_dia and not curso:
+            resto.append(t("Es el primer día de la estación: todo lo que se oyó hoy es nuevo.",
+                           "It's the station's first day: everything heard today is new."))
+        elif dia["nuevas"] and not es_primer_dia:
+            resto.append(t(f"Por primera vez escuchamos {self._nuevas(dia)}.",
+                           f"For the first time we heard {self._nuevas(dia)}."))
+        raras = sorted((x for x in conf if x.get("geo") is not None and x["geo"] < RARA), key=lambda x: x["geo"])
+        if raras:
+            resto.append(t(f"Una rareza: {con_articulo(raras[0])}, que casi no se espera aquí en esta época.",
+                           f"A rarity: {con_articulo(raras[0])}, hardly expected here at this time of year."))
+        if n >= 2 and not curso:
             ultima = max(conf, key=lambda x: x["ultima"])
             if ultima is not primera:
-                resto.append(f"The last to sing was {con_articulo(ultima)}, at {hora(ultima['ultima'])}.")
+                resto.append(t(f"La última en cantar fue {con_articulo(ultima)}, a las {hora(ultima['ultima'])}.",
+                               f"The last to sing was {con_articulo(ultima)}, at {hora(ultima['ultima'])}."))
         return lead, resto
 
     def _nuevas(self, dia: dict) -> str:
@@ -707,6 +651,20 @@ def miniatura(esp: dict, clase: str = "ave-foto") -> str:
             f'width="{foto["ancho"]}" height="{foto["alto"]}">')
 
 
+RARA, MUY_RARA = 0.10, 0.06  # probabilidad del modelo geográfico por debajo de la cual una especie es rara
+
+
+def rareza(esp: dict) -> str:
+    """Sello «rara» / «muy rara» para especies que el modelo geográfico casi no espera ahí en esa época."""
+    g = esp.get("geo")
+    if g is None or g >= RARA:
+        return ""
+    titulo = t(f"El modelo geográfico de BirdNET le da {round(g * 100)}% de probabilidad aquí en esta época",
+               f"BirdNET's geographic model gives it a {round(g * 100)}% chance here at this time of year")
+    texto = t("muy rara", "very rare") if g < MUY_RARA else t("rara", "rare")
+    return f'<span class="sello sello-rara" title="{e(titulo)}">✦ {texto}</span>'
+
+
 def foto_grande(esp: dict, enlace: str | None = None) -> str:
     """La foto del ave, protagonista de la ficha (sin foto: un quetzal gris)."""
     foto = esp.get("foto")
@@ -731,7 +689,7 @@ def tarjeta(esp: dict, nueva: bool) -> str:
   <div class="ave-ficha">
     {foto_grande(esp, u("/especies/") + "#" + esp["slug"])}
     <div class="ave-cuerpo">
-      <h3><a href="{u("/especies/")}#{esp["slug"]}">{e(esp["nombre"])}</a>{sello}</h3>
+      <h3><a href="{u("/especies/")}#{esp["slug"]}">{e(esp["nombre"])}</a>{sello}{rareza(esp)}</h3>
       <p class="ave-sub">{oficial}<i>{e(esp["cientifico"])}</i> · <a href="{wiki}" rel="noopener">Wikipedia</a></p>
       <p class="ave-datos">{miles(esp["n"])} {plural(esp["n"], "detección", "detecciones", "detection", "detections")} · {rango} ·
         {t("confianza máx.", "max. confidence")} {round(esp["conf_max"] * 100)}%</p>
@@ -892,7 +850,7 @@ class Sitio:
                                                 "¿Andaban por ahí? Puede que sí.",
                                                 "Heard just once, without enough certainty to make the diary. "
                                                 "Were they around? Maybe.")
-                        + f'</p><ul>{items}</ul></details>')
+                        + f'</p><ul class="tarjetas-mini">{items}</ul></details>')
         nav = '<nav class="dias">'
         nav += (f'<a href="{u("/dia/" + anterior["fecha"] + "/")}" rel="prev">← {fecha_corta(anterior["d"])}</a>'
                 if anterior else "<span></span>")
@@ -1048,6 +1006,21 @@ class Sitio:
                   f'<p class="nota orden-nota">{t("La que se escuchó más recientemente va primero.", "Most recently heard first.")}</p>']
         if not vida:
             partes.append(f'<p class="relato">{t("Todavía ninguna.", "None yet.")}</p>')
+        raras = sorted((v for v in vida if v.get("geo") is not None and v["geo"] < RARA), key=lambda v: v["geo"])[:6]
+        if raras:
+            tarjetas_raras = "".join(
+                f'<li><a href="#{v["slug"]}">{foto_grande(v)}</a><span class="p-txt"><strong>{e(v["nombre"])}</strong>'
+                f'<i>{e(v["cientifico"])}</i><small>{rareza(v)} · {fecha_corta(date.fromisoformat(v["primera_fecha"]))}'
+                f'</small></span></li>' for v in raras)
+            partes.insert(3,
+                f'<section class="raras"><h2>✦ {t("Las más exóticas hasta ahora", "The most exotic so far")}</h2>'
+                f'<p class="nota">' + t(f"Especies que casi no se esperan aquí en esa época del año: el modelo geográfico "
+                                        f"de BirdNET, que aprende de millones de avistamientos de eBird, les da menos de "
+                                        f"{round(RARA * 100)}% de probabilidad. Las más raras, primero.",
+                                        f"Species hardly expected here at that time of year: BirdNET's geographic model, "
+                                        f"trained on millions of eBird sightings, gives them under {round(RARA * 100)}% "
+                                        f"probability. Rarest first.")
+                + f'</p><ul class="tarjetas-mini">{tarjetas_raras}</ul></section>')
         items = []
         for v in vida:
             i = descubrimiento[v["cientifico"]]
@@ -1061,7 +1034,7 @@ class Sitio:
   <div class="ave-ficha">
     {foto_grande(v)}
     <div class="ave-cuerpo">
-    <h3>{e(v["nombre"])}</h3>
+    <h3>{e(v["nombre"])}{rareza(v)}</h3>
     <p class="ave-sub">{oficial}<i>{e(v["cientifico"])}</i></p>
     <p class="ave-datos">{ultima}{t("Primera vez", "First heard")}: <a href="{u("/dia/" + v["primera_fecha"] + "/")}#{v["slug"]}">{fecha_corta(d0, True)}</a>, {t("a las", "at")} {hora(v["primera_hora"])} ·
       {v["dias"]} {plural(v["dias"], "día", "días", "day", "days")} · {miles(v["detecciones"])} {plural(v["detecciones"], "detección", "detecciones", "detection", "detections")}</p>
@@ -1479,8 +1452,11 @@ class Sitio:
     @staticmethod
     def estrella(dia: dict) -> dict | None:
         """La especie más escuchada del día que tenga foto (la de la portada)."""
-        con_foto = [x for x in dia["confirmadas"] if x.get("foto")]
-        return max(con_foto, key=lambda x: (x["n"], x["conf_max"])) if con_foto else None
+        conf = dia["confirmadas"]
+        if not conf:
+            return None
+        activa = max(conf, key=lambda x: (x["n"], x["conf_max"]))  # la misma que nombra el relato
+        return activa if activa.get("foto") else None
 
     def imagen(self, dia: dict) -> str | None:
         p = self.estrella(dia)

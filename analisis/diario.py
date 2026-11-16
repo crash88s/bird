@@ -152,6 +152,7 @@ class BirdNET:
         self._geo = None
         self._etiquetas_geo: list[str] = []
         self._cache_geo: dict = {}
+        self._probs_geo: dict = {}  # clave -> {cientifico: probabilidad}
 
     def _cargar_geo(self):
         if self._geo is not None:
@@ -183,10 +184,21 @@ class BirdNET:
         self._geo.set_tensor(ent["index"], x)
         self._geo.invoke()
         prob = self._geo.get_tensor(sal["index"])[0]
+        self._probs_geo[clave] = {e.split("_", 1)[0]: float(p) for e, p in zip(self._etiquetas_geo, prob)}
         excluir = set(self.cfg["excluir"])
         self._cache_geo[clave] = [e for e, p in zip(self._etiquetas_geo, prob)
                                   if p >= self.cfg["geo_umbral"] and e not in excluir]
         return self._cache_geo[clave]
+
+    def prob_geo(self, d: date, lat: float | None, lon: float | None, cientifico: str) -> float | None:
+        """Qué tan esperable es la especie en ese punto y esa semana (0 a 1), según el modelo geográfico.
+
+        Aprende de millones de listas de eBird: un valor bajo es una especie rara para el lugar y la época."""
+        lat = self.cfg["latitud"] if lat is None else lat
+        lon = self.cfg["longitud"] if lon is None else lon
+        self.especies_posibles(d, lat, lon)
+        clave = (round(lat, 1), round(lon, 1), semana_birdnet(d))
+        return self._probs_geo.get(clave, {}).get(cientifico)
 
     def analizar(self, rutas: list[Path], posibles: list[str]):
         """Devuelve (aves, humanos): filas (ruta, inicio_s, fin_s, etiqueta, confianza).
@@ -572,8 +584,36 @@ def procesar_fecha(fecha: str, claves: list[str], fuente, bn: BirdNET, cfg: dict
             nombres[i] = nombre_lugar(la, lo)
     if dia.get("lugares"):
         dia["lugares_nombres"] = nombres
+    poner_rareza(dia, bn)
     guardar_dia(dia)
     return dia
+
+
+def poner_rareza(dia: dict, bn: BirdNET) -> bool:
+    """Guarda en cada especie qué tan esperable era ahí ese día (lo usa el sitio para las más raras).
+
+    Si la sonda estuvo en varios lugares, cuenta el más favorable para la especie."""
+    d = date.fromisoformat(dia["fecha"])
+    puntos = [tuple(x) for x in dia.get("lugares", [])] or [(None, None)]
+    cambio = False
+    for cientifico, esp in dia["especies"].items():
+        probs = [p for p in (bn.prob_geo(d, la, lo, cientifico) for la, lo in puntos) if p is not None]
+        geo = round(max(probs), 3) if probs else None
+        if esp.get("geo") != geo:
+            esp["geo"] = geo
+            cambio = True
+    return cambio
+
+
+def rellenar_rareza(bn: BirdNET):
+    """Días viejos sin el dato de rareza: se completa una vez (el modelo geográfico es rápido)."""
+    for ruta in sorted(DIAS.glob("*.json")):
+        dia = json.loads(ruta.read_text(encoding="utf-8"))
+        if all("geo" in e for e in dia["especies"].values()):
+            continue
+        if poner_rareza(dia, bn):
+            guardar_dia(dia)
+            log(f"   rareza agregada a {dia['fecha']}")
 
 
 def main(argv=None):
@@ -629,6 +669,7 @@ def main(argv=None):
     bn = BirdNET(cfg)
     for fecha in sorted(pendientes):
         procesar_fecha(fecha, sorted(pendientes[fecha]), fuente, bn, cfg, tz, listo)
+    rellenar_rareza(bn)
 
 
 if __name__ == "__main__":
