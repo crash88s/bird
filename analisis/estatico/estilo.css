@@ -13,6 +13,8 @@
   --sobre-verde: #ffffff;
   --serif: "Fraunces", "Iowan Old Style", Georgia, serif;
   --sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --q-cola1: #14724a; --q-cola2: #20945f; --q-cuerpo: #1b8a5a; --q-pecho: #d23a3a; --q-ala: #0f5f3d;
+  --q-cabeza: #1d9662; --q-cresta: #2bb276;
   color-scheme: light;
 }
 /* oscuro: elegido a mano (data-tema="oscuro") o automático según el sistema, salvo que se haya elegido claro */
@@ -29,6 +31,8 @@
   --ambar: #fab219;
   --rojo: #d03b3b;
   --sobre-verde: #10140f;
+  --q-cola1: #1f8c5c; --q-cola2: #2aa56d; --q-cuerpo: #24a067; --q-pecho: #e04a3f; --q-ala: #167a4e;
+  --q-cabeza: #28aa70; --q-cresta: #3cc487;
   color-scheme: dark;
 }
 @media (prefers-color-scheme: dark) {
@@ -45,6 +49,8 @@
     --ambar: #fab219;
     --rojo: #d03b3b;
     --sobre-verde: #10140f;
+    --q-cola1: #1f8c5c; --q-cola2: #2aa56d; --q-cuerpo: #24a067; --q-pecho: #e04a3f; --q-ala: #167a4e;
+    --q-cabeza: #28aa70; --q-cresta: #3cc487;
     color-scheme: dark;
   }
   :root:not([data-tema="claro"]) .espectro img { filter: invert(1) hue-rotate(180deg) brightness(1.1); }
@@ -99,7 +105,20 @@ main, .cabecera, .pie { max-width: 820px; margin: 0 auto; padding: 0 24px; }
 .tema-menu button[aria-checked="true"] { color: var(--tinta); font-weight: 600; }
 .tema-menu button[aria-checked="true"]::after { content: "✓"; margin-left: auto; color: var(--verde); }
 .marca { display: flex; align-items: center; gap: 10px; text-decoration: none; }
-.marca svg { width: 30px; height: 30px; color: var(--verde); flex: none; }
+.marca svg { width: 44px; height: 44px; flex: none; margin: -6px -2px -6px -8px; transition: transform .25s ease; }
+.marca:hover svg { transform: rotate(-6deg) translateY(-1px); }
+/* el quetzal: colores por tema */
+.quetzal .q-cola1 { fill: var(--q-cola1); }
+.quetzal .q-cola2 { fill: var(--q-cola2); }
+.quetzal .q-cuerpo { fill: var(--q-cuerpo); }
+.quetzal .q-pecho { fill: var(--q-pecho); }
+.quetzal .q-ala { fill: var(--q-ala); }
+.quetzal .q-brillo { fill: var(--q-cresta); opacity: .5; }
+.quetzal .q-cabeza { fill: var(--q-cabeza); }
+.quetzal .q-cresta { fill: var(--q-cresta); }
+.quetzal .q-pico { fill: #f4bb36; }
+.quetzal .q-ojo { fill: #111; }
+.quetzal .q-luz { fill: #fff; }
 .marca span { display: flex; flex-direction: column; line-height: 1.2; }
 .marca strong { font: 600 1.1rem var(--serif); }
 .marca small { color: var(--tenue); font-size: .8rem; }
@@ -180,7 +199,7 @@ ol.aves { list-style: none; padding: 0; margin: 0; }
 .ave-cabeza .ave-sub { margin: 2px 0 0; }
 .ave-foto { width: 64px; height: 64px; border-radius: 12px; object-fit: cover; flex: none; background: var(--linea); }
 .sin-foto { display: grid; place-items: center; color: var(--tenue); }
-.sin-foto svg { width: 55%; height: 55%; opacity: .45; }
+.sin-foto svg { width: 62%; height: 62%; opacity: .4; filter: grayscale(1); }
 .credito { font-size: .74rem; color: var(--tenue); margin: 8px 0 0; }
 .credito a { color: inherit; }
 .portada { margin: 22px 0 0; }
@@ -341,7 +360,7 @@ ul.archivo a:hover .a-txt { text-decoration: underline; text-underline-offset: 3
 .pie-cols { display: grid; grid-template-columns: 1.6fr 1fr; gap: 24px 40px; margin-top: 18px; }
 .pie-marca p { margin: 0; line-height: 1.55; }
 .pie-nombre { display: flex; align-items: center; gap: 8px; margin-bottom: 8px !important; color: var(--tinta); }
-.pie-nombre svg { width: 22px; height: 22px; color: var(--verde); }
+.pie-nombre svg { width: 28px; height: 28px; margin: -4px -2px -4px -4px; }
 .pie-nombre strong { font: 600 1rem var(--serif); }
 .pie-nav { display: grid; grid-template-columns: repeat(2, auto); justify-content: start; gap: 6px 28px; align-content: start; }
 .pie-nav a { text-decoration: none; color: var(--tinta-2); }

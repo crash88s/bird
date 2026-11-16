@@ -84,11 +84,25 @@ for _k, _v in ICONO_TEMA.items():
     ICONO_TEMA[_k] = _v.replace("<svg ", f'<svg class="i-{_k}" ', 1)
 
 
-AVE_SVG = ('<svg viewBox="0 0 32 32" aria-hidden="true" fill="currentColor"><circle cx="20" cy="11" r="5"/>'
-           '<path d="M24.4 9.6 30.5 11.2 24.6 12.9Z"/><path d="M5.5 21.5C7.5 14.5 13.5 11.2 19.6 13c3.4 1 4.6 '
-           '4.8 2.6 8-2.8 4.4-10.2 5.6-16.7.5Z"/><path d="M7.2 20.4 1 25.6l8.4-2.2Z"/><path d="M14.6 25.4 13.8 30M18 '
-           '25l.7 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" fill="none"/>'
-           '<circle cx="21.3" cy="10" r="1.05" fill="var(--papel)"/></svg>')
+# el quetzal, ave nacional de Guatemala (dibujo propio; los colores cambian con el tema en estilo.css)
+AVE_SVG = ('<svg class="quetzal" viewBox="0 0 64 64" aria-hidden="true"><g transform="translate(3 -2.5)">'
+           '<path class="q-cola1" d="M31 43C27 50 20 54.5 12 56 7.5 56.9 4.2 59.2 2.6 63 7.8 59.8 13.6 60 19.8 58.4 '
+           '27 56.4 31.8 51 34.6 45Z"/>'
+           '<path class="q-cola2" d="M33.6 45.2C31.6 52.4 27 58 20.4 61.2 17.8 62.4 16 63.6 14.8 65 20 63.4 24.8 62.8 '
+           '28.8 60 33.8 56.6 36.2 51.2 36.6 46Z"/>'
+           '<path class="q-cuerpo" d="M37 21C30.4 25 28.4 33.6 30.4 41.6 32 46.6 37 48.2 41 45.6 46.6 42 48.6 32.6 '
+           '46.6 24.4Z"/>'
+           '<path class="q-pecho" d="M46.7 27.4C47.8 34.6 45.7 41.6 41 45.5 38.4 47.3 35.3 47.1 33.5 44.8 39.6 43 '
+           '44.3 36.4 46.7 27.4Z"/>'
+           '<path class="q-ala" d="M37.6 23.6C32.4 28.8 31.4 37 33.3 44.2 35.8 41 38.9 34.4 39.5 26.2Z"/>'
+           '<path class="q-brillo" d="M38.2 27C36.6 31.6 35.6 36.4 35.4 40.6 37.2 37.4 38.6 32.8 38.2 27Z"/>'
+           '<circle class="q-cabeza" cx="42.6" cy="17.4" r="8"/>'
+           '<path class="q-cresta" d="M34.6 15.8C34.2 12.6 35.6 10.2 38 9.4 39 7.2 41.6 6.2 43.8 6.8 46 5.9 48.8 7 '
+           '49.9 9.2 51.9 10.2 52.6 12.6 52 14.4 51.8 15.6 51.3 16.6 50.6 17.2 49.8 13.6 46.4 11.4 42.4 11.6 39.2 11.8 '
+           '36.6 13.4 34.6 15.8Z"/>'
+           '<path class="q-pico" d="M49.8 16.8 54.8 18.6 49.6 20.4Z"/>'
+           '<circle class="q-ojo" cx="45.6" cy="16.4" r="1.9"/><circle class="q-luz" cx="46.2" cy="15.8" r=".6"/>'
+           '</g></svg>')
 
 
 # --------------------------------------------------------------------------- texto
@@ -661,6 +675,7 @@ class Sitio:
 <link rel="alternate" hreflang="x-default" href="{e(base + ruta)}">
 <link rel="alternate" type="application/rss+xml" title="{e(titulo_sitio)}" href="{u("/feed.xml")}">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="theme-color" content="#f6f1e7">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

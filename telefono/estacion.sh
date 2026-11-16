@@ -24,7 +24,7 @@
 #   ./estacion.sh reiniciar  detiene y vuelve a arrancar
 #   ./estacion.sh detener    detiene todo
 
-VERSION="2026-11-16.8"
+VERSION="2026-11-16.9"
 set -u
 umask 077
 DIR="$(cd "$(dirname "$0")" && pwd)"
@@ -191,17 +191,30 @@ campo() { grep -o "\"$1\": *-\?[0-9.]*" | head -n 1 | grep -o -- '-\?[0-9.]*$'; 
 
 actualizar_ubicacion() {  # en segundo plano: el GPS puede tardar
   hay_api termux-location || return 0
-  local j lat lon acc
-  j="$(timeout 45 termux-location -p network -r once 2>/dev/null || true)"
-  lat=$(printf '%s' "$j" | campo latitude)
-  if [[ -z "$lat" ]]; then
-    j="$(timeout 120 termux-location -p gps -r once 2>/dev/null || true)"
+  local j="" lat="" lon acc edad intento
+  # primero una lectura nueva; si Android no la da con la pantalla apagada, la última conocida
+  for intento in "45 network once" "120 gps once" "15 network last" "15 passive last"; do
+    set -- $intento
+    j="$(timeout "$1" termux-location -p "$2" -r "$3" 2>/dev/null || true)"
     lat=$(printf '%s' "$j" | campo latitude)
+    [[ -n "$lat" ]] && break
+  done
+  if [[ -z "$lat" ]]; then
+    if printf '%s' "$j" | grep -qi permission; then
+      # una vez por hora en el registro: falta el permiso "todo el tiempo"
+      [[ -n "$(find "$DIR/.aviso_ubicacion" -mmin -60 2>/dev/null)" ]] ||
+        { log "ubicación: Termux:API no tiene permiso de ubicación «todo el tiempo»"; touch "$DIR/.aviso_ubicacion"; }
+    fi
+    return 0
   fi
   lon=$(printf '%s' "$j" | campo longitude)
   acc=$(printf '%s' "$j" | campo accuracy)
-  [[ -n "$lat" && -n "$lon" ]] || return 0
-  printf '%s %s %s %s\n' "$(date +%s)" "$lat" "$lon" "${acc:-0}" >> "$DIR/.ubicaciones"
+  edad=$(printf '%s' "$j" | campo elapsedMs)
+  edad=${edad%.*}
+  edad=$(( ${edad:-0} / 1000 ))  # antigüedad de la lectura (s): una "última conocida" puede ser vieja
+  (( edad > 21600 )) && return 0  # más de 6 h: no sirve
+  [[ -n "$lon" ]] || return 0
+  printf '%s %s %s %s\n' "$(( $(date +%s) - edad ))" "$lat" "$lon" "${acc:-0}" >> "$DIR/.ubicaciones"
   tail -n 300 "$DIR/.ubicaciones" > "$DIR/.ubicaciones.tmp" && mv "$DIR/.ubicaciones.tmp" "$DIR/.ubicaciones"
 }
 
