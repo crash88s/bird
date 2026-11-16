@@ -1,24 +1,29 @@
 {
   "titulo": "Diario de aves",
   "lugar": "Ciudad de Guatemala",
-  "sitio_url": "https://aves.selvinmejia.com",
   "autor": "Selvin Mejía",
+  "desde": "2026",
+  "sitio_url": "https://aves.selvinmejia.com",
   "latitud": 14.63,
   "longitud": -90.51,
   "zona_horaria": "America/Guatemala",
-  "horario": { "inicio": "04:00", "fin": "20:00" },
-  "telefono": { "bitrate": "96k", "bloque_s": 600, "max_cola_mb": 3000 },
-
+  "horario": {
+    "inicio": "04:00",
+    "fin": "20:00"
+  },
+  "telefono": {
+    "bitrate": "96k",
+    "bloque_s": 600,
+    "max_cola_mb": 3000
+  },
   "confianza_minima": 0.7,
   "confianza_sola": 0.85,
   "geo_umbral": 0.03,
   "solapamiento_s": 0.0,
   "privacidad_umbral": 0.1,
   "clip_minimo": 0.5,
-
   "especies_en_guatemala": 700,
   "precision_mapa_m": 1000,
-
   "excluir": [
     "Dog_Dog",
     "Engine_Engine",

@@ -4,7 +4,6 @@
   if (!nodos.length || !window.L) return;
 
   const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
-  const oscuro = matchMedia("(prefers-color-scheme: dark)").matches;
   const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
   const fecha = (f) => {
     const [, m, d] = f.split("-").map(Number);
@@ -37,10 +36,10 @@
     const dia = nodo.dataset.fecha || "";
     const km = Math.round((datos.precision_m / 1000) * 10) / 10;
     const mapa = L.map(nodo.querySelector(".mapa-lienzo"), { scrollWheelZoom: false, zoomControl: true });
-    L.tileLayer(`https://{s}.basemaps.cartocdn.com/${oscuro ? "dark_all" : "light_all"}/{z}/{x}/{y}{r}.png`, {
-      subdomains: "abcd",
+    // teselas de OpenStreetMap (sin llave); el tono de papel y el modo oscuro se los da el CSS
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
       maxZoom: 16,
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">colaboradores de OpenStreetMap</a>',
     }).addTo(mapa);
     mapa.attributionControl.setPrefix(false);
     const capa = L.layerGroup().addTo(mapa);

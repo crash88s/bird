@@ -190,7 +190,7 @@
       v == null ? "" : alReves ? (v <= critico ? "critico" : v <= alerta ? "alerta" : "ok") : v >= critico ? "critico" : v >= alerta ? "alerta" : "ok";
     const AVISO = { alerta: "Atención", critico: "Revisar" };
 
-    const pintar = (k, valor, detalle, clase = "", pct = null) => {
+    const pintar = (k, valor, detalle, clase = "", pct = null, chipOk = "") => {
       const t = sonda.querySelector(`.tarjeta[data-k="${k}"]`);
       if (!t) return;
       t.className = `tarjeta ${clase}`;
@@ -200,9 +200,10 @@
       m.hidden = pct == null;
       if (pct != null) m.firstElementChild.style.width = `${Math.max(2, Math.min(100, pct))}%`;
       let aviso = t.querySelector(".t-aviso");
-      if (AVISO[clase]) {
+      const chip = AVISO[clase] || (clase === "ok" && chipOk);
+      if (chip) {
         if (!aviso) t.querySelector(".t-nombre").append((aviso = Object.assign(document.createElement("span"), { className: "t-aviso" })));
-        aviso.textContent = AVISO[clase];
+        aviso.textContent = chip;
       } else if (aviso) aviso.remove();
     };
 
@@ -304,23 +305,62 @@
       pintar("datos", tamano(mb),
         horasHoy >= 0.5 ? `subidos hoy · a este ritmo ≈ ${tamano(mb / horasHoy * horasDia * 30)} al mes` : "subidos hoy · la estimación mensual sale tras media hora");
 
-      // audio
+      // micrófono y formato del audio
+      const [, hz, canales] = (t.fuente || "").split(",");
+      const formato = hz ? `${(hz / 1000).toFixed(1)} kHz ${canales === "1" ? "mono" : "estéreo"} → Opus ${t.bitrate || ""}` : "";
       if (t.nivel_db != null) {
         const n = t.nivel_db;
-        pintar("microfono", `${Math.round(n)} dB`, n < -70 ? "casi no entra sonido" : n > -15 ? "muy fuerte: ¿viento o ruido?" : "nivel del último bloque",
-          n < -70 || n > -15 ? "alerta" : "ok");
-      } else pintar("microfono", "—", "se mide al subir cada bloque");
+        const estadoMic = n < -70 ? "casi no entra sonido" : n > -15 ? "muy fuerte: ¿viento o ruido?" : "nivel del último bloque";
+        pintar("microfono", `${Math.round(n)} dB`, [estadoMic, formato].filter(Boolean).join(" · "),
+          n < -70 || n > -15 || (hz && hz < 32000) ? "alerta" : "ok");
+      } else pintar("microfono", "—", formato || "se mide al subir cada bloque");
       const cola = t.cola ?? 0;
       pintar("cola", `${cola} ${cola === 1 ? "bloque" : "bloques"}`, `${t.cola_mb ?? 0} MB por subir (incluye el que se está grabando)`, nivel(cola, 4, 12));
+
+      // audio de hoy, con una barra por hora del horario (verde completa, ámbar a medias, rojo sin audio)
       const bloque = t.bloque_s || 600;
-      pintar("hoy", `${d.subidos_hoy ?? 0} ${d.subidos_hoy === 1 ? "bloque" : "bloques"}`, `≈ ${dur((d.subidos_hoy ?? 0) * bloque)} de audio subido`);
-      const [codec, hz, canales] = (t.fuente || "").split(",");
-      pintar("audio", hz ? `${(hz / 1000).toFixed(1)} kHz · ${canales === "1" ? "mono" : "estéreo"}` : "—",
-        `de IP Webcam${codec ? " (" + codec + ")" : ""} · se guarda en Opus ${t.bitrate || ""}`, hz && hz < 32000 ? "alerta" : "");
-      pintar("encendida", t.uptime_s != null ? dur(t.uptime_s) : "—", t.estacion_s != null ? `estación corriendo hace ${dur(t.estacion_s)}` : "");
+      const subidos = d.subidos_hoy ?? 0;
+      const th = sonda.querySelector('.tarjeta[data-k="hoy"]');
+      const tira = th.querySelector(".t-horas"), eje = th.querySelector(".t-horas-eje");
+      const hIni = +ini.slice(0, 2), hFin = Math.max(hIni + 1, +fin.slice(0, 2) + (+fin.slice(3) > 0 ? 1 : 0));
+      const hAhora = +ahora.slice(0, 2);
+      const porHora = 3600 / bloque;
+      let claseHoy = "";
+      tira.hidden = eje.hidden = !d.horas_hoy;
+      if (d.horas_hoy) {
+        tira.replaceChildren(...Array.from({ length: hFin - hIni }, (_, n) => {
+          const h = hIni + n, desconocida = d.horas_hoy[h] == null, c = d.horas_hoy[h] || 0;
+          // la hora en curso todavía no puede estar completa: verde si ya está llegando audio
+          const estadoH = desconocida || h > hAhora ? "" : h === hAhora ? (c > 0 ? "llena" : "")
+            : c >= porHora - 1 ? "llena" : c > 0 ? "media" : "vacia";
+          return Object.assign(document.createElement("span"), {
+            className: estadoH, title: desconocida ? `${h}:00 · sin dato` : `${h}:00 · ${c} ${c === 1 ? "bloque" : "bloques"}`,
+          });
+        }));
+        const medio = Math.round((hIni + hFin) / 2);
+        eje.innerHTML = `<span>${hIni}:00</span><span>${medio}:00</span><span>${hFin}:00</span>`;
+        // estado: la última hora completa del horario
+        const ultima = hAhora - 1;
+        if (enHorario && ultima >= hIni) {
+          const c = d.horas_hoy[ultima];
+          if (c != null) claseHoy = c >= porHora - 1 ? "ok" : c > 0 ? "alerta" : "critico";
+        }
+      }
+      pintar("hoy", dur(subidos * bloque), d.horas_hoy
+        ? `${subidos} ${subidos === 1 ? "bloque" : "bloques"} · por hora: verde completa, ámbar a medias, rojo sin audio`
+        : `en ${subidos} ${subidos === 1 ? "bloque" : "bloques"} de ${Math.round(bloque / 60)} min`, claseHoy);
+
+      // estabilidad: fallos y reinicios de la última hora, y desde cuándo corre sin parar
       const f = t.fallos_1h ?? 0, r = t.reinicios_1h ?? 0;
-      pintar("errores", f + r === 0 ? "Sin problemas" : `${f} ${f === 1 ? "fallo" : "fallos"} de subida`,
-        `${r} ${r === 1 ? "reinicio" : "reinicios"} de la grabación`, f > 2 || r > 3 ? "alerta" : "");
+      const desde = t.estacion_s != null
+        ? new Date(Date.parse(t.ts) - t.estacion_s * 1000).toLocaleTimeString("es-GT", { hour: "numeric", minute: "2-digit", timeZone: "America/Guatemala" })
+        : null;
+      const sinParar = desde ? `corriendo sin parar desde las ${desde} (${dur(t.estacion_s)})` : "";
+      const encendido = t.uptime_s != null ? `teléfono encendido hace ${dur(t.uptime_s)}` : "";
+      const problemas = [f ? `${f} ${f === 1 ? "fallo" : "fallos"} de subida` : "", r ? `${r} ${r === 1 ? "reinicio" : "reinicios"}` : ""].filter(Boolean).join(" · ");
+      pintar("estabilidad", problemas || "Sin problemas",
+        [problemas ? "en la última hora" : "ni fallos ni reinicios en la última hora", sinParar, encendido].filter(Boolean).join(" · "),
+        f > 2 || r > 3 ? "alerta" : "ok", null, "Estable");
       const hora = new Date(t.ts).toLocaleTimeString("es-GT", { hour: "numeric", minute: "2-digit", timeZone: "America/Guatemala" });
       sonda.querySelector(".s-pie").textContent =
         `Reporte de las ${hora} · versión ${t.version || "?"} · horario ${(t.horario || "").replace(/(\d\d)(\d\d)/g, "$1:$2").replace(/^0/, "").replace("-0", "–").replace("-", "–")} · bloques de ${Math.round(bloque / 60)} min`;

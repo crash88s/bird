@@ -97,9 +97,15 @@ async function subir(req, env, nombre) {
   const p = previo ? await previo.json().catch(() => ({})) : {};
   const subidos_hoy = p.fecha === hoy ? (p.subidos_hoy || 0) + 1 : 1;
   const bytes_hoy = (p.fecha === hoy ? p.bytes_hoy || 0 : 0) + largo;
+  // bloques de hoy por hora local de grabación (la tira de horas de /sonda/)
+  const hBloque = horaLocal(inicio, env.ZONA_HORARIA);
+  let horas = p.fecha === hoy && Array.isArray(p.horas) && p.horas.length === 24 ? p.horas : null;
+  // primer día con este conteo: lo anterior de hoy no se sabe (null), no es "sin audio"
+  if (!horas) horas = Array.from({ length: 24 }, (_, h) => (p.fecha === hoy && h < hBloque ? null : 0));
+  if (fecha === hoy) horas[hBloque] = (horas[hBloque] || 0) + 1;
   await env.BUCKET.put(
     "estado/latido.json",
-    JSON.stringify({ ts: new Date(ahora).toISOString(), bloque: nombre, bytes: largo, fecha: hoy, subidos_hoy, bytes_hoy }),
+    JSON.stringify({ ts: new Date(ahora).toISOString(), bloque: nombre, bytes: largo, fecha: hoy, subidos_hoy, bytes_hoy, horas }),
     { httpMetadata: { contentType: "application/json" } },
   );
   return json({ ok: true, clave }, 201);
@@ -123,6 +129,7 @@ async function estado(env) {
       bloque: lat.bloque,
       subidos_hoy: lat.fecha === hoy ? lat.subidos_hoy || 0 : 0,
       mb_hoy: lat.fecha === hoy ? Math.round((lat.bytes_hoy || 0) / 1048576) : 0,
+      horas_hoy: lat.fecha === hoy && Array.isArray(lat.horas) ? lat.horas : null,
     });
   }
   if (tel) {
@@ -389,6 +396,10 @@ function json(datos, status = 200, extra = {}) {
     status,
     headers: { "content-type": "application/json; charset=utf-8", ...extra },
   });
+}
+
+function horaLocal(d, zona) {
+  return Number(new Intl.DateTimeFormat("en-GB", { timeZone: zona || "America/Guatemala", hour: "2-digit", hourCycle: "h23" }).format(d)) % 24;
 }
 
 function fechaLocal(d, zona) {

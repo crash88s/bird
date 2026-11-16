@@ -29,6 +29,29 @@ FEMENINAS = {"perdiz", "codorniz"}
 e = html.escape
 ACTUAL = ' aria-current="page"'
 
+def _icono(cuerpo: str) -> str:
+    return ('<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" '
+            f'stroke-linecap="round" stroke-linejoin="round">{cuerpo}</svg>')
+
+
+ICONOS = {
+    "mic": _icono('<rect x="9" y="3" width="6" height="11" rx="3"/>'
+                  '<path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/>'),
+    "nube": _icono('<path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 8.5a4.5 4.5 0 0 1-.5 9.5"/>'
+                   '<path d="M12 12v8M9 15l3-3 3 3"/>'),
+    "onda": _icono('<path d="M3 12h1.5M7 8.5v7M10.5 5v14M14 9v6M17.5 6.5v11M21 12h-.5"/>'),
+    "libro": _icono('<path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/>'
+                    '<path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3M9 7.5h6M9 11h4"/>'),
+    "papelera": _icono('<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>'),
+    "voz": _icono('<circle cx="10" cy="8" r="3.5"/><path d="M3.5 20c.8-3.5 3.3-5.5 6.5-5.5s5.7 2 6.5 5.5"/>'
+                  '<path d="M4 3.5 20 19.5"/>'),
+    "pin": _icono('<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/>'
+                  '<circle cx="12" cy="10" r="2.3"/>'),
+    "candado": _icono('<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5v-3a4 4 0 0 1 8 0v3M12 14.5V17"/>'),
+    "mapa": _icono('<path d="M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6zM9 4v14M15 6v14"/>'),
+}
+
+
 AVE_SVG = ('<svg viewBox="0 0 32 32" aria-hidden="true" fill="currentColor"><circle cx="20" cy="11" r="5"/>'
            '<path d="M24.4 9.6 30.5 11.2 24.6 12.9Z"/><path d="M5.5 21.5C7.5 14.5 13.5 11.2 19.6 13c3.4 1 4.6 '
            '4.8 2.6 8-2.8 4.4-10.2 5.6-16.7.5Z"/><path d="M7.2 20.4 1 25.6l8.4-2.2Z"/><path d="M14.6 25.4 13.8 30M18 '
@@ -474,6 +497,11 @@ class Sitio:
                                      ("sonda", "/sonda/", "Sonda"),
                                      ("acerca", "/acerca/", "Cómo funciona")])
         desc = e(descripcion or f"Lo que escucha una estación de aves en {cfg['lugar']}.")
+        nav_pie = "".join(f'<a href="{href}">{txt}</a>' for href, txt in [
+            ("/", "Hoy"), ("/archivo/", "Archivo"), ("/especies/", "Especies"), ("/mapa/", "Mapa"),
+            ("/sonda/", "Sonda"), ("/acerca/", "Cómo funciona"), ("/feed.xml", "RSS")])
+        inicio = int(str(cfg.get("desde", "2026"))[:4])
+        anios = f"{inicio}" if self.est.ahora.year <= inicio else f"{inicio}–{self.est.ahora.year}"
         return f'''<!DOCTYPE html>
 <html lang="es">
 <head>
@@ -509,9 +537,20 @@ class Sitio:
 <footer class="pie">
   <p class="estado" data-inicio="{e(cfg.get("horario", {}).get("inicio", "04:00"))}" data-fin="{e(cfg.get("horario", {}).get("fin", "20:00"))}">
     <span class="punto"></span><a class="estado-texto" href="/sonda/">Consultando la sonda…</a></p>
-  <p>Una sonda acústica escucha afuera; cada noche <a href="https://birdnet.cornell.edu/">BirdNET</a>
-    (Cornell Lab of Ornithology y Universidad Tecnológica de Chemnitz) identifica los cantos y este diario se escribe solo.
-    Las identificaciones automáticas pueden equivocarse. · <a href="/feed.xml">RSS</a></p>
+  <div class="pie-cols">
+    <div class="pie-marca">
+      <p class="pie-nombre">{AVE_SVG}<strong>{e(cfg["titulo"])}</strong></p>
+      <p>Una sonda acústica escucha afuera; <a href="https://birdnet.cornell.edu/">BirdNET</a> (Cornell Lab of
+        Ornithology y Universidad Tecnológica de Chemnitz) identifica los cantos y este diario se escribe solo.
+        Las identificaciones automáticas pueden equivocarse.</p>
+    </div>
+    <nav class="pie-nav" aria-label="Secciones">{nav_pie}</nav>
+  </div>
+  <div class="pie-legal">
+    <p>© {anios} {e(cfg.get("autor", "Selvin Mejía"))}. Todos los derechos reservados.</p>
+    <p>Fotos y cantos de referencia: sus autores en iNaturalist, con licencias Creative Commons ·
+      Mapa: © colaboradores de OpenStreetMap</p>
+  </div>
 </footer>
 <script src="/app.js?v={self.version}" defer></script>
 {extra_js}
@@ -679,8 +718,7 @@ class Sitio:
             ("almacenamiento", "Almacenamiento"), ("memoria", "Memoria"), ("cpu", "CPU"),
             ("temperatura", "Temperatura"), ("bateria", "Batería"), ("conexion", "Conexión"),
             ("ubicacion", "Ubicación"), ("datos", "Datos de hoy"), ("microfono", "Micrófono"),
-            ("cola", "Cola de subida"), ("hoy", "Hoy"), ("audio", "Audio"), ("encendida", "Encendida"),
-            ("errores", "Última hora"),
+            ("cola", "Cola de subida"), ("hoy", "Audio de hoy"), ("estabilidad", "Estabilidad"),
         ]
         celdas = "".join(
             f'<div class="tarjeta" data-k="{k}"><p class="t-nombre">{e(nombre)}</p><p class="t-valor">—</p>'
@@ -691,6 +729,7 @@ class Sitio:
             + ('<div class="t-senal" hidden><span></span><span></span><span></span><span></span></div>'
                '<div class="t-senal-eje" hidden><span>débil</span><span>aceptable</span><span>buena</span>'
                '<span>excelente</span></div>' if k == "conexion" else "")
+            + ('<div class="t-horas" hidden></div><div class="t-horas-eje" hidden></div>' if k == "hoy" else "")
             + '<p class="t-detalle"></p></div>'
             for k, nombre in tarjetas)
         return f'''<article class="texto sonda-pagina">
@@ -709,40 +748,126 @@ class Sitio:
 
     def cuerpo_acerca(self) -> str:
         cfg = self.cfg
-        return f'''<article class="texto">
-<h1 class="titulo">Cómo funciona</h1>
-<p class="lead lead-chico">Una sonda acústica escucha afuera todos los días: un Android con su micrófono, conectado a la
-  corriente. Su salud se ve en <a href="/sonda/">Sonda</a>.</p>
-<ol class="pasos">
-  <li><strong>Escuchar.</strong> La sonda graba de {hhmm(cfg["horario"]["inicio"])} a
-    {hhmm(cfg["horario"]["fin"])} y sube el audio en bloques de diez minutos.</li>
-  <li><strong>Identificar.</strong> Cada noche, <a href="https://birdnet.cornell.edu/">BirdNET</a> —una red neuronal del
-    Centro K. Lisa Yang de Bioacústica del Cornell Lab of Ornithology y la Universidad Tecnológica de Chemnitz— revisa el
-    audio en ventanas de tres segundos. Solo considera las especies que su modelo geográfico espera en
-    el lugar donde estaba la sonda en esa semana del año.</li>
-  <li><strong>Confirmar.</strong> Una especie entra al diario si BirdNET la detecta al menos dos veces con
-    {round(cfg["confianza_minima"] * 100)}% de confianza o más, o una sola vez con {round(cfg["confianza_sola"] * 100)}% o más.
-    Las demás quedan en «Quizá también».</li>
-  <li><strong>Escribir.</strong> Se guarda un clip de seis segundos del mejor canto de cada especie, se escribe la entrada
-    del día y se publica aquí.</li>
-</ol>
-<h2>Privacidad</h2>
-<p>El audio completo se borra apenas se procesa. BirdNET también reconoce voces humanas: cualquier clip donde se
-  oiga a una persona se descarta, y en su lugar se usa otro canto de la misma especie o ninguno.</p>
-<p>La sonda puede viajar: si tiene GPS, cada bloque de audio lleva el lugar donde se grabó y cada detección conserva el
-  suyo, así que el <a href="/mapa/">mapa</a> acumula todos los sitios donde se escuchó cada especie. Para no revelar
-  la casa de nadie, el mapa público solo muestra zonas de unos {round(cfg.get("precision_mapa_m", 1000) / 1000, 1):g} km,
-  nunca el punto exacto.</p>
-<h2>Nombres y fotos</h2>
-<p>Algunas especies aparecen con su nombre de aquí (cenzontle, zanate, cristofué…); las demás, con el nombre en
-  español de <a href="https://www.inaturalist.org/">iNaturalist</a> o, si no hay, el de BirdNET. El nombre científico
-  siempre acompaña.</p>
-<p>Las fotos y los cantos de referencia («Así suena») no son de la estación: son de personas que los compartieron en
-  iNaturalist con licencias Creative Commons que permiten reutilizarlos con crédito. Cada uno indica su autor y
-  licencia, con enlace al original. «Escuchar la grabación de hoy» sí es la sonda: el mejor canto del día.</p>
-<h2>Advertencia</h2>
-<p>Es una identificación automática con el micrófono de la sonda: puede confundir especies o perder cantos lejanos.
-  Úsalo como curiosidad, no como registro científico.</p>
+        tel = cfg.get("telefono", {})
+        ini, fin = cfg["horario"]["inicio"], cfg["horario"]["fin"]
+        h_ini = int(ini[:2]) + int(ini[3:]) / 60
+        h_fin = int(fin[:2]) + int(fin[3:]) / 60
+        horas = round(h_fin - h_ini) if h_fin > h_ini else 16
+        km = round(cfg.get("precision_mapa_m", 1000) / 1000, 1)
+        bloque_min = round(int(tel.get("bloque_s", 600)) / 60)
+        cola_gb = round(int(tel.get("max_cola_mb", 3000)) / 1000)
+        minima, sola = round(cfg["confianza_minima"] * 100), round(cfg["confianza_sola"] * 100)
+        n_dias, n_esp = len(self.est.dias), len(self.est.vida)
+
+        def paso(n: int, icono: str, titulo: str, texto: str) -> str:
+            return (f'<li class="flujo-paso"><span class="flujo-icono">{icono}</span>'
+                    f'<span class="flujo-n">{n:02d}</span><h3>{titulo}</h3><p>{texto}</p></li>')
+
+        def garantia(icono: str, titulo: str, texto: str) -> str:
+            return f'<div class="garantia"><span class="g-icono">{icono}</span><h3>{titulo}</h3><p>{texto}</p></div>'
+
+        def criterio(cifra: str, texto: str) -> str:
+            return f'<div class="criterio"><span class="c-cifra">{cifra}</span><p>{texto}</p></div>'
+
+        flujo = "".join([
+            paso(1, ICONOS["mic"], "Escuchar",
+                 f"La sonda graba de {hhmm(ini)} a {hhmm(fin)} y corta el audio en bloques de {bloque_min} minutos."),
+            paso(2, ICONOS["nube"], "Guardar",
+                 "Cada bloque sube a Cloudflare con la hora y el lugar donde se grabó. Sin internet, espera en la sonda."),
+            paso(3, ICONOS["onda"], "Identificar",
+                 "Cada noche, o al pedirlo, BirdNET revisa el audio en ventanas de tres segundos."),
+            paso(4, ICONOS["libro"], "Publicar",
+                 "Se escribe el diario con fotos, cantos, gráficas y el mapa, y se publica aquí."),
+        ])
+        ficha = "".join(f"<div><dt>{k}</dt><dd>{v}</dd></div>" for k, v in [
+            ("Equipo", "Teléfono Android con IP Webcam (micrófono) y Termux (grabación y envío)"),
+            ("Audio", f'44.1 kHz mono, guardado en Opus a {e(str(tel.get("bitrate", "96k")).rstrip("kK"))} kbps; '
+                      '64 kbps con datos móviles'),
+            ("Horario", f"De {hhmm(ini)} a {hhmm(fin)}, todos los días, en bloques de {bloque_min} minutos"),
+            ("Conexión", f"Wi-Fi o datos móviles; sin señal guarda hasta {cola_gb} GB y los sube después"),
+            ("Ubicación", "GPS en cada bloque de audio, para el filtro geográfico y el mapa"),
+            ("Salud", 'Reporta memoria, batería, temperatura y señal cada 10 minutos en <a href="/sonda/">Sonda</a>'),
+            ("Mantenimiento", "Se actualiza sola: revisa ajustes y versiones nuevas cada 15 minutos"),
+        ])
+        criterios = "".join([
+            criterio("3 s", "BirdNET escucha el audio en ventanas de tres segundos y da, para cada una, la especie más "
+                            "probable y qué tan seguro está."),
+            criterio(ICONOS["mapa"], "Solo considera las especies que su modelo geográfico espera en el lugar donde "
+                                     "estaba la sonda, en esa semana del año."),
+            criterio(f"{minima}%", f"Una especie entra al diario con dos detecciones de {minima}% de confianza o más, "
+                                   f"o con una sola de {sola}% o más. Las demás quedan en «Quizá también»."),
+            criterio("6 s", "Del mejor canto de cada especie se guarda un clip de seis segundos con su espectrograma: "
+                            "es lo que suena en «Escuchar la grabación de hoy»."),
+        ])
+        privacidad = "".join([
+            garantia(ICONOS["papelera"], "El audio no se guarda",
+                     "La grabación completa se borra apenas se procesa. Solo quedan clips de seis segundos con cantos."),
+            garantia(ICONOS["voz"], "Las voces se descartan",
+                     "BirdNET también reconoce voces humanas: un clip donde se oiga a una persona nunca se publica."),
+            garantia(ICONOS["pin"], f"Zonas de ~{km:g} km",
+                     "El mapa público agrupa los lugares en cuadros aproximados; el punto exacto no se publica."),
+            garantia(ICONOS["candado"], "Acceso con llave",
+                     "Solo la sonda puede subir audio, y solo con clave se puede pedir un procesamiento."),
+        ])
+        creditos = "".join(f"<li><strong>{a}</strong> · {b}</li>" for a, b in [
+            ('<a href="https://birdnet.cornell.edu/">BirdNET</a>',
+             "modelo de identificación v2.4 del Centro K. Lisa Yang de Bioacústica del Cornell Lab of Ornithology "
+             "y la Universidad Tecnológica de Chemnitz."),
+            ('<a href="https://www.inaturalist.org/">iNaturalist</a>',
+             "fotos y cantos de referencia compartidos por su comunidad con licencias Creative Commons; cada uno "
+             "lleva su autor y enlace al original."),
+            ('<a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+             'datos del mapa, © sus colaboradores (ODbL), dibujado con <a href="https://leafletjs.com/">Leaflet</a>.'),
+            ("Cloudflare y GitHub", "Workers y R2 guardan el audio y sirven el sitio; GitHub Actions lo procesa."),
+        ])
+        autor = e(cfg.get("autor", "Selvin Mejía"))
+        return f'''<article class="acerca">
+<header class="acerca-cabeza">
+  <p class="antetitulo">Cómo funciona</p>
+  <h1 class="titulo-grande">Un micrófono afuera, una red neuronal y un diario que se escribe solo</h1>
+  <p class="relato">Una sonda acústica escucha todos los días en {e(cfg["lugar"])}. Cada canto que reconoce queda
+    registrado con su hora, su lugar y, cuando se puede, la foto del ave.</p>
+</header>
+{cifras([("Horas de escucha al día", str(horas)), ("Especies que reconoce BirdNET", "6.522"),
+         ("Días en el diario", miles(n_dias)), ("Especies registradas", miles(n_esp))])}
+
+<section>
+  <h2>El recorrido de un canto</h2>
+  <ol class="flujo">{flujo}</ol>
+</section>
+
+<section class="dos-columnas">
+  <div>
+    <h2>La sonda</h2>
+    <p>No hace falta ninguna computadora encendida: un teléfono Android conectado a la corriente graba, sube el
+      audio y se vigila a sí mismo. Puede viajar; si cambia de lugar, cada detección conserva dónde se escuchó.</p>
+  </div>
+  <dl class="ficha">{ficha}</dl>
+</section>
+
+<section>
+  <h2>Cómo decide qué ave es</h2>
+  <div class="criterios">{criterios}</div>
+  <p class="nota-pie">Los nombres usan el nombre local cuando lo hay (cenzontle, zanate, cristofué…); si no, el de
+    iNaturalist en español o el de BirdNET. El nombre científico siempre acompaña.</p>
+</section>
+
+<section>
+  <h2>Privacidad</h2>
+  <div class="garantias">{privacidad}</div>
+</section>
+
+<section>
+  <h2>Créditos</h2>
+  <ul class="creditos-lista">{creditos}</ul>
+</section>
+
+<aside class="advertencia">
+  <strong>Una advertencia honesta.</strong> Es una identificación automática hecha con el micrófono de un teléfono:
+  puede confundir especies o perder cantos lejanos. Úsalo como curiosidad y punto de partida, no como registro científico.
+</aside>
+
+<p class="firma">Un proyecto de <strong>{autor}</strong> · {e(cfg["lugar"])}</p>
 </article>'''
 
     # ------------------------------------------------------------------ todo
