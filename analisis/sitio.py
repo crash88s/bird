@@ -10,6 +10,7 @@ import argparse
 import html
 import json
 import math
+import os
 import re
 import shutil
 from datetime import date, datetime, timezone
@@ -690,6 +691,7 @@ class Sitio:
             "fecha": ultimo["fecha"] if ultimo else None,
             "hasta": hora(ultimo["hasta"]) if ultimo else None,
             "en_curso": bool(ultimo and ultimo["en_curso"]),
+            "pedido": os.environ.get("AVES_PEDIDO") or None,  # lo pone el workflow cuando lo pidió el botón
         }, ensure_ascii=False))
         self.escribir("datos/resumen.json", json.dumps([
             {"fecha": d["fecha"], "especies": len(d["confirmadas"]), "detecciones": d["detecciones"],

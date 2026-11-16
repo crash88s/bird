@@ -36,6 +36,7 @@ from zoneinfo import ZoneInfo
 
 RAIZ = Path(__file__).resolve().parent.parent
 DIAS = RAIZ / "data" / "dias"
+MALOS = RAIZ / "malos"  # copias de bloques dañados, para revisarlos (GitHub Actions los guarda 7 días)
 AGENTE = "estacion-aves/1.0 (+https://github.com)"
 NOMBRE_BLOQUE = re.compile(r"^(\d{8}T\d{6}Z)\.(opus|ogg|wav|flac|mp3|m4a)$")
 
@@ -175,7 +176,28 @@ class BirdNET:
         return [e for e, p in zip(self._etiquetas_geo, prob) if p >= self.cfg["geo_umbral"] and e not in excluir]
 
     def analizar(self, rutas: list[Path], posibles: list[str]):
-        """Devuelve (aves, humanos): filas (archivo, inicio_s, fin_s, etiqueta, confianza)."""
+        """Devuelve (aves, humanos): filas (ruta, inicio_s, fin_s, etiqueta, confianza).
+
+        Si el lote completo falla (p. ej. un archivo que se rompe a media lectura), se repite
+        bloque por bloque y se descartan solo los que fallan."""
+        try:
+            return self._analizar(rutas, posibles)
+        except Exception as e:
+            if len(rutas) <= 1:
+                raise
+            log(f"   ! el lote falló ({str(e).splitlines()[0][:160]}); pruebo bloque por bloque")
+        aves, humanos = [], []
+        for r in rutas:
+            try:
+                a, h = self._analizar([r], posibles)
+                aves += a
+                humanos += h
+            except Exception as e:
+                log(f"   ! descarto {r.name}: {str(e).splitlines()[0][:160]}")
+                guardar_malo(r)
+        return aves, humanos
+
+    def _analizar(self, rutas: list[Path], posibles: list[str]):
         lista = sorted(set(posibles) | set(self.cfg["etiquetas_humanas"]))
         res = self.acustico.predict(
             [str(r) for r in rutas],
@@ -190,8 +212,7 @@ class BirdNET:
         humanas = set(self.cfg["etiquetas_humanas"])
         aves, humanos = [], []
         for fila in df.itertuples(index=False):
-            nombre = Path(fila.input).name
-            item = (nombre, float(fila.start_time), float(fila.end_time), fila.species_name, float(fila.confidence))
+            item = (str(fila.input), float(fila.start_time), float(fila.end_time), fila.species_name, float(fila.confidence))
             if fila.species_name in humanas:
                 humanos.append(item)
             elif fila.confidence >= self.cfg["confianza_minima"]:
@@ -200,6 +221,41 @@ class BirdNET:
 
 
 # --------------------------------------------------------------------------- clips
+
+
+def lee_completo(ruta: Path) -> bool:
+    """¿soundfile puede leer el archivo de punta a punta? (BirdNET lo lee igual)."""
+    import soundfile as sf
+
+    try:
+        with sf.SoundFile(str(ruta)) as f:
+            for _ in f.blocks(blocksize=f.samplerate * 30, dtype="float32"):
+                pass
+        return True
+    except Exception:
+        return False
+
+
+def guardar_malo(ruta: Path):
+    try:
+        MALOS.mkdir(exist_ok=True)
+        shutil.copyfile(ruta, MALOS / ruta.name)
+    except OSError:
+        pass
+
+
+def sanear(ruta: Path) -> Path | None:
+    """Devuelve un archivo que se pueda leer completo: el original, o rehecho por ffmpeg en FLAC
+    (ffmpeg tolera páginas dañadas). None si ni así se puede."""
+    if lee_completo(ruta):
+        return ruta
+    guardar_malo(ruta)
+    reparado = ruta.parent / "reparados" / f"{ruta.stem}.flac"
+    reparado.parent.mkdir(exist_ok=True)
+    subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-err_detect", "ignore_err",
+                    "-i", str(ruta), "-vn", "-ac", "1", "-ar", "48000", "-c:a", "flac", str(reparado)],
+                   check=False)
+    return reparado if reparado.is_file() and lee_completo(reparado) else None
 
 
 def duracion_audio(ruta: Path) -> float:
@@ -290,17 +346,28 @@ def procesar_fecha(fecha: str, claves: list[str], fuente, bn: BirdNET, cfg: dict
         lote = nuevas[i:i + tamano_lote]
         with tempfile.TemporaryDirectory() as tmp:
             tmp = Path(tmp)
-            rutas, duraciones = [], {}
+            rutas, duraciones, archivo_de, nombre_de = [], {}, {}, {}
             for clave in lote:
                 nombre = clave.rsplit("/", 1)[-1]
                 ruta = tmp / nombre
                 fuente.bajar(clave, ruta)
-                duraciones[nombre] = duracion_audio(ruta)
+                usable = sanear(ruta)
+                if usable is None:
+                    log(f"   ! {nombre} está dañado y no se pudo reparar; lo descarto")
+                    duraciones[nombre] = 0.0
+                    continue
+                if usable != ruta:
+                    log(f"   (reparé {nombre}: tenía partes dañadas)")
+                duraciones[nombre] = duracion_audio(usable)
                 if duraciones[nombre] < 3:
                     log(f"   (descarto {nombre}: muy corto)")
                     continue
-                rutas.append(ruta)
+                rutas.append(usable)
+                archivo_de[nombre] = usable
+                nombre_de[str(usable)] = nombre
             aves, humanos = bn.analizar(rutas, posibles) if rutas else ([], [])
+            aves = [(nombre_de[r], *resto) for r, *resto in aves if r in nombre_de]
+            humanos = [(nombre_de[r], *resto) for r, *resto in humanos if r in nombre_de]
             log(f"   lote {i // tamano_lote + 1}: {len(rutas)} bloques, {len(aves)} detecciones de aves, "
                 f"{len(humanos)} ventanas con voces")
 
@@ -332,7 +399,7 @@ def procesar_fecha(fecha: str, claves: list[str], fuente, bn: BirdNET, cfg: dict
                 s = slug(cientifico)
                 mp3, img = tmp / f"{s}.mp3", tmp / f"{s}.webp"
                 try:
-                    cortar_clip(tmp / nombre, ini, fin, mp3, img, duraciones[nombre])
+                    cortar_clip(archivo_de[nombre], ini, fin, mp3, img, duraciones[nombre])
                     fuente.subir_clip(f"{fecha}/{s}.mp3", mp3, "audio/mpeg")
                     fuente.subir_clip(f"{fecha}/{s}.webp", img, "image/webp")
                 except Exception as e:  # un clip fallido no debe tumbar el diario

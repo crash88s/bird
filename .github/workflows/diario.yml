@@ -9,6 +9,10 @@ on:
         description: "Solo regenerar y publicar el sitio (sin procesar audio)"
         type: boolean
         default: false
+      pedido:
+        description: "Marca del botón del sitio (la pone el Worker; dejar vacío)"
+        type: string
+        default: ""
   push:
     branches: [main]
     paths: ["analisis/**", "telefono/**", "config.json", "nombres_locales.json"]
@@ -80,7 +84,17 @@ jobs:
           AVES_ADMIN_TOKEN: ${{ secrets.AVES_ADMIN_TOKEN }}
         run: python analisis/diario.py --fuente worker --borrar-de .procesados
 
+      - name: Guardar bloques dañados (para revisarlos)
+        if: ${{ !cancelled() && hashFiles('malos/**') != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: bloques-danados
+          path: malos/
+          retention-days: 7
+
       - name: Generar el sitio
+        env:
+          AVES_PEDIDO: ${{ inputs.pedido }}
         run: python analisis/sitio.py
 
       - name: Publicar en aves.selvinmejia.com

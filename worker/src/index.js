@@ -5,6 +5,7 @@
 //   PUT    /api/telefono                        el teléfono reporta cola, espacio, batería (SUBIDA_TOKEN)
 //   GET    /api/estado                          última subida, teléfono y actualización (público)
 //   POST   /api/actualizar                      botón del sitio: procesar el audio ya   (clave del botón)
+//   GET    /api/actualizar                      cómo va el último pedido del botón      (público)
 //   GET    /api/admin/pendientes                audio por procesar, agrupado por fecha (ADMIN_TOKEN)
 //   GET    /api/admin/crudo/<clave>             baja un bloque                         (ADMIN_TOKEN)
 //   DELETE /api/admin/crudo/<clave>             borra un bloque ya procesado           (ADMIN_TOKEN)
@@ -100,7 +101,7 @@ async function estado(env) {
     env.BUCKET.get("estado/latido.json"),
     env.BUCKET.get("estado/telefono.json"),
     env.BUCKET.get("estado/actualizacion.json"),
-    env.BUCKET.head("sitio/datos/actualizado.json"),
+    env.BUCKET.get("sitio/datos/actualizado.json"),
   ]);
   const hace = (ts) => Math.round((Date.now() - Date.parse(ts)) / 6e4);
   const salida = { ultima_subida: null };
@@ -115,6 +116,7 @@ async function estado(env) {
   salida.actualizacion = {
     pedida: act ? (await act.json()).pedida : null,
     publicada: gen ? gen.uploaded.toISOString() : null,
+    atendida: gen ? ((await gen.json().catch(() => ({}))).pedido ?? null) : null,
   };
   return json(salida, 200, { "cache-control": "no-store" });
 }
@@ -158,6 +160,7 @@ async function telefono(req, env) {
 const ESPERA_MIN = 10;
 
 async function actualizar(req, env) {
+  if (req.method === "GET") return await estadoActualizacion(env);
   if (req.method !== "POST") return json({ error: "usa POST" }, 405);
   if (!env.GITHUB_TOKEN || !env.ACTUALIZAR_CLAVE) return json({ error: "el botón no está configurado" }, 503);
 
@@ -185,24 +188,53 @@ async function actualizar(req, env) {
   const hay = await env.BUCKET.list({ prefix: "crudo/", limit: 1 });
   if (!hay.objects.length) return json({ error: "no hay audio nuevo desde la última vez" }, 409);
 
+  const pedida = new Date().toISOString();
+  const disparar = (inputs) =>
+    github(env, `/actions/workflows/diario.yml/dispatches`, {
+      method: "POST",
+      body: JSON.stringify({ ref: "main", inputs }),
+    });
+  let r = await disparar({ solo_sitio: false, pedido: pedida });
+  if (r.status === 422) r = await disparar({ solo_sitio: false }); // workflow viejo, sin la entrada "pedido"
+  if (!r.ok) {
+    console.error("GitHub", r.status, await r.text());
+    return json({ error: `GitHub respondió ${r.status}` }, 502);
+  }
+  await env.BUCKET.put("estado/actualizacion.json", JSON.stringify({ pedida }));
+  return json({ ok: true, pedida }, 202);
+}
+
+async function estadoActualizacion(env) {
+  const [act, gen] = await Promise.all([
+    env.BUCKET.get("estado/actualizacion.json"),
+    env.BUCKET.get("sitio/datos/actualizado.json"),
+  ]);
+  const salida = {
+    pedida: act ? (await act.json()).pedida : null,
+    atendida: gen ? ((await gen.json().catch(() => ({}))).pedido ?? null) : null,
+    corrida: null,
+  };
+  if (env.GITHUB_TOKEN) {
+    const r = await github(env, `/actions/workflows/diario.yml/runs?event=workflow_dispatch&per_page=1`);
+    if (r.ok) {
+      const c = (await r.json()).workflow_runs?.[0];
+      if (c) salida.corrida = { estado: c.status, resultado: c.conclusion, creada: c.created_at, url: c.html_url };
+    }
+  }
+  return json(salida, 200, { "cache-control": "no-store" });
+}
+
+function github(env, ruta, opciones = {}) {
   const api = env.GITHUB_API || "https://api.github.com";
-  const r = await fetch(`${api}/repos/${env.GITHUB_REPO}/actions/workflows/diario.yml/dispatches`, {
-    method: "POST",
+  return fetch(`${api}/repos/${env.GITHUB_REPO}${ruta}`, {
+    ...opciones,
     headers: {
       authorization: `Bearer ${env.GITHUB_TOKEN}`,
       accept: "application/vnd.github+json",
       "user-agent": "estacion-aves",
       "x-github-api-version": "2022-11-28",
     },
-    body: JSON.stringify({ ref: "main", inputs: { solo_sitio: false } }),
   });
-  if (!r.ok) {
-    console.error("GitHub", r.status, await r.text());
-    return json({ error: `GitHub respondió ${r.status}` }, 502);
-  }
-  const pedida = new Date().toISOString();
-  await env.BUCKET.put("estado/actualizacion.json", JSON.stringify({ pedida }));
-  return json({ ok: true, pedida }, 202);
 }
 
 // ------------------------------------------------------------------ análisis nocturno

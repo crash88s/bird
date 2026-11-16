@@ -86,6 +86,7 @@
     if (!barra) return;
     const boton = barra.querySelector(".act-boton");
     const msg = barra.querySelector(".act-mensaje");
+    const listo = () => { boton.disabled = false; boton.textContent = "Escuchar lo de hoy ahora"; };
     boton.disabled = true;
     boton.textContent = "Escuchando…";
     msg.textContent = "BirdNET está revisando el audio de hoy. Tarda unos 5 minutos; la página se actualiza sola.";
@@ -93,17 +94,24 @@
     const inicio = Date.now();
     sondeo = setInterval(async () => {
       try {
-        const d = await (await fetch("/api/estado", { cache: "no-store" })).json();
-        const a = d.actualizacion || {};
-        if (a.publicada && Date.parse(a.publicada) > Date.parse(pedida)) {
+        const d = await (await fetch("/api/actualizar", { cache: "no-store" })).json();
+        const c = d.corrida;
+        const deEstePedido = c && Date.parse(c.creada) >= Date.parse(pedida) - 60e3;
+        if (d.atendida === pedida) {
           clearInterval(sondeo);
           msg.textContent = "¡Listo! Cargando el diario actualizado…";
           setTimeout(() => location.reload(), 1500);
+        } else if (deEstePedido && c.estado === "completed" && c.resultado !== "success") {
+          clearInterval(sondeo);
+          msg.innerHTML = "";
+          msg.append("No se pudo procesar el audio esta vez. ");
+          const a = Object.assign(document.createElement("a"), { href: c.url, textContent: "Ver el detalle en GitHub" });
+          msg.append(a, ". Esta noche se vuelve a intentar solo.");
+          listo();
         } else if (Date.now() - inicio > 20 * 60e3) {
           clearInterval(sondeo);
           msg.textContent = "Está tardando más de lo normal. Vuelve a abrir la página en un rato.";
-          boton.disabled = false;
-          boton.textContent = "Escuchar lo de hoy ahora";
+          listo();
         }
       } catch {}
     }, 15000);
@@ -180,8 +188,7 @@
     .then((r) => r.json())
     .then((d) => {
       const a = d.actualizacion || {};
-      if (barra && a.pedida && (!a.publicada || Date.parse(a.publicada) < Date.parse(a.pedida))
-          && Date.now() - Date.parse(a.pedida) < 20 * 60e3) {
+      if (barra && a.pedida && a.atendida !== a.pedida && Date.now() - Date.parse(a.pedida) < 20 * 60e3) {
         procesando(a.pedida);  // alguien ya lo pidió: mostrar el progreso
       }
       if (!d.ultima_subida) {
