@@ -450,9 +450,26 @@ class Estacion:
 # --------------------------------------------------------------------------- piezas HTML
 
 
-def grafica_horas(dia: dict) -> str:
-    """Columnas: detecciones por hora. Un solo color; etiqueta solo en la hora pico."""
+def sol_del_dia(d: date, lat: float, lon: float, tz) -> tuple[float, float] | None:
+    """Hora local (en horas, p. ej. 6.1) del amanecer y del atardecer (fórmula de la NOAA, ±2 min)."""
+    g = 2 * math.pi / 365 * (d.timetuple().tm_yday - 1)
+    eq = 229.18 * (0.000075 + 0.001868 * math.cos(g) - 0.032077 * math.sin(g)
+                   - 0.014615 * math.cos(2 * g) - 0.040849 * math.sin(2 * g))
+    decl = (0.006918 - 0.399912 * math.cos(g) + 0.070257 * math.sin(g) - 0.006758 * math.cos(2 * g)
+            + 0.000907 * math.sin(2 * g) - 0.002697 * math.cos(3 * g) + 0.00148 * math.sin(3 * g))
+    la = math.radians(lat)
+    x = math.cos(math.radians(90.833)) / (math.cos(la) * math.cos(decl)) - math.tan(la) * math.tan(decl)
+    if not -1 <= x <= 1:
+        return None  # sol de medianoche o noche polar
+    ha = math.degrees(math.acos(x))
+    desfase = datetime(d.year, d.month, d.day, 12, tzinfo=tz).utcoffset().total_seconds() / 60
+    return ((720 - 4 * (lon + ha) - eq + desfase) / 60, (720 - 4 * (lon - ha) - eq + desfase) / 60)
+
+
+def grafica_horas(dia: dict, sol: tuple[float, float] | None = None) -> str:
+    """Columnas: detecciones por hora, sobre el día y la noche, y marcando las horas sin grabación."""
     datos = dia["por_hora"]
+    grabadas = set(dia["horas_grabadas"])
     con_algo = [h for h in range(24) if datos[h]] + dia["horas_grabadas"]
     h0 = min([4] + con_algo)
     h1 = max([20] + con_algo)
@@ -460,35 +477,87 @@ def grafica_horas(dia: dict) -> str:
     maximo = max([datos[h] for h in horas] + [1])
     paso = _paso_bonito(maximo)
     tope = paso * math.ceil(maximo / paso)
-    ancho, alto, izq, abajo, arriba = 640, 200, 34, 24, 18
+    ancho, alto, izq, abajo, arriba = 640, 230, 30, 26, 34
     banda = (ancho - izq) / len(horas)
-    barra = min(24, banda - 2)
-    y = lambda v: arriba + (alto - arriba - abajo) * (1 - v / tope)
+    barra = min(22, banda - 6)
+    base = alto - abajo
+    y = lambda v: arriba + (base - arriba) * (1 - v / tope)
+    xh = lambda hh: izq + (hh - h0) * banda  # borde izquierdo de la hora hh (admite fracciones)
+    # hasta dónde llega el día (en curso: no se marca "sin grabar" lo que todavía no pasa)
+    limite = math.ceil(dia["hasta"] / 3600) if dia.get("en_curso") else 24
     partes = [f'<svg class="grafica" viewBox="0 0 {ancho} {alto}" role="img" '
-              f'aria-label="{t("Detecciones por hora", "Detections per hour")}">']
+              f'aria-label="{t("Detecciones por hora", "Detections per hour")}">'
+              '<defs><pattern id="rayado" width="7" height="7" patternUnits="userSpaceOnUse" '
+              'patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" class="raya"/></pattern></defs>']
+    # noche: antes del amanecer y después del atardecer
+    if sol:
+        sale, pone = sol
+        if sale > h0:
+            partes.append(f'<rect class="noche" x="{izq}" y="{arriba}" width="{max(0, xh(sale) - izq):.1f}" '
+                          f'height="{base - arriba}"/>')
+        if pone < h1 + 1:
+            partes.append(f'<rect class="noche" x="{xh(pone):.1f}" y="{arriba}" '
+                          f'width="{max(0, ancho - xh(pone)):.1f}" height="{base - arriba}"/>')
+    # horas sin audio (la sonda no estaba grabando): rayadas, para no confundirlas con silencio
+    tramos, inicio = [], None
+    for hh in horas + [None]:
+        sin = hh is not None and hh not in grabadas and hh < limite and not datos[hh]
+        if sin and inicio is None:
+            inicio = hh
+        elif not sin and inicio is not None:
+            tramos.append((inicio, hh if hh is not None else h1 + 1))
+            inicio = None
+    for a, b in tramos:
+        partes.append(f'<rect class="sin-grabar" x="{xh(a) + 1:.1f}" y="{arriba}" width="{(b - a) * banda - 2:.1f}" '
+                      f'height="{base - arriba}" rx="4"/>')
+        if b - a >= 3:
+            partes.append(f'<text class="nota-graf" x="{xh(a) + (b - a) * banda / 2:.1f}" y="{arriba + 16}" '
+                          f'text-anchor="middle">{t("sin grabar", "not recording")}</text>')
+    # rejilla
     for v in range(0, tope + 1, paso):
-        partes.append(f'<line class="rejilla" x1="{izq}" x2="{ancho}" y1="{y(v):.1f}" y2="{y(v):.1f}"/>'
-                      f'<text class="eje" x="{izq - 6}" y="{y(v) + 4:.1f}" text-anchor="end">{v}</text>')
+        partes.append(f'<line class="rejilla{" base" if v == 0 else ""}" x1="{izq}" x2="{ancho}" y1="{y(v):.1f}" '
+                      f'y2="{y(v):.1f}"/><text class="eje" x="{izq - 8}" y="{y(v) + 4:.1f}" text-anchor="end">{v}</text>')
+    # amanecer y atardecer, arriba
+    if sol:
+        for hh, etiqueta in ((sol[0], t("amanecer", "sunrise")), (sol[1], t("atardecer", "sunset"))):
+            if h0 <= hh <= h1 + 1:
+                cx = xh(hh)
+                partes.append(f'<g class="sol" transform="translate({cx:.1f} 12)"><circle r="4"/>'
+                              + "".join(f'<line x1="{6 * math.cos(a):.1f}" y1="{6 * math.sin(a):.1f}" '
+                                        f'x2="{8.5 * math.cos(a):.1f}" y2="{8.5 * math.sin(a):.1f}"/>'
+                                        for a in [k * math.pi / 4 for k in range(8)])
+                              + (f'</g><text class="eje" x="{cx - 13:.1f}" y="16" text-anchor="end">'
+                                 if cx > ancho * 0.66 else f'</g><text class="eje" x="{cx + 13:.1f}" y="16">')
+                              + f'{etiqueta} {hora(hh * 3600)}</text>'
+                              f'<line class="linea-sol" x1="{cx:.1f}" x2="{cx:.1f}" y1="{arriba}" y2="{base}"/>')
     pico = max(horas, key=lambda h: datos[h])
     for i, h in enumerate(horas):
         v = datos[h]
         cx = izq + banda * i + banda / 2
         if v:
-            top, base = y(v), y(0)
+            top = y(v)
             r = min(4, (base - top))
             x0, x1 = cx - barra / 2, cx + barra / 2
             d = (f"M{x0:.1f},{base:.1f} V{top + r:.1f} Q{x0:.1f},{top:.1f} {x0 + r:.1f},{top:.1f} "
                  f"H{x1 - r:.1f} Q{x1:.1f},{top:.1f} {x1:.1f},{top + r:.1f} V{base:.1f} Z")
-            partes.append(f'<path class="barra" d="{d}"/>')
+            partes.append(f'<path class="barra{" pico" if h == pico else ""}" d="{d}"/>')
             if h == pico:
-                partes.append(f'<text class="valor" x="{cx:.1f}" y="{top - 5:.1f}" text-anchor="middle">{v}</text>')
+                partes.append(f'<text class="valor" x="{cx:.1f}" y="{top - 6:.1f}" text-anchor="middle">{v}</text>')
         sp = dia["especies_por_hora"][h]
-        info = (f"{h}:00–{h + 1}:00 · {v} {plural(v, 'detección', 'detecciones', 'detection', 'detections')}"
-                + (f" · {sp} {plural(sp, 'especie', 'especies', 'species', 'species')}" if v else ""))
+        if v:
+            info = (f"{h}:00–{h + 1}:00 · {v} {plural(v, 'detección', 'detecciones', 'detection', 'detections')}"
+                    f" · {sp} {plural(sp, 'especie', 'especies', 'species', 'species')}")
+        elif h in grabadas:
+            info = f"{h}:00–{h + 1}:00 · " + t("sin cantos confirmados", "no confirmed songs")
+        elif h >= limite:
+            info = f"{h}:00–{h + 1}:00 · " + t("todavía no", "not yet")
+        else:
+            info = f"{h}:00–{h + 1}:00 · " + t("la sonda no estaba grabando", "the probe wasn't recording")
         partes.append(f'<rect class="zona" x="{izq + banda * i:.1f}" y="{arriba}" width="{banda:.1f}" '
-                      f'height="{alto - arriba - abajo}" data-info="{e(info)}"><title>{e(info)}</title></rect>')
-        if h % 2 == 0:
-            partes.append(f'<text class="eje" x="{cx:.1f}" y="{alto - 6}" text-anchor="middle">{h}</text>')
+                      f'height="{base - arriba}" data-info="{e(info)}"><title>{e(info)}</title></rect>')
+        if h % 2 == 0:  # la hora va en el borde de su columna: la barra de las 6 ocupa de 6:00 a 7:00
+            partes.append(f'<line class="marca" x1="{xh(h):.1f}" x2="{xh(h):.1f}" y1="{base}" y2="{base + 4}"/>'
+                          f'<text class="eje" x="{xh(h):.1f}" y="{alto - 7}" text-anchor="middle">{h}:00</text>')
     partes.append("</svg>")
     filas = "".join(f"<tr><td>{h}:00–{h + 1}:00</td><td>{datos[h]}</td><td>{dia['especies_por_hora'][h]}</td></tr>"
                     for h in horas)
@@ -583,6 +652,19 @@ def miniatura(esp: dict, clase: str = "ave-foto") -> str:
             f'width="{foto["ancho"]}" height="{foto["alto"]}">')
 
 
+def foto_grande(esp: dict, enlace: str | None = None) -> str:
+    """La foto del ave, protagonista de la ficha (sin foto: un quetzal gris)."""
+    foto = esp.get("foto")
+    if not foto:
+        return f'<div class="ave-foto-grande sin-foto" aria-hidden="true">{AVE_SVG}</div>'
+    fondo = f' style="background-color:{foto["color"]}"' if foto.get("color") else ""
+    img = (f'<img src="/{e(foto["archivo"])}" alt="{t("Foto", "Photo")}: {e(esp["nombre"])}" loading="lazy" '
+           f'decoding="async" width="{foto["ancho"]}" height="{foto["alto"]}">')
+    if enlace:
+        return f'<a class="ave-foto-grande" href="{enlace}"{fondo}>{img}</a>'
+    return f'<div class="ave-foto-grande"{fondo}>{img}</div>'
+
+
 def tarjeta(esp: dict, nueva: bool) -> str:
     sello = f'<span class="sello">{t("Primera vez", "First time")}</span>' if nueva else ""
     oficial = "" if esp["oficial"] == esp["nombre"] else f'{e(esp["oficial"])} · '
@@ -591,20 +673,18 @@ def tarjeta(esp: dict, nueva: bool) -> str:
     wiki = t("https://es.wikipedia.org/wiki/", "https://en.wikipedia.org/wiki/") + esp["cientifico"].replace(" ", "_")
     return f'''<li class="ave" id="{esp["slug"]}">
   <time class="ave-hora">{hora(esp["primera"])}</time>
-  <div class="ave-cuerpo">
-    <div class="ave-cabeza">
-      {miniatura(esp)}
-      <div>
-        <h3><a href="{u("/especies/")}#{esp["slug"]}">{e(esp["nombre"])}</a>{sello}</h3>
-        <p class="ave-sub">{oficial}<i>{e(esp["cientifico"])}</i> · <a href="{wiki}" rel="noopener">Wikipedia</a></p>
-      </div>
+  <div class="ave-ficha">
+    {foto_grande(esp, u("/especies/") + "#" + esp["slug"])}
+    <div class="ave-cuerpo">
+      <h3><a href="{u("/especies/")}#{esp["slug"]}">{e(esp["nombre"])}</a>{sello}</h3>
+      <p class="ave-sub">{oficial}<i>{e(esp["cientifico"])}</i> · <a href="{wiki}" rel="noopener">Wikipedia</a></p>
+      <p class="ave-datos">{miles(esp["n"])} {plural(esp["n"], "detección", "detecciones", "detection", "detections")} · {rango} ·
+        {t("confianza máx.", "max. confidence")} {round(esp["conf_max"] * 100)}%</p>
+      {tira_horas(esp["horas"])}
+      {botones_escuchar(esp, esp["mejor"])}
+      {reproductor(esp["mejor"], esp["nombre"], hay_referencia=bool(esp.get("sonido")))}
+      {creditos(esp)}
     </div>
-    {botones_escuchar(esp, esp["mejor"])}
-    {reproductor(esp["mejor"], esp["nombre"], hay_referencia=bool(esp.get("sonido")))}
-    <p class="ave-datos">{miles(esp["n"])} {plural(esp["n"], "detección", "detecciones", "detection", "detections")} · {rango} ·
-      {t("confianza máx.", "max. confidence")} {round(esp["conf_max"] * 100)}%</p>
-    {tira_horas(esp["horas"])}
-    {creditos(esp)}
   </div>
 </li>'''
 
@@ -726,9 +806,9 @@ class Sitio:
   <div class="pie-legal">
     <p>© {anios} {e(cfg.get("autor", "Selvin Mejía"))}. {t("Todos los derechos reservados.", "All rights reserved.")}</p>
     <p>{t("Fotos y cantos de referencia: sus autores en iNaturalist, con licencias Creative Commons · "
-          "Mapa: © colaboradores de OpenStreetMap",
+          "Mapa satelital: Esri, Maxar, Earthstar Geographics · Nombres de lugares: © colaboradores de OpenStreetMap",
           "Reference photos and recordings: their authors on iNaturalist, under Creative Commons licenses · "
-          "Map: © OpenStreetMap contributors")}</p>
+          "Satellite map: Esri, Maxar, Earthstar Geographics · Place names: © OpenStreetMap contributors")}</p>
   </div>
 </footer>
 <script src="/app.js?v={self.version}" defer></script>
@@ -768,7 +848,7 @@ class Sitio:
                                                       f'de {pico}:00 a {pico + 1}:00.',
                                                       f'Detections of confirmed species. The busiest hour was '
                                                       f'{pico}:00 to {pico + 1}:00.')
-                              + f'</p>{grafica_horas(dia)}</section>')
+                              + f'</p>{grafica_horas(dia, self.sol(dia))}</section>')
         lista = (f'<section><h2>{t("En orden de aparición", "In order of appearance")}</h2><ol class="aves">{tarjetas}</ol>'
                  f'{posibles}</section>' if conf else posibles)
         if any(x["por_lugar"] for x in conf):
@@ -804,6 +884,11 @@ class Sitio:
   {lista}
   {nav}
 </article>'''
+
+    def sol(self, dia: dict) -> tuple[float, float] | None:
+        """Amanecer y atardecer donde estaba la sonda ese día (o en el punto de config.json)."""
+        la, lo = dia["lugares"][0] if dia.get("lugares") else (self.cfg["latitud"], self.cfg["longitud"])
+        return sol_del_dia(dia["d"], la, lo, self.est.tz)
 
     # ------------------------------------------------------------------ resto
 
@@ -899,20 +984,18 @@ class Sitio:
             items.append(f'''<li class="ave ave-vida" id="{v["slug"]}" data-ultima="{v["ultima_fecha"]}T{int(v["ultima_hora"]):05d}"
     data-primera="{v["primera_fecha"]}T{int(v["primera_hora"]):05d}" data-n="{v["detecciones"]}" data-nombre="{e(v["nombre"])}">
   <span class="ave-num" title="{t(f"La {i}.ª especie que escuchó la estación", f"Species no. {i} heard by the station")}"><small>{t("n.º", "no.")}</small>{i}</span>
-  <div class="ave-cuerpo">
-    <div class="ave-cabeza">
-      {miniatura(v)}
-      <div>
-        <h3>{e(v["nombre"])}</h3>
-        <p class="ave-sub">{oficial}<i>{e(v["cientifico"])}</i></p>
-      </div>
-    </div>
+  <div class="ave-ficha">
+    {foto_grande(v)}
+    <div class="ave-cuerpo">
+    <h3>{e(v["nombre"])}</h3>
+    <p class="ave-sub">{oficial}<i>{e(v["cientifico"])}</i></p>
     <p class="ave-datos">{ultima}{t("Primera vez", "First heard")}: <a href="{u("/dia/" + v["primera_fecha"] + "/")}#{v["slug"]}">{fecha_corta(d0, True)}</a>, {t("a las", "at")} {hora(v["primera_hora"])} ·
       {v["dias"]} {plural(v["dias"], "día", "días", "day", "days")} · {miles(v["detecciones"])} {plural(v["detecciones"], "detección", "detecciones", "detection", "detections")}</p>
     {botones_escuchar(v, v["mejor"], t("Escuchar la mejor grabación", "Play the best recording"))}
     {reproductor(v["mejor"], v["nombre"], t("Mejor grabación", "Best recording") + ": " + fecha_corta(date.fromisoformat(v["mejor_fecha"]))) if v["mejor"] else ""}
     {creditos(v)}
     {f'<p class="ave-datos"><a href="{u("/mapa/")}?especie={v["slug"]}">{t("Ver dónde se escuchó", "See where it was heard")} →</a></p>' if v["slug"] in self.slugs_mapa else ""}
+    </div>
   </div>
 </li>''')
         partes.append(f'<ol class="aves">{"".join(items)}</ol>')
@@ -1079,9 +1162,14 @@ class Sitio:
                "lleva su autor y enlace al original.",
                "reference photos and recordings shared by its community under Creative Commons licenses; each one "
                "credits its author and links to the original.")),
+            ('<a href="https://www.esri.com/">Esri</a>',
+             t('imágenes satelitales del mapa (Esri, Maxar, Earthstar Geographics), dibujado con '
+               '<a href="https://leafletjs.com/">Leaflet</a>.',
+               'satellite imagery for the map (Esri, Maxar, Earthstar Geographics), drawn with '
+               '<a href="https://leafletjs.com/">Leaflet</a>.')),
             ('<a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-             t('datos del mapa, © sus colaboradores (ODbL), dibujado con <a href="https://leafletjs.com/">Leaflet</a>.',
-               'map data, © its contributors (ODbL), drawn with <a href="https://leafletjs.com/">Leaflet</a>.')),
+             t("nombres de los lugares donde escuchó la sonda (Nominatim), © sus colaboradores (ODbL).",
+               "names of the places where the probe listened (Nominatim), © its contributors (ODbL).")),
             (t("Cloudflare y GitHub", "Cloudflare and GitHub"),
              t("Workers y R2 guardan el audio y sirven el sitio; GitHub Actions lo procesa.",
                "Workers and R2 store the audio and serve the site; GitHub Actions processes it.")),

@@ -54,10 +54,8 @@
     color-scheme: dark;
   }
   :root:not([data-tema="claro"]) .espectro img { filter: invert(1) hue-rotate(180deg) brightness(1.1); }
-  :root:not([data-tema="claro"]) .mapa .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) saturate(.3) brightness(.85) contrast(.9); }
 }
 :root[data-tema="oscuro"] .espectro img { filter: invert(1) hue-rotate(180deg) brightness(1.1); }
-:root[data-tema="oscuro"] .mapa .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) saturate(.3) brightness(.85) contrast(.9); }
 
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
@@ -166,12 +164,24 @@ h2 { font: 600 1.15rem var(--serif); margin: 38px 0 12px; }
 .panel h2 { margin-top: 18px; }
 .grafica { width: 100%; height: auto; display: block; overflow: visible; }
 .grafica .rejilla { stroke: var(--linea); stroke-width: 1; }
+.grafica .rejilla.base { stroke: color-mix(in srgb, var(--tenue) 55%, var(--linea)); }
+.grafica .marca { stroke: color-mix(in srgb, var(--tenue) 55%, var(--linea)); stroke-width: 1; }
 .grafica .eje { fill: var(--tenue); font: 11px var(--sans); font-variant-numeric: tabular-nums; }
-.grafica .barra { fill: var(--verde); transition: opacity .15s; }
-.grafica .valor { fill: var(--tinta-2); font: 600 12px var(--sans); }
+.grafica .barra { fill: color-mix(in srgb, var(--verde) 78%, var(--superficie)); transition: opacity .15s; }
+.grafica .barra.pico { fill: var(--verde); }
+.grafica .valor { fill: var(--tinta); font: 600 12px var(--sans); }
+/* contexto: la noche (antes del amanecer y después del atardecer) y las horas sin audio */
+.grafica .noche { fill: color-mix(in srgb, var(--tinta) 5%, transparent); }
+.grafica .sin-grabar { fill: url(#rayado); }
+.grafica .raya { stroke: color-mix(in srgb, var(--tenue) 28%, transparent); stroke-width: 1.5; }
+.grafica .nota-graf { fill: var(--tenue); font: italic 11px var(--sans); }
+.grafica .sol circle { fill: var(--ambar); }
+.grafica .sol line { stroke: var(--ambar); stroke-width: 1.5; stroke-linecap: round; }
+.grafica .linea-sol { stroke: color-mix(in srgb, var(--ambar) 45%, transparent); stroke-width: 1; }
 @media (max-width: 560px) {
-  .grafica .eje { font-size: 21px; }
+  .grafica .eje { font-size: 19px; }
   .grafica .valor { font-size: 22px; }
+  .grafica .nota-graf { font-size: 19px; }
 }
 .grafica .zona { fill: transparent; cursor: default; }
 .grafica:has(.zona:hover) .barra { opacity: .55; }
@@ -195,6 +205,20 @@ ol.aves { list-style: none; padding: 0; margin: 0; }
 .ave-num { color: var(--tenue); }
 .ave-num small { display: block; font: 500 .68rem var(--sans); letter-spacing: .04em; }
 .ave h3 { font: 600 1.18rem/1.25 var(--serif); margin: 0; }
+/* la ficha: la foto manda; el espectrograma es una tira discreta para escuchar */
+.ave-ficha { display: grid; grid-template-columns: 216px minmax(0, 1fr); gap: 4px 20px; align-items: start; }
+.ave-foto-grande { display: block; aspect-ratio: 4 / 3; border-radius: 14px; overflow: hidden; background: var(--linea); }
+.ave-foto-grande img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .35s ease; }
+a.ave-foto-grande:hover img { transform: scale(1.03); }
+.ave-foto-grande.sin-foto { display: grid; place-items: center; }
+.ave-cuerpo .ave-sub { margin: 3px 0 8px; }
+.ave-cuerpo .ave-datos { margin: 0 0 8px; }
+.ave-cuerpo .escuchar { margin: 12px 0 8px; }
+.ave-cuerpo .tira, .ave-cuerpo .tira-eje { max-width: 260px; }
+@media (max-width: 640px) {
+  .ave-ficha { grid-template-columns: 1fr; gap: 12px; }
+  .ave-foto-grande { aspect-ratio: 16 / 10; }
+}
 .ave-cabeza { display: flex; gap: 12px; align-items: center; margin-bottom: 10px; }
 .ave-cabeza .ave-sub { margin: 2px 0 0; }
 .ave-foto { width: 64px; height: 64px; border-radius: 12px; object-fit: cover; flex: none; background: var(--linea); }
@@ -236,27 +260,27 @@ ol.aves { list-style: none; padding: 0; margin: 0; }
 
 .espectro { position: relative; margin: 0; background: var(--superficie); border: 1px solid var(--linea); border-radius: 10px;
   overflow: hidden; cursor: pointer; }
-.espectro img { display: block; width: 100%; height: auto; aspect-ratio: 900 / 220; }
+.espectro img { display: block; width: 100%; height: 58px; object-fit: fill; }
 .espectro .lienzo { position: relative; }
 .espectro .cabezal { position: absolute; top: 0; bottom: 0; left: calc(var(--p, 0) * 100%); width: 2px; background: var(--verde);
   opacity: 0; transition: opacity .2s; }
 .espectro.sonando .cabezal { opacity: 1; }
-.espectro .play { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); width: 40px; height: 40px;
+.espectro .play { position: absolute; left: 8px; top: 50%; transform: translateY(-50%); width: 32px; height: 32px;
   border-radius: 50%; border: 0; background: var(--tinta); color: var(--papel); display: grid; place-items: center;
   cursor: pointer; box-shadow: 0 0 0 3px var(--superficie); }
 @media (max-width: 560px) {
-  .espectro .play { width: 34px; height: 34px; left: 8px; }
+  .espectro .play { width: 30px; height: 30px; left: 6px; }
   .ave { grid-template-columns: 48px 1fr; gap: 10px; }
   .ave-foto { width: 60px; height: 60px; border-radius: 12px; }
   .cabecera nav { gap: 4px 14px; }
   main, .cabecera, .pie { padding-left: 18px; padding-right: 18px; }
   .portada-marco { aspect-ratio: 3 / 2; }
 }
-.espectro .play svg { width: 20px; height: 20px; fill: currentColor; }
+.espectro .play svg { width: 16px; height: 16px; fill: currentColor; }
 .espectro .i-pausa, .espectro.sonando .i-play { display: none; }
 .espectro.sonando .i-pausa { display: inline; }
 .espectro .play:focus-visible { outline: 2px solid var(--verde); outline-offset: 3px; }
-.espectro figcaption { font-size: .78rem; color: var(--tenue); padding: 6px 10px; border-top: 1px solid var(--linea); }
+.espectro figcaption { font-size: .74rem; color: var(--tenue); padding: 4px 10px; border-top: 1px solid var(--linea); }
 
 .tira { display: block; width: 100%; max-width: 300px; height: auto; margin-top: 4px; }
 .tira .celda { fill: var(--verde); }
@@ -450,8 +474,7 @@ ul.archivo a:hover .a-txt { text-decoration: underline; text-underline-offset: 3
 .mapa-filtro select { font: inherit; color: var(--tinta); background: var(--superficie); border: 1px solid var(--linea);
   border-radius: 999px; padding: 6px 12px; max-width: 240px; }
 .mapa-lienzo { border-radius: 14px; border: 1px solid var(--linea); overflow: hidden; background: var(--superficie); z-index: 0; }
-/* OpenStreetMap con el tono del sitio: apagado sobre papel, invertido de noche */
-.mapa .leaflet-tile-pane { filter: saturate(.5) sepia(.15) brightness(1.03); }
+.mapa .mapa-punto { filter: drop-shadow(0 1px 3px rgba(0, 0, 0, .45)); }
 .mapa-pagina { max-width: none; }
 .mapa .leaflet-container { font: inherit; background: var(--superficie); }
 .mapa .leaflet-popup-content-wrapper, .mapa .leaflet-popup-tip { background: var(--superficie); color: var(--tinta); }

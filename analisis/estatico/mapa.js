@@ -3,7 +3,6 @@
   const nodos = document.querySelectorAll(".mapa");
   if (!nodos.length || !window.L) return;
 
-  const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
   const EN = document.documentElement.lang === "en";
   const T = (es, en) => (EN ? en : es);
   const pre = EN ? "/en" : "";
@@ -41,10 +40,10 @@
     const dia = nodo.dataset.fecha || "";
     const km = Math.round((datos.precision_m / 1000) * 10) / 10;
     const mapa = L.map(nodo.querySelector(".mapa-lienzo"), { scrollWheelZoom: false, zoomControl: true });
-    // teselas de OpenStreetMap (sin llave); el tono de papel y el modo oscuro se los da el CSS
-    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      maxZoom: 16,
-      attribution: `&copy; <a href="https://www.openstreetmap.org/copyright">${T("colaboradores de OpenStreetMap", "OpenStreetMap contributors")}</a>`,
+    // vista satelital (Esri World Imagery, sin llave), sin etiquetas: solo el terreno y los puntos
+    L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
+      maxZoom: 18,
+      attribution: T("Imágenes", "Imagery") + ' &copy; <a href="https://www.esri.com/">Esri</a>, Maxar, Earthstar Geographics',
     }).addTo(mapa);
     mapa.attributionControl.setPrefix(false);
     const capa = L.layerGroup().addTo(mapa);
@@ -61,12 +60,14 @@
         if (slug) especies = especies.filter((x) => x.slug === slug);
         if (!especies.length) continue;
         especies.forEach((x) => total.add(x.slug));
+        // sobre la foto satelital: verde vivo con anillo blanco, se ve en cualquier terreno
         const m = L.circleMarker([lugar.lat, lugar.lon], {
           radius: 8 + Math.min(14, Math.sqrt(especies.length) * 4),
-          color: css("--superficie"),
-          weight: 2,
-          fillColor: css("--verde"),
-          fillOpacity: 0.85,
+          color: "#ffffff",
+          weight: 2.5,
+          fillColor: "#3fbf6f",
+          fillOpacity: 0.9,
+          className: "mapa-punto",
         });
         m.bindPopup(popup(lugar, especies, km), { maxWidth: 300 });
         m.bindTooltip(cuantas(especies.length));
@@ -80,9 +81,7 @@
         ? T(`${cuantas(total.size)} en ${zonas}. Toca un punto para ver cuáles.`, `${cuantas(total.size)} in ${zonas}. Tap a point to see which.`)
         : T("Todavía no hay ubicaciones para mostrar.", "No locations to show yet.");
     };
-    // al cambiar de claro a oscuro, los puntos toman los colores nuevos
-    document.addEventListener("aves:tema", () =>
-      capa.eachLayer((m) => m.setStyle({ color: css("--superficie"), fillColor: css("--verde") })));
+
 
     if (select) {
       const inicial = new URLSearchParams(location.search).get("especie") || "";
