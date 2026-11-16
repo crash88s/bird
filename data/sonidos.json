@@ -14,5 +14,21 @@
   "fuente": "https://www.inaturalist.org/observations/271580968",
   "licencia": "CC BY-NC",
   "lugar": "North Carolina, US"
+ },
+ "Setophaga coronata": {
+  "archivo": "sonidos/setophaga-coronata.mp3",
+  "autor": "no rights reserved",
+  "duracion": 20.0,
+  "fuente": "https://www.inaturalist.org/observations/13166024",
+  "licencia": "CC0",
+  "lugar": "Oxford County, ME, USA"
+ },
+ "Tyrannus melancholicus": {
+  "archivo": "sonidos/tyrannus-melancholicus.mp3",
+  "autor": "Mike Patterson",
+  "duracion": 20.0,
+  "fuente": "https://www.inaturalist.org/observations/99980132",
+  "licencia": "CC BY-NC",
+  "lugar": "Cannon Beach"
  }
 }
