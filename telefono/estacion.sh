@@ -24,7 +24,7 @@
 #   ./estacion.sh reiniciar  detiene y vuelve a arrancar
 #   ./estacion.sh detener    detiene todo
 
-VERSION="2026-11-16.9"
+VERSION="2026-11-16.10"
 set -u
 umask 077
 DIR="$(cd "$(dirname "$0")" && pwd)"
@@ -185,7 +185,19 @@ limpiar_cola() {
 
 # ------------------------------------------------------------------ ubicación y red (Termux:API)
 
-hay_api() { command -v "$1" >/dev/null && [[ ! -f "$DIR/.sin_api" ]]; }
+hay_api() { command -v "$1" >/dev/null; }
+
+# Termux:API no se lleva bien con llamadas al mismo tiempo (una ubicación en curso puede dejar sin
+# respuesta a la batería o al Wi-Fi), así que se hacen de una en una con un candado.
+api() {  # api <segundos> <comando> [args…]
+  local t="$1"; shift
+  hay_api "$1" || return 1
+  if command -v flock >/dev/null; then
+    flock -w $(( t + 180 )) "$DIR/.api.lock" timeout "$t" "$@" 2>/dev/null
+  else
+    timeout "$t" "$@" 2>/dev/null
+  fi
+}
 
 campo() { grep -o "\"$1\": *-\?[0-9.]*" | head -n 1 | grep -o -- '-\?[0-9.]*$'; }
 
@@ -195,7 +207,7 @@ actualizar_ubicacion() {  # en segundo plano: el GPS puede tardar
   # primero una lectura nueva; si Android no la da con la pantalla apagada, la última conocida
   for intento in "45 network once" "120 gps once" "15 network last" "15 passive last"; do
     set -- $intento
-    j="$(timeout "$1" termux-location -p "$2" -r "$3" 2>/dev/null || true)"
+    j="$(api "$1" termux-location -p "$2" -r "$3" || true)"
     lat=$(printf '%s' "$j" | campo latitude)
     [[ -n "$lat" ]] && break
   done
@@ -218,13 +230,11 @@ actualizar_ubicacion() {  # en segundo plano: el GPS puede tardar
   tail -n 300 "$DIR/.ubicaciones" > "$DIR/.ubicaciones.tmp" && mv "$DIR/.ubicaciones.tmp" "$DIR/.ubicaciones"
 }
 
-conexion() {  # wifi | datos | (vacío si no se sabe)
-  hay_api termux-wifi-connectioninfo || return 0
-  if timeout 15 termux-wifi-connectioninfo 2>/dev/null | grep -q '"supplicant_state": *"COMPLETED"'; then
-    echo wifi
-  else
-    echo datos
-  fi
+conexion() {  # wifi | datos | (vacío si no se sabe: entonces no se cambia nada)
+  local j
+  j="$(api 15 termux-wifi-connectioninfo || true)"
+  [[ "$j" == *supplicant_state* ]] || return 0
+  if printf '%s' "$j" | grep -q '"supplicant_state": *"COMPLETED"'; then echo wifi; else echo datos; fi
 }
 
 revisar_conexion() {  # con datos móviles se graba a BITRATE_DATOS para gastar menos
@@ -269,7 +279,6 @@ autoactualizar() {
   kill -TERM "$(cat "$PID_ESTACION")" 2>/dev/null
 }
 
-SIN_API_HASTA=0  # si Termux:API no responde, se vuelve a intentar en una hora (no se queda colgado cada reporte)
 
 num() { [[ "${1:-}" =~ ^-?[0-9]+(\.[0-9]+)?$ ]] && printf '%s' "$1" || printf 'null'; }
 txt() { printf '"%s"' "$(printf '%s' "${1:-}" | tr -dc 'A-Za-z0-9 _.,:+-')"; }
@@ -297,34 +306,31 @@ temperatura_cpu() {  # la más alta de las zonas térmicas que Android deje leer
 }
 
 reportar() {
-  local n mb libre total grab=false bat="" est="" temp="" b="" wifi="" hace_1h fallos reinicios api=false
-  local operador="" red="" senal="" nivel_red="" ubi=""
+  local n mb libre total grab=false bat="" est="" temp="" b="" wifi="" hace_1h fallos reinicios con_api=false
+  local operador="" red="" senal="" nivel_red="" ubi="" error_api="" dev cel
   n=$(ls -1 "$COLA"/*.opus 2>/dev/null | wc -l | tr -d ' ')
   mb=$(du -sm "$COLA" | cut -f1)
   libre=$(stat -f -c '%a %S' "$HOME" 2>/dev/null | awk '{printf "%d", $1 * $2 / 1048576}')
   total=$(stat -f -c '%b %S' "$HOME" 2>/dev/null | awk '{printf "%d", $1 * $2 / 1048576}')
   [[ -z "$libre" ]] && libre=$(df -Pk "$HOME" 2>/dev/null | awk 'END {printf "%d", $4 / 1024}')
   ffmpeg_corriendo && grab=true
-  if (( $(date +%s) >= SIN_API_HASTA )) && command -v termux-battery-status >/dev/null; then
-    b="$(timeout 15 termux-battery-status 2>/dev/null || true)"
+  if hay_api termux-battery-status; then
+    # cada dato por su lado: si uno no responde, los demás igual se reportan
+    b="$(api 15 termux-battery-status || true)"
     bat=$(printf '%s' "$b" | grep -o '"percentage": *[0-9]*' | grep -o '[0-9]*$' || true)
     est=$(printf '%s' "$b" | grep -o '"status": *"[A-Z_]*"' | grep -o '[A-Z_]*"$' | tr -d '"' || true)
     temp=$(printf '%s' "$b" | grep -o '"temperature": *[0-9.]*' | grep -o '[0-9.]*$' || true)
-    if [[ -z "$bat" ]]; then
-      SIN_API_HASTA=$(( $(date +%s) + 3600 ))
-      touch "$DIR/.sin_api"
-    else
-      api=true
-      rm -f "$DIR/.sin_api"
-      wifi=$(timeout 15 termux-wifi-connectioninfo 2>/dev/null | grep -o '"rssi": *-\?[0-9]*' | grep -o -- '-\?[0-9]*$' || true)
-      local dev cel
-      dev="$(timeout 15 termux-telephony-deviceinfo 2>/dev/null || true)"
-      operador=$(printf '%s' "$dev" | grep -o '"network_operator_name": *"[^"]*"' | sed 's/.*: *"//; s/"$//')
-      red=$(printf '%s' "$dev" | grep -o '"network_type": *"[^"]*"' | sed 's/.*: *"//; s/"$//')
-      cel="$(timeout 15 termux-telephony-cellinfo 2>/dev/null | tr -d '\n' | sed 's/},/}\n/g' | grep '"registered": *true' | head -n 1 || true)"
-      senal=$(printf '%s' "$cel" | campo dbm)
-      nivel_red=$(printf '%s' "$cel" | campo level)
-    fi
+    [[ -z "$bat" ]] && error_api="bateria: ${b:-sin respuesta}"
+    wifi=$(api 15 termux-wifi-connectioninfo | grep -o '"rssi": *-\?[0-9]*' | grep -o -- '-\?[0-9]*$' || true)
+    (( ${wifi:-0} <= -127 )) && wifi=""  # -127: sin Wi-Fi
+    dev="$(api 15 termux-telephony-deviceinfo || true)"
+    operador=$(printf '%s' "$dev" | grep -o '"network_operator_name": *"[^"]*"' | sed 's/.*: *"//; s/"$//')
+    red=$(printf '%s' "$dev" | grep -o '"network_type": *"[^"]*"' | sed 's/.*: *"//; s/"$//')
+    cel="$(api 15 termux-telephony-cellinfo | tr -d '\n' | sed 's/},/}\n/g' | grep '"registered": *true' | head -n 1 || true)"
+    senal=$(printf '%s' "$cel" | campo dbm)
+    nivel_red=$(printf '%s' "$cel" | campo level)
+    [[ -n "$bat$wifi$operador$senal" ]] && con_api=true
+    [[ -z "$error_api" && "$con_api" == false ]] && error_api="sin respuesta de Termux:API"
   fi
   if [[ -z "$bat" && -r /sys/class/power_supply/battery/capacity ]]; then
     bat=$(tr -dc '0-9' < /sys/class/power_supply/battery/capacity)
@@ -341,7 +347,7 @@ reportar() {
   j+="\"carga\":$(num "$(cut -d' ' -f1 /proc/loadavg 2>/dev/null)"),\"nucleos\":$(num "$(nproc 2>/dev/null)"),"
   j+="\"cpu_audio\":$(num "$(cpu_audio)"),\"temp_cpu\":$(num "$(temperatura_cpu)"),"
   j+="\"bateria\":$(num "$bat"),\"estado_bateria\":$(txt "$est"),\"temperatura\":$(num "$temp"),"
-  j+="\"wifi_dbm\":$(num "$wifi"),\"termux_api\":$api,"
+  j+="\"wifi_dbm\":$(num "$wifi"),\"termux_api\":$con_api,\"api_error\":$(txt "$error_api"),"
   j+="\"uptime_s\":$(num "$(cut -d' ' -f1 /proc/uptime 2>/dev/null | cut -d. -f1)"),"
   j+="\"estacion_s\":$(num "$(( $(date +%s) - $(cat "$DIR/.inicio" 2>/dev/null || date +%s) ))"),"
   j+="\"nivel_db\":$(num "$(cat "$DIR/.nivel" 2>/dev/null)"),\"fallos_1h\":$(num "$fallos"),\"reinicios_1h\":$(num "$reinicios"),"
@@ -384,7 +390,7 @@ subir() {
     limpiar_cola
     if (( ahora - ultimo_reporte >= 600 )); then
       ultimo_reporte=$ahora
-      reportar
+      ( reportar ) &  # en paralelo: si Termux:API tarda, la subida de audio no espera
     fi
     recortar_log
     sleep 30
@@ -480,7 +486,7 @@ if estacion_corriendo; then echo "La estación ya está corriendo."; exit 0; fi
 termux-wake-lock 2>/dev/null || true
 echo $$ > "$PID_ESTACION"
 date +%s > "$DIR/.inicio"
-rm -f "$DIR/.sin_api"  # se vuelve a probar Termux:API en cada arranque
+rm -f "$DIR/.sin_api"  # de versiones anteriores
 log "=== estación $VERSION iniciada (horario $INICIO–$FIN, $BITRATE)"
 terminar() {
   log "=== estación detenida"

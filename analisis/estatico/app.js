@@ -286,7 +286,7 @@
     const nivel = (v, alerta, critico, alReves = false) =>
       v == null ? "" : alReves ? (v <= critico ? "critico" : v <= alerta ? "alerta" : "ok") : v >= critico ? "critico" : v >= alerta ? "alerta" : "ok";
     const AVISO = { alerta: L("Atención", "Warning"), critico: L("Revisar", "Check") };
-    const SIN_API = L("Instala Termux:API para verla", "Install Termux:API to see it");
+    let SIN_API = L("Instala Termux:API para verla", "Install Termux:API to see it");
 
     const pintar = (k, valor, detalle, clase = "", pct = null, chipOk = "") => {
       const t = sonda.querySelector(`.tarjeta[data-k="${k}"]`);
@@ -313,6 +313,10 @@
         return;
       }
       const t = d.telefono || {};
+      // Termux:API instalado pero sin responder en este reporte (distinto de no tenerlo)
+      SIN_API = t.api_error
+        ? L("Termux:API no respondió en el último reporte", "Termux:API didn't answer in the last report")
+        : L("Instala Termux:API para verla", "Install Termux:API to see it");
       const ahora = new Intl.DateTimeFormat("en-GB", { timeZone: "America/Guatemala", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date());
       const enHorario = ahora >= ini && ahora < fin;
       const rep = t.ts ? t.minutos : null;
