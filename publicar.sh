@@ -110,23 +110,6 @@ else
 fi
 cd "$DIR"
 
-# ---------------------------------------------------------------- sitio
-say "Primera publicación del sitio"
-python3 analisis/sitio.py
-# El Worker nuevo (con sus secretos) tarda unos segundos en llegar a todos los servidores de Cloudflare:
-# se espera a que acepte el token antes de publicar.
-printf '  Esperando a que %s acepte el token' "$SITIO"
-LISTO=0
-for _ in $(seq 1 36); do
-  CODIGO="$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $ADMIN_TOKEN" "$SITIO/api/admin/sitio" || true)"
-  if [[ "$CODIGO" == 200 ]]; then LISTO=1; break; fi
-  printf '.'; sleep 5
-done
-echo
-[[ "$LISTO" == 1 ]] || die "El Worker no acepta el token después de 3 minutos (último código: $CODIGO). Vuelve a correr el script; si sigue igual, pégame este mensaje."
-AVES_URL="$SITIO" AVES_ADMIN_TOKEN="$ADMIN_TOKEN" python3 analisis/publicar_sitio.py \
-  || die "No pude publicar el sitio. Si el dominio es nuevo, espera un par de minutos y vuelve a correr este script."
-
 # ---------------------------------------------------------------- GitHub
 say "GitHub"
 GH="$(command -v gh || true)"
@@ -173,6 +156,23 @@ ok "secreto AVES_ADMIN_TOKEN en GitHub"
 git ls-remote --exit-code origin main >/dev/null 2>&1 && git pull -q --rebase --autostash origin main
 git push -q -u origin main
 ok "código en https://github.com/$REPO"
+
+# ---------------------------------------------------------------- sitio
+say "Publicación del sitio (con el diario al día desde GitHub)"
+python3 analisis/sitio.py
+# El Worker nuevo (con sus secretos) tarda unos segundos en llegar a todos los servidores de Cloudflare:
+# se espera a que acepte el token antes de publicar.
+printf '  Esperando a que %s acepte el token' "$SITIO"
+LISTO=0
+for _ in $(seq 1 36); do
+  CODIGO="$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $ADMIN_TOKEN" "$SITIO/api/admin/sitio" || true)"
+  if [[ "$CODIGO" == 200 ]]; then LISTO=1; break; fi
+  printf '.'; sleep 5
+done
+echo
+[[ "$LISTO" == 1 ]] || die "El Worker no acepta el token después de 3 minutos (último código: $CODIGO). Vuelve a correr el script; si sigue igual, pégame este mensaje."
+AVES_URL="$SITIO" AVES_ADMIN_TOKEN="$ADMIN_TOKEN" python3 analisis/publicar_sitio.py \
+  || die "No pude publicar el sitio. Si el dominio es nuevo, espera un par de minutos y vuelve a correr este script."
 
 if [[ "$ROTAR" == 1 ]]; then
   cat <<TXT

@@ -498,16 +498,7 @@ class Sitio:
                        f'a las {hora(p["primera"])}. {credito(p["foto"])}</figcaption></figure>')
         barra = ""
         if dia["fecha"] == self.est.ahora.date().isoformat() or dia is self.est.dias[-1]:
-            curso = ('<span class="sello">En curso</span> El diario se completa solo esta noche. '
-                     if dia["en_curso"] else "")
-            barra = (f'<div class="actualizar" data-generado="{self.generado}">'
-                     f'<p class="act-texto">{curso}<span class="act-hora">Actualizado: '
-                     f'{hora(self.est.ahora.hour * 3600 + self.est.ahora.minute * 60)}</span></p>'
-                     f'<button type="button" class="act-boton">Escuchar lo de hoy ahora</button>'
-                     f'<form class="act-clave" hidden><input type="password" autocomplete="current-password" '
-                     f'placeholder="Clave del botón" aria-label="Clave del botón" required>'
-                     f'<button type="submit">Guardar</button></form>'
-                     f'<p class="act-mensaje" role="status" aria-live="polite"></p></div>')
+            barra = self.barra_actualizar(dia["en_curso"])
         return f'''<article class="entrada">
   <p class="fecha"><a href="/dia/{dia["fecha"]}/">{fecha_larga(dia["d"])}</a></p>
   {barra}
@@ -524,12 +515,25 @@ class Sitio:
 
     # ------------------------------------------------------------------ resto
 
+    def barra_actualizar(self, en_curso: bool = False) -> str:
+        """Botón "Escuchar lo de hoy ahora" (ver app.js y /api/actualizar del Worker)."""
+        curso = ('<span class="sello">En curso</span> El diario se completa solo esta noche. ' if en_curso else "")
+        return (f'<div class="actualizar" data-generado="{self.generado}">'
+                f'<p class="act-texto">{curso}<span class="act-hora">Actualizado: '
+                f'{hora(self.est.ahora.hour * 3600 + self.est.ahora.minute * 60)}</span></p>'
+                f'<button type="button" class="act-boton">Escuchar lo de hoy ahora</button>'
+                f'<form class="act-clave" hidden><input type="password" autocomplete="current-password" '
+                f'placeholder="Clave del botón" aria-label="Clave del botón" required>'
+                f'<button type="submit">Guardar</button></form>'
+                f'<p class="act-mensaje" role="status" aria-live="polite"></p></div>')
+
     def cuerpo_vacio(self) -> str:
-        return '''<article class="entrada">
+        return f'''<article class="entrada">
   <p class="fecha">Muy pronto</p>
+  {self.barra_actualizar()}
   <h1 class="lead">La estación todavía no ha escuchado nada.</h1>
   <p class="relato">El teléfono graba desde temprano y, cada noche, BirdNET revisa el audio del día.
-  La primera entrada de este diario aparece la noche del primer día de grabación.</p>
+  La primera entrada de este diario aparece esa noche, o antes si alguien toca «Escuchar lo de hoy ahora».</p>
   <p class="relato"><a href="/acerca/">Cómo funciona →</a></p>
 </article>'''
 
