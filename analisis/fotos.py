@@ -3,14 +3,17 @@
 
 Para cada especie confirmada que todavía no tenga foto en data/fotos.json:
   1. busca el taxón por nombre científico en la API de iNaturalist,
-  2. elige la primera foto con licencia que permita reutilizarla con atribución
-     (CC0, CC BY, CC BY-SA, CC BY-NC, CC BY-NC-SA); nunca "todos los derechos reservados",
+  2. elige una foto con licencia que permita reutilizarla con atribución (CC0, CC BY, CC BY-SA,
+     CC BY-NC, CC BY-NC-SA; nunca "todos los derechos reservados"). Prefiere un MACHO: entre las
+     observaciones más votadas marcadas "Sexo: macho" (en muchas aves la hembra es de otro color:
+     la piranga roja hembra es amarilla). Si no hay, usa la foto principal del taxón,
   3. la baja, la reduce a 720 px y la guarda en data/fotos/<especie>.jpg con su crédito.
   4. busca también una grabación de su canto en observaciones de iNaturalist (grado de investigación,
      licencia CC), la recorta a 20 s y la guarda en data/sonidos/<especie>.mp3 con su crédito.
 
 Uso:  python analisis/fotos.py            (lo corre GitHub Actions cada noche)
       python analisis/fotos.py --reintentar  (vuelve a buscar las que antes no tenían foto)
+      python analisis/fotos.py --rehacer "Piranga rubra"   (vuelve a elegir la foto de esa especie)
 """
 from __future__ import annotations
 
@@ -36,6 +39,10 @@ MAX_DESCARGA = 40 * 1024 * 1024
 API = os.environ.get("INAT_API", "https://api.inaturalist.org/v1")
 AGENTE = "estacion-aves/1.0 (diario de aves; https://aves.selvinmejia.com)"
 LICENCIAS = {"cc0": "CC0", "cc-by": "CC BY", "cc-by-sa": "CC BY-SA", "cc-by-nc": "CC BY-NC", "cc-by-nc-sa": "CC BY-NC-SA"}
+# anotaciones de iNaturalist: término 9 = "Sexo", valor 11 = "Macho"
+SEXO, MACHO = 9, 11
+CRITERIO = 2  # 2 = se prefiere la foto de un macho; las fotos elegidas con un criterio anterior se vuelven a elegir
+REHACER_POR_NOCHE = 20
 
 
 def slug(cientifico: str) -> str:
@@ -78,6 +85,30 @@ def elegir_foto(taxon: dict) -> dict | None:
         if (foto.get("license_code") or "").lower() in LICENCIAS and url_tamano(foto) and not foto.get("flags"):
             return foto
     return None
+
+
+def foto_de_macho(taxon_id: int) -> dict | None:
+    """Foto con licencia abierta de un macho, entre las observaciones más votadas (grado de investigación)."""
+    q = urllib.parse.urlencode({
+        "taxon_id": taxon_id, "photos": "true", "quality_grade": "research", "order_by": "votes",
+        "term_id": SEXO, "term_value_id": MACHO, "photo_license": ",".join(LICENCIAS), "per_page": 10,
+    })
+    datos = json.loads(obtener(f"{API}/observations?{q}"))
+    for obs in datos.get("results", []):
+        for foto in obs.get("photos") or []:
+            if (foto.get("license_code") or "").lower() in LICENCIAS and url_tamano(foto) and not foto.get("flags"):
+                return foto
+    return None
+
+
+def autor_de(foto: dict) -> str:
+    """El nombre del autor para el crédito ("(c) Ana López, algunos derechos…" → "Ana López")."""
+    nombre = (foto.get("attribution_name") or "").strip()
+    if not nombre:
+        nombre = re.sub(r"^\(c\)\s*", "", (foto.get("attribution") or "").split(",")[0]).strip()
+    if not nombre or nombre.lower().startswith("no rights reserved"):  # CC0 sin nombre
+        return "iNaturalist"
+    return nombre
 
 
 def buscar_taxon(cientifico: str) -> dict | None:
@@ -211,6 +242,8 @@ def especies_del_diario() -> list[str]:
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--reintentar", action="store_true", help="volver a buscar las que no tenían foto")
+    ap.add_argument("--rehacer", nargs="+", default=[], metavar="ESPECIE",
+                    help="volver a elegir la foto de estas especies (nombre científico)")
     ap.add_argument("especies", nargs="*", help="nombres científicos (por defecto: todas las del diario)")
     args = ap.parse_args(argv)
 
@@ -219,19 +252,44 @@ def main(argv=None):
     for v in indice.values():  # fotos que ya estaban: agregarles la vista previa
         if v.get("archivo") and "lqip" not in v and (RAIZ / "data" / v["archivo"]).is_file():
             v.update(vista_previa(RAIZ / "data" / v["archivo"]))
+    for v in indice.values():  # créditos de fotos CC0 sin nombre ("no rights reserved")
+        if v.get("autor", "").lower().startswith("no rights reserved"):
+            v["autor"] = "iNaturalist"
+    especies = list(dict.fromkeys(especies + args.rehacer))
     nuevas = 0
+    por_rehacer = REHACER_POR_NOCHE
     for cientifico in especies:
         actual = indice.get(cientifico)
-        if actual and actual.get("archivo"):
-            continue
-        if actual and not args.reintentar and (date.today() - date.fromisoformat(actual["buscada"])).days < 30:
+        rehacer = cientifico in args.rehacer
+        if actual and actual.get("archivo") and not rehacer:
+            if actual.get("criterio", 1) >= CRITERIO or por_rehacer <= 0:
+                continue
+            por_rehacer -= 1  # elegida con un criterio anterior: se vuelve a elegir (pocas por noche)
+            rehacer = True
+        if (actual and not actual.get("archivo") and not args.reintentar and not rehacer
+                and (date.today() - date.fromisoformat(actual["buscada"])).days < 30):
             continue  # sin foto: se vuelve a buscar cada 30 días
         try:
             taxon = buscar_taxon(cientifico)
-            foto = elegir_foto(taxon) if taxon else None
+            foto = None
+            if taxon:
+                try:
+                    time.sleep(1.1)
+                    foto = foto_de_macho(taxon["id"])
+                except Exception as e:
+                    log(f"  (sin foto de macho para {cientifico}: {e})")
+                    if actual and actual.get("archivo"):
+                        continue  # al rehacer: mejor intentarlo otra noche que quedarse sin saber
+                foto = foto or elegir_foto(taxon)
             if not foto:
+                if actual and actual.get("archivo"):  # al rehacer, mejor quedarse con la que había
+                    actual["criterio"] = CRITERIO
+                    continue
                 log(f"  sin foto con licencia abierta: {cientifico}")
                 indice[cientifico] = {"archivo": None, "buscada": date.today().isoformat()}
+                continue
+            if actual and actual.get("archivo") and actual.get("fuente", "").endswith(f"/{foto.get('id')}"):
+                actual["criterio"] = CRITERIO  # es la misma foto: nada que cambiar
                 continue
             s = slug(cientifico)
             ancho, alto = guardar_jpg(obtener(url_tamano(foto, "medium")), FOTOS / f"{s}.jpg")
@@ -241,7 +299,7 @@ def main(argv=None):
                 "archivo": f"fotos/{s}.jpg",
                 "ancho": ancho,
                 "alto": alto,
-                "autor": re.sub(r"^\(c\)\s*", "", (foto.get("attribution") or "").split(",")[0]).strip() or "iNaturalist",
+                "autor": autor_de(foto),
                 "atribucion": foto.get("attribution") or "",
                 "licencia": licencia,
                 "fuente": f"https://www.inaturalist.org/photos/{foto['id']}" if foto.get("id") else "https://www.inaturalist.org",
@@ -249,9 +307,11 @@ def main(argv=None):
                 "taxon_id": taxon["id"],
                 **previa,
                 "nombre_inat": taxon.get("preferred_common_name"),
+                "criterio": CRITERIO,
             }
             nuevas += 1
-            log(f"  foto: {cientifico} ({licencia}, {indice[cientifico]['autor']})")
+            log(f"  foto{' (cambiada)' if actual and actual.get('archivo') else ''}: {cientifico} "
+                f"({licencia}, {indice[cientifico]['autor']})")
         except Exception as e:  # sin internet o API caída: se intenta otra noche
             log(f"  ! no pude conseguir la foto de {cientifico}: {e}")
         time.sleep(1.1)  # iNaturalist pide no más de ~1 consulta por segundo

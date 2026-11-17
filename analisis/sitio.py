@@ -1226,17 +1226,13 @@ class Sitio:
             k = len(nuevas)
             kicker = (t("✦ Nueva en la estación", "✦ New for the station") if k == 1 else
                       t(f"✦ {k} nuevas en la estación", f"✦ {k} new for the station"))
-            linea = t(f'Primera vez que la escuchamos · {hora(p["primera"])} · {nd(p["n"])}',
-                      f'First time we heard it · {hora(p["primera"])} · {nd(p["n"])}')
+            linea = t(f'Primera vez que la escuchamos · {nd(p["n"])}', f'First time we heard it · {nd(p["n"])}')
         elif tipo == "rara":
             kicker = t("◆ Rareza del día", "◆ Rarity of the day")
-            linea = t(f'Casi nunca se oye aquí · {hora(p["primera"])} · {nd(p["n"])}',
-                      f'Hardly ever heard here · {hora(p["primera"])} · {nd(p["n"])}')
+            linea = t(f'Casi nunca se oye aquí · {nd(p["n"])}', f'Hardly ever heard here · {nd(p["n"])}')
         else:
-            kicker = (t("La voz de hoy, por ahora", "Today's voice, so far") if curso else t("La voz del día", "Voice of the day"))
-            rango = (t(f'de {hora(p["primera"])} a {hora(p["ultima"])}', f'{hora(p["primera"])} to {hora(p["ultima"])}')
-                     if p["ultima"] - p["primera"] >= 60 else t(f'a las {hora(p["primera"])}', f'at {hora(p["primera"])}'))
-            linea = f'{nd(p["n"])} · {rango}'
+            kicker = t("La voz del día", "Voice of the day")
+            linea = nd(p["n"])
         f_ = p.get("foto")
         if f_:
             fondo = (f'background-color:{f_["color"]};' if f_.get("color") else "") + (
@@ -1263,8 +1259,7 @@ class Sitio:
              t(f'{nn} {"nueva" if nn == 1 else "nuevas"}', f"{nn} new") if nn
              else t(f'{dia["acumuladas"]} en la estación', f'{dia["acumuladas"]} at the station')),
             (t("Detecciones", "Detections"), miles(dia["detecciones"]),
-             t(f'hasta las {hora(dia["hasta"])}', f'as of {hora(dia["hasta"])}') if curso
-             else t(f'en {duracion(dia["segundos"])} de audio', f'in {duracion(dia["segundos"])} of audio')),
+             t(f'en {duracion(dia["segundos"])} de audio', f'in {duracion(dia["segundos"])} of audio')),
             (t("Primer canto", "First song"), hora(primera["primera"]), enlace(primera)),
         ]
         if rc:
@@ -1349,8 +1344,6 @@ class Sitio:
         barra = ""
         if dia["fecha"] == self.est.ahora.date().isoformat() or dia is self.est.dias[-1]:
             barra = self.barra_actualizar(dia["en_curso"])
-        en_curso = (f' <span class="sello">{t("En curso", "In progress")} · {hora(dia["hasta"])}</span>'
-                    if dia["en_curso"] else "")
         aviso_resumen = ""
         if dia is self.est.dias[-1] and self.est.ahora.month in (12, 1):
             a_ = self.est.ahora.year if self.est.ahora.month == 12 else self.est.ahora.year - 1
@@ -1359,7 +1352,7 @@ class Sitio:
                                  f'aria-hidden="true">✦</span><span><strong>{t(f"Ya está el resumen de {a_}", f"The {a_} review is here")}'
                                  f'</strong></span><span class="ir-flecha" aria-hidden="true">→</span></a>')
         return f'''<article class="entrada">
-  <p class="fecha"><a href="{u("/dia/" + dia["fecha"] + "/")}">{fecha_larga(dia["d"])}</a>{lugares_dia}{en_curso}</p>
+  <p class="fecha"><a href="{u("/dia/" + dia["fecha"] + "/")}">{fecha_larga(dia["d"])}</a>{lugares_dia}</p>
   {self.portada_dia(dia)}
   {aviso_resumen}
   {lista}
