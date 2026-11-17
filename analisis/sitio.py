@@ -219,7 +219,15 @@ class Estacion:
         self.sonidos = {k: v for k, v in (sonidos or {}).items() if v.get("archivo")}
         self.tz = ZoneInfo(cfg["zona_horaria"])
         crudos = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(dir_dias.glob("*.json"))]
-        self.dias = [self._resumir(d) for d in crudos]
+        self._ultimo_lugar = None  # (punto, nombre) del último bloque con ubicación, para los días sin ninguna
+        self.dias = []
+        for d in crudos:
+            self.dias.append(self._resumir(d))
+            if d.get("lugares"):
+                i = self.dias[-1]["ultimo_lugar"]
+                i = min(i, len(d["lugares"]) - 1)
+                nombres = d.get("lugares_nombres") or []
+                self._ultimo_lugar = (d["lugares"][i], nombres[i] if i < len(nombres) else None)
         self.dias.sort(key=lambda d: d["fecha"])
         self._vida()
 
@@ -236,8 +244,29 @@ class Estacion:
                 "nombre": nombre, "articulo": loc.get("articulo"), "foto": foto,
                 "sonido": self.sonidos.get(cientifico)}
 
+    def _lugar_de_cada_hora(self, dia: dict):
+        """Para las detecciones de bloques que llegaron sin ubicación (el GPS no respondió): el lugar del bloque
+        con ubicación más cercano en el tiempo; si el día no tuvo ninguna, el último lugar conocido de la sonda."""
+        if not dia.get("lugares") and self._ultimo_lugar:
+            dia["lugares"] = [list(self._ultimo_lugar[0])]
+            dia["lugares_nombres"] = [self._ultimo_lugar[1]]
+            return lambda seg: 0
+        marcas = []
+        for b, i in (dia.get("bloque_lugar") or {}).items():
+            if i is None:
+                continue
+            try:
+                t0 = datetime.strptime(b[:16], "%Y%m%dT%H%M%SZ").replace(tzinfo=timezone.utc).astimezone(self.tz)
+            except ValueError:
+                continue
+            marcas.append((t0.hour * 3600 + t0.minute * 60 + t0.second + 300, i))  # la mitad del bloque
+        if not marcas:
+            return (lambda seg: 0) if dia.get("lugares") else None
+        return lambda seg: min(marcas, key=lambda m: abs(m[0] - seg))[1]
+
     def _resumir(self, dia: dict) -> dict:
         especies = []
+        lugar_para = self._lugar_de_cada_hora(dia)
         for cientifico, datos in dia["especies"].items():
             dets = sorted(datos["detecciones"])
             if not dets:
@@ -246,8 +275,9 @@ class Estacion:
             por_lugar: dict[int, int] = {}
             for det in dets:
                 horas[min(23, int(det[0] // 3600))] += 1
-                if len(det) > 2:
-                    por_lugar[det[2]] = por_lugar.get(det[2], 0) + 1
+                i = det[2] if len(det) > 2 and det[2] is not None else (lugar_para(det[0]) if lugar_para else None)
+                if i is not None:
+                    por_lugar[i] = por_lugar.get(i, 0) + 1
             esp = self._especie(cientifico, datos["nombre_oficial"])
             esp.update({
                 "n": len(dets), "primera": dets[0][0], "ultima": dets[-1][0],
@@ -1394,8 +1424,8 @@ class Sitio:
         h = self.cfg["horario"]
         medianoche = h["fin"] in ("24:00", "00:00") or h["inicio"] == h["fin"]
         cuando = (t("a medianoche", "at midnight") if medianoche else t("esta noche", "tonight"))
-        curso = (t(f' El diario de hoy se completa solo {cuando}.', f" Today's entry completes itself {cuando}.")
-                 if en_curso else "")
+        curso = (t(f' Se actualiza solo a las 9:00 y se completa {cuando}.',
+                   f" It updates itself at 9:00 and completes {cuando}.") if en_curso else "")
         clave = t("Clave del botón", "Button password")
         # va al final de la página y discreto: solo quien cuida la estación tiene la clave
         return (f'<div class="actualizar" data-generado="{self.generado}">'
@@ -1412,10 +1442,10 @@ class Sitio:
         return f'''<article class="entrada">
   <p class="fecha">{t("Muy pronto", "Coming soon")}</p>
   <h1 class="lead">{t("La estación todavía no ha escuchado nada.", "The station hasn't heard anything yet.")}</h1>
-  <p class="relato">{t("La sonda graba desde temprano y, cada noche, BirdNET revisa el audio del día. La primera "
-                       "entrada de este diario aparece esa noche, o antes si alguien toca «Escuchar lo de hoy ahora».",
-                       "The probe records from early morning and, every night, BirdNET reviews the day's audio. The "
-                       "first entry of this diary appears that night, or sooner if someone taps “Listen to today now”.")}</p>
+  <p class="relato">{t("La sonda graba todo el día y BirdNET revisa el audio cada mañana a las 9:00 y cada medianoche. La primera "
+                       "entrada de este diario aparece entonces, o antes si alguien toca «Escuchar lo de hoy ahora».",
+                       "The probe records all day and BirdNET reviews the audio every morning at 9:00 and every midnight. The "
+                       "first entry of this diary appears then, or sooner if someone taps “Listen to today now”.")}</p>
   <p class="relato"><a href="{u("/acerca/")}">{t("Cómo funciona", "How it works")} →</a></p>
   {self.barra_actualizar()}
 </article>'''
@@ -2078,8 +2108,10 @@ class Sitio:
                    "Each block is uploaded to Cloudflare with the time and place it was recorded. Offline, it waits "
                    "on the probe.")),
             paso(3, ICONOS["onda"], t("Identificar", "Identify"),
-                 t("Cada noche, o al pedirlo, BirdNET revisa el audio en ventanas de tres segundos.",
-                   "Every night, or on request, BirdNET reviews the audio in three-second windows.")),
+                 t("Cada mañana a las 9:00 (lo de la madrugada), cada medianoche (el resto del día) o al pedirlo, "
+                   "BirdNET revisa el audio en ventanas de tres segundos.",
+                   "Every morning at 9:00 (the dawn chorus), every midnight (the rest of the day) or on request, "
+                   "BirdNET reviews the audio in three-second windows.")),
             paso(4, ICONOS["libro"], t("Publicar", "Publish"),
                  t("Se escribe el diario con fotos, cantos, gráficas y el mapa, y se publica aquí.",
                    "The diary is written with photos, songs, charts and the map, and published here.")),

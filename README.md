@@ -118,7 +118,10 @@ A las 0:20 se cierra solo el día anterior, se presione o no el botón.
 
 ## Cada día
 
-- **0:20** — *Diario de aves* (GitHub Actions): BirdNET, fotos nuevas, commit de `data/`, sitio publicado.
+- **9:07** — *Diario de aves* procesa lo de hoy hasta esa hora (el coro del amanecer ya terminó), así al abrir el
+  sitio en la mañana ya hay aves del día.
+- **0:20** — *Diario de aves* (GitHub Actions) cierra el día anterior: BirdNET, fotos nuevas, commit de `data/`,
+  sitio publicado.
 - **Cada 2 h de día** — *Vigilar la estación*: si el teléfono lleva más de una hora sin subir audio, el workflow
   falla y GitHub te manda un correo.
 - A mano: Actions → *Diario de aves* → Run workflow (con *solo sitio* para republicar sin procesar audio).
