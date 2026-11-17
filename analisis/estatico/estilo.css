@@ -270,9 +270,55 @@ a.ave-foto-grande:hover img { transform: scale(1.03); }
 .aparece { opacity: 0; transition: opacity .45s ease; }
 .aparece.lista { opacity: 1; }
 @media (scripting: none) { .aparece { opacity: 1; } }
-.portada figcaption { font-size: .82rem; color: var(--tenue); margin-top: 8px; }
-.portada figcaption strong { color: var(--tinta-2); font-weight: 600; }
-.portada figcaption a { color: inherit; }
+/* la portada del día: el ave destacada en grande, con su nombre encima de la foto */
+.portada { position: relative; margin: 10px 0 0; border-radius: 18px; overflow: hidden; background: #17402b; }
+.portada .portada-marco { border-radius: 0; aspect-ratio: 16 / 9; max-height: 440px; }
+.portada-enlace { display: block; }
+.portada-sin-foto { display: grid; place-items: center; background: linear-gradient(135deg, #1f5a3a, #17402b) !important; }
+.portada-sin-foto svg { width: 34%; height: auto; opacity: .35; }
+.portada .portada-texto { position: absolute; left: 0; right: 0; bottom: 0; margin: 0; padding: 70px 26px 20px;
+  color: #fff; font-size: 1rem; pointer-events: none;
+  background: linear-gradient(to top, rgb(10 16 10 / .82) 0%, rgb(10 16 10 / .55) 45%, transparent 100%); }
+.portada-texto a, .portada-texto .rareza { pointer-events: auto; }
+.portada-kicker { margin: 0 0 4px; font: 700 .74rem var(--sans); letter-spacing: .12em; text-transform: uppercase; color: #bfe6a8; }
+.portada-nueva .portada-kicker { color: #f6d365; }
+.portada-rara .portada-kicker { color: #dccbff; }
+.portada-titulo { margin: 0; font: 600 clamp(2rem, 6vw, 3.2rem)/1.05 var(--serif); letter-spacing: -.015em; text-wrap: balance; }
+.portada-titulo a { color: #fff; text-decoration: none; text-shadow: 0 2px 18px rgb(0 0 0 / .35); }
+.portada-titulo a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+.portada-linea { margin: 8px 0 0; font: 500 .92rem/1.4 var(--sans); color: rgb(255 255 255 / .9); }
+.portada-linea .rareza { --superficie: #fbf8f1; --tinta: #1f2a1f; color: #1f2a1f; margin-left: 10px; vertical-align: 1px; }
+.portada-credito { margin: 6px 2px 0; }
+@media (max-width: 560px) {
+  .portada .portada-marco { aspect-ratio: 4 / 3; }
+  .portada .portada-texto { position: static; padding: 14px 18px 16px; background: #17402b; }
+  .portada-nueva .portada-texto { background: linear-gradient(135deg, #3b2a08, #5c3d0a); }
+  .portada-rara .portada-texto { background: linear-gradient(135deg, #2f1a4d, #4a2a78); }
+  .portada-titulo { font-size: 2rem; }
+}
+/* marcador: cuatro cifras del día */
+.marcador { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 16px 0 6px; }
+.marcador > div { background: var(--superficie); border: 1px solid var(--linea); border-radius: 14px; padding: 12px 14px 11px; min-width: 0; }
+.marcador dt { font: 600 .66rem var(--sans); letter-spacing: .1em; text-transform: uppercase; color: var(--tenue); }
+.marcador dd { margin: 4px 0 0; font: 700 1.55rem/1.1 var(--sans); letter-spacing: -.01em; display: flex; align-items: center; gap: 6px; }
+.marcador dd .ic-clima { width: 22px; height: 22px; }
+.marcador dd.m-nota { margin-top: 3px; font: 400 .8rem/1.3 var(--sans); color: var(--tenue); letter-spacing: 0; display: block;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.marcador dd.m-nota a { color: var(--tinta-2); text-decoration: none; }
+.marcador dd.m-nota a:hover { text-decoration: underline; text-underline-offset: 2px; }
+@media (max-width: 560px) { .marcador { grid-template-columns: 1fr 1fr; gap: 8px; } .marcador dd { font-size: 1.35rem; } }
+/* momentos: lo que la portada no dijo, una línea cada uno */
+.momentos { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 6px; }
+.momentos li { display: flex; align-items: center; gap: 10px; font-size: .95rem; color: var(--tinta-2); }
+.momentos li a { color: var(--tinta); font-weight: 600; text-decoration: none; }
+.momentos li a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.momentos .rareza { font-size: .58rem; }
+.m-icono { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: .82rem;
+  background: var(--superficie); border: 1px solid var(--linea); color: var(--verde); }
+.m-icono .ic-clima { width: 15px; height: 15px; }
+.m-nueva .m-icono { color: #c48a06; }
+.m-rara .m-icono { color: #8b5cf6; }
+.m-ultima .m-icono { color: var(--tenue); }
 .ave h3 a { text-decoration: none; }
 .ave-sub { margin: 2px 0 12px; color: var(--tenue); font-size: .9rem; }
 .ave-datos { margin: 10px 0 6px; font-size: .88rem; color: var(--tinta-2); }
@@ -291,7 +337,7 @@ a.ave-foto-grande:hover img { transform: scale(1.03); }
 @keyframes brillo { 0%, 100% { background-position: 0% 0; } 50% { background-position: 100% 0; } }
 @media (prefers-reduced-motion: reduce) { .r-muy-rara { animation: none; } }
 h3 .rareza { font-size: .62rem; }
-.p-txt small .rareza, .portada figcaption .rareza { margin-left: 0; margin-right: 4px; font-size: .6rem; vertical-align: 1px; }
+.p-txt small .rareza { margin-left: 0; margin-right: 4px; font-size: .6rem; vertical-align: 1px; }
 .mapa-popup .rareza { margin-left: 6px; font-size: .56rem; padding: 1px 7px 1px 5px; vertical-align: 1px; }
 /* especies: buscador y filtro por rareza */
 .filtros { margin: 8px 0 6px; }
@@ -349,7 +395,6 @@ ol.aves > li[hidden] { display: none; }
   .ave-foto { width: 60px; height: 60px; border-radius: 12px; }
   .cabecera nav { gap: 4px 14px; }
   main, .cabecera, .pie { padding-left: 18px; padding-right: 18px; }
-  .portada-marco { aspect-ratio: 3 / 2; }
 }
 .espectro .play svg { width: 16px; height: 16px; fill: currentColor; }
 .espectro .i-pausa, .espectro.sonando .i-play { display: none; }

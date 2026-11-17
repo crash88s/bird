@@ -1193,8 +1193,115 @@ class Sitio:
 
     # ------------------------------------------------------------------ día
 
+    # ------------------------------------------------------------------ la portada del día
+
+    def destacada(self, dia: dict) -> tuple[dict, str] | None:
+        """El ave que abre el día: una nueva para la estación, si no una rareza, si no la más escuchada."""
+        conf = dia["confirmadas"]
+        if not conf:
+            return None
+        primer_dia = dia["fecha"] == self.est.dias[0]["fecha"]
+        nuevas = [x for x in conf if x["cientifico"] in dia["nuevas"]] if not primer_dia else []
+        if nuevas:  # entre varias nuevas, la más escuchada que tenga foto
+            return sorted(nuevas, key=lambda x: (not x.get("foto"), -x["n"]))[0], "nueva"
+        raras = [x for x in conf if x.get("geo") is not None and x["geo"] < RARA]
+        if raras:
+            return min(raras, key=lambda x: x["geo"]), "rara"
+        return max(conf, key=lambda x: (x["n"], x["conf_max"])), "voz"
+
+    def portada_dia(self, dia: dict) -> str:
+        """Arriba del día: el ave destacada en grande, un marcador con cuatro cifras y, si hace falta,
+        hasta tres "momentos" de una línea. Sin párrafos largos."""
+        conf = dia["confirmadas"]
+        dest = self.destacada(dia)
+        if not dest:  # nada confirmado todavía: una frase corta basta
+            lead, resto = self.est.relato(dia)
+            return (f'<h1 class="lead">{e(lead)}</h1>' + "".join(f"<p class='relato'>{e(r)}</p>" for r in resto))
+        p, tipo = dest
+        curso = dia["en_curso"]
+        nd = lambda n: f'{miles(n)} {plural(n, "detección", "detecciones", "detection", "detections")}'
+        enlace = lambda x: f'<a href="{u("/especie/" + x["slug"] + "/")}">{e(x["nombre"])}</a>'
+        nuevas = [x for x in conf if x["cientifico"] in dia["nuevas"]] if tipo == "nueva" else []
+        if tipo == "nueva":
+            k = len(nuevas)
+            kicker = (t("✦ Nueva en la estación", "✦ New for the station") if k == 1 else
+                      t(f"✦ {k} nuevas en la estación", f"✦ {k} new for the station"))
+            linea = t(f'Primera vez que la escuchamos · {hora(p["primera"])} · {nd(p["n"])}',
+                      f'First time we heard it · {hora(p["primera"])} · {nd(p["n"])}')
+        elif tipo == "rara":
+            kicker = t("◆ Rareza del día", "◆ Rarity of the day")
+            linea = t(f'Casi nunca se oye aquí · {hora(p["primera"])} · {nd(p["n"])}',
+                      f'Hardly ever heard here · {hora(p["primera"])} · {nd(p["n"])}')
+        else:
+            kicker = (t("La voz de hoy, por ahora", "Today's voice, so far") if curso else t("La voz del día", "Voice of the day"))
+            rango = (t(f'de {hora(p["primera"])} a {hora(p["ultima"])}', f'{hora(p["primera"])} to {hora(p["ultima"])}')
+                     if p["ultima"] - p["primera"] >= 60 else t(f'a las {hora(p["primera"])}', f'at {hora(p["primera"])}'))
+            linea = f'{nd(p["n"])} · {rango}'
+        f_ = p.get("foto")
+        if f_:
+            fondo = (f'background-color:{f_["color"]};' if f_.get("color") else "") + (
+                f'background-image:url({f_["lqip"]});' if f_.get("lqip") else "")
+            imagen = (f'<div class="portada-marco" style="{fondo}"><img src="/{e(f_["archivo"])}" alt="{t("Foto", "Photo")}: '
+                      f'{e(p["nombre"])}" class="aparece" fetchpriority="high" decoding="async" '
+                      f'onload="this.classList.add(\'lista\')" width="{f_["ancho"]}" height="{f_["alto"]}"></div>')
+        else:
+            imagen = f'<div class="portada-marco portada-sin-foto" aria-hidden="true">{AVE_SVG}</div>'
+        heroe = (f'<figure class="portada portada-{tipo}"><a class="portada-enlace" href="{u("/especie/" + p["slug"] + "/")}" '
+                 f'tabindex="-1" aria-hidden="true">{imagen}</a>'
+                 f'<figcaption class="portada-texto"><p class="portada-kicker">{kicker}</p>'
+                 f'<h1 class="portada-titulo">{enlace(p)}</h1>'
+                 f'<p class="portada-linea">{linea}{rareza(p, explicar=True)}</p></figcaption></figure>'
+                 + (f'<p class="credito portada-credito">{credito(f_)}</p>' if f_ else ""))
+        # marcador: cuatro cifras para entender el día de un vistazo
+        n = len(conf)
+        nn = len(dia["nuevas"]) if dia["fecha"] != self.est.dias[0]["fecha"] else 0
+        primera = conf[0]
+        ultima = max(conf, key=lambda x: x["ultima"])
+        rc = resumen_clima(dia, dia["hasta"] / 3600 if curso else None)
+        tiles = [
+            (t("Especies", "Species"), str(n),
+             t(f'{nn} {"nueva" if nn == 1 else "nuevas"}', f"{nn} new") if nn
+             else t(f'{dia["acumuladas"]} en la estación', f'{dia["acumuladas"]} at the station')),
+            (t("Detecciones", "Detections"), miles(dia["detecciones"]),
+             t(f'hasta las {hora(dia["hasta"])}', f'as of {hora(dia["hasta"])}') if curso
+             else t(f'en {duracion(dia["segundos"])} de audio', f'in {duracion(dia["segundos"])} of audio')),
+            (t("Primer canto", "First song"), hora(primera["primera"]), enlace(primera)),
+        ]
+        if rc:
+            tiles.append((t("Clima", "Weather"), f'{icono_clima(rc)}{round(rc["min"])}–{round(rc["max"])}°',
+                          t(f'{mm(rc["lluvia"])} mm de lluvia', f'{mm(rc["lluvia"])} mm of rain') if rc["lluvia"] >= 1
+                          else (rc["cielo"] or t("sin lluvia", "no rain"))))
+        else:
+            tiles.append((t("Último canto", "Last song"), hora(ultima["ultima"]), enlace(ultima)))
+        marcador = '<dl class="marcador">' + "".join(
+            f'<div><dt>{k}</dt><dd>{v}</dd><dd class="m-nota">{nota}</dd></div>' for k, v, nota in tiles) + "</dl>"
+        # momentos: lo que la portada no dijo, en una línea cada uno (máximo tres)
+        momentos = []
+        activa = max(conf, key=lambda x: (x["n"], x["conf_max"]))
+        if tipo != "voz" and activa is not p:
+            momentos.append(("m-voz", "♪", t(f'La más escuchada: {enlace(activa)} · {nd(activa["n"])}',
+                                              f'Most heard: {enlace(activa)} · {nd(activa["n"])}')))
+        otras_nuevas = [x for x in nuevas if x is not p]
+        if otras_nuevas:
+            nombres = [enlace(x) for x in otras_nuevas[:2]] + (
+                [t(f"{len(otras_nuevas) - 2} más", f"{len(otras_nuevas) - 2} more")] if len(otras_nuevas) > 2 else [])
+            momentos.append(("m-nueva", "✦", t(f'También nueva: {enumerar(nombres)}', f'Also new: {enumerar(nombres)}')))
+        raras = [x for x in conf if x.get("geo") is not None and x["geo"] < RARA and x is not p]
+        if raras:
+            r_ = min(raras, key=lambda x: x["geo"])
+            momentos.append(("m-rara", "◆", t(f'Rareza: {enlace(r_)}', f'Rarity: {enlace(r_)}') + rareza(r_)))
+        lluvia = frase_lluvia(rc) if rc else None
+        if lluvia:
+            momentos.append(("m-lluvia", icono_clima({"lluvia": 1}), e(lluvia)))
+        if not curso and n >= 2 and ultima is not primera:
+            momentos.append(("m-ultima", "☾", t(f'La última en cantar: {enlace(ultima)}, a las {hora(ultima["ultima"])}',
+                                                 f'Last to sing: {enlace(ultima)}, at {hora(ultima["ultima"])}')))
+        lista = ('<ul class="momentos">' + "".join(
+            f'<li class="{c}"><span class="m-icono" aria-hidden="true">{i}</span><span>{txt}</span></li>'
+            for c, i, txt in momentos[:3]) + '</ul>') if momentos else ""
+        return heroe + marcador + lista
+
     def cuerpo_dia(self, dia: dict, anterior: dict | None, siguiente: dict | None) -> str:
-        lead, resto = self.est.relato(dia)
         conf = dia["confirmadas"]
         primer_dia = dia["fecha"] == self.est.dias[0]["fecha"]
         tarjetas = "\n".join(tarjeta(x, x["cientifico"] in dia["nuevas"] and not primer_dia) for x in conf)
@@ -1238,29 +1345,12 @@ class Sitio:
         if any(x["por_lugar"] for x in conf):
             lista += self.bloque_mapa(t("Dónde se escuchó", "Where it was heard"), fecha=dia["fecha"], alto=300,
                                       selector=False)
-        portada = ""
-        p = self.estrella(dia)
-        if p:
-            f_ = p["foto"]
-            rango_p = (t(f'de {hora(p["primera"])} a {hora(p["ultima"])}', f'from {hora(p["primera"])} to {hora(p["ultima"])}')
-                       if p["ultima"] - p["primera"] >= 60 else t(f'a las {hora(p["primera"])}', f'at {hora(p["primera"])}'))
-            titulo_p = (t("La más escuchada hasta ahora", "Most heard so far") if dia["en_curso"]
-                        else t("La más escuchada del día", "Most heard of the day"))
-            fondo = (f'background-color:{f_["color"]};' if f_.get("color") else "") + (
-                f'background-image:url({f_["lqip"]});' if f_.get("lqip") else "")
-            portada = (f'<figure class="portada"><div class="portada-marco" style="{fondo}">'
-                       f'<img src="/{e(f_["archivo"])}" alt="{t("Foto", "Photo")}: {e(p["nombre"])}" class="aparece" '
-                       f'fetchpriority="high" decoding="async" onload="this.classList.add(\'lista\')" '
-                       f'width="{f_["ancho"]}" height="{f_["alto"]}"></div>'
-                       f'<figcaption><strong>{titulo_p}:</strong> <a href="{u("/especie/" + p["slug"] + "/")}">{e(p["nombre"])}</a> '
-                       f'{rareza(p)}, <i>{e(p["cientifico"])}</i> · '
-                       f'{miles(p["n"])} {plural(p["n"], "detección", "detecciones", "detection", "detections")}, {rango_p}. '
-                       f'{credito(p["foto"])}</figcaption></figure>')
         lugares_dia = (" · " + e(enumerar(dia["lugares_nombres"]))) if dia["lugares_nombres"] else ""
         barra = ""
         if dia["fecha"] == self.est.ahora.date().isoformat() or dia is self.est.dias[-1]:
             barra = self.barra_actualizar(dia["en_curso"])
-        en_curso = f' <span class="sello">{t("En curso", "In progress")}</span>' if dia["en_curso"] else ""
+        en_curso = (f' <span class="sello">{t("En curso", "In progress")} · {hora(dia["hasta"])}</span>'
+                    if dia["en_curso"] else "")
         aviso_resumen = ""
         if dia is self.est.dias[-1] and self.est.ahora.month in (12, 1):
             a_ = self.est.ahora.year if self.est.ahora.month == 12 else self.est.ahora.year - 1
@@ -1270,13 +1360,8 @@ class Sitio:
                                  f'</strong></span><span class="ir-flecha" aria-hidden="true">→</span></a>')
         return f'''<article class="entrada">
   <p class="fecha"><a href="{u("/dia/" + dia["fecha"] + "/")}">{fecha_larga(dia["d"])}</a>{lugares_dia}{en_curso}</p>
-  <h1 class="lead">{e(lead)}</h1>
-  {"".join(f"<p class='relato'>{e(r)}</p>" for r in resto)}
+  {self.portada_dia(dia)}
   {aviso_resumen}
-  {portada}
-  {cifras([(t("Especies", "Species"), str(len(conf))), (t("Detecciones", "Detections"), miles(dia["detecciones"])),
-           (t("Grabación", "Recorded"), duracion(dia["segundos"])),
-           (t("Especies en la estación", "Station species"), f'{dia["acumuladas"]}')])}
   {lista}
   {nav}
   {barra}
@@ -2346,7 +2431,8 @@ class Sitio:
         return activa if activa.get("foto") else None
 
     def imagen(self, dia: dict) -> str | None:
-        p = self.estrella(dia)
+        d = self.destacada(dia)
+        p = d[0] if d and d[0].get("foto") else self.estrella(dia)
         return p["foto"]["archivo"] if p else None
 
     def feed(self) -> str:
