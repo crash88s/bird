@@ -1,4 +1,36 @@
 {
+ "Calocitta formosa": {
+  "archivo": null,
+  "buscada": "2026-11-17"
+ },
+ "Columba livia": {
+  "alto": 375,
+  "ancho": 500,
+  "archivo": "fotos/columba-livia.jpg",
+  "atribucion": "(c) Birds of Gilgit-Baltistan, some rights reserved (CC BY-SA)",
+  "autor": "Birds of Gilgit-Baltistan",
+  "color": "#9d9d9e",
+  "fuente": "https://www.inaturalist.org/photos/466776975",
+  "licencia": "CC BY-SA",
+  "lqip": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAASABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwCwXAjbCNuFSWX+kRFn4I7VOhAT5se9U5FkVv3DYBoAtspVeDxRUMMzsQkqfiKKAHv0pB0oooAFooooA//Z",
+  "nombre_inat": "Paloma Doméstica",
+  "taxon": "https://www.inaturalist.org/taxa/3017",
+  "taxon_id": 3017
+ },
+ "Dives dives": {
+  "alto": 333,
+  "ancho": 500,
+  "archivo": "fotos/dives-dives.jpg",
+  "atribucion": "(c) Andy Jones, some rights reserved (CC BY-NC-SA)",
+  "autor": "Andy Jones",
+  "color": "#7c855e",
+  "fuente": "https://www.inaturalist.org/photos/67526",
+  "licencia": "CC BY-NC-SA",
+  "lqip": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAAQABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwBjwKrFh27UBIZeVdQfQ1pWtk7fMy4z61Tv9Dihk8+WUopOcCsLWQmylJCvnYlyR6UUt5MgZCmcDuaKh872C0j/2Q==",
+  "nombre_inat": "Tordo cantor",
+  "taxon": "https://www.inaturalist.org/taxa/10001",
+  "taxon_id": 10001
+ },
  "Falco peregrinus": {
   "alto": 333,
   "ancho": 500,
@@ -40,6 +72,20 @@
   "nombre_inat": "Golondrina tijereta",
   "taxon": "https://www.inaturalist.org/taxa/11901",
   "taxon_id": 11901
+ },
+ "Megarynchus pitangua": {
+  "alto": 500,
+  "ancho": 411,
+  "archivo": "fotos/megarynchus-pitangua.jpg",
+  "atribucion": "(c) Robin Gwen Agarwal, some rights reserved (CC BY-NC), uploaded by Robin Gwen Agarwal",
+  "autor": "Robin Gwen Agarwal",
+  "color": "#8fabcb",
+  "fuente": "https://www.inaturalist.org/photos/14144707",
+  "licencia": "CC BY-NC",
+  "lqip": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAAdABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDcJCjJ6Cq0N/DNMYlJyKlSeOWPduGD61h30/kXZaMgc9q6Kk+WzRhGNzoaKZC2+JW9RRWhJRgtxGuDCx+pqO+t4HhJMZRx04rVqO4VTC2QDxUuKsNPUz/tZgs02Hcdv5UVVmHlRgDkNzRWMpNOxtGN9T//2Q==",
+  "nombre_inat": "Luis pico grueso",
+  "taxon": "https://www.inaturalist.org/taxa/16737",
+  "taxon_id": 16737
  },
  "Myiozetetes similis": {
   "alto": 500,
@@ -152,6 +198,34 @@
   "nombre_inat": "Jilguerito Dominico",
   "taxon": "https://www.inaturalist.org/taxa/145308",
   "taxon_id": 145308
+ },
+ "Streptopelia decaocto": {
+  "alto": 281,
+  "ancho": 500,
+  "archivo": "fotos/streptopelia-decaocto.jpg",
+  "atribucion": "(c) mattecasti, some rights reserved (CC BY-NC)",
+  "autor": "mattecasti",
+  "color": "#898266",
+  "fuente": "https://www.inaturalist.org/photos/100117501",
+  "licencia": "CC BY-NC",
+  "lqip": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAANABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwAhKCJfpVyNIsAkg+1Z1u/7gZANMlkaM5U4rFRVykyzdOAHweKKqs5aEk+lFOwrn//Z",
+  "nombre_inat": "Tórtola turca",
+  "taxon": "https://www.inaturalist.org/taxa/2969",
+  "taxon_id": 2969
+ },
+ "Thraupis episcopus": {
+  "alto": 333,
+  "ancho": 500,
+  "archivo": "fotos/thraupis-episcopus.jpg",
+  "atribucion": "(c) Ad Konings, some rights reserved (CC BY-NC), uploaded by Ad Konings",
+  "autor": "Ad Konings",
+  "color": "#4e5848",
+  "fuente": "https://www.inaturalist.org/photos/177459123",
+  "licencia": "CC BY-NC",
+  "lqip": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAAQABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDLjdPtB837uavtZWzqHjY8+9ZLkbyDS5dEzvIX0qINdUQ02WJXRN0eMqOhoqvCyzTBCcZoodjSx//Z",
+  "nombre_inat": "Tangara azulgrís",
+  "taxon": "https://www.inaturalist.org/taxa/10295",
+  "taxon_id": 10295
  },
  "Tyrannus melancholicus": {
   "alto": 478,

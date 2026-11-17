@@ -1,4 +1,24 @@
 {
+ "Calocitta formosa": {
+  "archivo": null,
+  "buscado": "2026-11-17"
+ },
+ "Columba livia": {
+  "archivo": "sonidos/columba-livia.mp3",
+  "autor": "Misha Zitser",
+  "duracion": 20.0,
+  "fuente": "https://www.inaturalist.org/observations/393356385",
+  "licencia": "CC BY-NC",
+  "lugar": "New York, US"
+ },
+ "Dives dives": {
+  "archivo": "sonidos/dives-dives.mp3",
+  "autor": "Martha B. González González",
+  "duracion": 10.2,
+  "fuente": "https://www.inaturalist.org/observations/73048177",
+  "licencia": "CC BY-NC",
+  "lugar": "Calotmul, Yuc., México"
+ },
  "Falco peregrinus": {
   "archivo": "sonidos/falco-peregrinus.mp3",
   "autor": "Ian Goddard",
@@ -22,6 +42,14 @@
   "fuente": "https://www.inaturalist.org/observations/92060784",
   "licencia": "CC BY-NC",
   "lugar": "Burbank, WA 99323, USA"
+ },
+ "Megarynchus pitangua": {
+  "archivo": "sonidos/megarynchus-pitangua.mp3",
+  "autor": "ffpheebs",
+  "duracion": 7.3,
+  "fuente": "https://www.inaturalist.org/observations/108503791",
+  "licencia": "CC BY-NC",
+  "lugar": "Ilha de Santa Catarina, Florianópolis, SC, BR"
  },
  "Myiozetetes similis": {
   "archivo": "sonidos/myiozetetes-similis.mp3",
@@ -86,6 +114,22 @@
   "fuente": "https://www.inaturalist.org/observations/269766526",
   "licencia": "CC0",
   "lugar": "Ed R. Levin County Park, CA, USA"
+ },
+ "Streptopelia decaocto": {
+  "archivo": "sonidos/streptopelia-decaocto.mp3",
+  "autor": "Biowall",
+  "duracion": 20.0,
+  "fuente": "https://www.inaturalist.org/observations/335351307",
+  "licencia": "CC BY-NC",
+  "lugar": "Tamil Nadu, India"
+ },
+ "Thraupis episcopus": {
+  "archivo": "sonidos/thraupis-episcopus.mp3",
+  "autor": "elpatitojuan",
+  "duracion": 20.0,
+  "fuente": "https://www.inaturalist.org/observations/80554118",
+  "licencia": "CC BY-NC",
+  "lugar": "Cancún, Q.R., México"
  },
  "Tyrannus melancholicus": {
   "archivo": "sonidos/tyrannus-melancholicus.mp3",
