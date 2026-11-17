@@ -129,8 +129,8 @@ A las 0:20 se cierra solo el día anterior, se presione o no el botón.
   ubicación y `horario` (el que muestra el sitio; el real se cambia en `~/aves/config` del teléfono).
 - `nombres_locales.json` → nombres guatemaltecos. Si no hay, se usa el nombre en español de iNaturalist, y si
   tampoco, el de BirdNET (español de España).
-- Fotos: se prefiere la de un **macho** (en muchas aves la hembra es de otro color: la piranga roja hembra es
-  amarilla). Para cambiar la foto de una especie: `python analisis/fotos.py --rehacer "Piranga rubra"`.
+- Fotos: la principal de cada especie en iNaturalist (a veces es de una hembra: la piranga roja hembra es
+  amarilla). Para volver a elegir la foto de una especie: `python analisis/fotos.py --rehacer "Piranga rubra"`.
 - Calidad del audio: **no bajar de 64 kbps**. Probado con BirdNET: a 32–48 kbps pierde especies y aparecen
   falsos positivos por la compresión.
 - Cambios al Worker (`worker/`): `bash publicar.sh` otra vez. Cambios al sitio o al análisis: solo `git push`.
