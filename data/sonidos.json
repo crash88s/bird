@@ -47,6 +47,14 @@
   "licencia": "CC BY-NC",
   "lugar": "San Miguel de los Bancos, EC-PI, EC"
  },
+ "Pheucticus ludovicianus": {
+  "archivo": "sonidos/pheucticus-ludovicianus.mp3",
+  "autor": "Frode Jacobsen",
+  "duracion": 16.2,
+  "fuente": "https://www.inaturalist.org/observations/216588210",
+  "licencia": "CC BY-NC",
+  "lugar": "Accident, MD, US"
+ },
  "Piranga rubra": {
   "archivo": "sonidos/piranga-rubra.mp3",
   "autor": "Lisa",
