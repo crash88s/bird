@@ -181,6 +181,12 @@ def con_articulo(esp: dict, definido: bool = False) -> str:
     return f"{articulo(esp, definido)} {en_frase(esp['nombre'])}"
 
 
+def sin_tildes(texto: str) -> str:
+    """Para buscar sin importar tildes ni mayúsculas: "Colibrí" -> "colibri"."""
+    import unicodedata
+    return "".join(c for c in unicodedata.normalize("NFD", texto.lower()) if unicodedata.category(c) != "Mn")
+
+
 def nombre_en_frase(nombre: str) -> str:
     return nombre if IDIOMA[0] == "en" else en_frase(nombre)
 
@@ -606,15 +612,15 @@ def botones_escuchar(esp: dict, mejor: dict | None, propia: str | None = None) -
 
 
 def creditos(esp: dict) -> str:
+    """Créditos cortos: autor (enlazado a la observación original en iNaturalist) y licencia."""
     partes = []
     if esp.get("foto"):
         partes.append(credito(esp["foto"]))
     s = esp.get("sonido")
     if s:
-        lugar = f', {e(s["lugar"])}' if s.get("lugar") else ""
-        partes.append(f'{t("Canto de referencia", "Reference recording")}: <a href="{e(s["fuente"])}" rel="noopener">{e(s["autor"])}</a>{lugar} · '
-                      f'{e(s["licencia"])} · iNaturalist')
-    return f'<p class="credito">{"<br>".join(partes)}</p>' if partes else ""
+        partes.append(f'{t("Canto", "Song")}: <a href="{e(s["fuente"])}" rel="noopener">{e(s["autor"])}</a> '
+                      f'({e(s["licencia"])})')
+    return f'<p class="credito">{" · ".join(partes)}</p>' if partes else ""
 
 
 def reproductor(mejor: dict | None, nombre: str, etiqueta: str | None = None,
@@ -634,8 +640,7 @@ def reproductor(mejor: dict | None, nombre: str, etiqueta: str | None = None,
 
 
 def credito(foto: dict) -> str:
-    return (f'{t("Foto", "Photo")}: <a href="{e(foto["fuente"])}" rel="noopener">{e(foto["autor"])}</a> · '
-            f'{e(foto["licencia"])} · iNaturalist')
+    return f'{t("Foto", "Photo")}: <a href="{e(foto["fuente"])}" rel="noopener">{e(foto["autor"])}</a> ({e(foto["licencia"])})'
 
 
 def miniatura(esp: dict, clase: str = "ave-foto") -> str:
@@ -750,8 +755,8 @@ class Sitio:
         url = base + u(ruta)
         og_imagen = (f'<meta property="og:image" content="{e(base + "/" + imagen)}">\n'
                      f'<meta name="twitter:card" content="summary_large_image">\n') if imagen else ""
-        secciones = [("hoy", "/", t("Hoy", "Today")), ("archivo", "/archivo/", t("Archivo", "Archive")),
-                     ("especies", "/especies/", t("Especies", "Species")), ("mapa", "/mapa/", t("Mapa", "Map")),
+        secciones = [("hoy", "/", t("Hoy", "Today")), ("especies", "/especies/", t("Especies", "Species")),
+                     ("archivo", "/archivo/", t("Archivo", "Archive")), ("mapa", "/mapa/", t("Mapa", "Map")),
                      ("sonda", "/sonda/", t("Sonda", "Probe")), ("acerca", "/acerca/", t("Cómo funciona", "How it works"))]
         nav = "".join(f'<a href="{u(href)}"{ACTUAL if clave == activa else ""}>{txt}</a>' for clave, href, txt in secciones)
         nav_pie = "".join(f'<a href="{u(href)}">{txt}</a>' for _, href, txt in secciones) + \
@@ -961,37 +966,111 @@ class Sitio:
   <p class="relato"><a href="{u("/acerca/")}">{t("Cómo funciona", "How it works")} →</a></p>
 </article>'''
 
-    def cuerpo_archivo(self) -> str:
+    def ruta_anio(self, anio: int) -> str:
+        """El año más reciente vive en /archivo/; los anteriores en /archivo/AAAA/."""
+        return "/archivo/" if anio == self.est.dias[-1]["d"].year else f"/archivo/{anio}/"
+
+    def cuerpo_archivo(self, anio: int | None = None) -> str:
         h1 = f'<h1 class="sr-only">{t("Archivo", "Archive")}</h1>'
         if not self.est.dias:
             return h1 + f'<p class="relato">{t("Todavía no hay días en el diario.", "No days in the diary yet.")}</p>'
-        meses: dict[tuple[int, int], list[dict]] = {}
-        for d in reversed(self.est.dias):
-            meses.setdefault((d["d"].year, d["d"].month), []).append(d)
-        nd = len(self.est.dias)
-        partes = [h1, '<p class="relato">' + t(f'{nd} {"día escuchado" if nd == 1 else "días escuchados"} desde el '
-                                               f'{fecha_corta(self.est.dias[0]["d"], True)}.',
-                                               f'{nd} {"day" if nd == 1 else "days"} of listening since '
-                                               f'{fecha_corta(self.est.dias[0]["d"], True)}.') + '</p>']
-        for (a, m), dias in meses.items():
-            filas = []
-            for d in dias:
-                c = d["confirmadas"]
-                top = max(c, key=lambda x: x["n"]) if c else None
-                primera = (t(f'más escuchada: {e(en_frase(top["nombre"]))}', f'most heard: {e(top["nombre"])}') if top
-                           else t("sin especies confirmadas", "no confirmed species"))
-                nn = len(d["nuevas"])
-                nuevas = (f' · <span class="sello">{nn} {plural(nn, "nueva", "nuevas", "new", "new")}</span>'
-                          if d["nuevas"] and d is not self.est.dias[0] else "")
-                caras = sorted(c, key=lambda x: -x["n"])[:4]
-                mini = (f'<span class="a-caras">{"".join(miniatura(x, "a-foto") for x in caras)}</span>' if c
-                        else '<span class="a-caras"><span class="a-foto sin-foto"></span></span>')
-                dia_sem = t(DIAS_SEMANA[d["d"].weekday()][:3], WEEKDAYS[d["d"].weekday()][:3])
-                filas.append(f'<li><a href="{u("/dia/" + d["fecha"] + "/")}"><span class="a-fecha">{dia_sem} {d["d"].day}</span>{mini}'
-                             f'<span class="a-n">{len(c)}</span><span class="a-txt">{primera}{nuevas}</span></a></li>')
-            mes = t(MESES[m - 1].capitalize(), MONTHS[m - 1])
-            partes.append(f'<section><h2>{mes} {a}</h2><ul class="archivo">{"".join(filas)}</ul></section>')
+        todos = self.est.dias
+        primer_dia = todos[0]
+        anios = sorted({d["d"].year for d in todos}, reverse=True)
+        anio = anio or anios[0]
+        dias = [d for d in todos if d["d"].year == anio]
+        # la intensidad del calendario es la misma en todo el sitio: el día con más especies marca el máximo
+        tope = max((len(d["confirmadas"]) for d in todos), default=0) or 1
+        partes = [h1]
+        if len(anios) > 1:
+            pestanas = "".join(
+                f'<a href="{u(self.ruta_anio(a))}"{ACTUAL if a == anio else ""}>{a}</a>' for a in anios)
+            partes.append(f'<nav class="anios" aria-label="{t("Años", "Years")}">{pestanas}</nav>')
+        # resumen del año
+        especies = {x["cientifico"] for d in dias for x in d["confirmadas"]}
+        record = max(dias, key=lambda d: (len(d["confirmadas"]), d["fecha"]))
+        nd, ne = len(dias), len(especies)
+        desde = (t(f' (desde el {fecha_corta(primer_dia["d"])})', f' (since {fecha_corta(primer_dia["d"])})')
+                 if primer_dia["d"].year == anio else "")
+        resumen = t(f'<strong>{anio}</strong>: {nd} {"día escuchado" if nd == 1 else "días escuchados"}{desde} · '
+                    f'{ne} {"especie" if ne == 1 else "especies"}.',
+                    f'<strong>{anio}</strong>: {nd} {"day" if nd == 1 else "days"} of listening{desde} · {ne} species.')
+        if record["confirmadas"] and nd > 1:
+            nr = len(record["confirmadas"])
+            enlace = f'<a href="{u("/dia/" + record["fecha"] + "/")}">{fecha_corta(record["d"])}</a>'
+            resumen += " " + t(f'Día récord: {enlace}, con {nr} {"especie" if nr == 1 else "especies"}.',
+                               f'Record day: {enlace}, with {nr} species.')
+        leyenda = (f'<span class="cal-leyenda" aria-hidden="true">{t("menos", "fewer")}'
+                   + "".join(f'<i class="c{k}"></i>' for k in range(1, 5)) + f'{t("más especies", "more species")}</span>')
+        partes.append(f'<p class="relato archivo-resumen">{resumen}</p>')
+        # meses, del más reciente al más viejo; sólo el más reciente abierto
+        meses: dict[int, list[dict]] = {}
+        for d in reversed(dias):
+            meses.setdefault(d["d"].month, []).append(d)
+        hoy = self.est.ahora.date()
+        for i, (m, ds) in enumerate(meses.items()):
+            partes.append(self.mes_archivo(anio, m, ds, tope, hoy, abierto=(i == 0), primer_dia=primer_dia,
+                                           leyenda=leyenda))
         return "".join(partes)
+
+    def mes_archivo(self, anio, m, ds, tope, hoy, abierto, primer_dia, leyenda) -> str:
+        # resumen del mes: días, especies y las 3 más escuchadas
+        cuenta: dict[str, dict] = {}
+        for d in ds:
+            for x in d["confirmadas"]:
+                c = cuenta.setdefault(x["cientifico"], {**x, "n": 0})
+                c["n"] += x["n"]
+        top = sorted(cuenta.values(), key=lambda x: -x["n"])[:3]
+        nuevas = sum(len(d["nuevas"]) for d in ds if d is not primer_dia)
+        nd, ne = len(ds), len(cuenta)
+        datos = [f'{nd} {plural(nd, "día", "días", "day", "days")}',
+                 f'{ne} {plural(ne, "especie", "especies", "species", "species")}']
+        if nuevas:
+            datos.append(f'<span class="sello">{nuevas} {plural(nuevas, "nueva", "nuevas", "new", "new")}</span>')
+        caras = (f'<span class="a-caras">{"".join(miniatura(x, "a-foto") for x in top)}</span>' if top else "")
+        nombre = t(MESES[m - 1].capitalize(), MONTHS[m - 1])
+        # calendario: lunes primero; cada día escuchado se pinta según cuántas especies tuvo
+        por_dia = {d["d"].day: d for d in ds}
+        primero = date(anio, m, 1)
+        n_dias = ((date(anio + (m == 12), m % 12 + 1, 1)) - primero).days
+        celdas = []
+        for dia in range(1, n_dias + 1):
+            f = date(anio, m, dia)
+            estilo = f' style="grid-column-start:{f.weekday() + 1}"' if dia == 1 else ""
+            d = por_dia.get(dia)
+            if d:
+                n = len(d["confirmadas"])
+                k = 0 if n == 0 else min(4, 1 + (3 * n) // tope)
+                txt = f'{fecha_corta(f)}: {n} {plural(n, "especie", "especies", "species", "species")}'
+                k = f"{k} c-hoy" if f == hoy else k
+                celdas.append(f'<a class="c{k}" href="{u("/dia/" + d["fecha"] + "/")}" title="{txt}" aria-label="{txt}"{estilo}>{dia}</a>')
+            else:
+                # antes de que existiera la estación o en el futuro: tenue; un día sin grabar: punteado
+                clase = "c-futuro" if f > hoy or f < primer_dia["d"] else "c-vacio"
+                celdas.append(f'<span class="{clase}"{estilo}>{dia}</span>')
+        iniciales = t("LMMJVSD", "MTWTFSS")
+        cabeza = "".join(f'<b aria-hidden="true">{x}</b>' for x in iniciales)
+        calendario = (f'<div class="cal-caja"><div class="cal" role="group" aria-label="{nombre} {anio}">{cabeza}{"".join(celdas)}</div>'
+                      f'{leyenda}</div>')
+        # lista de días
+        filas = []
+        for d in ds:
+            c = d["confirmadas"]
+            topd = max(c, key=lambda x: x["n"]) if c else None
+            primera = (t(f'más escuchada: {e(en_frase(topd["nombre"]))}', f'most heard: {e(topd["nombre"])}') if topd
+                       else t("sin especies confirmadas", "no confirmed species"))
+            nn = len(d["nuevas"])
+            sello = (f' · <span class="sello">{nn} {plural(nn, "nueva", "nuevas", "new", "new")}</span>'
+                     if d["nuevas"] and d is not primer_dia else "")
+            mini = (f'<span class="a-caras">{"".join(miniatura(x, "a-foto") for x in sorted(c, key=lambda x: -x["n"])[:4])}</span>'
+                    if c else '<span class="a-caras"><span class="a-foto sin-foto"></span></span>')
+            dia_sem = t(DIAS_SEMANA[d["d"].weekday()][:3], WEEKDAYS[d["d"].weekday()][:3])
+            filas.append(f'<li><a href="{u("/dia/" + d["fecha"] + "/")}"><span class="a-fecha">{dia_sem} {d["d"].day}</span>{mini}'
+                         f'<span class="a-n">{len(c)}</span><span class="a-txt">{primera}{sello}</span></a></li>')
+        return (f'<details class="mes" id="{anio}-{m:02d}"{" open" if abierto else ""}>'
+                f'<summary><span class="mes-nombre">{nombre} <span class="mes-anio">{anio}</span></span>'
+                f'<span class="mes-datos">{" · ".join(datos)}</span>{caras}</summary>'
+                f'<div class="mes-cuerpo">{calendario}<ul class="archivo">{"".join(filas)}</ul></div></details>')
 
     def cuerpo_especies(self) -> str:
         # número de descubrimiento (1 = la primera que escuchó la estación) y orden inicial: la más reciente primero
@@ -1015,7 +1094,7 @@ class Sitio:
                                                     f'que tiene Guatemala.',
                                                     f'{n} of the more than {total} bird species in Guatemala.') + '</p>',
                   f'<div class="medidor" role="img" aria-label="{n} / {total}"><span style="width:{min(100, pct):.2f}%"></span></div>',
-                  leyenda_rareza(),
+                  self.filtros_especies(vida),
                   f'<div class="orden" role="group" aria-label="{ordenar}"><span class="orden-txt">{ordenar}:</span>{botones}</div>',
                   f'<p class="nota orden-nota">{t("La que se escuchó más recientemente va primero.", "Most recently heard first.")}</p>']
         if not vida:
@@ -1026,7 +1105,7 @@ class Sitio:
                 f'<li><a href="#{v["slug"]}">{foto_grande(v)}</a><span class="p-txt"><strong>{e(v["nombre"])}</strong>'
                 f'<i>{e(v["cientifico"])}</i><small>{rareza(v)} · {fecha_corta(date.fromisoformat(v["primera_fecha"]))}'
                 f'</small></span></li>' for v in raras)
-            partes.insert(4,
+            partes.insert(3,
                 f'<section class="raras"><h2>✦ {t("Las más exóticas hasta ahora", "The most exotic so far")}</h2>'
                 f'<p class="nota">' + t(f"Especies que casi no se esperan aquí en esa época del año: el modelo geográfico "
                                         f"de BirdNET, que aprende de millones de avistamientos de eBird, les da menos de "
@@ -1034,7 +1113,8 @@ class Sitio:
                                         f"Species hardly expected here at that time of year: BirdNET's geographic model, "
                                         f"trained on millions of eBird sightings, gives them under {round(RARA * 100)}% "
                                         f"probability. Rarest first.")
-                + f'</p><ul class="tarjetas-mini">{tarjetas_raras}</ul></section>')
+                + f'</p><ul class="tarjetas-mini">{tarjetas_raras}</ul></section>'
+                + f'<h2>{t("Todas las especies", "All species")}</h2>')
         items = []
         for v in vida:
             i = descubrimiento[v["cientifico"]]
@@ -1042,7 +1122,9 @@ class Sitio:
             oficial = "" if v["oficial"] == v["nombre"] else f'{e(v["oficial"])} · '
             ultima = (f'{t("Última vez", "Last heard")}: <a href="{u("/dia/" + v["ultima_fecha"] + "/")}#{v["slug"]}">'
                       f'{cuando(v["ultima_fecha"])}</a>, {t("a las", "at")} {hora(v["ultima_hora"])} · ')
-            items.append(f'''<li class="ave ave-vida" id="{v["slug"]}" data-ultima="{v["ultima_fecha"]}T{int(v["ultima_hora"]):05d}"
+            nv_ = nivel(v.get("geo"))
+            buscar = " ".join([v["nombre"], v["oficial"], v["cientifico"]])
+            items.append(f'''<li class="ave ave-vida" id="{v["slug"]}" data-nivel="{nv_[1] if nv_ else ""}" data-buscar="{e(sin_tildes(buscar))}" data-ultima="{v["ultima_fecha"]}T{int(v["ultima_hora"]):05d}"
     data-primera="{v["primera_fecha"]}T{int(v["primera_hora"]):05d}" data-n="{v["detecciones"]}" data-nombre="{e(v["nombre"])}">
   <span class="ave-num" title="{t(f"La {i}.ª especie que escuchó la estación", f"Species no. {i} heard by the station")}"><small>{t("n.º", "no.")}</small>{i}</span>
   <div class="ave-ficha">
@@ -1061,6 +1143,25 @@ class Sitio:
 </li>''')
         partes.append(f'<ol class="aves">{"".join(items)}</ol>')
         return "".join(partes)
+
+    def filtros_especies(self, vida: list[dict]) -> str:
+        """Buscador y filtro por rareza (las insignias son botones); lo maneja app.js."""
+        cuenta = {}
+        for v in vida:
+            n = nivel(v.get("geo"))
+            if n:
+                cuenta[n[1]] = cuenta.get(n[1], 0) + 1
+        chips = [f'<button type="button" class="chip-todas" data-nivel="" aria-pressed="true">{t("Todas", "All")} '
+                 f'<span class="chip-n">{len(vida)}</span></button>']
+        for tope, clave, r_es, r_en, gemas in reversed(NIVELES):
+            if clave in cuenta:
+                chips.append(f'<button type="button" class="rareza r-{clave}" data-nivel="{clave}" aria-pressed="false">'
+                             f'<span class="gemas" aria-hidden="true">{"◆" * gemas}</span>{t(r_es, r_en)} '
+                             f'<span class="chip-n">{cuenta[clave]}</span></button>')
+        return (f'<div class="filtros"><label class="buscar"><span class="sr-only">{t("Buscar especie", "Search species")}'
+                f'</span><input type="search" placeholder="{t("Buscar especie…", "Search species…")}" autocomplete="off"></label>'
+                f'<div class="chips" role="group" aria-label="{t("Filtrar por rareza", "Filter by rarity")}">{"".join(chips)}</div>'
+                f'<p class="nota filtro-nota" aria-live="polite"></p></div>')
 
     def cuerpo_mapa(self) -> str:
         n = len(self.mapa["lugares"])
@@ -1375,6 +1476,11 @@ class Sitio:
         nv = len(est.vida)
         self.escribir("archivo/index.html", self.pagina(f'{t("Archivo", "Archive")} · {titulo_sitio}',
                                                         self.cuerpo_archivo(), ruta="/archivo/", activa="archivo"))
+        # cada año tiene su página (la del año en curso también, para que los enlaces no se rompan al cambiar de año)
+        for anio in sorted({d["d"].year for d in dias}):
+            self.escribir(f"archivo/{anio}/index.html", self.pagina(
+                f'{t("Archivo", "Archive")} {anio} · {titulo_sitio}', self.cuerpo_archivo(anio),
+                ruta=f"/archivo/{anio}/", activa="archivo"))
         self.escribir("especies/index.html", self.pagina(
             f'{t("Especies", "Species")} · {titulo_sitio}', self.cuerpo_especies(),
             t(f"{nv} especies escuchadas por la estación.", f"{nv} species heard by the station."), "/especies/", "especies"))

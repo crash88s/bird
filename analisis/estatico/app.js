@@ -267,6 +267,40 @@
     });
     const pedido = new URLSearchParams(location.search).get("orden");
     if (pedido) aplicar(pedido, false);
+
+    // filtros: buscador (sin importar tildes) y rareza (las insignias son botones)
+    const filtros = document.querySelector(".filtros");
+    if (filtros) {
+      const buscador = filtros.querySelector("input");
+      const nota = filtros.querySelector(".filtro-nota");
+      const normal = (x) => x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+      let nivelActual = new URLSearchParams(location.search).get("nivel") || "";
+      const filtrar = () => {
+        const q = normal(buscador.value);
+        let visibles = 0;
+        for (const li of lista.children) {
+          const ok = (!nivelActual || li.dataset.nivel === nivelActual) && (!q || li.dataset.buscar.includes(q));
+          li.hidden = !ok;
+          if (ok) visibles += 1;
+        }
+        filtros.querySelectorAll(".chips button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.nivel === nivelActual)));
+        const total = lista.children.length;
+        nota.textContent = visibles === total ? "" : visibles
+          ? L(`Mostrando ${visibles} de ${total} especies.`, `Showing ${visibles} of ${total} species.`)
+          : L("Ninguna especie coincide.", "No species match.");
+        const url = new URL(location.href);
+        nivelActual ? url.searchParams.set("nivel", nivelActual) : url.searchParams.delete("nivel");
+        history.replaceState(null, "", url);
+      };
+      filtros.querySelector(".chips").addEventListener("click", (ev) => {
+        const b = ev.target.closest("button[data-nivel]");
+        if (!b) return;
+        nivelActual = nivelActual === b.dataset.nivel ? "" : b.dataset.nivel;  // tocar la misma otra vez la quita
+        filtrar();
+      });
+      buscador.addEventListener("input", filtrar);
+      if (nivelActual) filtrar();
+    }
   }
 
   // ---------- página de la sonda: salud del Android que escucha afuera

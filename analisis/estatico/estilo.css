@@ -279,6 +279,23 @@ a.ave-foto-grande:hover img { transform: scale(1.03); }
 h3 .rareza { font-size: .62rem; }
 .p-txt small .rareza, .portada figcaption .rareza { margin-left: 0; margin-right: 4px; font-size: .6rem; vertical-align: 1px; }
 .mapa-popup .rareza { margin-left: 6px; font-size: .56rem; padding: 1px 7px 1px 5px; vertical-align: 1px; }
+/* especies: buscador y filtro por rareza */
+.filtros { margin: 8px 0 6px; }
+.buscar input { width: 100%; max-width: 360px; font: inherit; padding: 8px 14px 8px 36px; border-radius: 999px;
+  border: 1px solid var(--linea); background: var(--superficie) no-repeat 13px 50% / 15px; color: var(--tinta);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E"); }
+.buscar input:focus { outline: 2px solid color-mix(in srgb, var(--verde) 60%, transparent); outline-offset: 1px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; }
+.chips button { cursor: pointer; margin-left: 0; transition: transform .12s, box-shadow .12s, opacity .12s; }
+.chips .chip-todas { font: 600 .68rem/1.5 var(--sans); letter-spacing: .04em; text-transform: uppercase; color: var(--tinta);
+  background: var(--superficie); border: 1px solid var(--linea); border-radius: 999px; padding: 2px 10px; }
+.chips button[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--papel), 0 0 0 4px var(--tinta-2); }
+.chips:has(button[aria-pressed="true"]:not(.chip-todas)) button[aria-pressed="false"] { opacity: .55; }
+.chips button:hover { transform: translateY(-1px); }
+.chip-n { font-weight: 500; opacity: .7; margin-left: 2px; }
+.filtro-nota:empty { display: none; }
+.filtro-nota { margin: 8px 0 0; }
+ol.aves > li[hidden] { display: none; }
 .leyenda-rareza { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 14px; }
 .leyenda-rareza .rareza { margin-left: 0; }
 /* la ficha de la mejor grabación (se escucha con el botón) */
@@ -363,7 +380,54 @@ details.posibles .ave-foto-grande img { filter: saturate(.85); }
 
 nav.dias { display: flex; justify-content: space-between; margin: 40px 0 0; padding-top: 18px; border-top: 1px solid var(--linea); font-size: .95rem; }
 
-/* archivo */
+/* archivo: pestañas por año, un desplegable por mes con su calendario */
+nav.anios { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; }
+nav.anios a { font: 600 .85rem var(--sans); padding: 4px 14px; border-radius: 999px; border: 1px solid var(--linea);
+  text-decoration: none; color: var(--tinta-2); background: var(--superficie); }
+nav.anios a[aria-current] { background: var(--tinta); border-color: var(--tinta); color: var(--papel); }
+.archivo-resumen { margin-bottom: 18px; }
+details.mes { border-top: 1px solid var(--linea); }
+details.mes:last-of-type { border-bottom: 1px solid var(--linea); }
+details.mes summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+  padding: 14px 0; }
+details.mes summary::-webkit-details-marker { display: none; }
+details.mes summary::before { content: ""; width: 7px; height: 7px; border-right: 2px solid var(--tenue);
+  border-bottom: 2px solid var(--tenue); transform: rotate(45deg); margin: -4px 2px 0 4px; transition: transform .15s; }
+details.mes:not([open]) summary::before { transform: rotate(-45deg); margin-top: 0; }
+.mes-nombre { font: 600 1.15rem var(--serif, inherit); min-width: 9.5em; }
+.mes-anio { color: var(--tenue); font-weight: 400; }
+.mes-datos { color: var(--tinta-2); font-size: .9rem; flex: 1; }
+.mes-datos .sello { margin-left: 0; vertical-align: 0; }
+details.mes summary .a-caras { margin-left: auto; }
+details.mes summary:hover .mes-nombre { text-decoration: underline; text-underline-offset: 4px; }
+.mes-cuerpo { padding: 2px 0 16px 21px; }
+.cal-caja { display: inline-flex; flex-direction: column; gap: 8px; margin: 0 0 12px; }
+.cal { display: grid; grid-template-columns: repeat(7, 34px); gap: 4px; font: 500 .78rem var(--sans); }
+.cal b { text-align: center; color: var(--tenue); font-weight: 600; font-size: .68rem; padding-bottom: 2px; }
+.cal a, .cal span { height: 30px; border-radius: 7px; display: grid; place-items: center; text-decoration: none;
+  font-variant-numeric: tabular-nums; }
+.cal .c-vacio { color: var(--tenue); opacity: .55; border: 1px dashed var(--linea); }
+.cal .c-futuro { color: var(--tenue); opacity: .3; }
+.cal .c-hoy { box-shadow: 0 0 0 2px var(--papel), 0 0 0 3.5px var(--tinta); font-weight: 700; }
+.cal a { color: var(--tinta); transition: transform .1s; }
+.cal a:hover { transform: scale(1.12); box-shadow: 0 0 0 2px var(--tinta-2); }
+.c0 { background: var(--linea); }
+.c1 { background: color-mix(in srgb, var(--verde) 22%, var(--superficie)); }
+.c2 { background: color-mix(in srgb, var(--verde) 45%, var(--superficie)); }
+.c3 { background: color-mix(in srgb, var(--verde) 70%, var(--superficie)); }
+a.c3, a.c4 { color: #fff; }
+.c4 { background: var(--verde); }
+.cal-leyenda { display: flex; align-items: center; gap: 3px; font-size: .72rem; color: var(--tenue); }
+.cal-leyenda i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+.cal-leyenda i:first-of-type { margin-left: 4px; } .cal-leyenda i:last-of-type { margin-right: 4px; }
+@media (max-width: 560px) {
+  .mes-nombre { min-width: 0; }
+  .mes-datos { flex-basis: 100%; order: 3; padding-left: 21px; }
+  details.mes summary { gap: 6px 12px; }
+  .mes-cuerpo { padding-left: 0; }
+  .cal-caja { display: flex; }
+  .cal { grid-template-columns: repeat(7, 1fr); }
+}
 ul.archivo { list-style: none; padding: 0; margin: 0; }
 ul.archivo a { display: grid; grid-template-columns: 62px 104px 40px 1fr; gap: 10px; align-items: center; padding: 10px 0;
   border-top: 1px solid var(--linea); text-decoration: none; }
