@@ -7,6 +7,14 @@
   "licencia": "CC BY-NC",
   "lugar": "United States"
  },
+ "Glaucidium brasilianum": {
+  "archivo": "sonidos/glaucidium-brasilianum.mp3",
+  "autor": "José Gabriel Sodré",
+  "duracion": 20.0,
+  "fuente": "https://www.inaturalist.org/observations/372747944",
+  "licencia": "CC BY-NC",
+  "lugar": "São Pedro de Alcântara, Santo Antônio de Pádua - RJ, 28470-000, Brazil"
+ },
  "Hirundo rustica": {
   "archivo": "sonidos/hirundo-rustica.mp3",
   "autor": "Phil Kahler",
@@ -14,6 +22,14 @@
   "fuente": "https://www.inaturalist.org/observations/92060784",
   "licencia": "CC BY-NC",
   "lugar": "Burbank, WA 99323, USA"
+ },
+ "Myiozetetes similis": {
+  "archivo": "sonidos/myiozetetes-similis.mp3",
+  "autor": "José Gabriel Sodré",
+  "duracion": 12.3,
+  "fuente": "https://www.inaturalist.org/observations/363791674",
+  "licencia": "CC BY-NC",
+  "lugar": "São Pedro de Alcântara, Santo Antônio de Pádua - RJ, 28470-000, Brazil"
  },
  "Nycticorax nycticorax": {
   "archivo": "sonidos/nycticorax-nycticorax.mp3",
@@ -39,6 +55,14 @@
   "licencia": "CC BY-NC",
   "lugar": "North Carolina, US"
  },
+ "Quiscalus mexicanus": {
+  "archivo": "sonidos/quiscalus-mexicanus.mp3",
+  "autor": "Miguel Berkemeier",
+  "duracion": 20.0,
+  "fuente": "https://www.inaturalist.org/observations/312072488",
+  "licencia": "CC BY-NC",
+  "lugar": "Rua De São Gonçalo, 223, Aptd.91, Ponta Delgada, R. Bento José Morais 23, 9500-7"
+ },
  "Setophaga coronata": {
   "archivo": "sonidos/setophaga-coronata.mp3",
   "autor": "no rights reserved",
@@ -46,6 +70,14 @@
   "fuente": "https://www.inaturalist.org/observations/13166024",
   "licencia": "CC0",
   "lugar": "Oxford County, ME, USA"
+ },
+ "Spinus psaltria": {
+  "archivo": "sonidos/spinus-psaltria.mp3",
+  "autor": "no rights reserved",
+  "duracion": 20.0,
+  "fuente": "https://www.inaturalist.org/observations/269766526",
+  "licencia": "CC0",
+  "lugar": "Ed R. Levin County Park, CA, USA"
  },
  "Tyrannus melancholicus": {
   "archivo": "sonidos/tyrannus-melancholicus.mp3",

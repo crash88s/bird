@@ -13,6 +13,20 @@
   "taxon": "https://www.inaturalist.org/taxa/4647",
   "taxon_id": 4647
  },
+ "Glaucidium brasilianum": {
+  "alto": 375,
+  "ancho": 500,
+  "archivo": "fotos/glaucidium-brasilianum.jpg",
+  "atribucion": "(c) Oscar Alejandro Morales Juárez, some rights reserved (CC BY-SA), uploaded by Oscar Alejandro Morales Juárez",
+  "autor": "Oscar Alejandro Morales Juárez",
+  "color": "#534c43",
+  "fuente": "https://www.inaturalist.org/photos/561953598",
+  "licencia": "CC BY-SA",
+  "lqip": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAASABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDnhI4mXb1roGsTNaKZPmZl5NY8ccJmUo+0js1bcWoJ5IV3UEDHWoaKucvJG0FxIrjGKKtagEkmd2kUAntRVCuLdDF0MelZ0hPmHk9aKKUdhLYZKflFFFFUB//Z",
+  "nombre_inat": "Tecolote bajeño",
+  "taxon": "https://www.inaturalist.org/taxa/19822",
+  "taxon_id": 19822
+ },
  "Hirundo rustica": {
   "alto": 339,
   "ancho": 500,
@@ -26,6 +40,20 @@
   "nombre_inat": "Golondrina tijereta",
   "taxon": "https://www.inaturalist.org/taxa/11901",
   "taxon_id": 11901
+ },
+ "Myiozetetes similis": {
+  "alto": 500,
+  "ancho": 400,
+  "archivo": "fotos/myiozetetes-similis.jpg",
+  "atribucion": "(c) Lip Kee Yap, some rights reserved (CC BY-SA)",
+  "autor": "Lip Kee Yap",
+  "color": "#62694d",
+  "fuente": "https://www.inaturalist.org/photos/21083",
+  "licencia": "CC BY-SA",
+  "lqip": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAAeABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDOU7PrU8MX2hiOgqpuMjcHmtbTFCgPKMAdvWsm7BZMzJYfJuSrdqKt6gjPcPKRhW6UUriYy0tGWQSP90VanmwQAR9KwLi9nV1iDnFW7SMujs7EmqYGi84CYkHy0ViXlzNb5QPle1FLluJH/9k=",
+  "nombre_inat": "Luisito Común",
+  "taxon": "https://www.inaturalist.org/taxa/16842",
+  "taxon_id": 16842
  },
  "Nycticorax nycticorax": {
   "alto": 333,
@@ -69,6 +97,20 @@
   "taxon": "https://www.inaturalist.org/taxa/9915",
   "taxon_id": 9915
  },
+ "Quiscalus mexicanus": {
+  "alto": 317,
+  "ancho": 500,
+  "archivo": "fotos/quiscalus-mexicanus.jpg",
+  "atribucion": "(c) Ad Konings, some rights reserved (CC BY-NC), uploaded by Ad Konings",
+  "autor": "Ad Konings",
+  "color": "#577841",
+  "fuente": "https://www.inaturalist.org/photos/191985938",
+  "licencia": "CC BY-NC",
+  "lqip": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAAPABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDPkYBuTgUgmUZKkA1afRnuXkYybVHQCs9rJYpMEk47VhDkvrqZ2NC0aZoy3Un0orT0lFa1BUDNFc0prmZFz//Z",
+  "nombre_inat": "Zanate mexicano",
+  "taxon": "https://www.inaturalist.org/taxa/9607",
+  "taxon_id": 9607
+ },
  "Setophaga coronata": {
   "alto": 333,
   "ancho": 500,
@@ -82,6 +124,20 @@
   "nombre_inat": "Chipe coronado",
   "taxon": "https://www.inaturalist.org/taxa/145245",
   "taxon_id": 145245
+ },
+ "Spinus psaltria": {
+  "alto": 333,
+  "ancho": 500,
+  "archivo": "fotos/spinus-psaltria.jpg",
+  "atribucion": "(c) Jeremy Gatten, some rights reserved (CC BY-NC), uploaded by Jeremy Gatten",
+  "autor": "Jeremy Gatten",
+  "color": "#989183",
+  "fuente": "https://www.inaturalist.org/photos/117426725",
+  "licencia": "CC BY-NC",
+  "lqip": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAAQABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDSVfJiLJzj1qqLsXDbAv1qxJJi2ORye1Za7onOxMFqhspImeL5sqc0U9QRF0w1FILn/9k=",
+  "nombre_inat": "Jilguerito Dominico",
+  "taxon": "https://www.inaturalist.org/taxa/145308",
+  "taxon_id": 145308
  },
  "Tyrannus melancholicus": {
   "alto": 478,
