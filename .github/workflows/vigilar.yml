@@ -1,7 +1,8 @@
 name: Vigilar la estación
 
-# Cada 2 horas de día revisa que la sonda siga subiendo audio. Si lleva más de una hora
-# sin subir nada, el workflow falla y GitHub te manda un correo.
+# Cada 2 horas revisa que la sonda siga subiendo audio. Solo si lleva más de una hora sin subir nada
+# (y sigue así 10 minutos después, por si estaba vaciando su cola), el workflow falla y GitHub te
+# manda un correo. Si el que falla es el chequeo (no se pudo consultar el sitio), solo deja un aviso.
 on:
   schedule:
     - cron: "41 */2 * * *" # cada 2 horas, día y noche (la sonda graba las 24 horas)
@@ -10,13 +11,29 @@ on:
 jobs:
   vigilar:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - name: ¿La sonda está subiendo audio?
         run: |
-          r="$(curl -fsS --retry 3 https://aves.selvinmejia.com/api/estado)"
-          echo "$r"
-          min="$(printf '%s' "$r" | python3 -c 'import sys, json; d = json.load(sys.stdin); print(d["minutos"] if d.get("ultima_subida") else -1)')"
+          consultar() {
+            # con nombre propio y reintentos: Cloudflare a veces rechaza "curl" desde los servidores de GitHub
+            curl -fsS --retry 4 --retry-all-errors --retry-delay 15 --max-time 30 \
+              -A "estacion-aves-vigilar/1.0 (+https://github.com/crash88s/bird)" \
+              https://aves.selvinmejia.com/api/estado | python3 -c '
+          import sys, json
+          d = json.load(sys.stdin)
+          print(int(d["minutos"]) if d.get("ultima_subida") else -1)'
+          }
+          if ! min="$(consultar)"; then
+            echo "::warning::No se pudo consultar el sitio desde GitHub; no es una falla de la sonda. Se revisa de nuevo en 2 horas."
+            exit 0
+          fi
           if [ "$min" -lt 0 ]; then echo "La estación todavía no ha empezado a grabar."; exit 0; fi
+          if [ "$min" -gt 60 ]; then
+            echo "Último audio hace $min min; reviso otra vez en 10 minutos por si estaba vaciando su cola…"
+            sleep 600
+            min="$(consultar)" || min=0
+          fi
           if [ "$min" -gt 60 ]; then
             echo "::error::La sonda no sube audio desde hace $min minutos. Mira https://aves.selvinmejia.com/sonda/ y revisa IP Webcam y, en Termux, ~/aves/estacion.sh estado"
             exit 1
