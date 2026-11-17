@@ -258,7 +258,10 @@ class Estacion:
             esp["confirmada"] = esp["n"] >= 2 or esp["conf_max"] >= self.cfg["confianza_sola"]
             especies.append(esp)
         confirmadas = sorted((x for x in especies if x["confirmada"]), key=lambda x: x["primera"])
-        posibles = sorted((x for x in especies if not x["confirmada"]), key=lambda x: x["primera"])
+        # visitas fugaces: sin las "muy raras", porque una sola detección de un ave casi imposible aquí suele ser
+        # un error de BirdNET (si de verdad anda por ahí, la vuelve a oír y entra confirmada)
+        posibles = sorted((x for x in especies if not x["confirmada"]
+                           and not (x.get("geo") is not None and x["geo"] < NIVELES[0][0])), key=lambda x: x["primera"])
         horas_grabadas = set()
         fin_ultimo = 0.0
         bloque_s = int(self.cfg.get("telefono", {}).get("bloque_s", 600))
@@ -1208,6 +1211,19 @@ class Sitio:
         if raras:
             return min(raras, key=lambda x: x["geo"]), "rara"
         return max(conf, key=lambda x: (x["n"], x["conf_max"])), "voz"
+
+    def descripcion_dia(self, dia: dict) -> str:
+        """El texto corto que se ve al compartir el enlace (WhatsApp, redes), con el mismo estilo de la portada."""
+        dest = self.destacada(dia)
+        if not dest:
+            return self.est.relato(dia)[0]
+        p, tipo = dest
+        conf = dia["confirmadas"]
+        quien = {"nueva": t("Nueva en la estación", "New for the station"), "rara": t("Rareza del día", "Rarity of the day"),
+                 "voz": t("La voz del día", "Voice of the day")}[tipo]
+        n, det = len(conf), dia["detecciones"]
+        return (f'{quien}: {p["nombre"]} · {n} {plural(n, "especie", "especies", "species", "species")} · '
+                f'{miles(det)} {plural(det, "detección", "detecciones", "detection", "detections")}.')
 
     def portada_dia(self, dia: dict) -> str:
         """Arriba del día: el ave destacada en grande, un marcador con cuatro cifras y, si hace falta,
@@ -2265,14 +2281,14 @@ class Sitio:
         for i, dia in enumerate(dias):
             ant = dias[i - 1] if i else None
             sig = dias[i + 1] if i + 1 < len(dias) else None
-            lead, _ = est.relato(dia)
+            lead = self.descripcion_dia(dia)
             titulo = f'{fecha_corta(dia["d"], True).capitalize()} · {titulo_sitio}'
             self.escribir(f'dia/{dia["fecha"]}/index.html',
                           self.pagina(titulo, self.cuerpo_dia(dia, ant, sig), lead, f'/dia/{dia["fecha"]}/',
                                       imagen=self.imagen(dia)))
         if dias:
             ult = dias[-1]
-            lead, _ = est.relato(ult)
+            lead = self.descripcion_dia(ult)
             inicio = self.pagina(f'{titulo_sitio} · {self.cfg["lugar"]}',
                                  self.cuerpo_dia(ult, dias[-2] if len(dias) > 1 else None, None), lead, "/", "hoy",
                                  imagen=self.imagen(ult))
