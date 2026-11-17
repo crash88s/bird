@@ -137,11 +137,22 @@
     const listo = () => { boton.disabled = false; rotulo(L("Escuchar lo de hoy ahora", "Listen to today now")); };
     boton.disabled = true;
     rotulo(L("Escuchando…", "Listening…"));
-    msg.textContent = L("BirdNET está revisando el audio de hoy. Tarda unos 5 minutos; la página se actualiza sola.",
-      "BirdNET is reviewing today's audio. It takes about 5 minutes; the page will refresh by itself.");
+    // el tiempo depende de cuántas horas de audio hay pendientes desde la última vez (ver datos/actualizado.json)
+    const inicio = Date.parse(pedida) || Date.now();
+    let desde = "";
+    const pintar = () => {
+      const min = Math.max(0, Math.round((Date.now() - inicio) / 6e4));
+      msg.textContent = L(
+        `BirdNET está revisando el audio${desde ? ` desde las ${desde}` : ""}. Lleva ${min} min; suele tardar de 10 a 25 minutos, según cuántas horas haya pendientes. La página se actualiza sola.`,
+        `BirdNET is reviewing the audio${desde ? ` since ${desde}` : ""}. ${min} min so far; it usually takes 10 to 25 minutes, depending on how many hours are pending. The page will refresh by itself.`);
+    };
+    pintar();
+    fetch("/datos/actualizado.json", { cache: "no-store" }).then((r) => r.json()).then((a) => {
+      if (a && a.hasta && a.fecha === new Intl.DateTimeFormat("en-CA", { timeZone: "America/Guatemala" }).format(new Date())) { desde = a.hasta; pintar(); }
+    }).catch(() => {});
     clearInterval(sondeo);
-    const inicio = Date.now();
     sondeo = setInterval(async () => {
+      pintar();
       try {
         const d = await (await fetch("/api/actualizar", { cache: "no-store" })).json();
         const c = d.corrida;
@@ -158,7 +169,7 @@
           const a = Object.assign(document.createElement("a"), { href: c.url, textContent: L("Ver el detalle en GitHub", "See the details on GitHub") });
           msg.append(a, L(". Se vuelve a intentar solo en la próxima actualización (9 a. m. o 9 p. m.).", ". It will try again by itself at the next update (9 a.m. or 9 p.m.)."));
           listo();
-        } else if (Date.now() - inicio > 20 * 60e3) {
+        } else if (Date.now() - inicio > 45 * 60e3) {
           clearInterval(sondeo);
           msg.textContent = L("Está tardando más de lo normal. Vuelve a abrir la página en un rato.", "It's taking longer than usual. Reopen the page in a while.");
           listo();
