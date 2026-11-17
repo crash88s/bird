@@ -1421,11 +1421,8 @@ class Sitio:
 
     def barra_actualizar(self, en_curso: bool = False) -> str:
         """Botón "Escuchar lo de hoy ahora" (ver app.js y /api/actualizar del Worker)."""
-        h = self.cfg["horario"]
-        medianoche = h["fin"] in ("24:00", "00:00") or h["inicio"] == h["fin"]
-        cuando = (t("a medianoche", "at midnight") if medianoche else t("esta noche", "tonight"))
-        curso = (t(f' Se actualiza solo a las 9:00 y se completa {cuando}.',
-                   f" It updates itself at 9:00 and completes {cuando}.") if en_curso else "")
+        curso = (t(" Se actualiza solo a las 9 de la mañana y a las 9 de la noche.",
+                   " It updates itself at 9 a.m. and 9 p.m.") if en_curso else "")
         clave = t("Clave del botón", "Button password")
         # va al final de la página y discreto: solo quien cuida la estación tiene la clave
         return (f'<div class="actualizar" data-generado="{self.generado}">'
@@ -1442,9 +1439,9 @@ class Sitio:
         return f'''<article class="entrada">
   <p class="fecha">{t("Muy pronto", "Coming soon")}</p>
   <h1 class="lead">{t("La estación todavía no ha escuchado nada.", "The station hasn't heard anything yet.")}</h1>
-  <p class="relato">{t("La sonda graba todo el día y BirdNET revisa el audio cada mañana a las 9:00 y cada medianoche. La primera "
+  <p class="relato">{t("La sonda graba todo el día y BirdNET revisa el audio a las 9 de la mañana y a las 9 de la noche. La primera "
                        "entrada de este diario aparece entonces, o antes si alguien toca «Escuchar lo de hoy ahora».",
-                       "The probe records all day and BirdNET reviews the audio every morning at 9:00 and every midnight. The "
+                       "The probe records all day and BirdNET reviews the audio at 9 a.m. and 9 p.m. The "
                        "first entry of this diary appears then, or sooner if someone taps “Listen to today now”.")}</p>
   <p class="relato"><a href="{u("/acerca/")}">{t("Cómo funciona", "How it works")} →</a></p>
   {self.barra_actualizar()}
@@ -2108,9 +2105,9 @@ class Sitio:
                    "Each block is uploaded to Cloudflare with the time and place it was recorded. Offline, it waits "
                    "on the probe.")),
             paso(3, ICONOS["onda"], t("Identificar", "Identify"),
-                 t("Cada mañana a las 9:00 (lo de la madrugada), cada medianoche (el resto del día) o al pedirlo, "
-                   "BirdNET revisa el audio en ventanas de tres segundos.",
-                   "Every morning at 9:00 (the dawn chorus), every midnight (the rest of the day) or on request, "
+                 t("A las 9 de la mañana (la noche y el amanecer), a las 9 de la noche (el día y el atardecer) o al "
+                   "pedirlo, BirdNET revisa el audio en ventanas de tres segundos.",
+                   "At 9 a.m. (the night and the dawn chorus), at 9 p.m. (the day and the sunset) or on request, "
                    "BirdNET reviews the audio in three-second windows.")),
             paso(4, ICONOS["libro"], t("Publicar", "Publish"),
                  t("Se escribe el diario con fotos, cantos, gráficas y el mapa, y se publica aquí.",

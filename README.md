@@ -13,7 +13,7 @@ No depende de ninguna computadora encendida: solo de la sonda. Su salud (memoria
 temperatura, señal Wi-Fi o de datos, ubicación, micrófono, cola de subida) se ve en https://aves.selvinmejia.com/sonda/
 
 ```
-Teléfono (IP Webcam + Termux)        Cloudflare (Worker + R2)              GitHub Actions (0:20 cada noche)
+Teléfono (IP Webcam + Termux)        Cloudflare (Worker + R2)              GitHub Actions (9:07 a.m. y p.m.)
  graba las 24 h, bloques de 10 min ──► /api/subir ──► R2 crudo/ ─────────► BirdNET v2.4 + filtro geográfico
                                                                           fotos de iNaturalist (CC, con crédito)
  aves.selvinmejia.com ◄── Worker ◄── R2 sitio/ + clips/ ◄──────────────── diario JSON (en git) + sitio
@@ -109,7 +109,7 @@ Android no deja que una app como Termux los modifique.
 
 Al final de la portada hay un botón discreto (con candado) que pide a GitHub Actions procesar ya el audio que el teléfono ha subido (el mismo
 workflow de la noche). En ~5 minutos la página se recarga con el día "en curso" (*Hasta las 13:40 cantaron…*).
-A las 0:20 se cierra solo el día anterior, se presione o no el botón.
+A las 9:07 a. m. y p. m. se actualiza solo, se presione o no el botón.
 
 - La clave del botón la muestra `publicar.sh` al final (se escribe una vez por navegador).
 - El Worker usa un token de GitHub que solo puede correr el workflow del repo `bird` (Actions: read/write).
@@ -118,10 +118,9 @@ A las 0:20 se cierra solo el día anterior, se presione o no el botón.
 
 ## Cada día
 
-- **9:07** — *Diario de aves* procesa lo de hoy hasta esa hora (el coro del amanecer ya terminó), así al abrir el
-  sitio en la mañana ya hay aves del día.
-- **0:20** — *Diario de aves* (GitHub Actions) cierra el día anterior: BirdNET, fotos nuevas, commit de `data/`,
-  sitio publicado.
+- **9:07 a. m.** — *Diario de aves* (GitHub Actions) procesa la noche y el coro del amanecer, y con eso cierra el día
+  anterior: BirdNET, fotos nuevas, clima, commit de `data/` y sitio publicado.
+- **9:07 p. m.** — lo mismo con el día y el atardecer, para no esperar hasta la mañana.
 - **Cada 2 h de día** — *Vigilar la estación*: si el teléfono lleva más de una hora sin subir audio, el workflow
   falla y GitHub te manda un correo.
 - A mano: Actions → *Diario de aves* → Run workflow (con *solo sitio* para republicar sin procesar audio).

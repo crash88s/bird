@@ -156,7 +156,7 @@
           msg.innerHTML = "";
           msg.append(L("No se pudo procesar el audio esta vez. ", "The audio couldn't be processed this time. "));
           const a = Object.assign(document.createElement("a"), { href: c.url, textContent: L("Ver el detalle en GitHub", "See the details on GitHub") });
-          msg.append(a, L(". Esta noche se vuelve a intentar solo.", ". It will try again tonight by itself."));
+          msg.append(a, L(". Se vuelve a intentar solo en la próxima actualización (9 a. m. o 9 p. m.).", ". It will try again by itself at the next update (9 a.m. or 9 p.m.)."));
           listo();
         } else if (Date.now() - inicio > 20 * 60e3) {
           clearInterval(sondeo);
