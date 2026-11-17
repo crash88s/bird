@@ -15,6 +15,14 @@
   "licencia": "CC BY-NC",
   "lugar": "Conceição, 8800, Portugal"
  },
+ "Penelope purpurascens": {
+  "archivo": "sonidos/penelope-purpurascens.mp3",
+  "autor": "Pancho Sornoza",
+  "duracion": 20.0,
+  "fuente": "https://www.inaturalist.org/observations/187013252",
+  "licencia": "CC BY-NC",
+  "lugar": "San Miguel de los Bancos, EC-PI, EC"
+ },
  "Piranga rubra": {
   "archivo": "sonidos/piranga-rubra.mp3",
   "autor": "Lisa",

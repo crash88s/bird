@@ -27,6 +27,20 @@
   "taxon": "https://www.inaturalist.org/taxa/4981",
   "taxon_id": 4981
  },
+ "Penelope purpurascens": {
+  "alto": 375,
+  "ancho": 500,
+  "archivo": "fotos/penelope-purpurascens.jpg",
+  "atribucion": "(c) Douglas J. Long, some rights reserved (CC BY-NC), uploaded by Douglas J. Long",
+  "autor": "Douglas J. Long",
+  "color": "#605f57",
+  "fuente": "https://www.inaturalist.org/photos/321144478",
+  "licencia": "CC BY-NC",
+  "lqip": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAASABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDH2PjA6GnFSPlX7x9KnaGYkxxJuI60+yjEKme54IOApqbDuRrhz5RXL460Vct72B77cYxtx2op2FcfppO+Y55zWdqpO4c9zRRSGiCy/iooopiP/9k=",
+  "nombre_inat": "Pava cojolita",
+  "taxon": "https://www.inaturalist.org/taxa/2062",
+  "taxon_id": 2062
+ },
  "Piranga rubra": {
   "alto": 338,
   "ancho": 500,
