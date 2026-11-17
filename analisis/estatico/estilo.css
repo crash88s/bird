@@ -280,9 +280,20 @@ a.ave-foto-grande:hover img { transform: scale(1.03); }
   color: #fff; font-size: 1rem; pointer-events: none;
   background: linear-gradient(to top, rgb(10 16 10 / .82) 0%, rgb(10 16 10 / .55) 45%, transparent 100%); }
 .portada-texto a, .portada-texto .rareza { pointer-events: auto; }
-.portada-kicker { margin: 0 0 4px; font: 700 .74rem var(--sans); letter-spacing: .12em; text-transform: uppercase; color: #bfe6a8; }
-.portada-nueva .portada-kicker { color: #f6d365; }
-.portada-rara .portada-kicker { color: #dccbff; }
+.portada-kicker { margin: 0 0 4px; font: 700 .74rem var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--k, #e8e4d8); }
+/* el premio del día, como carta coleccionable: el marco y el texto toman el color de su rareza */
+.portada { --r: #8a8f86; --k: #e8e4d8; box-shadow: 0 0 0 2px color-mix(in srgb, var(--r) 55%, transparent); }
+.portada-r-comun { --r: #3f9b4f; --k: #bfe6a8; }
+.portada-r-poco-comun { --r: #3b82c4; --k: #bfe0ff; box-shadow: 0 0 0 3px #3b82c4, 0 8px 26px -8px rgb(59 130 196 / .55); }
+.portada-r-rara { --r: #8b5cf6; --k: #dccbff; box-shadow: 0 0 0 3px #8b5cf6, 0 10px 32px -6px rgb(139 92 246 / .6); }
+.portada-r-muy-rara { --r: #d4a017; --k: #f6d365; box-shadow: 0 0 0 3px #e9b949, 0 0 34px -2px rgb(242 193 78 / .55); }
+/* la muy rara brilla: un destello que cruza la foto de vez en cuando */
+.portada-r-muy-rara .portada-enlace { position: relative; display: block; overflow: hidden; }
+.portada-r-muy-rara .portada-enlace::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(105deg, transparent 35%, rgb(255 236 170 / .35) 50%, transparent 65%);
+  transform: translateX(-120%); animation: destello 5s ease-in-out 1s infinite; }
+@keyframes destello { 0%, 60% { transform: translateX(-120%); } 85%, 100% { transform: translateX(120%); } }
+@media (prefers-reduced-motion: reduce) { .portada-r-muy-rara .portada-enlace::after { animation: none; opacity: 0; } }
 .portada-titulo { margin: 0; font: 600 clamp(2rem, 6vw, 3.2rem)/1.05 var(--serif); letter-spacing: -.015em; text-wrap: balance; }
 .portada-titulo a { color: #fff; text-decoration: none; text-shadow: 0 2px 18px rgb(0 0 0 / .35); }
 .portada-titulo a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
@@ -292,8 +303,10 @@ a.ave-foto-grande:hover img { transform: scale(1.03); }
 @media (max-width: 560px) {
   .portada .portada-marco { aspect-ratio: 4 / 3; }
   .portada .portada-texto { position: static; padding: 14px 18px 16px; background: #17402b; }
-  .portada-nueva .portada-texto { background: linear-gradient(135deg, #3b2a08, #5c3d0a); }
-  .portada-rara .portada-texto { background: linear-gradient(135deg, #2f1a4d, #4a2a78); }
+  .portada-r-muy-comun .portada-texto { background: #1f2a1f; }
+  .portada-r-poco-comun .portada-texto { background: linear-gradient(135deg, #12304f, #1d4f80); }
+  .portada-r-rara .portada-texto { background: linear-gradient(135deg, #2f1a4d, #4a2a78); }
+  .portada-r-muy-rara .portada-texto { background: linear-gradient(135deg, #3b2a08, #5c3d0a); }
   .portada-titulo { font-size: 2rem; }
 }
 /* marcador: cuatro cifras del día */

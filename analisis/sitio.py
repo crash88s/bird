@@ -1228,57 +1228,56 @@ class Sitio:
 
     # ------------------------------------------------------------------ la portada del día
 
-    def destacada(self, dia: dict) -> tuple[dict, str] | None:
-        """El ave que abre el día: una nueva para la estación, si no una rareza, si no la más escuchada."""
+    def destacada(self, dia: dict) -> tuple[dict, tuple, bool] | None:
+        """El premio del día: la especie confirmada menos esperable ahí en esa época (la más rara), con su
+        nivel de rareza y si además es nueva para la estación."""
         conf = dia["confirmadas"]
         if not conf:
             return None
+        p = min(conf, key=lambda x: (x["geo"] if x.get("geo") is not None else 1.0, -x["n"]))
         primer_dia = dia["fecha"] == self.est.dias[0]["fecha"]
-        nuevas = [x for x in conf if x["cientifico"] in dia["nuevas"]] if not primer_dia else []
-        if nuevas:  # entre varias nuevas, la más escuchada que tenga foto
-            return sorted(nuevas, key=lambda x: (not x.get("foto"), -x["n"]))[0], "nueva"
-        raras = [x for x in conf if x.get("geo") is not None and x["geo"] < RARA]
-        if raras:
-            return min(raras, key=lambda x: x["geo"]), "rara"
-        return max(conf, key=lambda x: (x["n"], x["conf_max"])), "voz"
+        return p, nivel(p.get("geo")) or NIVELES[-1], (not primer_dia and p["cientifico"] in dia["nuevas"])
 
     def descripcion_dia(self, dia: dict) -> str:
         """El texto corto que se ve al compartir el enlace (WhatsApp, redes), con el mismo estilo de la portada."""
         dest = self.destacada(dia)
         if not dest:
             return self.est.relato(dia)[0]
-        p, tipo = dest
+        p, nv, _ = dest
         conf = dia["confirmadas"]
-        quien = {"nueva": t("Nueva en la estación", "New for the station"), "rara": t("Rareza del día", "Rarity of the day"),
-                 "voz": t("La voz del día", "Voice of the day")}[tipo]
         n, det = len(conf), dia["detecciones"]
-        return (f'{quien}: {p["nombre"]} · {n} {plural(n, "especie", "especies", "species", "species")} · '
+        return (f'{t("El hallazgo del día", "Find of the day")}: {p["nombre"]} ({t(nv[2], nv[3])}) · '
+                f'{n} {plural(n, "especie", "especies", "species", "species")} · '
                 f'{miles(det)} {plural(det, "detección", "detecciones", "detection", "detections")}.')
 
     def portada_dia(self, dia: dict) -> str:
-        """Arriba del día: el ave destacada en grande, un marcador con cuatro cifras y, si hace falta,
-        hasta tres "momentos" de una línea. Sin párrafos largos."""
+        """Arriba del día: el premio (la especie más rara que se oyó) en grande, como una carta coleccionable,
+        un marcador con cuatro cifras y, si hace falta, hasta tres "momentos" de una línea."""
         conf = dia["confirmadas"]
         dest = self.destacada(dia)
         if not dest:  # nada confirmado todavía: una frase corta basta
             lead, resto = self.est.relato(dia)
             return (f'<h1 class="lead">{e(lead)}</h1>' + "".join(f"<p class='relato'>{e(r)}</p>" for r in resto))
-        p, tipo = dest
+        p, nv, es_nueva = dest
         curso = dia["en_curso"]
+        clave = nv[1]
         nd = lambda n: f'{miles(n)} {plural(n, "detección", "detecciones", "detection", "detections")}'
         enlace = lambda x: f'<a href="{u("/especie/" + x["slug"] + "/")}">{e(x["nombre"])}</a>'
-        nuevas = [x for x in conf if x["cientifico"] in dia["nuevas"]] if tipo == "nueva" else []
-        if tipo == "nueva":
-            k = len(nuevas)
-            kicker = (t("✦ Nueva en la estación", "✦ New for the station") if k == 1 else
-                      t(f"✦ {k} nuevas en la estación", f"✦ {k} new for the station"))
-            linea = t(f'Primera vez que la escuchamos · {nd(p["n"])}', f'First time we heard it · {nd(p["n"])}')
-        elif tipo == "rara":
-            kicker = t("◆ Rareza del día", "◆ Rarity of the day")
-            linea = t(f'Casi nunca se oye aquí · {nd(p["n"])}', f'Hardly ever heard here · {nd(p["n"])}')
-        else:
-            kicker = t("La voz del día", "Voice of the day")
-            linea = nd(p["n"])
+        primer_dia = dia["fecha"] == self.est.dias[0]["fecha"]
+        nuevas = [x for x in conf if x["cientifico"] in dia["nuevas"]] if not primer_dia else []
+        kicker = (t("✦ ¡El hallazgo del día!", "✦ Find of the day!") if clave in ("muy-rara", "rara")
+                  else t("✦ El hallazgo del día", "✦ Find of the day"))
+        # qué tan especial es, en pocas palabras
+        por_nivel = {"muy-rara": t("Casi nunca se oye aquí", "Hardly ever heard here"),
+                     "rara": t("Rara aquí en esta época", "Rare here at this time of year"),
+                     "poco-comun": t("No se oye todos los días", "Not heard every day"),
+                     "comun": t("La menos común de hoy", "Today's least common"),
+                     "muy-comun": t("La menos común de hoy", "Today's least common")}
+        partes_linea = [por_nivel[clave]]
+        if es_nueva:
+            partes_linea.append(t("primera vez en la estación", "first time at the station"))
+        partes_linea.append(nd(p["n"]))
+        linea = " · ".join(partes_linea)
         f_ = p.get("foto")
         if f_:
             fondo = (f'background-color:{f_["color"]};' if f_.get("color") else "") + (
@@ -1288,7 +1287,7 @@ class Sitio:
                       f'onload="this.classList.add(\'lista\')" width="{f_["ancho"]}" height="{f_["alto"]}"></div>')
         else:
             imagen = f'<div class="portada-marco portada-sin-foto" aria-hidden="true">{AVE_SVG}</div>'
-        heroe = (f'<figure class="portada portada-{tipo}"><a class="portada-enlace" href="{u("/especie/" + p["slug"] + "/")}" '
+        heroe = (f'<figure class="portada portada-r-{clave}"><a class="portada-enlace" href="{u("/especie/" + p["slug"] + "/")}" '
                  f'tabindex="-1" aria-hidden="true">{imagen}</a>'
                  f'<figcaption class="portada-texto"><p class="portada-kicker">{kicker}</p>'
                  f'<h1 class="portada-titulo">{enlace(p)}</h1>'
@@ -1318,19 +1317,23 @@ class Sitio:
             f'<div><dt>{k}</dt><dd>{v}</dd><dd class="m-nota">{nota}</dd></div>' for k, v, nota in tiles) + "</dl>"
         # momentos: lo que la portada no dijo, en una línea cada uno (máximo tres)
         momentos = []
-        activa = max(conf, key=lambda x: (x["n"], x["conf_max"]))
-        if tipo != "voz" and activa is not p:
-            momentos.append(("m-voz", "♪", t(f'La más escuchada: {enlace(activa)} · {nd(activa["n"])}',
-                                              f'Most heard: {enlace(activa)} · {nd(activa["n"])}')))
         otras_nuevas = [x for x in nuevas if x is not p]
         if otras_nuevas:
             nombres = [enlace(x) for x in otras_nuevas[:2]] + (
                 [t(f"{len(otras_nuevas) - 2} más", f"{len(otras_nuevas) - 2} more")] if len(otras_nuevas) > 2 else [])
-            momentos.append(("m-nueva", "✦", t(f'También nueva: {enumerar(nombres)}', f'Also new: {enumerar(nombres)}')))
+            k = len(otras_nuevas)
+            momentos.append(("m-nueva", "✦", (t(f'También nueva: {enumerar(nombres)}', f'Also new: {enumerar(nombres)}')
+                                              if es_nueva else
+                                              t(f'{"Nueva" if k == 1 else "Nuevas"} en la estación: {enumerar(nombres)}',
+                                                f'New for the station: {enumerar(nombres)}'))))
         raras = [x for x in conf if x.get("geo") is not None and x["geo"] < RARA and x is not p]
         if raras:
             r_ = min(raras, key=lambda x: x["geo"])
-            momentos.append(("m-rara", "◆", t(f'Rareza: {enlace(r_)}', f'Rarity: {enlace(r_)}') + rareza(r_)))
+            momentos.append(("m-rara", "◆", t(f'Otra rareza: {enlace(r_)}', f'Another rarity: {enlace(r_)}') + rareza(r_)))
+        activa = max(conf, key=lambda x: (x["n"], x["conf_max"]))
+        if activa is not p:
+            momentos.append(("m-voz", "♪", t(f'La más escuchada: {enlace(activa)} · {nd(activa["n"])}',
+                                              f'Most heard: {enlace(activa)} · {nd(activa["n"])}')))
         lluvia = frase_lluvia(rc) if rc else None
         if lluvia:
             momentos.append(("m-lluvia", icono_clima({"lluvia": 1}), e(lluvia)))
