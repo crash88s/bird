@@ -7,6 +7,14 @@
   "licencia": "CC BY-NC",
   "lugar": "United States"
  },
+ "Hirundo rustica": {
+  "archivo": "sonidos/hirundo-rustica.mp3",
+  "autor": "Phil Kahler",
+  "duracion": 20.0,
+  "fuente": "https://www.inaturalist.org/observations/92060784",
+  "licencia": "CC BY-NC",
+  "lugar": "Burbank, WA 99323, USA"
+ },
  "Nycticorax nycticorax": {
   "archivo": "sonidos/nycticorax-nycticorax.mp3",
   "autor": "Nelson Conceição",
