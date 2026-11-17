@@ -132,9 +132,11 @@
     if (!barra) return;
     const boton = barra.querySelector(".act-boton");
     const msg = barra.querySelector(".act-mensaje");
-    const listo = () => { boton.disabled = false; boton.textContent = L("Escuchar lo de hoy ahora", "Listen to today now"); };
+    const icono = boton.querySelector("svg");
+    const rotulo = (txt) => { boton.textContent = txt; if (icono) boton.prepend(icono); };
+    const listo = () => { boton.disabled = false; rotulo(L("Escuchar lo de hoy ahora", "Listen to today now")); };
     boton.disabled = true;
-    boton.textContent = L("Escuchando…", "Listening…");
+    rotulo(L("Escuchando…", "Listening…"));
     msg.textContent = L("BirdNET está revisando el audio de hoy. Tarda unos 5 minutos; la página se actualiza sola.",
       "BirdNET is reviewing today's audio. It takes about 5 minutes; the page will refresh by itself.");
     clearInterval(sondeo);
@@ -218,6 +220,15 @@
         : (min < 1 ? "hace un momento" : min < 60 ? `hace ${min} min` : min < 1440 ? `hace ${Math.round(min / 60)} h` : `hace ${Math.round(min / 1440)} días`);
       barra.querySelector(".act-hora").textContent = `${L("Actualizado", "Updated")} ${txt}`;
     }
+  }
+
+  // ---------- resumen del año: las tarjetas aparecen al hacer scroll
+  const tarjetasW = document.querySelectorAll(".w-card");
+  if (tarjetasW.length && "IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const obs = new IntersectionObserver((entradas) => {
+      for (const en of entradas) if (en.isIntersecting) { en.target.classList.remove("w-oculta"); obs.unobserve(en.target); }
+    }, { rootMargin: "0px 0px -8% 0px" });
+    tarjetasW.forEach((c, i) => { if (i) { c.classList.add("w-oculta"); obs.observe(c); } });
   }
 
   // ---------- fechas relativas ("hoy", "ayer") según el día de quien mira, en hora de Guatemala

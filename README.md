@@ -5,6 +5,10 @@ y se publica un diario con la foto de cada ave: *"Hoy cantaron 11 especies. La p
 
 El sitio está en español (/) y en inglés (/en/), con modo claro, oscuro o automático. Los nombres en inglés vienen de BirdNET (`nombres_en.json`).
 
+Además del día: cada especie tiene su ficha (`/especie/<nombre-cientifico>/`: a qué hora canta, calendario de los
+días en que se oyó, rachas) y cada año su resumen estilo *Wrapped* (`/resumen/AAAA/`, enlazado desde el Archivo).
+El clima de cada día (temperatura, lluvia, cielo y viento, hora por hora) viene de Open-Meteo, sin clave.
+
 No depende de ninguna computadora encendida: solo de la sonda. Su salud (memoria, CPU, almacenamiento,
 temperatura, señal Wi-Fi o de datos, ubicación, micrófono, cola de subida) se ve en https://aves.selvinmejia.com/sonda/
 
@@ -22,9 +26,9 @@ Teléfono (IP Webcam + Termux)        Cloudflare (Worker + R2)              GitH
 | `publicar.sh` | **Puesta en marcha desde la Mac** (una vez; repetir si cambia el Worker) |
 | `telefono/` | `instalar.sh` y `estacion.sh` para Termux: graba, corta en bloques Opus de 96 kbps y sube con reintentos |
 | `worker/` | Worker de Cloudflare: recibe el audio, lo guarda en R2 y sirve el sitio, los clips y las fotos |
-| `analisis/diario.py` | Baja el audio pendiente, corre BirdNET, junta detecciones, corta clips y escribe `data/dias/AAAA-MM-DD.json` |
+| `analisis/diario.py` | Baja el audio pendiente, corre BirdNET, junta detecciones, corta clips, pide el clima y escribe `data/dias/AAAA-MM-DD.json` |
 | `analisis/fotos.py` | Una foto por especie desde iNaturalist, solo con licencias CC que permiten reutilizarla con crédito |
-| `analisis/sitio.py` | Genera el sitio estático desde los JSON: día, archivo, especies, RSS |
+| `analisis/sitio.py` | Genera el sitio estático desde los JSON: día, archivo, especies (y una página por especie), resumen anual, RSS |
 | `analisis/publicar_sitio.py` | Sube a R2 solo los archivos del sitio que cambiaron |
 | `config.json` | Ubicación, umbrales de confianza, horario |
 | `nombres_locales.json` | Nombres de Guatemala (cenzontle, zanate, cristofué…) |
@@ -103,7 +107,7 @@ Android no deja que una app como Termux los modifique.
 
 ## Botón "Escuchar lo de hoy ahora"
 
-En la portada hay un botón que pide a GitHub Actions procesar ya el audio que el teléfono ha subido (el mismo
+Al final de la portada hay un botón discreto (con candado) que pide a GitHub Actions procesar ya el audio que el teléfono ha subido (el mismo
 workflow de la noche). En ~5 minutos la página se recarga con el día "en curso" (*Hasta las 13:40 cantaron…*).
 A las 0:20 se cierra solo el día anterior, se presione o no el botón.
 
@@ -134,6 +138,7 @@ A las 0:20 se cierra solo el día anterior, se presione o no el botón.
 El audio crudo se borra después de guardarse el diario (y R2 lo borra solo a los 14 días si algo falla).
 Cualquier clip donde BirdNET detecte voz humana se descarta. Las fotos son de iNaturalist con licencias
 Creative Commons (CC0, BY, BY-SA, BY-NC, BY-NC-SA); cada una muestra autor, licencia y enlace al original.
+El clima es de [Open-Meteo](https://open-meteo.com/) (CC BY 4.0): se le manda el punto redondeado a ~1 km.
 
 ## Probar en local
 

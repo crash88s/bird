@@ -27,7 +27,7 @@
         el("li", {},
           x.foto ? el("img", { src: x.foto, alt: "", loading: "lazy" }) : el("span", { className: "mp-sin-foto" }),
           el("span", {},
-            el("a", { href: `${pre}/especies/#${x.slug}` }, x.nombre),
+            el("a", { href: `${pre}/especie/${x.slug}/` }, x.nombre),
             x.rareza ? el("span", { className: `rareza r-${x.rareza[0]}` },
               el("span", { className: "gemas" }, "◆".repeat(x.rareza[2])), x.rareza[1]) : null,
             el("small", {}, ` · ${x.n} ${x.n === 1 ? T("detección", "detection") : T("detecciones", "detections")} · ${T("última", "last")}: ${fecha(x.ultima)}`))))),

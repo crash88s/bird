@@ -585,6 +585,7 @@ def procesar_fecha(fecha: str, claves: list[str], fuente, bn: BirdNET, cfg: dict
     if dia.get("lugares"):
         dia["lugares_nombres"] = nombres
     poner_rareza(dia, bn)
+    poner_clima(dia, cfg)
     guardar_dia(dia)
     return dia
 
@@ -614,6 +615,97 @@ def rellenar_rareza(bn: BirdNET):
         if poner_rareza(dia, bn):
             guardar_dia(dia)
             log(f"   rareza agregada a {dia['fecha']}")
+
+
+# --------------------------------------------------------------------------- clima (Open-Meteo, sin clave)
+
+VARIABLES_CLIMA = {"temperature_2m": "temp", "precipitation": "lluvia", "weather_code": "codigo",
+                   "cloud_cover": "nubes", "wind_speed_10m": "viento"}
+
+
+def lugar_principal(dia: dict, cfg: dict) -> tuple[float, float]:
+    """Dónde pasó la sonda la mayor parte del día (o el punto de config.json)."""
+    lugares = dia.get("lugares") or []
+    if not lugares:
+        return cfg["latitud"], cfg["longitud"]
+    cuenta: dict[int, int] = defaultdict(int)
+    for i in (dia.get("bloque_lugar") or {}).values():
+        if i is not None:
+            cuenta[i] += 1
+    i = max(cuenta, key=cuenta.get) if cuenta else 0
+    return tuple(lugares[min(i, len(lugares) - 1)])
+
+
+def clima_del_dia(fecha: str, lat: float, lon: float, cfg: dict) -> dict | None:
+    """Clima hora por hora de ese día y lugar (temperatura, lluvia, cielo, nubes, viento).
+
+    Open-Meteo es gratuito para uso no comercial y no pide clave (datos CC BY 4.0). El punto va redondeado
+    a ~1 km, igual que para el nombre del lugar. Los últimos ~3 meses salen de la API de pronóstico (que
+    también guarda lo ya ocurrido); lo más viejo, del archivo histórico ERA5."""
+    tz = ZoneInfo(cfg["zona_horaria"])
+    d = date.fromisoformat(fecha)
+    hoy = datetime.now(tz).date()
+    base = ("https://api.open-meteo.com/v1/forecast" if (hoy - d).days <= 80
+            else "https://archive-api.open-meteo.com/v1/archive")
+    url = base + "?" + urllib.parse.urlencode({
+        "latitude": f"{lat:.2f}", "longitude": f"{lon:.2f}", "hourly": ",".join(VARIABLES_CLIMA),
+        "timezone": cfg["zona_horaria"], "start_date": fecha, "end_date": fecha})
+    for intento in range(3):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "aves.selvinmejia.com (estacion de aves)"})
+            with urllib.request.urlopen(req, timeout=30) as r:
+                datos = json.load(r)
+            break
+        except Exception as e:
+            if intento == 2:
+                log(f"   (sin clima para {fecha}: {e})")
+                return None
+            time.sleep(3 * (intento + 1))
+    horas = (datos.get("hourly") or {})
+    tiempos = horas.get("time") or []
+    if not tiempos:
+        return None
+    clima = {"lat": round(lat, 2), "lon": round(lon, 2), "fuente": "open-meteo",
+             # completo: el día ya había terminado cuando se consultó (si no, lo que falta es pronóstico)
+             "completo": d < hoy}
+    for var, clave in VARIABLES_CLIMA.items():
+        serie = [None] * 24
+        for t_, v in zip(tiempos, horas.get(var) or []):
+            try:
+                h = int(t_[11:13])
+            except (ValueError, IndexError):
+                continue
+            if t_[:10] == fecha and 0 <= h < 24 and v is not None:
+                serie[h] = round(float(v), 1) if clave != "codigo" else int(v)
+        clima[clave] = serie
+    return clima if any(x is not None for x in clima["temp"]) else None
+
+
+def poner_clima(dia: dict, cfg: dict) -> bool:
+    """Agrega (o completa) el clima del día. Uno que se consultó a medio día se vuelve a pedir al cerrarse."""
+    viejo = dia.get("clima")
+    if viejo and viejo.get("completo"):
+        return False
+    nuevo = clima_del_dia(dia["fecha"], *lugar_principal(dia, cfg), cfg)
+    if not nuevo:
+        return False
+    dia["clima"] = nuevo
+    return True
+
+
+def rellenar_clima(cfg: dict, maximo: int = 40):
+    """Días sin clima (o con clima de cuando todavía no terminaban): se completan de a poco."""
+    hechos = 0
+    for ruta in sorted(DIAS.glob("*.json"), reverse=True):
+        if hechos >= maximo:
+            break
+        dia = json.loads(ruta.read_text(encoding="utf-8"))
+        if (dia.get("clima") or {}).get("completo"):
+            continue
+        if poner_clima(dia, cfg):
+            guardar_dia(dia)
+            log(f"   clima agregado a {dia['fecha']}")
+        hechos += 1
 
 
 def main(argv=None):
@@ -665,11 +757,13 @@ def main(argv=None):
         pendientes = {k: v for k, v in pendientes.items() if k < hoy}
     if not pendientes:
         log("No hay audio pendiente.")
+        rellenar_clima(cfg)
         return
     bn = BirdNET(cfg)
     for fecha in sorted(pendientes):
         procesar_fecha(fecha, sorted(pendientes[fecha]), fuente, bn, cfg, tz, listo)
     rellenar_rareza(bn)
+    rellenar_clima(cfg)
 
 
 if __name__ == "__main__":
