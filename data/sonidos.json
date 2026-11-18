@@ -63,6 +63,14 @@
   "licencia": "CC BY-NC",
   "lugar": "Ilha de Santa Catarina, Florianópolis, SC, BR"
  },
+ "Myiarchus crinitus": {
+  "archivo": "sonidos/myiarchus-crinitus.mp3",
+  "autor": "JennyK",
+  "duracion": 19.9,
+  "fuente": "https://www.inaturalist.org/observations/394520095",
+  "licencia": "CC BY-NC",
+  "lugar": "Pickerel Pond Rd, Laconia, NH, US"
+ },
  "Myiozetetes similis": {
   "archivo": "sonidos/myiozetetes-similis.mp3",
   "autor": "José Gabriel Sodré",
@@ -119,6 +127,14 @@
   "licencia": "CC0",
   "lugar": "Oxford County, ME, USA"
  },
+ "Setophaga petechia": {
+  "archivo": "sonidos/setophaga-petechia.mp3",
+  "autor": "James Bailey",
+  "duracion": 7.2,
+  "fuente": "https://www.inaturalist.org/observations/281040977",
+  "licencia": "CC BY-NC",
+  "lugar": "Comondú Municipality, BCS, Mexico"
+ },
  "Spinus psaltria": {
   "archivo": "sonidos/spinus-psaltria.mp3",
   "autor": "no rights reserved",
@@ -150,5 +166,13 @@
   "fuente": "https://www.inaturalist.org/observations/99980132",
   "licencia": "CC BY-NC",
   "lugar": "Cannon Beach"
+ },
+ "Tyrannus verticalis": {
+  "archivo": "sonidos/tyrannus-verticalis.mp3",
+  "autor": "Andrew Meeds",
+  "duracion": 19.9,
+  "fuente": "https://www.inaturalist.org/observations/84288709",
+  "licencia": "CC BY",
+  "lugar": "Petrified Forest National Park, Arizona, USA"
  }
 }
