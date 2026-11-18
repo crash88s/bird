@@ -63,6 +63,14 @@
   "licencia": "CC BY-NC",
   "lugar": "Ilha de Santa Catarina, Florianópolis, SC, BR"
  },
+ "Mimus gilvus": {
+  "archivo": "sonidos/mimus-gilvus.mp3",
+  "autor": "Grupo Phoenix",
+  "duracion": 20.0,
+  "fuente": "https://www.inaturalist.org/observations/87255404",
+  "licencia": "CC BY-SA",
+  "lugar": "Playa Nte., Cd del Carmen, Camp., México"
+ },
  "Myiarchus crinitus": {
   "archivo": "sonidos/myiarchus-crinitus.mp3",
   "autor": "JennyK",
@@ -119,6 +127,14 @@
   "licencia": "CC BY-NC",
   "lugar": "Rua De São Gonçalo, 223, Aptd.91, Ponta Delgada, R. Bento José Morais 23, 9500-7"
  },
+ "Sayornis nigricans": {
+  "archivo": "sonidos/sayornis-nigricans.mp3",
+  "autor": "Jessica Huang AWB®",
+  "duracion": 4.7,
+  "fuente": "https://www.inaturalist.org/observations/188292995",
+  "licencia": "CC BY-NC",
+  "lugar": "Oro Valley, AZ 85737, USA"
+ },
  "Setophaga coronata": {
   "archivo": "sonidos/setophaga-coronata.mp3",
   "autor": "no rights reserved",
@@ -150,6 +166,14 @@
   "fuente": "https://www.inaturalist.org/observations/335351307",
   "licencia": "CC BY-NC",
   "lugar": "Tamil Nadu, India"
+ },
+ "Thraupis abbas": {
+  "archivo": "sonidos/thraupis-abbas.mp3",
+  "autor": "Arturo Benavides Mendoza",
+  "duracion": 10.1,
+  "fuente": "https://www.inaturalist.org/observations/333635093",
+  "licencia": "CC BY",
+  "lugar": "Santa Clara, Minatitlán, Ver., México"
  },
  "Thraupis episcopus": {
   "archivo": "sonidos/thraupis-episcopus.mp3",

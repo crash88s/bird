@@ -111,6 +111,20 @@
   "taxon": "https://www.inaturalist.org/taxa/16737",
   "taxon_id": 16737
  },
+ "Mimus gilvus": {
+  "alto": 500,
+  "ancho": 500,
+  "archivo": "fotos/mimus-gilvus.jpg",
+  "atribucion": "(c) José Antonio Linage Espinosa, some rights reserved (CC BY-NC), uploaded by José Antonio Linage Espinosa",
+  "autor": "José Antonio Linage Espinosa",
+  "color": "#4d5935",
+  "fuente": "https://www.inaturalist.org/photos/58167145",
+  "licencia": "CC BY-NC",
+  "lqip": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAAYABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwChDphuYkkL/eqvf2L2rDdyD0NLa6hJbxbAMrnIrTAj1O3V3JBWsUk1oLcx4R8p4oqzdJFAQkRye9FTtoIoQI0sgRe9XJ5mtz5MZxjrRRTWiuNaEAbaNzgsaKKKqOxSR//Z",
+  "nombre_inat": "Centzontle tropical",
+  "taxon": "https://www.inaturalist.org/taxa/14884",
+  "taxon_id": 14884
+ },
  "Myiarchus crinitus": {
   "alto": 464,
   "ancho": 500,
@@ -209,6 +223,20 @@
   "taxon": "https://www.inaturalist.org/taxa/9607",
   "taxon_id": 9607
  },
+ "Sayornis nigricans": {
+  "alto": 400,
+  "ancho": 500,
+  "archivo": "fotos/sayornis-nigricans.jpg",
+  "atribucion": "(c) Channel City Camera Club, some rights reserved (CC BY)",
+  "autor": "Channel City Camera Club",
+  "color": "#6c6c5c",
+  "fuente": "https://www.inaturalist.org/photos/308317582",
+  "licencia": "CC BY",
+  "lqip": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAATABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDMt7f++OKsmyRkDRnj0qRFBQgcGo4I3j35fOaiMr6ACQIT9KKc6lVyGoqZJphoLk7aYCd1FFTDctj2+5RRRWk9yEf/2Q==",
+  "nombre_inat": "Papamoscas negro",
+  "taxon": "https://www.inaturalist.org/taxa/17013",
+  "taxon_id": 17013
+ },
  "Setophaga coronata": {
   "alto": 333,
   "ancho": 500,
@@ -264,6 +292,20 @@
   "nombre_inat": "Tórtola turca",
   "taxon": "https://www.inaturalist.org/taxa/2969",
   "taxon_id": 2969
+ },
+ "Thraupis abbas": {
+  "alto": 345,
+  "ancho": 500,
+  "archivo": "fotos/thraupis-abbas.jpg",
+  "atribucion": "(c) johnmeikle, some rights reserved (CC BY-NC), uploaded by johnmeikle",
+  "autor": "johnmeikle",
+  "color": "#616a58",
+  "fuente": "https://www.inaturalist.org/photos/111659170",
+  "licencia": "CC BY-NC",
+  "lqip": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAARABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDNjXuWyKshI/LytQpazBPu0/yWjX5mGD1zWaVyESbPMjKjoaKjWVIhgNu+lFVY0NJ/9XWbef6miiqkIqRdBRRRWaCJ/9k=",
+  "nombre_inat": "Tangara Alas Amarillas",
+  "taxon": "https://www.inaturalist.org/taxa/10294",
+  "taxon_id": 10294
  },
  "Thraupis episcopus": {
   "alto": 333,
