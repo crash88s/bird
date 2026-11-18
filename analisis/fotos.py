@@ -41,6 +41,8 @@ LICENCIAS = {"cc0": "CC0", "cc-by": "CC BY", "cc-by-sa": "CC BY-SA", "cc-by-nc":
 # El 16 de nov. de 2026 se probó preferir fotos de machos ("criterio": 2): se veían peor. Las fotos elegidas
 # así se vuelven a elegir con la foto principal del taxón, como siempre (unas cuantas por noche).
 CRITERIO_DESCARTADO = 2
+# búsquedas sin resultado anteriores a la de nombres viejos (versión 2) se repiten ya, sin esperar 30 días
+BUSQUEDA = 2
 REHACER_POR_NOCHE = 20
 
 
@@ -99,7 +101,13 @@ def autor_de(foto: dict) -> str:
 def buscar_taxon(cientifico: str) -> dict | None:
     q = urllib.parse.urlencode({"q": cientifico, "rank": "species", "is_active": "true", "per_page": 10, "locale": "es"})
     datos = json.loads(obtener(f"{API}/taxa?{q}"))
-    exacto = [t for t in datos.get("results", []) if t.get("name", "").lower() == cientifico.lower()]
+    resultados = datos.get("results", [])
+    exacto = [t for t in resultados if t.get("name", "").lower() == cientifico.lower()]
+    if not exacto:
+        # BirdNET usa la taxonomía de 2021 e iNaturalist la actual: si la especie cambió de nombre
+        # (Calocitta formosa → Cyanocorax formosus), iNaturalist la encuentra por su nombre viejo ("matched_term")
+        exacto = [t for t in resultados if (t.get("matched_term") or "").lower() == cientifico.lower()
+                  and t.get("rank") == "species"]
     if not exacto:
         return None
     taxon = exacto[0]
@@ -175,7 +183,8 @@ def sonidos(especies: list[str], fotos: dict, reintentar: bool):
         actual = indice.get(cientifico)
         if actual and actual.get("archivo"):
             continue
-        if actual and not reintentar and (date.today() - date.fromisoformat(actual["buscado"])).days < 30:
+        if (actual and not reintentar and actual.get("busqueda", 1) >= BUSQUEDA
+                and (date.today() - date.fromisoformat(actual["buscado"])).days < 30):
             continue
         try:
             tid = (fotos.get(cientifico) or {}).get("taxon_id")
@@ -187,7 +196,7 @@ def sonidos(especies: list[str], fotos: dict, reintentar: bool):
             hallado = buscar_sonido(tid) if tid else None
             if not hallado:
                 log(f"  sin canto con licencia abierta: {cientifico}")
-                indice[cientifico] = {"archivo": None, "buscado": date.today().isoformat()}
+                indice[cientifico] = {"archivo": None, "buscado": date.today().isoformat(), "busqueda": BUSQUEDA}
                 continue
             snd, obs = hallado
             url = snd["file_url"]
@@ -252,6 +261,7 @@ def main(argv=None):
             por_rehacer -= 1  # foto de la prueba de "machos": se vuelve a la foto principal (pocas por noche)
             rehacer = True
         if (actual and not actual.get("archivo") and not args.reintentar and not rehacer
+                and actual.get("busqueda", 1) >= BUSQUEDA
                 and (date.today() - date.fromisoformat(actual["buscada"])).days < 30):
             continue  # sin foto: se vuelve a buscar cada 30 días
         try:
@@ -262,7 +272,7 @@ def main(argv=None):
                     actual.pop("criterio", None)
                     continue
                 log(f"  sin foto con licencia abierta: {cientifico}")
-                indice[cientifico] = {"archivo": None, "buscada": date.today().isoformat()}
+                indice[cientifico] = {"archivo": None, "buscada": date.today().isoformat(), "busqueda": BUSQUEDA}
                 continue
             if actual and actual.get("archivo") and actual.get("fuente", "").endswith(f"/{foto.get('id')}"):
                 actual.pop("criterio", None)  # es la misma foto: nada que cambiar
