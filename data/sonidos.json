@@ -1,4 +1,12 @@
 {
+ "Aramus guarauna": {
+  "archivo": "sonidos/aramus-guarauna.mp3",
+  "autor": "Bill Wright",
+  "duracion": 13.7,
+  "fuente": "https://www.inaturalist.org/observations/78259979",
+  "licencia": "CC BY-NC",
+  "lugar": "Pecan Bend private Park, near Damon, Fort Bend County, TX, USA"
+ },
  "Calocitta formosa": {
   "archivo": "sonidos/calocitta-formosa.mp3",
   "autor": "luisfuentes",
