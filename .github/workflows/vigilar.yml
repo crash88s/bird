@@ -39,3 +39,16 @@ jobs:
             exit 1
           fi
           echo "Todo bien: último audio hace $min min."
+          # y que el diario se siga actualizando (9 a. m. y 9 p. m.): si pasan más de 13 h sin publicarse, avisa
+          horas="$(curl -fsS --retry 4 --retry-all-errors --retry-delay 15 --max-time 30 \
+            -A "estacion-aves-vigilar/1.0 (+https://github.com/crash88s/bird)" \
+            https://aves.selvinmejia.com/datos/actualizado.json | python3 -c '
+          import sys, json
+          from datetime import datetime, timezone
+          g = datetime.fromisoformat(json.load(sys.stdin)["generado"])
+          print(int((datetime.now(timezone.utc) - g).total_seconds() // 3600))')" || horas=0
+          if [ "$horas" -gt 13 ]; then
+            echo "::error::El diario no se actualiza desde hace $horas horas. Revisa la pestaña Actions de GitHub o toca el botón del sitio."
+            exit 1
+          fi
+          echo "El diario se publicó hace $horas h."

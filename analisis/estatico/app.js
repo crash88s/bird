@@ -565,7 +565,7 @@
     .then((r) => r.json())
     .then((d) => {
       const a = d.actualizacion || {};
-      if (barra && a.pedida && a.atendida !== a.pedida && Date.now() - Date.parse(a.pedida) < 20 * 60e3) {
+      if (barra && a.pedida && a.atendida !== a.pedida && Date.now() - Date.parse(a.pedida) < 45 * 60e3) {
         // alguien lo pidió hace poco: mostrar el progreso, salvo que GitHub ya haya terminado
         fetch("/api/actualizar", { cache: "no-store" }).then((r) => r.json()).then((x) => {
           const c = x.corrida;

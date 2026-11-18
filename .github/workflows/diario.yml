@@ -1,10 +1,9 @@
 name: Diario de aves
 
+# Corre a las 9:07 a. m. y 9:07 p. m. de Guatemala, pero quien lo dispara es el Worker de Cloudflare
+# ("triggers" en worker/wrangler.jsonc): el horario propio de GitHub Actions se atrasa horas o se salta
+# corridas. Cada corrida procesa todo el audio pendiente (la sonda graba 24 h). También lo corre el botón.
 on:
-  schedule:
-    # Guatemala es UTC-6. Cada corrida procesa todo el audio pendiente (la sonda graba 24 h):
-    - cron: "7 15 * * *" # 9:07 a. m.: la noche anterior y el coro del amanecer (y cierra el día de ayer)
-    - cron: "7 3 * * *" # 9:07 p. m.: el día y el atardecer
   workflow_dispatch:
     inputs:
       solo_sitio:

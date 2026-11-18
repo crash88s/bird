@@ -121,8 +121,10 @@ A las 9:07 a. m. y p. m. se actualiza solo, se presione o no el botón.
 - **9:07 a. m.** — *Diario de aves* (GitHub Actions) procesa la noche y el coro del amanecer, y con eso cierra el día
   anterior: BirdNET, fotos nuevas, clima, commit de `data/` y sitio publicado.
 - **9:07 p. m.** — lo mismo con el día y el atardecer, para no esperar hasta la mañana.
-- **Cada 2 h de día** — *Vigilar la estación*: si el teléfono lleva más de una hora sin subir audio, el workflow
-  falla y GitHub te manda un correo.
+- Quien dispara esas dos corridas es el **Worker de Cloudflare** (`triggers` en `worker/wrangler.jsonc`), no el
+  horario de GitHub, que se atrasa horas o se salta corridas. Usa el mismo token del botón.
+- **Cada 2 h** — *Vigilar la estación*: si el teléfono lleva más de una hora sin subir audio, o el diario lleva más
+  de 13 horas sin publicarse, el workflow falla y GitHub te manda un correo.
 - A mano: Actions → *Diario de aves* → Run workflow (con *solo sitio* para republicar sin procesar audio).
 
 ## Ajustes

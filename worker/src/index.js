@@ -65,6 +65,12 @@ export default {
       return json({ error: "error interno" }, 500);
     }
   },
+
+  // Las actualizaciones de las 9:07 a. m. y p. m. (ver "triggers" en wrangler.jsonc). Las dispara Cloudflare
+  // porque es puntual: el horario de GitHub Actions se atrasa, a veces horas, y hasta se salta corridas.
+  async scheduled(evento, env, ctx) {
+    ctx.waitUntil(actualizacionProgramada(env, evento.cron));
+  },
 };
 
 // ------------------------------------------------------------------ teléfono
@@ -174,7 +180,7 @@ async function telefono(req, env) {
 }
 
 // ------------------------------------------------------------------ botón "escuchar ahora"
-// Pide a GitHub Actions que procese ya el audio recibido (el mismo workflow de cada noche).
+// Pide a GitHub Actions que procese ya el audio recibido (el mismo workflow de las 9 a. m. y p. m.).
 // Protegido con una clave y con espera entre pedidos, para que nadie gaste los minutos de Actions.
 
 const ESPERA_MIN = 10;
@@ -208,6 +214,17 @@ async function actualizar(req, env) {
   const hay = await env.BUCKET.list({ prefix: "crudo/", limit: 1 });
   if (!hay.objects.length) return json({ error: "no hay audio nuevo desde la última vez" }, 409);
 
+  const { r, pedida } = await correrDiario(env);
+  if (!r.ok) {
+    console.error("GitHub", r.status, await r.text());
+    return json({ error: `GitHub respondió ${r.status}` }, 502);
+  }
+  return json({ ok: true, pedida }, 202);
+}
+
+// Pide a GitHub Actions una corrida del diario. La marca "pedido" vuelve en datos/actualizado.json,
+// así el sitio sabe cuándo terminó (y muestra el progreso abajo de Hoy mientras tanto).
+async function correrDiario(env) {
   const pedida = new Date().toISOString();
   const disparar = (inputs) =>
     github(env, `/actions/workflows/diario.yml/dispatches`, {
@@ -216,12 +233,17 @@ async function actualizar(req, env) {
     });
   let r = await disparar({ solo_sitio: false, pedido: pedida });
   if (r.status === 422) r = await disparar({ solo_sitio: false }); // workflow viejo, sin la entrada "pedido"
-  if (!r.ok) {
-    console.error("GitHub", r.status, await r.text());
-    return json({ error: `GitHub respondió ${r.status}` }, 502);
-  }
-  await env.BUCKET.put("estado/actualizacion.json", JSON.stringify({ pedida }));
-  return json({ ok: true, pedida }, 202);
+  if (r.ok) await env.BUCKET.put("estado/actualizacion.json", JSON.stringify({ pedida }));
+  return { r, pedida };
+}
+
+async function actualizacionProgramada(env, cron) {
+  if (!env.GITHUB_TOKEN) return console.error("actualización programada: falta el secreto GITHUB_TOKEN");
+  const hay = await env.BUCKET.list({ prefix: "crudo/", limit: 1 });
+  if (!hay.objects.length) return console.log(`actualización programada (${cron}): no hay audio nuevo`);
+  const { r, pedida } = await correrDiario(env);
+  if (!r.ok) return console.error("actualización programada: GitHub respondió", r.status, await r.text());
+  console.log(`actualización programada (${cron}) pedida ${pedida}`);
 }
 
 async function estadoActualizacion(env) {
