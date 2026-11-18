@@ -1,7 +1,11 @@
 {
  "Calocitta formosa": {
-  "archivo": null,
-  "buscado": "2026-11-17"
+  "archivo": "sonidos/calocitta-formosa.mp3",
+  "autor": "luisfuentes",
+  "duracion": 20.0,
+  "fuente": "https://www.inaturalist.org/observations/10490150",
+  "licencia": "CC BY-NC",
+  "lugar": "Amozoc, Pue., México"
  },
  "Columba livia": {
   "archivo": "sonidos/columba-livia.mp3",

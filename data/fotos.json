@@ -1,7 +1,17 @@
 {
  "Calocitta formosa": {
-  "archivo": null,
-  "buscada": "2026-11-17"
+  "alto": 333,
+  "ancho": 500,
+  "archivo": "fotos/calocitta-formosa.jpg",
+  "atribucion": "(c) Dominik Hofer, some rights reserved (CC BY-NC-SA)",
+  "autor": "Dominik Hofer",
+  "color": "#736b56",
+  "fuente": "https://www.inaturalist.org/photos/491792",
+  "licencia": "CC BY-NC-SA",
+  "lqip": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAAQABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwCl97AYdKcY8jg9KdGfl+YUrLuHy8VnoU7jdoXknminrDxlzmioaQz/2Q==",
+  "nombre_inat": "Urraca copetona",
+  "taxon": "https://www.inaturalist.org/taxa/1584283",
+  "taxon_id": 1584283
  },
  "Columba livia": {
   "alto": 375,
