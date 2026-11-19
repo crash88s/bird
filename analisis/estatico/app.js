@@ -233,6 +233,23 @@
     }
   }
 
+  // ---------- apoyar la estación (PayPal): una ventana con montos sugeridos
+  const apoyo = document.getElementById("apoyo");
+  if (apoyo && apoyo.showModal) {
+    document.addEventListener("click", (ev) => {
+      if (ev.target.closest("[data-apoyar]")) {
+        apoyo.querySelector(".apoyo-gracias").hidden = true;
+        apoyo.showModal();
+      } else if (ev.target === apoyo) apoyo.close(); // clic fuera de la ventana
+    });
+    apoyo.querySelectorAll(".apoyo-monto").forEach((a) =>
+      a.addEventListener("click", () => { apoyo.querySelector(".apoyo-gracias").hidden = false; }));
+  } else if (apoyo) {
+    // navegadores sin <dialog>: los botones llevan directo a PayPal
+    document.querySelectorAll("[data-apoyar]").forEach((b) =>
+      b.addEventListener("click", () => window.open(apoyo.querySelector(".apoyo-monto:last-child").href, "_blank", "noopener")));
+  }
+
   // ---------- resumen del año: las tarjetas aparecen al hacer scroll
   const tarjetasW = document.querySelectorAll(".w-card");
   if (tarjetasW.length && "IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches) {

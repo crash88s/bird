@@ -72,6 +72,8 @@ ICONOS = {
 }
 
 
+ICONO_CORAZON = _icono('<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>')
+PAYPAL = "https://www.paypal.com/paypalme/crash88s"  # mismo enlace que analizador.selvinmejia.com
 ICONO_GLOBO = _icono('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9'
                      'c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/>')
 ICONO_TEMA = {
@@ -1188,7 +1190,7 @@ class Sitio:
   <a class="marca" href="{u("/")}">{AVE_SVG}
     <span><strong>{e(titulo_sitio)}</strong><small>{e(lugar)}</small></span></a>
   <nav class="nav-principal" aria-label="{t("Secciones", "Sections")}">{nav}</nav>
-  <div class="ajustes">{idioma}{tema}</div>
+  <div class="ajustes"><button type="button" class="apoyar-boton" data-apoyar aria-haspopup="dialog" title="{t("Apoya la estación", "Support the station")}" aria-label="{t("Apoya la estación", "Support the station")}">{ICONO_CORAZON}</button>{idioma}{tema}</div>
 </header>
 <main>
 {cuerpo}
@@ -1208,6 +1210,8 @@ class Sitio:
     </div>
     <nav class="pie-nav" aria-label="{t("Secciones", "Sections")}">{nav_pie}</nav>
   </div>
+  <p class="pie-apoyo"><button type="button" class="pie-apoyar" data-apoyar aria-haspopup="dialog">{ICONO_CORAZON}{t("Apoya la estación", "Support the station")}</button>
+    <span>{t("Gratis y sin anuncios, gracias a quienes la apoyan.", "Free and ad-free, thanks to those who support it.")}</span></p>
   <div class="pie-legal">
     <p>© {anios} {e(cfg.get("autor", "Selvin Mejía"))}. {t("Todos los derechos reservados.", "All rights reserved.")}</p>
     <p>{t("Fotos y cantos de referencia: sus autores en iNaturalist, con licencias Creative Commons · "
@@ -1218,6 +1222,7 @@ class Sitio:
           '<a href="https://open-meteo.com/">Weather data by Open-Meteo.com</a> (CC BY 4.0)')}</p>
   </div>
 </footer>
+{self.ventana_apoyo()}
 <script src="/app.js?v={self.version}" defer></script>
 {extra_js}
 </body>
@@ -1225,6 +1230,29 @@ class Sitio:
 '''
 
     # ------------------------------------------------------------------ día
+
+    # ------------------------------------------------------------------ apoyo (donaciones)
+
+    def ventana_apoyo(self) -> str:
+        """Ventana para apoyar la estación con PayPal (como en analizador.selvinmejia.com). Sin anuncios ni
+        contenido de pago: la estación usa BirdNET, fotos y clima con licencias no comerciales."""
+        montos = [("3", "$3", t("Un café", "A coffee")), ("5", "$5", t("Dos cafés", "Two coffees")),
+                  ("10", "$10", t("Un almuerzo", "A lunch")), ("", t("Otro monto", "Other amount"), t("Tú eliges", "You choose"))]
+        botones = "".join(
+            f'<a class="apoyo-monto" href="{PAYPAL}{"/" + m + "USD" if m else ""}" target="_blank" rel="noopener" '
+            f'data-monto="{m or "otro"}"><b>{e(cifra)}</b><span>{e(txt)}</span></a>' for m, cifra, txt in montos)
+        return f'''<dialog class="apoyo" id="apoyo" aria-labelledby="apoyo-titulo">
+  <form method="dialog" class="apoyo-cerrar-caja"><button class="apoyo-cerrar" aria-label="{t("Cerrar", "Close")}">×</button></form>
+  <p class="apoyo-kicker">{ICONO_CORAZON}{t("Apoya la estación", "Support the station")}</p>
+  <h2 id="apoyo-titulo">{t("¿Te gusta escuchar las aves?", "Enjoying the birds?")}</h2>
+  <p class="apoyo-texto">{t("Este diario es gratis y sin anuncios. Tu apoyo ayuda a mantener la sonda (micrófono, cargador, "
+                          "repuestos) y a seguir mejorándolo.",
+                          "This diary is free and ad-free. Your support helps keep the probe running (microphone, charger, "
+                          "spare parts) and keeps it improving.")}</p>
+  <div class="apoyo-montos">{botones}</div>
+  <p class="apoyo-gracias" role="status" hidden>{t("¡Gracias! Se abrió PayPal en otra pestaña.", "Thank you! PayPal opened in another tab.")}</p>
+  <p class="apoyo-nota">{t("Se abre PayPal (paypal.me/crash88s) en otra pestaña.", "Opens PayPal (paypal.me/crash88s) in another tab.")}</p>
+</dialog>'''
 
     # ------------------------------------------------------------------ la portada del día
 
@@ -2003,7 +2031,9 @@ class Sitio:
         tarjetas.append(tarjeta_w("w-cierre", t("Gracias por escuchar", "Thanks for listening"),
             f'<p class="w-grande w-grande-2">{t("Nos vemos en los cantos de mañana.", "See you in tomorrow’s songs.")}</p>'
             f'<p class="w-texto"><a href="{u(self.ruta_anio(anio))}">{t(f"El archivo de {anio}", f"The {anio} archive")} →</a> · '
-            f'<a href="{u("/especies/")}">{t("Todas las especies", "All species")} →</a></p>'))
+            f'<a href="{u("/especies/")}">{t("Todas las especies", "All species")} →</a></p>'
+            f'<p class="w-texto w-apoyo"><button type="button" class="w-apoyar" data-apoyar aria-haspopup="dialog">'
+            f'{ICONO_CORAZON}{t("Apoya la estación", "Support the station")}</button></p>'))
         h1 = f'<h1 class="sr-only">{t(f"Resumen {anio}", f"{anio} in review")}</h1>'
         otros = sorted({d["d"].year for d in est.dias}, reverse=True)
         pestanas = ""
@@ -2248,6 +2278,15 @@ class Sitio:
 <section>
   <h2>{t("Créditos", "Credits")}</h2>
   <ul class="creditos-lista">{creditos}</ul>
+</section>
+
+<section class="apoyo-seccion">
+  <h2>{t("Apoya la estación", "Support the station")}</h2>
+  <p>{t("El diario es gratis y sin anuncios. Si te gusta, puedes invitar un café: ayuda a pagar el micrófono, el "
+        "cargador y los repuestos de la sonda.",
+        "The diary is free and ad-free. If you enjoy it, you can buy me a coffee: it helps pay for the probe's "
+        "microphone, charger and spare parts.")}</p>
+  <button type="button" class="apoyar-grande" data-apoyar aria-haspopup="dialog">{ICONO_CORAZON}{t("Apoyar la estación", "Support the station")}</button>
 </section>
 
 <aside class="advertencia">
