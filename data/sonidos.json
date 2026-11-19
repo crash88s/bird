@@ -55,6 +55,14 @@
   "licencia": "CC BY-NC",
   "lugar": "Burbank, WA 99323, USA"
  },
+ "Megaceryle torquata": {
+  "archivo": "sonidos/megaceryle-torquata.mp3",
+  "autor": "Nicolas Olejnik",
+  "duracion": 20.0,
+  "fuente": "https://www.inaturalist.org/observations/187909793",
+  "licencia": "CC BY",
+  "lugar": "Valdivia, Los Ríos, Chile"
+ },
  "Megarynchus pitangua": {
   "archivo": "sonidos/megarynchus-pitangua.mp3",
   "autor": "ffpheebs",
@@ -94,6 +102,14 @@
   "fuente": "https://www.inaturalist.org/observations/36862413",
   "licencia": "CC BY-NC",
   "lugar": "Conceição, 8800, Portugal"
+ },
+ "Pachyramphus aglaiae": {
+  "archivo": "sonidos/pachyramphus-aglaiae.mp3",
+  "autor": "Mabelin",
+  "duracion": 10.7,
+  "fuente": "https://www.inaturalist.org/observations/414456475",
+  "licencia": "CC BY-NC",
+  "lugar": "Chiriquí, PA"
  },
  "Penelope purpurascens": {
   "archivo": "sonidos/penelope-purpurascens.mp3",
@@ -183,6 +199,14 @@
   "licencia": "CC BY-NC",
   "lugar": "Cancún, Q.R., México"
  },
+ "Tigrisoma mexicanum": {
+  "archivo": "sonidos/tigrisoma-mexicanum.mp3",
+  "autor": "Elias Frank",
+  "duracion": 3.4,
+  "fuente": "https://www.inaturalist.org/observations/295482001",
+  "licencia": "CC BY-NC",
+  "lugar": "Heredia Province, Sarapiqui, Costa Rica"
+ },
  "Tyrannus melancholicus": {
   "archivo": "sonidos/tyrannus-melancholicus.mp3",
   "autor": "Mike Patterson",
@@ -198,5 +222,13 @@
   "fuente": "https://www.inaturalist.org/observations/84288709",
   "licencia": "CC BY",
   "lugar": "Petrified Forest National Park, Arizona, USA"
+ },
+ "Zenaida asiatica": {
+  "archivo": "sonidos/zenaida-asiatica.mp3",
+  "autor": "ozzydoggo",
+  "duracion": 16.3,
+  "fuente": "https://www.inaturalist.org/observations/341586872",
+  "licencia": "CC BY-NC",
+  "lugar": "Texas, US"
  }
 }

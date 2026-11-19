@@ -97,6 +97,20 @@
   "taxon": "https://www.inaturalist.org/taxa/11901",
   "taxon_id": 11901
  },
+ "Megaceryle torquata": {
+  "alto": 333,
+  "ancho": 500,
+  "archivo": "fotos/megaceryle-torquata.jpg",
+  "atribucion": "(c) Matt Blue, some rights reserved (CC BY-NC), uploaded by Matt Blue",
+  "autor": "Matt Blue",
+  "color": "#74725b",
+  "fuente": "https://www.inaturalist.org/photos/734984735",
+  "licencia": "CC BY-NC",
+  "lqip": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAAQABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwCHzyev61YYuIgeD9KynlMsZVevrViCWRIjubNZX0sCj1LkMispz1oqkswQE5opmiP/2Q==",
+  "nombre_inat": "Martín pescador de collar",
+  "taxon": "https://www.inaturalist.org/taxa/2552",
+  "taxon_id": 2552
+ },
  "Megarynchus pitangua": {
   "alto": 500,
   "ancho": 411,
@@ -166,6 +180,20 @@
   "nombre_inat": "Garza Nocturna Corona Negra",
   "taxon": "https://www.inaturalist.org/taxa/4981",
   "taxon_id": 4981
+ },
+ "Pachyramphus aglaiae": {
+  "alto": 355,
+  "ancho": 500,
+  "archivo": "fotos/pachyramphus-aglaiae.jpg",
+  "atribucion": "(c) Pedro D. Yuit Mex, some rights reserved (CC BY-NC), uploaded by Pedro D. Yuit Mex",
+  "autor": "Pedro D. Yuit Mex",
+  "color": "#6d8b48",
+  "fuente": "https://www.inaturalist.org/photos/27726994",
+  "licencia": "CC BY-NC",
+  "lqip": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAARABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwCBMqMA9aktH8qVt3pTvsjMd/3fQVHNbSxqWP51x+7JWM7aDzcbWYjOaKI9qoG6k0UWj1Fc0m6Co7z/AI9qKK5Y/EikZx/1YooorqYH/9k=",
+  "nombre_inat": "Cabezón Degollado",
+  "taxon": "https://www.inaturalist.org/taxa/8671",
+  "taxon_id": 8671
  },
  "Penelope purpurascens": {
   "alto": 375,
@@ -321,6 +349,20 @@
   "taxon": "https://www.inaturalist.org/taxa/10295",
   "taxon_id": 10295
  },
+ "Tigrisoma mexicanum": {
+  "alto": 332,
+  "ancho": 500,
+  "archivo": "fotos/tigrisoma-mexicanum.jpg",
+  "atribucion": "(c) Federico Figueroa Cabezas, some rights reserved (CC BY), uploaded by Federico Figueroa Cabezas",
+  "autor": "Federico Figueroa Cabezas",
+  "color": "#4a5a35",
+  "fuente": "https://www.inaturalist.org/photos/256276977",
+  "licencia": "CC BY",
+  "lqip": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAAQABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwClHGmwtnJFNjkSM8DntVaPUFeLYQdwpiOzSbm4HpXOodyEizfusmOnSiqku5wcfhRV8rK5T//Z",
+  "nombre_inat": "Garza tigre mexicana",
+  "taxon": "https://www.inaturalist.org/taxa/5049",
+  "taxon_id": 5049
+ },
  "Tyrannus melancholicus": {
   "alto": 478,
   "ancho": 500,
@@ -348,5 +390,19 @@
   "nombre_inat": "Tirano pálido",
   "taxon": "https://www.inaturalist.org/taxa/16791",
   "taxon_id": 16791
+ },
+ "Zenaida asiatica": {
+  "alto": 333,
+  "ancho": 500,
+  "archivo": "fotos/zenaida-asiatica.jpg",
+  "atribucion": "(c) Jeremy Gatten, some rights reserved (CC BY-NC), uploaded by Jeremy Gatten",
+  "autor": "Jeremy Gatten",
+  "color": "#957c65",
+  "fuente": "https://www.inaturalist.org/photos/163849435",
+  "licencia": "CC BY-NC",
+  "lqip": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAAQABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwCxnmo3cpIoA4NV/taFirNggdKgg1dI5DHIm4djWFza5oOd1FQ+eH5VcZ7UVQH/2Q==",
+  "nombre_inat": "Paloma Alas Blancas",
+  "taxon": "https://www.inaturalist.org/taxa/3460",
+  "taxon_id": 3460
  }
 }
