@@ -1,4 +1,12 @@
 {
+ "Amazona auropalliata": {
+  "archivo": "sonidos/amazona-auropalliata.mp3",
+  "autor": "Grete Pasch",
+  "duracion": 10.9,
+  "fuente": "https://www.inaturalist.org/observations/145437746",
+  "licencia": "CC BY",
+  "lugar": "Guatemala"
+ },
  "Aramus guarauna": {
   "archivo": "sonidos/aramus-guarauna.mp3",
   "autor": "Bill Wright",
@@ -22,6 +30,14 @@
   "fuente": "https://www.inaturalist.org/observations/393356385",
   "licencia": "CC BY-NC",
   "lugar": "New York, US"
+ },
+ "Contopus virens": {
+  "archivo": "sonidos/contopus-virens.mp3",
+  "autor": "Paul List",
+  "duracion": 4.0,
+  "fuente": "https://www.inaturalist.org/observations/396919584",
+  "licencia": "CC BY-NC",
+  "lugar": "Circle Ridge Rd, Green Bay, WI, US"
  },
  "Dives dives": {
   "archivo": "sonidos/dives-dives.mp3",
@@ -55,6 +71,14 @@
   "licencia": "CC BY-NC",
   "lugar": "Burbank, WA 99323, USA"
  },
+ "Leptotila verreauxi": {
+  "archivo": "sonidos/leptotila-verreauxi.mp3",
+  "autor": "Sandra Palomino",
+  "duracion": 20.0,
+  "fuente": "https://www.inaturalist.org/observations/343299641",
+  "licencia": "CC BY-NC",
+  "lugar": "Tihuatlán, Ver., México"
+ },
  "Megaceryle torquata": {
   "archivo": "sonidos/megaceryle-torquata.mp3",
   "autor": "Nicolas Olejnik",
@@ -71,6 +95,14 @@
   "licencia": "CC BY-NC",
   "lugar": "Ilha de Santa Catarina, Florianópolis, SC, BR"
  },
+ "Micrastur semitorquatus": {
+  "archivo": "sonidos/micrastur-semitorquatus.mp3",
+  "autor": "Yugen_",
+  "duracion": 16.9,
+  "fuente": "https://www.inaturalist.org/observations/37411002",
+  "licencia": "CC BY-NC",
+  "lugar": "Santa Catarina, BR"
+ },
  "Mimus gilvus": {
   "archivo": "sonidos/mimus-gilvus.mp3",
   "autor": "Grupo Phoenix",
@@ -78,6 +110,14 @@
   "fuente": "https://www.inaturalist.org/observations/87255404",
   "licencia": "CC BY-SA",
   "lugar": "Playa Nte., Cd del Carmen, Camp., México"
+ },
+ "Myadestes occidentalis": {
+  "archivo": "sonidos/myadestes-occidentalis.mp3",
+  "autor": "Nao",
+  "duracion": 12.0,
+  "fuente": "https://www.inaturalist.org/observations/321512232",
+  "licencia": "CC BY-NC",
+  "lugar": "EL MIRADOR, Bosque de, Parque Nacional Bosque del Pedregal, Tlalpan, 14219 Ciuda"
  },
  "Myiarchus crinitus": {
   "archivo": "sonidos/myiarchus-crinitus.mp3",
@@ -142,6 +182,14 @@
   "fuente": "https://www.inaturalist.org/observations/312072488",
   "licencia": "CC BY-NC",
   "lugar": "Rua De São Gonçalo, 223, Aptd.91, Ponta Delgada, R. Bento José Morais 23, 9500-7"
+ },
+ "Saltator atriceps": {
+  "archivo": "sonidos/saltator-atriceps.mp3",
+  "autor": "no rights reserved",
+  "duracion": 20.0,
+  "fuente": "https://www.inaturalist.org/observations/252868311",
+  "licencia": "CC0",
+  "lugar": "Water Bank, Belize"
  },
  "Sayornis nigricans": {
   "archivo": "sonidos/sayornis-nigricans.mp3",

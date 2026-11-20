@@ -1,4 +1,18 @@
 {
+ "Amazona auropalliata": {
+  "alto": 500,
+  "ancho": 333,
+  "archivo": "fotos/amazona-auropalliata.jpg",
+  "atribucion": "(c) elizabeth1, some rights reserved (CC BY-NC), uploaded by elizabeth1",
+  "autor": "elizabeth1",
+  "color": "#7f8d8b",
+  "fuente": "https://www.inaturalist.org/photos/6012624",
+  "licencia": "CC BY-NC",
+  "lqip": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAAkABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwC+IxjijZk5qC3uCchwVPvUU0zvLhTgClOXLuIfdOYXRlGSeKKjvpNluGzkrzRQUWJyJU9x3qiWKLg81YBOKhQ7yaVaF5RRkpCTYkgK9eKKZIfKOf4aK2cV1GpPoWk5FG0KeBiiitrGRBMAwINFFFJgj//Z",
+  "nombre_inat": "Loro nuca amarilla",
+  "taxon": "https://www.inaturalist.org/taxa/18984",
+  "taxon_id": 18984
+ },
  "Aramus guarauna": {
   "alto": 500,
   "ancho": 357,
@@ -40,6 +54,20 @@
   "nombre_inat": "Paloma Doméstica",
   "taxon": "https://www.inaturalist.org/taxa/3017",
   "taxon_id": 3017
+ },
+ "Contopus virens": {
+  "alto": 375,
+  "ancho": 500,
+  "archivo": "fotos/contopus-virens.jpg",
+  "atribucion": "(c) Jeff Skrentny, some rights reserved (CC BY-NC), uploaded by Jeff Skrentny",
+  "autor": "Jeff Skrentny",
+  "color": "#7e8151",
+  "fuente": "https://www.inaturalist.org/photos/10889773",
+  "licencia": "CC BY-NC",
+  "lqip": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAASABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwCyZw8m1VyD6UW8wLsjfKemM1m27yIQ0cm72NJNdJLNu3CN1/WuPl6DGavYNbv58Y+Q/pRWmsjXlqYWkj2kck0VvFO2orlCD/kG571VQAyDIB5oorNbjLGpjZt2/Lx24ooorYR//9k=",
+  "nombre_inat": "Papamoscas del Este",
+  "taxon": "https://www.inaturalist.org/taxa/16100",
+  "taxon_id": 16100
  },
  "Dives dives": {
   "alto": 333,
@@ -97,6 +125,20 @@
   "taxon": "https://www.inaturalist.org/taxa/11901",
   "taxon_id": 11901
  },
+ "Leptotila verreauxi": {
+  "alto": 313,
+  "ancho": 500,
+  "archivo": "fotos/leptotila-verreauxi.jpg",
+  "atribucion": "(c) Christoph Moning, some rights reserved (CC BY), uploaded by Christoph Moning",
+  "autor": "Christoph Moning",
+  "color": "#b7aca2",
+  "fuente": "https://www.inaturalist.org/photos/268175748",
+  "licencia": "CC BY",
+  "lqip": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAAPABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDYSQ0yS68mVQ5wDTEJps8PnYDDOO9QWW924ZB4oqoI2UbVJ2/WigD/2Q==",
+  "nombre_inat": "Paloma arroyera",
+  "taxon": "https://www.inaturalist.org/taxa/3280",
+  "taxon_id": 3280
+ },
  "Megaceryle torquata": {
   "alto": 333,
   "ancho": 500,
@@ -125,6 +167,20 @@
   "taxon": "https://www.inaturalist.org/taxa/16737",
   "taxon_id": 16737
  },
+ "Micrastur semitorquatus": {
+  "alto": 500,
+  "ancho": 352,
+  "archivo": "fotos/micrastur-semitorquatus.jpg",
+  "atribucion": "(c) Alvaro Monter Pozos, some rights reserved (CC BY-NC), uploaded by Alvaro Monter Pozos",
+  "autor": "Alvaro Monter Pozos",
+  "color": "#919b58",
+  "fuente": "https://www.inaturalist.org/photos/394112373",
+  "licencia": "CC BY-NC",
+  "lqip": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAAiABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwB5gAAXFTxTGFAmetQsWD4HWrFvMn2gIVBwMkmvNjFynuK12WJcIqlSAW4NFR3arPLEFJAJorsu46IoqyS7nVwvHeohcJHO2PvEdKnkQLho2yvcVnpHIbsMy4AOawhaIJ2epoxs0si4PSimBhtLpw1FNqPcGQoTtFT/APLM/SiiuddBPcYf9SKKKK6Vuxn/2Q==",
+  "nombre_inat": "Halcón Selvático de Collar",
+  "taxon": "https://www.inaturalist.org/taxa/4698",
+  "taxon_id": 4698
+ },
  "Mimus gilvus": {
   "alto": 500,
   "ancho": 500,
@@ -138,6 +194,20 @@
   "nombre_inat": "Centzontle tropical",
   "taxon": "https://www.inaturalist.org/taxa/14884",
   "taxon_id": 14884
+ },
+ "Myadestes occidentalis": {
+  "alto": 375,
+  "ancho": 500,
+  "archivo": "fotos/myadestes-occidentalis.jpg",
+  "atribucion": "(c) David Ruíz Domínguez, some rights reserved (CC BY-NC), uploaded by David Ruíz Domínguez",
+  "autor": "David Ruíz Domínguez",
+  "color": "#231e19",
+  "fuente": "https://www.inaturalist.org/photos/752862921",
+  "licencia": "CC BY-NC",
+  "lqip": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAASABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDiYonlYKgJJrQOlrFFulYg4q/CkNmmFAz61Xv7vfAw9elSpXY3GxjuAGIU5FFNoqhG3cdqy7kndRRWdM0mQUUUVoZn/9k=",
+  "nombre_inat": "Clarín jilguero",
+  "taxon": "https://www.inaturalist.org/taxa/12949",
+  "taxon_id": 12949
  },
  "Myiarchus crinitus": {
   "alto": 464,
@@ -250,6 +320,20 @@
   "nombre_inat": "Zanate mexicano",
   "taxon": "https://www.inaturalist.org/taxa/9607",
   "taxon_id": 9607
+ },
+ "Saltator atriceps": {
+  "alto": 375,
+  "ancho": 500,
+  "archivo": "fotos/saltator-atriceps.jpg",
+  "atribucion": "(c) franjero0508, some rights reserved (CC BY-NC)",
+  "autor": "franjero0508",
+  "color": "#93a67f",
+  "fuente": "https://www.inaturalist.org/photos/118210423",
+  "licencia": "CC BY-NC",
+  "lqip": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAASABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwCzbRhhjHSpVKRsM8nOMVHbyBRk9asW6rLcGRyBt6CuanL3jOO5S1m048zOM9jRV/Uis0eGG4Cit9WaGYnapiSD1oorCG5Edx12T5fXtRRRXSWf/9k=",
+  "nombre_inat": "Saltador Cabeza Negra",
+  "taxon": "https://www.inaturalist.org/taxa/9854",
+  "taxon_id": 9854
  },
  "Sayornis nigricans": {
   "alto": 400,
