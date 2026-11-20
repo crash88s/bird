@@ -27,6 +27,20 @@
   "taxon": "https://www.inaturalist.org/taxa/7",
   "taxon_id": 7
  },
+ "Buteo platypterus": {
+  "alto": 375,
+  "ancho": 500,
+  "archivo": "fotos/buteo-platypterus.jpg",
+  "atribucion": "(c) Andy Pearce 🕊, some rights reserved (CC BY-NC), uploaded by Andy Pearce 🕊",
+  "autor": "Andy Pearce 🕊",
+  "color": "#8a928c",
+  "fuente": "https://www.inaturalist.org/photos/112152791",
+  "licencia": "CC BY-NC",
+  "lqip": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAASABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwC5BI0RPPUU17p5JwqEFe9MnIEZbuBVSzkC/NIcUr2EldXL8iFqKj+1BshFJNFV7pOo2f8A1BrPh5ulB6UUVkzRGpKABwMcUUUVqQf/2Q==",
+  "nombre_inat": "Aguililla Alas Anchas",
+  "taxon": "https://www.inaturalist.org/taxa/5227",
+  "taxon_id": 5227
+ },
  "Calocitta formosa": {
   "alto": 333,
   "ancho": 500,
@@ -40,6 +54,20 @@
   "nombre_inat": "Urraca copetona",
   "taxon": "https://www.inaturalist.org/taxa/1584283",
   "taxon_id": 1584283
+ },
+ "Chondrohierax uncinatus": {
+  "alto": 313,
+  "ancho": 500,
+  "archivo": "fotos/chondrohierax-uncinatus.jpg",
+  "atribucion": "(c) Christoph Moning, some rights reserved (CC BY), uploaded by Christoph Moning",
+  "autor": "Christoph Moning",
+  "color": "#708c4e",
+  "fuente": "https://www.inaturalist.org/photos/104819639",
+  "licencia": "CC BY",
+  "lqip": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAAPABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwBqKBHkmkV952g1EpI4JJxSwnDE4rl2TM7F1CE5bkiiowRK2Og70VCi+g7M/9k=",
+  "nombre_inat": "Gavilán Pico de Gancho",
+  "taxon": "https://www.inaturalist.org/taxa/5329",
+  "taxon_id": 5329
  },
  "Columba livia": {
   "alto": 375,
@@ -167,6 +195,20 @@
   "taxon": "https://www.inaturalist.org/taxa/16737",
   "taxon_id": 16737
  },
+ "Melanerpes aurifrons": {
+  "alto": 337,
+  "ancho": 500,
+  "archivo": "fotos/melanerpes-aurifrons.jpg",
+  "atribucion": "(c) Ad Konings, some rights reserved (CC BY-NC), uploaded by Ad Konings",
+  "autor": "Ad Konings",
+  "color": "#414431",
+  "fuente": "https://www.inaturalist.org/photos/248378790",
+  "licencia": "CC BY-NC",
+  "lqip": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAAQABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDliOeavJZxXEIMZ2uOo9abBaDzP3x69qsbBCR5WDWaBJlIWrI5B4orRDI7l3XB9KKGh8p//9k=",
+  "nombre_inat": "Carpintero cheje",
+  "taxon": "https://www.inaturalist.org/taxa/18167",
+  "taxon_id": 18167
+ },
  "Micrastur semitorquatus": {
   "alto": 500,
   "ancho": 352,
@@ -292,6 +334,20 @@
   "nombre_inat": "Picogordo Degollado",
   "taxon": "https://www.inaturalist.org/taxa/10271",
   "taxon_id": 10271
+ },
+ "Piranga ludoviciana": {
+  "alto": 281,
+  "ancho": 500,
+  "archivo": "fotos/piranga-ludoviciana.jpg",
+  "atribucion": "(c) Jim Gain, some rights reserved (CC BY-NC), uploaded by Jim Gain",
+  "autor": "Jim Gain",
+  "color": "#646e53",
+  "fuente": "https://www.inaturalist.org/photos/289912656",
+  "licencia": "CC BY-NC",
+  "lqip": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAANABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwCiqrvVfQZpJFUhdinnrVmNAGY98UgQBeKwlvoShNisgIPSim9BkUVre5aP/9k=",
+  "nombre_inat": "Piranga capucha roja",
+  "taxon": "https://www.inaturalist.org/taxa/9919",
+  "taxon_id": 9919
  },
  "Piranga rubra": {
   "alto": 338,

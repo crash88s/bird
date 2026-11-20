@@ -15,6 +15,14 @@
   "licencia": "CC BY-NC",
   "lugar": "Pecan Bend private Park, near Damon, Fort Bend County, TX, USA"
  },
+ "Buteo platypterus": {
+  "archivo": "sonidos/buteo-platypterus.mp3",
+  "autor": "karlyd",
+  "duracion": 20.0,
+  "fuente": "https://www.inaturalist.org/observations/390541247",
+  "licencia": "CC BY-NC",
+  "lugar": "Birds Hill Provincial Park, Springfield, MB, CA"
+ },
  "Calocitta formosa": {
   "archivo": "sonidos/calocitta-formosa.mp3",
   "autor": "luisfuentes",
@@ -22,6 +30,14 @@
   "fuente": "https://www.inaturalist.org/observations/10490150",
   "licencia": "CC BY-NC",
   "lugar": "Amozoc, Pue., México"
+ },
+ "Chondrohierax uncinatus": {
+  "archivo": "sonidos/chondrohierax-uncinatus.mp3",
+  "autor": "Mabelin",
+  "duracion": 20.0,
+  "fuente": "https://www.inaturalist.org/observations/293944765",
+  "licencia": "CC BY-NC",
+  "lugar": "Taboga, Provincia de Panamá, Panamá"
  },
  "Columba livia": {
   "archivo": "sonidos/columba-livia.mp3",
@@ -95,6 +111,14 @@
   "licencia": "CC BY-NC",
   "lugar": "Ilha de Santa Catarina, Florianópolis, SC, BR"
  },
+ "Melanerpes aurifrons": {
+  "archivo": "sonidos/melanerpes-aurifrons.mp3",
+  "autor": "Gustavo Contreras C.",
+  "duracion": 5.6,
+  "fuente": "https://www.inaturalist.org/observations/98618582",
+  "licencia": "CC BY-NC",
+  "lugar": "Coatepec, Ver., México"
+ },
  "Micrastur semitorquatus": {
   "archivo": "sonidos/micrastur-semitorquatus.mp3",
   "autor": "Yugen_",
@@ -166,6 +190,14 @@
   "fuente": "https://www.inaturalist.org/observations/216588210",
   "licencia": "CC BY-NC",
   "lugar": "Accident, MD, US"
+ },
+ "Piranga ludoviciana": {
+  "archivo": "sonidos/piranga-ludoviciana.mp3",
+  "autor": "Joe MDO",
+  "duracion": 7.5,
+  "fuente": "https://www.inaturalist.org/observations/258779691",
+  "licencia": "CC BY-NC",
+  "lugar": "Cupertino, CA, USA"
  },
  "Piranga rubra": {
   "archivo": "sonidos/piranga-rubra.mp3",
