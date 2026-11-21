@@ -223,11 +223,26 @@ class Estacion:
         self.sonidos = {k: v for k, v in (sonidos or {}).items() if v.get("archivo")}
         self.tz = ZoneInfo(cfg["zona_horaria"])
         crudos = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(dir_dias.glob("*.json"))]
-        # Las "muy raras" (casi imposibles ahí, según BirdNET) necesitan más pruebas: entran al diario solo si alguna
-        # vez tuvieron una detección con confianza_muy_rara (85 %) o más. Una vez verificada, cuenta como cualquier otra.
+        # Las "muy raras" (casi imposibles ahí, según BirdNET) necesitan más pruebas. Entran al diario si alguna vez
+        # tuvieron (a) una detección de 85 % o más, o (b) tres detecciones de 70 % o más en momentos distintos (al menos
+        # 15 minutos entre la primera y la última, sumando todos los días): un ruido que se repite en un solo instante
+        # no cuenta como tres pruebas. Una vez verificada, la especie cuenta como cualquier otra.
         self.umbral_muy_rara = float(cfg.get("confianza_muy_rara", 0.85))
-        self.verificadas = {c for d in crudos for c, x in d.get("especies", {}).items()
-                            if any(det[1] >= self.umbral_muy_rara for det in x.get("detecciones") or [])}
+        self.repetidas_muy_rara = (int(cfg.get("muy_rara_repeticiones", 3)), float(cfg.get("muy_rara_confianza_repetida", 0.70)))
+        momentos: dict[str, list] = {}
+        for d in crudos:
+            base = date.fromisoformat(d["fecha"]).toordinal() * 86400
+            for c, x in d.get("especies", {}).items():
+                momentos.setdefault(c, []).extend((base + det[0], det[1]) for det in x.get("detecciones") or [])
+
+        def verificada(dets: list) -> bool:
+            if any(conf >= self.umbral_muy_rara for _, conf in dets):
+                return True
+            n, minimo = self.repetidas_muy_rara
+            fuertes = sorted(t for t, conf in dets if conf >= minimo)
+            return len(fuertes) >= n and fuertes[-1] - fuertes[0] >= 15 * 60
+
+        self.verificadas = {c for c, dets in momentos.items() if verificada(dets)}
         self._ultimo_lugar = None  # (punto, nombre) del último bloque con ubicación, para los días sin ninguna
         self.dias = []
         for d in crudos:
@@ -2166,6 +2181,7 @@ class Sitio:
         kbps = e(str(tel.get("bitrate", "96k")).rstrip("kK"))
         minima, sola = round(cfg["confianza_minima"] * 100), round(cfg["confianza_sola"] * 100)
         muy = round(self.est.umbral_muy_rara * 100)
+        rep_n, rep_c = self.est.repetidas_muy_rara[0], round(self.est.repetidas_muy_rara[1] * 100)
         n_dias, n_esp = len(self.est.dias), len(self.est.vida)
         a, b = hhmm(ini), hhmm(fin)
         todo_el_dia = horas >= 24 or ini == fin
@@ -2234,11 +2250,12 @@ class Sitio:
                                      f"más, o con una sola de {sola}% o más. Las demás quedan como «Visitas fugaces».",
                                      f"A species enters the diary with two detections at {minima}% confidence or "
                                      f"more, or a single one at {sola}% or more. The rest show up as “Fleeting visitors”.")),
-            criterio(f"{muy}%", t(f"Las «muy raras» (casi imposibles aquí según BirdNET) necesitan más pruebas: solo entran "
-                                  f"si alguna vez tuvieron una detección de {muy}% o más. Si no, se descartan como error.",
-                                  f"“Very rare” species (nearly impossible here according to BirdNET) need more proof: "
-                                  f"they only enter if they ever had a detection at {muy}% or more. Otherwise they're "
-                                  f"discarded as errors.")),
+            criterio(f"{muy}%", t(f"Las «muy raras» (casi imposibles aquí según BirdNET) necesitan más pruebas: entran si "
+                                  f"alguna vez tuvieron una detección de {muy}% o más, o {rep_n} de {rep_c}% o más en "
+                                  f"momentos distintos. Si no, se descartan como error.",
+                                  f"“Very rare” species (nearly impossible here according to BirdNET) need more proof: they "
+                                  f"enter if they ever had one detection at {muy}% or more, or {rep_n} at {rep_c}% or more at "
+                                  f"different moments. Otherwise they're discarded as errors.")),
             criterio("6 s", t("Del mejor canto de cada especie se guarda un clip de seis segundos con su "
                               "espectrograma: es lo que suena en «Escuchar la grabación de hoy».",
                               "From each species' best song, a six-second clip is kept with its spectrogram: it's "

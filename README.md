@@ -145,8 +145,9 @@ revisa solo el audio nuevo); lo que suma son los 3 a 5 minutos de preparación d
 ## Ajustes
 
 - `config.json` → `confianza_minima` (0.6), `confianza_sola` (0.8: una sola detección basta si supera esto),
-  `confianza_muy_rara` (0.85 si no está: una especie «muy rara» según BirdNET solo entra si alguna vez tuvo una
-  detección así; si no, ni como visita fugaz),
+  y las «muy raras» según BirdNET (menos de 6 % de probabilidad ahí): entran solo si alguna vez tuvieron una detección
+  de `confianza_muy_rara` (0.85) o más, o `muy_rara_repeticiones` (3) de `muy_rara_confianza_repetida` (0.70) o más
+  en momentos distintos (15 min o más entre la primera y la última); si no, se descartan, ni como visita fugaz,
   ubicación y `horario` (el que muestra el sitio; el real se cambia en `~/aves/config` del teléfono).
 - `nombres_locales.json` → nombres guatemaltecos. Si no hay, se usa el nombre en español de iNaturalist, y si
   tampoco, el de BirdNET (español de España).
