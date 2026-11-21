@@ -443,6 +443,14 @@
       let clase, titulo, detalle;
       if (rep == null) [clase, titulo, detalle] = ["pausa", L("Sin datos todavía", "No data yet"), L("La sonda aún no ha enviado su primer reporte.", "The probe hasn't sent its first report yet.")];
       else if (rep > 25) [clase, titulo, detalle] = ["critico", L("Sin señal", "No signal"), L(`Último reporte ${hace(rep)}. Revisa que tenga corriente y Wi-Fi.`, `Last report ${hace(rep)}. Check its power and Wi-Fi.`)];
+      // IP Webcam cerrada: la estación lo detecta (sin_fuente_s) e intenta abrirla sola; versiones viejas solo reintentaban
+      // cada 5 s (cientos de reinicios por hora sin audio)
+      else if (enHorario && (t.sin_fuente_s != null || ((t.reinicios_1h ?? 0) > 60 && (aud == null || aud > 25)))) {
+        const cerrada = t.sin_fuente_s != null ? lapso(Math.round(t.sin_fuente_s / 60)) : aud != null ? lapso(aud) : null;
+        [clase, titulo, detalle] = ["critico", L("IP Webcam está cerrada", "IP Webcam is closed"),
+          L(`Android cerró la app${cerrada ? ` hace ${cerrada}` : ""} y no llega audio. ${t.sin_fuente_s != null ? "La sonda intenta abrirla sola cada 10 minutos; si no vuelve, " : ""}abre IP Webcam en el teléfono y toca «Iniciar servidor».`,
+            `Android closed the app${cerrada ? ` ${cerrada} ago` : ""} and no audio is arriving. ${t.sin_fuente_s != null ? "The probe tries to reopen it every 10 minutes; if it doesn't come back, " : ""}open IP Webcam on the phone and tap “Start server”.`)];
+      }
       else if (enHorario && (aud == null || aud > 25))
         [clase, titulo, detalle] = ["alerta", L("En línea, pero sin audio", "Online, but no audio"), aud == null
           ? L("No llega audio desde hace rato. Revisa que IP Webcam esté transmitiendo.", "No audio for a while. Check that IP Webcam is streaming.")
@@ -550,7 +558,10 @@
       const bloques = (n) => `${n} ${n === 1 ? L("bloque", "block") : L("bloques", "blocks")}`;
       // subir es rápido (segundos por bloque); lo que espera es la revisión con BirdNET, a horas fijas
       const cola = t.cola ?? 0;
-      if (cola <= 1) pintar("cola", L("Al día", "Up to date"),
+      if (cola <= 1 && !t.grabando) pintar("cola", L("Al día", "Up to date"),
+        L("no queda nada por subir (ahora no se está grabando); cada bloque sube en segundos al terminar",
+          "nothing left to upload (not recording right now); each block uploads in seconds when it ends"), "ok");
+      else if (cola <= 1) pintar("cola", L("Al día", "Up to date"),
         L(`solo falta el bloque que se está grabando (${t.cola_mb ?? 0} MB); cada bloque sube en segundos al terminar`,
           `only the block being recorded is left (${t.cola_mb ?? 0} MB); each block uploads in seconds when it ends`), "ok");
       else pintar("cola", EN ? `${cola} blocks waiting` : `${cola} bloques en espera`,
@@ -621,8 +632,15 @@
         f ? (EN ? `${f} upload ${f === 1 ? "failure" : "failures"}` : `${f} ${f === 1 ? "fallo" : "fallos"} de subida`) : "",
         r ? `${r} ${r === 1 ? L("reinicio", "restart") : L("reinicios", "restarts")}` : "",
       ].filter(Boolean).join(" · ");
-      pintar("estabilidad", problemas || L("Sin problemas", "No problems"),
-        [problemas ? L("en la última hora", "in the last hour") : L("ni fallos ni reinicios en la última hora", "no failures or restarts in the last hour"), sinParar, encendido].filter(Boolean).join(" · "),
+      const ra = t.reaperturas_1h ?? 0;
+      if (t.sin_fuente_s != null) pintar("estabilidad", L("Esperando a IP Webcam", "Waiting for IP Webcam"),
+        [L(`sin audio desde hace ${dur(t.sin_fuente_s)}`, `no audio for ${dur(t.sin_fuente_s)}`),
+          ra ? L(`intentó abrirla ${ra} ${ra === 1 ? "vez" : "veces"} en la última hora`, `tried to reopen it ${ra} ${ra === 1 ? "time" : "times"} in the last hour`) : "",
+          sinParar].filter(Boolean).join(" · "), "critico", null, L("Estable", "Stable"));
+      else pintar("estabilidad", problemas || L("Sin problemas", "No problems"),
+        [problemas ? L("en la última hora", "in the last hour") : L("ni fallos ni reinicios en la última hora", "no failures or restarts in the last hour"),
+          ra ? L(`IP Webcam se cerró y se volvió a abrir sola (${ra} ${ra === 1 ? "vez" : "veces"})`, `IP Webcam closed and reopened by itself (${ra}×)`) : "",
+          sinParar, encendido].filter(Boolean).join(" · "),
         f > 2 || r > 3 ? "alerta" : "ok", null, L("Estable", "Stable"));
       const hora = new Date(t.ts).toLocaleTimeString(LOCAL, { hour: "numeric", minute: "2-digit", timeZone: "America/Guatemala" });
       const horario = (t.horario || "").replace(/(\d\d)(\d\d)/g, "$1:$2").replace(/^0/, "").replace("-0", "–").replace("-", "–");
@@ -670,6 +688,11 @@
       if (enHorario && min <= 25) {
         estado.classList.add("en-linea");
         texto.textContent = L(`Escuchando ahora · último audio hace ${hace(min)}`, `Listening now · last audio ${hace(min)} ago`) + bateria;
+      } else if (enHorario && tel.minutos != null && tel.minutos <= 30) {
+        // la sonda reporta, pero no llega audio: casi siempre es IP Webcam cerrada
+        estado.classList.add("sin-senal");
+        texto.textContent = L(`Sin audio desde hace ${hace(min)}: la sonda está en línea, pero IP Webcam no transmite`,
+          `No audio for ${hace(min)}: the probe is online, but IP Webcam isn't streaming`);
       } else if (enHorario) {
         estado.classList.add("sin-senal");
         texto.textContent = L(`Sin señal de la sonda desde hace ${hace(min)}`, `No signal from the probe for ${hace(min)}`);

@@ -20,11 +20,12 @@
 #   ./estacion.sh estado     cómo va: cola, ajustes, últimas líneas del registro
 #   ./estacion.sh prueba     graba 5 s, mide el volumen y verifica el token
 #   ./estacion.sh clave      usuario y contraseña de IP Webcam
+#   ./estacion.sh abrir      prueba que la estación puede volver a abrir IP Webcam (si Android la cierra)
 #   ./estacion.sh token      cambia el token de subida
 #   ./estacion.sh reiniciar  detiene y vuelve a arrancar
 #   ./estacion.sh detener    detiene todo
 
-VERSION="2026-11-16.10"
+VERSION="2026-11-21.1"
 set -u
 umask 077
 DIR="$(cd "$(dirname "$0")" && pwd)"
@@ -74,6 +75,9 @@ recortar_log() {
   if [[ -f "$LOG" ]] && (( $(stat -c %s "$LOG") > 2000000 )); then
     tail -n 2000 "$LOG" > "$LOG.tmp" && mv "$LOG.tmp" "$LOG"
   fi
+  if [[ -f "$DIR/.reaperturas" ]] && (( $(wc -l < "$DIR/.reaperturas") > 200 )); then
+    tail -n 50 "$DIR/.reaperturas" > "$DIR/.reaperturas.tmp" && mv "$DIR/.reaperturas.tmp" "$DIR/.reaperturas"
+  fi
 }
 
 hhmm_a_min() { local v=$((10#$1)); echo $(( (v / 100) * 60 + v % 100 )); }
@@ -116,17 +120,59 @@ sondear_fuente() {  # formato que entrega IP Webcam (frecuencia de muestreo): se
   fi
 }
 
+fuente_responde() {  # ¿IP Webcam está abierta y con el servidor encendido? (sin leer el audio: da un cliente a la vez)
+  case "$FUENTE" in http*) ;; *) return 0 ;; esac
+  # cualquier respuesta (también 401 si tiene contraseña) sirve; "conexión rechazada" = la app está cerrada
+  curl -s -o /dev/null -m 8 "$(printf '%s' "$FUENTE" | sed -E 's#^(https?://[^/]+).*#\1#')/"
+}
+
+abrir_ipwebcam() {  # Android (HyperOS) a veces cierra IP Webcam: se vuelve a abrir con el servidor encendido
+  local p salida
+  command -v am >/dev/null || { log "no puedo abrir IP Webcam: falta el comando am"; return 1; }
+  for p in com.pas.webcam com.pas.webcam.pro; do
+    # a un archivo y no a $(…): si algo que lanza am se queda con la salida abierta, la estación no se traba
+    timeout 25 am start -n "$p/.Rolling" > "$DIR/.am" 2>&1 < /dev/null || continue
+    salida="$(cat "$DIR/.am" 2>/dev/null)"
+    [[ "$salida" == *Error* || "$salida" == *"does not exist"* || "$salida" == *Exception* ]] && continue
+    log "abrí IP Webcam de nuevo ($p)"
+    return 0
+  done
+  log "no pude abrir IP Webcam: ábrela y toca Iniciar servidor (Termux necesita «Mostrar sobre otras apps»)"
+  return 1
+}
+
 grabar() {
+  local fallas=0 ultimo_intento=0 rapidas=0 inicio
   while true; do
     cargar_config
     if ! en_horario; then
       sleep 60
       continue
     fi
+    if ! fuente_responde; then
+      fallas=$((fallas + 1))
+      if (( fallas == 1 )); then
+        log "IP Webcam no responde (¿Android cerró la app?)"
+        [[ -f "$DIR/.sin_fuente" ]] || date +%s > "$DIR/.sin_fuente"
+      fi
+      # al minuto sin respuesta se intenta abrirla de nuevo; después, cada 10 minutos
+      if (( fallas >= 4 && $(date +%s) - ultimo_intento >= 600 )); then
+        ultimo_intento=$(date +%s)
+        abrir_ipwebcam && echo "$ultimo_intento" >> "$DIR/.reaperturas"
+      fi
+      sleep $(( fallas < 10 ? 15 : 30 ))
+      continue
+    fi
+    if [[ -f "$DIR/.sin_fuente" ]]; then
+      log "IP Webcam volvió a responder (estuvo sin audio $(( ($(date +%s) - $(cat "$DIR/.sin_fuente")) / 60 )) min)"
+      rm -f "$DIR/.sin_fuente"
+    fi
+    fallas=0
     local segs
     sondear_fuente
     segs=$(segundos_hasta_fin)
     log "grabando: $(fuente_visible), $BITRATE, bloques de $BLOQUE_S s, hasta las $FIN"
+    inicio=$(date +%s)
     # shellcheck disable=SC2046
     TZ=UTC ffmpeg -nostdin -hide_banner -loglevel warning $(opciones_entrada) -i "$FUENTE" -t "$segs" \
       -vn -ac 1 -ar 48000 -c:a libopus -b:a "$BITRATE" -application audio \
@@ -136,7 +182,9 @@ grabar() {
     wait $!
     log "ffmpeg terminó"
     rm -f "$PID_FFMPEG"
-    sleep 5
+    # si ffmpeg se cae enseguida una y otra vez (p. ej. IP Webcam abierta pero sin audio), esperar más entre intentos
+    if (( $(date +%s) - inicio < 30 )); then rapidas=$((rapidas + 1)); else rapidas=0; fi
+    sleep $(( rapidas < 3 ? 5 : (rapidas < 10 ? 20 : 60) ))
   done
 }
 
@@ -338,6 +386,10 @@ reportar() {
   hace_1h=$(date -d '-1 hour' '+%F %T' 2>/dev/null || echo 0)
   fallos=$(awk -v d="$hace_1h" '$0 >= d && /no se pudo subir|token rechazado/' "$LOG" 2>/dev/null | wc -l | tr -d ' ')
   reinicios=$(awk -v d="$hace_1h" '$0 >= d && /ffmpeg terminó/' "$LOG" 2>/dev/null | wc -l | tr -d ' ')
+  local sin_fuente="" reaperturas=0 hace_1h_s
+  [[ -f "$DIR/.sin_fuente" ]] && sin_fuente=$(( $(date +%s) - $(cat "$DIR/.sin_fuente") ))
+  hace_1h_s=$(( $(date +%s) - 3600 ))
+  [[ -f "$DIR/.reaperturas" ]] && reaperturas=$(awk -v d="$hace_1h_s" '$1 >= d' "$DIR/.reaperturas" | wc -l | tr -d ' ')
 
   local j="{"
   j+="\"version\":$(txt "$VERSION"),\"grabando\":$grab,\"cola\":$(num "$n"),\"cola_mb\":$(num "$mb"),"
@@ -351,6 +403,7 @@ reportar() {
   j+="\"uptime_s\":$(num "$(cut -d' ' -f1 /proc/uptime 2>/dev/null | cut -d. -f1)"),"
   j+="\"estacion_s\":$(num "$(( $(date +%s) - $(cat "$DIR/.inicio" 2>/dev/null || date +%s) ))"),"
   j+="\"nivel_db\":$(num "$(cat "$DIR/.nivel" 2>/dev/null)"),\"fallos_1h\":$(num "$fallos"),\"reinicios_1h\":$(num "$reinicios"),"
+  j+="\"sin_fuente_s\":$(num "$sin_fuente"),\"reaperturas_1h\":$(num "$reaperturas"),"
   j+="\"horario\":$(txt "$INICIO-$FIN"),\"bitrate\":$(txt "$BITRATE"),\"bloque_s\":$(num "$BLOQUE_S"),"
   j+="\"conexion\":$(txt "$(cat "$DIR/.conexion" 2>/dev/null)"),\"operador\":$(txt "$operador"),\"red_movil\":$(txt "$red"),"
   j+="\"senal_dbm\":$(num "$senal"),\"senal_nivel\":$(num "$nivel_red"),"
@@ -414,6 +467,7 @@ case "${1:-}" in
     [[ -f "$REMOTO" ]] && echo "Ajustes del sitio: $(tr '\n' ' ' < "$REMOTO")"
     { [[ -f "$PID_ESTACION" ]] && kill -0 "$(cat "$PID_ESTACION")" 2>/dev/null; } && echo "Estación: corriendo (PID $(cat "$PID_ESTACION"))" || echo "Estación: detenida"
     ffmpeg_corriendo && echo "ffmpeg: grabando" || echo "ffmpeg: detenido"
+    fuente_responde && echo "IP Webcam: responde" || echo "IP Webcam: NO responde (ábrela y toca Iniciar servidor)"
     echo "--- registro"
     tail -n 15 "$LOG" 2>/dev/null | sed -E 's#//[^@/ ]*@#//***@#g'
     exit 0 ;;
@@ -462,6 +516,18 @@ case "${1:-}" in
     [[ "$code" == 200 ]] || { echo "El sitio no aceptó ese token (código $code)."; exit 1; }
     poner SUBIDA_TOKEN "$T"
     echo "Token cambiado. Ahora:  ~/aves/estacion.sh reiniciar"
+    exit 0 ;;
+  abrir)
+    # prueba de que la estación puede volver a abrir IP Webcam si Android la cierra
+    echo "Abriendo IP Webcam con su servidor encendido..."
+    if abrir_ipwebcam; then
+      sleep 8
+      if fuente_responde; then echo "Listo: IP Webcam responde. Si Android la cierra, la estación la vuelve a abrir sola."
+      else echo "Se pidió abrirla, pero no responde todavía. Si no se abrió en pantalla, dale a Termux el permiso"
+           echo "«Mostrar sobre otras apps» (y en HyperOS «Mostrar ventanas emergentes en segundo plano»)."; fi
+    else
+      echo "No se pudo. Mira las últimas líneas con:  ~/aves/estacion.sh estado"
+    fi
     exit 0 ;;
   detener)
     detener
