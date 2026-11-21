@@ -22,11 +22,10 @@
 	"observability": {
 		"enabled": true
 	},
-	// las dos actualizaciones del día, en UTC (Guatemala es UTC-6): 9:07 a. m. y 9:07 p. m.
+	// cada 30 minutos: vigila la sonda y, a las 15:07 y 3:07 UTC (9:07 a. m. y p. m. de Guatemala), actualiza el diario
 	"triggers": {
 		"crons": [
-			"7 15 * * *",
-			"7 3 * * *"
+			"7,37 * * * *"
 		]
 	},
 	"d1_databases": [

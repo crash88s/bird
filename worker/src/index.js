@@ -68,10 +68,16 @@ export default {
     }
   },
 
-  // Las actualizaciones de las 9:07 a. m. y p. m. (ver "triggers" en wrangler.jsonc). Las dispara Cloudflare
-  // porque es puntual: el horario de GitHub Actions se atrasa, a veces horas, y hasta se salta corridas.
+  // Un solo cron (wrangler.jsonc, "7,37 * * * *"): cada 30 minutos vigila la estación, y a las 9:07 a. m. y
+  // p. m. (15:07 y 3:07 UTC) además pide la actualización del diario. Lo dispara Cloudflare porque es puntual:
+  // el horario de GitHub Actions se atrasa, a veces horas, y hasta se salta corridas.
   async scheduled(evento, env, ctx) {
-    ctx.waitUntil(actualizacionProgramada(env, evento.cron));
+    const d = new Date(evento.scheduledTime || Date.now());
+    const tareas = [vigilarEstacion(env).catch((e) => console.error("vigilancia", e))];
+    if ((d.getUTCHours() === 15 || d.getUTCHours() === 3) && d.getUTCMinutes() < 30) {
+      tareas.push(actualizacionProgramada(env, evento.cron));
+    }
+    ctx.waitUntil(Promise.all(tareas));
   },
 };
 
@@ -141,7 +147,8 @@ async function estado(env) {
     });
   }
   if (tel) {
-    const t = await tel.json();
+    // la ubicación de la sonda no sale en el estado público (el mapa ya muestra zonas aproximadas)
+    const { lat: _lat, lon: _lon, precision_m: _p, ubicacion_s: _u, ...t } = await tel.json();
     salida.telefono = { ...t, minutos: hace(t.ts) };
   }
   salida.actualizacion = {
@@ -278,6 +285,120 @@ async function estadoActualizacion(env) {
   return json(salida, 200, { "cache-control": "no-store" });
 }
 
+// ------------------------------------------------------------------ vigilancia (antes: workflow cada 2 horas)
+// Cada 30 minutos el Worker revisa que llegue audio y que el diario se publique. Si algo falla en dos revisiones
+// seguidas, corre el workflow "vigilar" de GitHub con el motivo: el workflow falla a propósito y GitHub manda el
+// correo. Así no se gastan minutos de Actions mientras todo va bien, y el aviso llega en 1 a 1.5 horas.
+
+function enHorarioSonda(horario, zona) {  // "HHMM-HHMM" del teléfono; sin dato: siempre
+  const m = /^(\d{4})-(\d{4})$/.exec(horario || "");
+  if (!m) return true;
+  const hhmm = new Intl.DateTimeFormat("en-GB", { timeZone: zona || "America/Guatemala", hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
+    .format(new Date()).replace(":", "");
+  const [i, f] = [m[1], m[2] === "2400" ? "2400" : m[2]];
+  return i < f ? hhmm >= i && hhmm < f : hhmm >= i || hhmm < f;
+}
+
+async function vigilarEstacion(env) {
+  const leer = async (clave) => {
+    const o = await env.BUCKET.get(clave);
+    return o ? o.json().catch(() => null) : null;
+  };
+  const [lat, tel, gen, previo] = await Promise.all([
+    leer("estado/latido.json"), leer("estado/telefono.json"), leer("sitio/datos/actualizado.json"), leer("estado/vigilancia.json"),
+  ]);
+  if (!lat) return;  // la estación todavía no ha empezado
+  const ahora = Date.now();
+  const minutos = (ts) => (ts ? (ahora - Date.parse(ts)) / 6e4 : Infinity);
+  const lapso = (m) => (m < 120 ? `${Math.round(m)} min` : `${Math.round(m / 60)} h`);
+  const problemas = [];
+  const sinAudio = minutos(lat.ts), sinReporte = minutos(tel?.ts);
+  if (sinAudio > 35 && enHorarioSonda(tel?.horario, env.ZONA_HORARIA)) {
+    problemas.push(sinReporte <= 30
+      ? `IP Webcam no entrega audio: la sonda está en línea, pero sin audio desde hace ${lapso(sinAudio)}. Abre IP Webcam y toca Iniciar servidor.`
+      : `La sonda no responde: sin reportes desde hace ${lapso(sinReporte)} y sin audio desde hace ${lapso(sinAudio)}. Revisa batería, Wi-Fi y Termux.`);
+  }
+  const horasDiario = gen?.generado ? (ahora - Date.parse(gen.generado)) / 36e5 : null;
+  if (horasDiario != null && horasDiario > 13) problemas.push(`El diario no se publica desde hace ${Math.round(horasDiario)} h.`);
+  const guardar = (v) => env.BUCKET.put("estado/vigilancia.json", JSON.stringify(v));
+  if (!problemas.length) {
+    if (previo?.pendiente || previo?.avisado) await guardar({ resuelto: new Date(ahora).toISOString() });
+    return;
+  }
+  const motivo = problemas.join(" ");
+  // la primera vez solo se anota: puede ser pasajero (la sonda vaciando su cola, un corte de un minuto)
+  if (!previo?.pendiente) return guardar({ pendiente: new Date(ahora).toISOString(), motivo });
+  if (previo.avisado && ahora - Date.parse(previo.avisado) < 6 * 36e5) return;  // ya avisó: repite cada 6 h
+  if (!env.GITHUB_TOKEN) return console.error("vigilancia: falta GITHUB_TOKEN para avisar");
+  const r = await github(env, "/actions/workflows/vigilar.yml/dispatches", {
+    method: "POST",
+    body: JSON.stringify({ ref: "main", inputs: { motivo: motivo.slice(0, 300) } }),
+  });
+  if (!r.ok) return console.error("vigilancia: GitHub respondió", r.status, await r.text());
+  await guardar({ ...previo, avisado: new Date(ahora).toISOString(), motivo });
+  console.log("vigilancia: aviso enviado:", motivo);
+}
+
+// ------------------------------------------------------------------ minutos de GitHub Actions (para el panel)
+// El repo es privado: GitHub regala 2,000 minutos al mes. Se estiman con la duración de cada corrida del mes
+// (GitHub cobra cada job por minuto completo, redondeando hacia arriba). Se guarda 15 minutos en R2.
+
+async function usoActions(env) {
+  const guardado = await env.BUCKET.get("estado/actions.json");
+  if (guardado) {
+    const g = await guardado.json().catch(() => null);
+    if (g && Date.now() - Date.parse(g.calculado) < 15 * 6e4) return g;
+  }
+  if (!env.GITHUB_TOKEN) return { error: "falta GITHUB_TOKEN" };
+  const ahora = new Date();
+  const mes = ahora.toISOString().slice(0, 7);
+  const corridas = [];
+  for (let pagina = 1; pagina <= 8; pagina++) {
+    const r = await github(env, `/actions/runs?created=%3E%3D${mes}-01&per_page=100&page=${pagina}`);
+    if (!r.ok) return { error: `GitHub respondió ${r.status}` };
+    const lote = (await r.json()).workflow_runs || [];
+    corridas.push(...lote);
+    if (lote.length < 100) break;
+  }
+  const tipos = { automatica: { n: 0, min: 0 }, boton: { n: 0, min: 0 }, cambios: { n: 0, min: 0 }, vigilancia: { n: 0, min: 0 } };
+  const porDia = {};
+  const hechas = [];  // [cuándo se creó, minutos] para el ritmo de los últimos días
+  let enCurso = 0;
+  for (const c of corridas) {
+    if (c.status !== "completed") { enCurso++; continue; }
+    const inicio = Date.parse(c.run_started_at || c.created_at), fin = Date.parse(c.updated_at);
+    const min = Math.max(1, Math.ceil((fin - inicio) / 6e4));
+    const creada = new Date(c.created_at);
+    let tipo;
+    if ((c.path || "").endsWith("vigilar.yml")) tipo = "vigilancia";
+    else if (c.event === "push") tipo = "cambios";
+    else if ((creada.getUTCHours() === 15 || creada.getUTCHours() === 3) && creada.getUTCMinutes() >= 6 && creada.getUTCMinutes() <= 15) tipo = "automatica";
+    else tipo = "boton";
+    tipos[tipo].n++;
+    tipos[tipo].min += min;
+    const dia = fechaLocal(creada, env.ZONA_HORARIA);
+    porDia[dia] = (porDia[dia] || 0) + min;
+    hechas.push([creada.getTime(), min]);
+  }
+  const usados = Object.values(tipos).reduce((a, x) => a + x.min, 0);
+  const diasDelMes = new Date(Date.UTC(ahora.getUTCFullYear(), ahora.getUTCMonth() + 1, 0)).getUTCDate();
+  // proyección: el ritmo de los últimos 7 días (o desde la primera corrida del mes) hasta fin de mes
+  const finDeMes = Date.UTC(ahora.getUTCFullYear(), ahora.getUTCMonth() + 1, 1);
+  const desdeRitmo = Math.max(ahora.getTime() - 7 * 864e5, Math.min(...hechas.map((x) => x[0]), ahora.getTime()));
+  const diasRitmo = (ahora.getTime() - desdeRitmo) / 864e5;
+  const ritmo = diasRitmo >= 1 ? hechas.filter((x) => x[0] >= desdeRitmo).reduce((a, x) => a + x[1], 0) / diasRitmo : null;
+  const salida = {
+    calculado: ahora.toISOString(), mes, incluidos: Number(env.ACTIONS_MINUTOS) || 2000, usados, en_curso: enCurso,
+    ritmo_diario: ritmo == null ? null : Math.round(ritmo),
+    proyeccion: ritmo == null ? null : Math.round(usados + ritmo * ((finDeMes - ahora.getTime()) / 864e5)),
+    // un mes completo a este ritmo (lo que importa para el mes que viene)
+    mes_completo: ritmo == null ? null : Math.round(ritmo * 30), dias_del_mes: diasDelMes,
+    tipos, por_dia: Object.entries(porDia).sort().map(([dia, min]) => ({ dia, min })),
+  };
+  await env.BUCKET.put("estado/actions.json", JSON.stringify(salida));
+  return salida;
+}
+
 function github(env, ruta, opciones = {}) {
   const api = env.GITHUB_API || "https://api.github.com";
   return fetch(`${api}/repos/${env.GITHUB_REPO}${ruta}`, {
@@ -368,12 +489,12 @@ async function panel(req, env) {
   const r = await env.DB.batch([
     q("SELECT tipo AS k, COUNT(*) AS n FROM eventos WHERE dia >= ? GROUP BY tipo", desde),
     q("SELECT tipo AS k, COUNT(*) AS n FROM eventos WHERE dia >= ? AND dia < ? GROUP BY tipo", antes, desde),
-    q(`SELECT dia, SUM(tipo = 'visita') AS visitas, SUM(tipo = 'pagina') AS paginas, SUM(tipo = 'escuchar') AS cantos
-       FROM eventos WHERE dia >= ? GROUP BY dia ORDER BY dia`, desde),
+    q(`SELECT dia, SUM(tipo = 'visita') AS visitas, SUM(tipo = 'pagina') AS paginas, SUM(tipo = 'escuchar') AS cantos,
+       SUM(tipo = 'apoyo_ver') AS apoyos, SUM(tipo = 'apoyo_clic') AS paypal FROM eventos WHERE dia >= ? GROUP BY dia ORDER BY dia`, desde),
     grupo("visita", "origen"),
     grupo("pagina", "detalle", 400),
     grupo("escuchar", "detalle", 400),
-    grupo("visita", "pais"),
+    grupo("visita", "pais", 80),
     grupo("visita", "disp"),
     grupo("visita", "idioma"),
     grupo("apoyo_clic", "detalle"),
@@ -385,7 +506,9 @@ async function panel(req, env) {
   ]);
   const filas = (i) => r[i].results || [];
   const conteo = (i) => Object.fromEntries(filas(i).map((x) => [x.k, x.n]));
+  const actions = await usoActions(env).catch((e) => ({ error: String(e).slice(0, 120) }));
   return json({
+    actions,
     dias, desde, hasta: fechaLocal(hoy, env.ZONA_HORARIA),
     totales: conteo(0), anteriores: conteo(1), por_dia: filas(2),
     origenes: filas(3), paginas: filas(4), cantos: filas(5), paises: filas(6), dispositivos: filas(7), idiomas: filas(8),

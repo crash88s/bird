@@ -1,19 +1,37 @@
 name: Vigilar la estación
 
-# Cada 2 horas revisa que la sonda siga subiendo audio. Solo si lleva más de una hora sin subir nada
-# (y sigue así 10 minutos después, por si estaba vaciando su cola), el workflow falla y GitHub te
-# manda un correo. Si el que falla es el chequeo (no se pudo consultar el sitio), solo deja un aviso.
+# Quien vigila es el Worker de Cloudflare: cada 30 minutos revisa que llegue audio y que el diario se publique,
+# y si algo falla dos veces seguidas corre este workflow con el motivo. El workflow falla a propósito y GitHub
+# te manda el correo. Así no se gastan minutos de Actions mientras todo va bien (antes corría cada 2 horas:
+# ~360 minutos al mes).
+# Además corre una vez al día por su cuenta, por si el propio Worker dejara de vigilar. Ahí revisa: si la sonda
+# lleva más de una hora sin subir audio (y sigue así 10 minutos después) o si el diario no se publica en 13 h,
+# falla. Si el que falla es el chequeo (no se pudo consultar el sitio), solo deja un aviso.
 on:
   schedule:
-    - cron: "41 */2 * * *" # cada 2 horas, día y noche (la sonda graba las 24 horas)
+    - cron: "23 14 * * *" # 8:23 a. m. de Guatemala, una vez al día
   workflow_dispatch:
+    inputs:
+      motivo:
+        description: "Lo pone el Worker cuando detecta un problema (dejar vacío para revisar a mano)"
+        type: string
+        default: ""
 
 jobs:
   vigilar:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
+      - name: Aviso del Worker
+        if: ${{ inputs.motivo != '' }}
+        env:
+          MOTIVO: ${{ inputs.motivo }}
+        run: |
+          echo "::error::$MOTIVO Mira https://aves.selvinmejia.com/sonda/"
+          exit 1
+
       - name: ¿La sonda está subiendo audio?
+        if: ${{ inputs.motivo == '' }}
         run: |
           consultar() {
             # con nombre propio y reintentos: Cloudflare a veces rechaza "curl" desde los servidores de GitHub
@@ -25,7 +43,7 @@ jobs:
           print(int(d["minutos"]) if d.get("ultima_subida") else -1)'
           }
           if ! min="$(consultar)"; then
-            echo "::warning::No se pudo consultar el sitio desde GitHub; no es una falla de la sonda. Se revisa de nuevo en 2 horas."
+            echo "::warning::No se pudo consultar el sitio desde GitHub; no es una falla de la sonda."
             exit 0
           fi
           if [ "$min" -lt 0 ]; then echo "La estación todavía no ha empezado a grabar."; exit 0; fi

@@ -223,6 +223,11 @@ class Estacion:
         self.sonidos = {k: v for k, v in (sonidos or {}).items() if v.get("archivo")}
         self.tz = ZoneInfo(cfg["zona_horaria"])
         crudos = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(dir_dias.glob("*.json"))]
+        # Las "muy raras" (casi imposibles ahí, según BirdNET) necesitan más pruebas: entran al diario solo si alguna
+        # vez tuvieron una detección con confianza_muy_rara (85 %) o más. Una vez verificada, cuenta como cualquier otra.
+        self.umbral_muy_rara = float(cfg.get("confianza_muy_rara", 0.85))
+        self.verificadas = {c for d in crudos for c, x in d.get("especies", {}).items()
+                            if any(det[1] >= self.umbral_muy_rara for det in x.get("detecciones") or [])}
         self._ultimo_lugar = None  # (punto, nombre) del último bloque con ubicación, para los días sin ninguna
         self.dias = []
         for d in crudos:
@@ -238,8 +243,10 @@ class Estacion:
     def _especie(self, cientifico: str, oficial: str) -> dict:
         loc = self.locales.get(cientifico, {})
         foto = self.fotos.get(cientifico)
-        # nombre: el de Guatemala si lo hay; si no, el de iNaturalist (español de América); si no, el de BirdNET
-        nombre = loc.get("nombre") or (foto or {}).get("nombre_inat") or oficial
+        # nombre: el de Guatemala si lo hay; si no, el de iNaturalist (español de América); si no, el de BirdNET.
+        # Todos con mayúscula inicial en cada palabra, como los de BirdNET (iNaturalist los trae en minúscula)
+        nombre = nombre_titulo(loc.get("nombre") or (foto or {}).get("nombre_inat") or oficial)
+        oficial = nombre_titulo(oficial)
         if IDIOMA[0] == "en":  # en inglés: el nombre común de BirdNET; el de aquí, como dato local
             nombre_en = self.nombres_en.get(cientifico, nombre)
             oficial = f"Locally “{loc['nombre']}”" if loc.get("nombre") else nombre_en
@@ -289,6 +296,9 @@ class Estacion:
                 "por_lugar": por_lugar,
                 "geo": datos.get("geo"),  # qué tan esperable era ahí esa semana (modelo geográfico de BirdNET)
             })
+            muy_rara = esp["geo"] is not None and esp["geo"] < NIVELES[0][0]
+            if muy_rara and cientifico not in self.verificadas:
+                continue  # muy rara y nunca con 85 % o más: casi seguro un error de BirdNET (ni como visita fugaz)
             esp["confirmada"] = esp["n"] >= 2 or esp["conf_max"] >= self.cfg["confianza_sola"]
             especies.append(esp)
         confirmadas = sorted((x for x in especies if x["confirmada"]), key=lambda x: x["primera"])
@@ -885,6 +895,24 @@ def miniatura(esp: dict, clase: str = "ave-foto") -> str:
             f'width="{foto["ancho"]}" height="{foto["alto"]}">')
 
 
+MINUSCULAS = {"de", "del", "la", "las", "el", "los", "y", "e", "o", "u", "a", "al", "en", "con", "sin", "por"}
+
+
+def nombre_titulo(nombre: str) -> str:
+    """«Golondrina tijereta» → «Golondrina Tijereta»: mayúscula inicial en cada palabra, como los nombres de BirdNET
+    («Coa Violácea Norteña»). Artículos y preposiciones van en minúscula (salvo al inicio); lo que sigue a un guion
+    se respeta tal cual."""
+    palabras = (nombre or "").split(" ")
+    salida = []
+    for i, p in enumerate(palabras):
+        if i and p.lower() in MINUSCULAS:
+            salida.append(p.lower())
+            continue
+        j = next((k for k, ch in enumerate(p) if ch.isalpha()), None)
+        salida.append(p if j is None else p[:j] + p[j].upper() + p[j + 1:])
+    return " ".join(salida)
+
+
 RARA = 0.10  # probabilidad del modelo geográfico por debajo de la cual una especie es rara
 # niveles de rareza, como cartas coleccionables: (tope de probabilidad, clave, español, inglés, gemas)
 NIVELES = [(0.06, "muy-rara", "muy rara", "very rare", 5), (0.10, "rara", "rara", "rare", 4),
@@ -1437,9 +1465,6 @@ class Sitio:
             lista += self.bloque_mapa(t("Dónde se escuchó", "Where it was heard"), fecha=dia["fecha"], alto=300,
                                       selector=False)
         lugares_dia = (" · " + e(enumerar(dia["lugares_nombres"]))) if dia["lugares_nombres"] else ""
-        barra = ""
-        if dia["fecha"] == self.est.ahora.date().isoformat() or dia is self.est.dias[-1]:
-            barra = self.barra_actualizar(dia["en_curso"])
         aviso_resumen = ""
         if dia is self.est.dias[-1] and self.est.ahora.month in (12, 1):
             a_ = self.est.ahora.year if self.est.ahora.month == 12 else self.est.ahora.year - 1
@@ -1453,7 +1478,6 @@ class Sitio:
   {aviso_resumen}
   {lista}
   {nav}
-  {barra}
 </article>'''
 
     def horario_horas(self) -> tuple[int, int]:
@@ -1469,14 +1493,13 @@ class Sitio:
 
     # ------------------------------------------------------------------ resto
 
-    def barra_actualizar(self, en_curso: bool = False) -> str:
-        """Botón "Escuchar lo de hoy ahora" (ver app.js y /api/actualizar del Worker)."""
-        curso = (t(" Se actualiza solo a las 9 de la mañana y a las 9 de la noche.",
-                   " It updates itself at 9 a.m. and 9 p.m.") if en_curso else "")
+    def barra_actualizar(self) -> str:
+        """Botón "Escuchar lo de hoy ahora" (ver app.js y /api/actualizar del Worker). Vive en la página Sonda:
+        solo quien cuida la estación tiene la clave."""
+        curso = t(" Se actualiza solo a las 9 de la mañana y a las 9 de la noche.", " It updates itself at 9 a.m. and 9 p.m.")
         clave = t("Clave del botón", "Button password")
-        # va al final de la página y discreto: solo quien cuida la estación tiene la clave
         return (f'<div class="actualizar" data-generado="{self.generado}">'
-                f'<p class="act-texto"><span class="act-hora">{t("Actualizado", "Updated")}: '
+                f'<p class="act-texto"><span class="act-hora">{t("Diario actualizado", "Diary updated")}: '
                 f'{hora(self.est.ahora.hour * 3600 + self.est.ahora.minute * 60)}</span>.{curso}</p>'
                 f'<button type="button" class="act-boton" title="{t("Solo para quien cuida la estación (pide clave)", "Only for the station keeper (asks for a password)")}">'
                 f'{ICONO_CANDADO}{t("Escuchar lo de hoy ahora", "Listen to today now")}</button>'
@@ -1494,7 +1517,6 @@ class Sitio:
                        "The probe records all day and BirdNET reviews the audio at 9 a.m. and 9 p.m. The "
                        "first entry of this diary appears then, or sooner if someone taps “Listen to today now”.")}</p>
   <p class="relato"><a href="{u("/acerca/")}">{t("Cómo funciona", "How it works")} →</a></p>
-  {self.barra_actualizar()}
 </article>'''
 
     def ruta_anio(self, anio: int) -> str:
@@ -2092,7 +2114,7 @@ class Sitio:
         tarjetas = [
             ("almacenamiento", t("Almacenamiento", "Storage")), ("memoria", t("Memoria", "Memory")), ("cpu", "CPU"),
             ("temperatura", t("Temperatura", "Temperature")), ("bateria", t("Batería", "Battery")),
-            ("conexion", t("Conexión", "Connection")), ("ubicacion", t("Ubicación", "Location")),
+            ("conexion", t("Conexión", "Connection")),
             ("datos", t("Internet usado hoy", "Internet used today")), ("microfono", t("Micrófono", "Microphone")),
             ("cola", t("Subida a la nube", "Upload to the cloud")), ("revisar", t("Por revisar con BirdNET", "Waiting for BirdNET")),
             ("hoy", t("Audio de hoy", "Audio today")),
@@ -2121,6 +2143,10 @@ class Sitio:
   <div class="sonda-grid">{celdas}</div>
   <p class="s-pie"></p>
 </div>
+<section class="sonda-actualizar">
+  <h2>{t("Actualizar el diario", "Update the diary")}</h2>
+  {self.barra_actualizar()}
+</section>
 <p class="sonda-intro">{t("La sonda es el Android que escucha afuera. Cada 10 minutos reporta cómo está; esta página se "
                           "actualiza sola cada 30 segundos.",
                           "The probe is the Android phone listening outdoors. It reports its health every 10 minutes; "
@@ -2139,6 +2165,7 @@ class Sitio:
         cola_gb = round(int(tel.get("max_cola_mb", 3000)) / 1000)
         kbps = e(str(tel.get("bitrate", "96k")).rstrip("kK"))
         minima, sola = round(cfg["confianza_minima"] * 100), round(cfg["confianza_sola"] * 100)
+        muy = round(self.est.umbral_muy_rara * 100)
         n_dias, n_esp = len(self.est.dias), len(self.est.vida)
         a, b = hhmm(ini), hhmm(fin)
         todo_el_dia = horas >= 24 or ini == fin
@@ -2207,6 +2234,11 @@ class Sitio:
                                      f"más, o con una sola de {sola}% o más. Las demás quedan como «Visitas fugaces».",
                                      f"A species enters the diary with two detections at {minima}% confidence or "
                                      f"more, or a single one at {sola}% or more. The rest show up as “Fleeting visitors”.")),
+            criterio(f"{muy}%", t(f"Las «muy raras» (casi imposibles aquí según BirdNET) necesitan más pruebas: solo entran "
+                                  f"si alguna vez tuvieron una detección de {muy}% o más. Si no, se descartan como error.",
+                                  f"“Very rare” species (nearly impossible here according to BirdNET) need more proof: "
+                                  f"they only enter if they ever had a detection at {muy}% or more. Otherwise they're "
+                                  f"discarded as errors.")),
             criterio("6 s", t("Del mejor canto de cada especie se guarda un clip de seis segundos con su "
                               "espectrograma: es lo que suena en «Escuchar la grabación de hoy».",
                               "From each species' best song, a six-second clip is kept with its spectrogram: it's "
@@ -2516,18 +2548,19 @@ class Sitio:
   </header>
   <p class="pn-aviso" role="status" hidden></p>
   <div class="pn-kpis"></div>
+  <section class="pn-resumen" hidden></section>
   <div class="pn-rejilla">
     {seccion("dias", "Visitas por día", "Una visita es una persona que abre el sitio (cuenta una vez por pestaña). "
              "Pasa el dedo o el ratón por las barras.", True)}
-    {seccion("origenes", "De dónde llegan", "Para saber de dónde viene cada enlace que compartes, agrégale "
-             "<code>?ref=whatsapp</code> (o facebook, instagram…).")}
+    {seccion("publico", "De dónde nos visitan", "Visitas por país, según Cloudflare (sin guardar la IP de nadie).", True)}
     {seccion("secciones", "Qué ven", "Páginas vistas por sección.")}
+    {seccion("horas", "A qué hora entran", "Hora de Guatemala.")}
     {seccion("aves", "Las aves que más interesan", "Fichas abiertas y cantos escuchados por especie: "
              "buenas candidatas para compartir.", True)}
     {seccion("apoyo", "Apoyo", "PayPal no le avisa al sitio si la donación se completó; eso llega a tu correo.")}
-    {seccion("horas", "A qué hora entran", "Hora de Guatemala.")}
-    {seccion("publico", "Quiénes")}
     {seccion("uso", "Mapa y filtros", "Zonas del mapa que más abren y filtros de rareza que más usan.")}
+    {seccion("actions", "Minutos de GitHub Actions", "El repositorio es privado: GitHub regala 2,000 minutos al mes "
+             "(se reinician el día 1). Aquí se ve en qué se van.", True)}
     {seccion("estacion", "La estación en el periodo", "Lo que escuchó la sonda en esos mismos días.", True)}
   </div>
   <footer class="pn-pie">

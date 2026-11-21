@@ -182,8 +182,8 @@
     const pintar = () => {
       const min = Math.max(0, Math.round((Date.now() - inicio) / 6e4));
       msg.textContent = L(
-        `BirdNET está revisando el audio${desde ? ` desde las ${desde}` : ""}. Lleva ${min} min; suele tardar de 10 a 25 minutos, según cuántas horas haya pendientes. La página se actualiza sola.`,
-        `BirdNET is reviewing the audio${desde ? ` since ${desde}` : ""}. ${min} min so far; it usually takes 10 to 25 minutes, depending on how many hours are pending. The page will refresh by itself.`);
+        `BirdNET está revisando el audio${desde ? ` desde las ${desde}` : ""}. Lleva ${min} min; suele tardar de 10 a 30 minutos, según cuántas horas haya pendientes. Aquí te aviso cuando termine.`,
+        `BirdNET is reviewing the audio${desde ? ` since ${desde}` : ""}. ${min} min so far; it usually takes 10 to 30 minutes, depending on how many hours are pending. I'll let you know here when it's done.`);
     };
     pintar();
     fetch("/datos/actualizado.json", { cache: "no-store" }).then((r) => r.json()).then((a) => {
@@ -199,8 +199,10 @@
         const terminado = deEstePedido && c.estado === "completed";
         if (d.atendida === pedida || (terminado && c.resultado === "success")) {
           clearInterval(sondeo);
-          msg.textContent = L("¡Listo! Cargando el diario actualizado…", "Done! Loading the updated diary…");
-          setTimeout(() => location.reload(), 1500);
+          msg.innerHTML = "";
+          msg.append(L("¡Listo! El diario ya está al día. ", "Done! The diary is up to date. "),
+            Object.assign(document.createElement("a"), { href: EN ? "/en/" : "/", textContent: L("Ver lo de hoy →", "See today →") }));
+          listo();
         } else if (terminado) {
           clearInterval(sondeo);
           msg.innerHTML = "";
@@ -268,7 +270,7 @@
       const txt = EN
         ? (min < 1 ? "just now" : min < 60 ? `${min} min ago` : min < 1440 ? `${Math.round(min / 60)} h ago` : `${Math.round(min / 1440)} days ago`)
         : (min < 1 ? "hace un momento" : min < 60 ? `hace ${min} min` : min < 1440 ? `hace ${Math.round(min / 60)} h` : `hace ${Math.round(min / 1440)} días`);
-      barra.querySelector(".act-hora").textContent = `${L("Actualizado", "Updated")} ${txt}`;
+      barra.querySelector(".act-hora").textContent = `${L("Diario actualizado", "Diary updated")} ${txt}`;
     }
   }
 
@@ -490,10 +492,12 @@
       // batería y Wi-Fi (necesitan Termux:API)
       if (t.bateria != null) {
         const est = (EN
-          ? { CHARGING: "charging", FULL: "full", DISCHARGING: "discharging: is it plugged in?", NOT_CHARGING: "not charging" }
-          : { CHARGING: "cargando", FULL: "llena", DISCHARGING: "descargando: ¿está conectada?", NOT_CHARGING: "no está cargando" })[t.estado_bateria] || "";
-        const mal = /DISCHARGING|NOT_CHARGING/.test(t.estado_bateria || "");
-        pintar("bateria", `${t.bateria}%`, est, mal ? "alerta" : nivel(t.bateria, 40, 20, true), t.bateria);
+          ? { CHARGING: "charging", FULL: "full", DISCHARGING: "on battery (unplugged)", NOT_CHARGING: "not charging" }
+          : { CHARGING: "cargando", FULL: "llena", DISCHARGING: "con batería (sin cargador)", NOT_CHARGING: "no está cargando" })[t.estado_bateria] || "";
+        // sin cargador es normal (no se deja conectado siempre para cuidar la batería): solo avisa cuando baja
+        const enBateria = /DISCHARGING|NOT_CHARGING/.test(t.estado_bateria || "");
+        const aviso = enBateria && t.bateria <= 20 ? L(" · conéctala pronto", " · plug it in soon") : enBateria && t.bateria <= 40 ? L(" · conviene cargarla", " · worth charging") : "";
+        pintar("bateria", `${t.bateria}%`, est + aviso, enBateria ? nivel(t.bateria, 40, 20, true) : "ok", t.bateria);
       } else pintar("bateria", "—", SIN_API, "apagado");
       // conexión: Wi-Fi o datos móviles, con barras de señal (0 a 4, como en el teléfono)
       const red = { lte: "4G", nr: "5G", nr_nsa: "5G", hspap: "3G", hspa: "3G", umts: "3G", edge: "2G", gprs: "2G" }[(t.red_movil || "").toLowerCase()] || (t.red_movil || "").toUpperCase();
@@ -521,15 +525,6 @@
         tc.querySelectorAll(".t-senal span").forEach((b, n) => b.classList.toggle("on", n < barras));
         tc.querySelectorAll(".t-senal-eje span").forEach((b, n) => b.classList.toggle("actual", n === barras - 1));
       }
-
-      // ubicación (pública, redondeada a ~1 km)
-      if (t.lat != null && t.lon != null) {
-        const edad = t.ubicacion_s != null ? Math.round(t.ubicacion_s / 60) : null;
-        pintar("ubicacion", `${t.lat.toFixed(2)}, ${t.lon.toFixed(2)}`,
-          L(`aproximada (~1 km) · precisión del teléfono ±${t.precision_m ?? "?"} m`, `approximate (~1 km) · phone accuracy ±${t.precision_m ?? "?"} m`)
-            + (edad != null ? ` · ${hace(edad)}` : ""),
-          edad != null && edad > 180 ? "alerta" : "");
-      } else pintar("ubicacion", "—", t.termux_api ? L("Dale a Termux:API permiso de ubicación «todo el tiempo»", "Give Termux:API “allow all the time” location permission") : SIN_API, "apagado");
 
       // datos usados hoy (importa con datos móviles)
       const mb = d.mb_hoy ?? 0;
@@ -582,8 +577,8 @@
         }
         pintar("revisar", pr.bloques ? `${dur(segs)}${pr.mas ? "+" : ""} ${L("de audio", "of audio")}` : L("Nada pendiente", "Nothing pending"),
           revisando ? L("BirdNET lo está revisando ahora; tarda de 10 a 30 minutos", "BirdNET is reviewing it now; it takes 10 to 30 minutes")
-            : pr.bloques ? L(`desde las ${desdeTxt} · próxima revisión: ${prox} (tarda de 10 a 30 min) o con el botón de Hoy`,
-              `since ${desdeTxt} · next review: ${prox} (takes 10 to 30 min) or with the button on Today`)
+            : pr.bloques ? L(`desde las ${desdeTxt} · próxima revisión: ${prox} (tarda de 10 a 30 min) o con el botón de abajo`,
+              `since ${desdeTxt} · next review: ${prox} (takes 10 to 30 min) or with the button below`)
               : L(`todo revisado · próxima revisión: ${prox}`, `all reviewed · next review: ${prox}`),
           revisando ? "ok" : segs > 14 * 3600 ? "alerta" : "");
       }

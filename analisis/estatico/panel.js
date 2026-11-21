@@ -1,5 +1,6 @@
-// Panel privado del diario (/panel/): visitas, de dónde llegan, qué aves interesan, cantos escuchados y apoyo.
-// Lee /api/panel con la misma clave del botón "Escuchar lo de hoy ahora" y /datos/panel.json (lo de la estación).
+// Panel privado del diario (/panel/): visitas, de dónde nos visitan, qué aves interesan, cantos escuchados, apoyo
+// y minutos de GitHub Actions. Lee /api/panel con la misma clave del botón "Escuchar lo de hoy ahora",
+// /datos/panel.json (lo de la estación) y /mundo.svg (el mapa).
 (() => {
   const raiz = document.querySelector(".pn-panel");
   if (!raiz) return;
@@ -11,6 +12,7 @@
   const entrar = $(".pn-entrar", raiz), tablero = $(".pn-tablero", raiz);
   let dias = [7, 30, 90, 365].includes(Number(leer("aves-panel-dias"))) ? Number(leer("aves-panel-dias")) : 30;
   let estacion = null;  // datos/panel.json
+  let mundo = null;     // el SVG del mapa
   let ultimo = null;    // la última respuesta de /api/panel (para redibujar al cambiar el ancho)
 
   // ---------- formatos
@@ -25,12 +27,14 @@
   const plural = (x, uno, varios) => `${n(x)} ${x === 1 ? uno : varios}`;
   const regiones = (() => { try { return new Intl.DisplayNames(["es"], { type: "region" }); } catch { return null; } })();
   const pais = (c) => { try { return (c && /^[A-Z]{2}$/.test(c) && regiones?.of(c)) || "Desconocido"; } catch { return "Desconocido"; } };
+  // la bandera es un emoji: dos "letras regionales" con el código del país
+  const bandera = (c) => (c && /^[A-Z]{2}$/.test(c) ? String.fromCodePoint(...[...c].map((l) => 0x1f1e6 + l.charCodeAt(0) - 65)) : "🏳️");
 
-  const ORIGENES = {
-    directo: "Directo", whatsapp: "WhatsApp", facebook: "Facebook", instagram: "Instagram", x: "X (Twitter)",
-    linkedin: "LinkedIn", google: "Google", bing: "Bing", duckduckgo: "DuckDuckGo", tiktok: "TikTok", youtube: "YouTube",
-    reddit: "Reddit", inaturalist: "iNaturalist", ebird: "eBird", interno: "El mismo sitio", selvinmejia: "selvinmejia.com",
-    otro: "Otros sitios",
+  const icono = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const ICONO = {
+    dia: icono('<rect x="4" y="5.5" width="16" height="14.5" rx="2"/><path d="M8 3.5v4M16 3.5v4M4 10h16"/>'),
+    hora: icono('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'),
+    corazon: icono('<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>'),
   };
   const SECCIONES = [
     [/^\/$/, "Hoy"], [/^\/dia\//, "Días del archivo"], [/^\/especies\/?$/, "Lista de especies"], [/^\/especie\//, "Fichas de especie"],
@@ -93,9 +97,8 @@
       const x = izq + (i + 0.5) * ancho;
       const top = d.v > 0 ? y(d.v) : base;
       const escala = svg.getBoundingClientRect().width / W || 1;
-      const ancho_tip = tip.offsetWidth;
-      const izqTip = Math.min(Math.max(x * escala, ancho_tip / 2 + 2), marco.clientWidth - ancho_tip / 2 - 2);
-      tip.style.left = `${izqTip}px`;
+      const anchoTip = tip.offsetWidth;
+      tip.style.left = `${Math.min(Math.max(x * escala, anchoTip / 2 + 2), marco.clientWidth - anchoTip / 2 - 2)}px`;
       tip.style.top = `${top * escala - 8}px`;
       $$(".pn-col", svg).forEach((c) => c.classList.toggle("pn-tenue", c.dataset.i !== String(i)));
     };
@@ -104,14 +107,23 @@
     svg.addEventListener("pointerleave", ocultar);
   };
 
-  const tile = (etiqueta, valor, sub = "", delta = "") =>
-    `<div class="pn-kpi"><p class="pn-kpi-et">${etiqueta}</p><p class="pn-kpi-n">${valor}</p>${delta}${sub ? `<p class="pn-kpi-sub">${sub}</p>` : ""}</div>`;
+  // línea mínima para las tarjetas de arriba (sin ejes: solo la forma de los días)
+  const chispa = (valores) => {
+    if (valores.length < 2 || !valores.some((v) => v > 0)) return "";
+    const W = 120, H = 30, max = Math.max(...valores, 1);
+    const pts = valores.map((v, i) => [(i / (valores.length - 1)) * W, H - 2 - (v / max) * (H - 4)]);
+    const linea = pts.map(([x, y], i) => `${i ? "L" : "M"}${x.toFixed(1)},${y.toFixed(1)}`).join("");
+    return `<svg class="pn-chispa" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">
+      <path class="pn-chispa-area" d="${linea}L${W},${H}L0,${H}Z"/><path class="pn-chispa-linea" d="${linea}"/></svg>`;
+  };
+
+  const tile = (etiqueta, valor, sub = "", delta = "", serie = []) =>
+    `<div class="pn-kpi"><p class="pn-kpi-et">${etiqueta}</p><p class="pn-kpi-n">${valor}</p>${delta}${sub ? `<p class="pn-kpi-sub">${sub}</p>` : ""}${chispa(serie)}</div>`;
   const cambio = (ahora, antes) => {
-    if (!antes && !ahora) return "";
-    if (!antes) return `<p class="pn-delta">nuevo en este periodo</p>`;
+    if (!antes) return "";  // sin nada con qué comparar, no se dice nada
     const d = Math.round(((ahora - antes) / antes) * 100);
     const flecha = d > 0 ? "▲" : d < 0 ? "▼" : "＝";
-    return `<p class="pn-delta ${d > 0 ? "pn-sube" : d < 0 ? "pn-baja" : ""}"><span aria-hidden="true">${flecha}</span> ${d > 0 ? "+" : ""}${d} % <span>vs. anterior</span></p>`;
+    return `<p class="pn-delta ${d > 0 ? "pn-sube" : d < 0 ? "pn-baja" : ""}"><span aria-hidden="true">${flecha}</span> ${d > 0 ? "+" : ""}${d} % <span>vs. periodo anterior</span></p>`;
   };
   const caja = (clave) => $(`[data-caja="${clave}"] .pn-cuerpo`, raiz);
   const ave = (slug) => estacion?.porSlug?.[slug] || { s: slug, n: slug.replace(/-/g, " ").replace(/^./, (c) => c.toUpperCase()), f: null };
@@ -123,47 +135,48 @@
     ultimo = r;
     const T = r.totales || {}, A = r.anteriores || {};
     const visitas = T.visita || 0, paginas = T.pagina || 0, cantos = T.escuchar || 0, abrieron = T.apoyo_ver || 0, paypal = T.apoyo_clic || 0;
-    $(".pn-periodo", raiz).textContent = `Del ${fecha(r.desde, { day: "numeric", month: "long" })} al ${fecha(r.hasta, { day: "numeric", month: "long", year: "numeric" })} · hora de Guatemala`;
+    const hayAntes = Object.values(A).some((v) => v > 0);
+    $(".pn-periodo", raiz).textContent = `Del ${fecha(r.desde, { day: "numeric", month: "long" })} al ${fecha(r.hasta, { day: "numeric", month: "long", year: "numeric" })} · hora de Guatemala`
+      + (hayAntes ? "" : " · aún no hay un periodo anterior para comparar");
     const aviso = $(".pn-aviso", raiz);
     aviso.hidden = paginas > 0;
     aviso.textContent = "Todavía no hay visitas en este periodo. El conteo empezó con esta versión del sitio: vuelve en unas horas.";
 
-    $(".pn-kpis", raiz).innerHTML = [
-      tile("Visitas", n(visitas), "", cambio(visitas, A.visita || 0)),
-      tile("Páginas vistas", n(paginas), visitas ? `${(paginas / visitas).toFixed(1)} por visita` : "", cambio(paginas, A.pagina || 0)),
-      tile("Cantos escuchados", n(cantos), visitas ? `${(cantos / visitas).toFixed(1)} por visita` : "", cambio(cantos, A.escuchar || 0)),
-      tile("Abrieron «Apoyar»", n(abrieron), visitas ? `${pct(abrieron, visitas)} % de las visitas` : "", cambio(abrieron, A.apoyo_ver || 0)),
-      tile("Fueron a PayPal", n(paypal), abrieron ? `${pct(paypal, abrieron)} % de los que abrieron` : "", cambio(paypal, A.apoyo_clic || 0)),
-    ].join("");
-
-    // visitas por día (por semana si es un año)
+    // los días del periodo, con ceros donde no hubo nada
     const porDia = Object.fromEntries((r.por_dia || []).map((d) => [d.dia, d]));
     const serie = [];
     for (let f = r.desde; f <= r.hasta; f = sumarDia(f, 1)) serie.push({ f, ...(porDia[f] || {}) });
+    const col = (k) => serie.map((d) => d[k] || 0);
+
+    $(".pn-kpis", raiz).innerHTML = [
+      tile("Visitas", n(visitas), "", cambio(visitas, A.visita), col("visitas")),
+      tile("Páginas vistas", n(paginas), visitas ? `${(paginas / visitas).toFixed(1)} por visita` : "", cambio(paginas, A.pagina), col("paginas")),
+      tile("Cantos escuchados", n(cantos), visitas ? `${(cantos / visitas).toFixed(1)} por visita` : "", cambio(cantos, A.escuchar), col("cantos")),
+      tile("Abrieron «Apoyar»", n(abrieron), visitas ? `${pct(abrieron, visitas)} % de las visitas` : "", cambio(abrieron, A.apoyo_ver), col("apoyos")),
+      tile("Fueron a PayPal", n(paypal), abrieron ? `${pct(paypal, abrieron)} % de los que abrieron` : "", cambio(paypal, A.apoyo_clic), col("paypal")),
+    ].join("");
+
+    // visitas por día (por semana si es un año)
     const semanal = r.dias > 90;
     const grupos = [];
     serie.forEach((d, i) => {
-      if (!semanal || i % 7 === 0) grupos.push({ f: d.f, hasta: d.f, visitas: 0, paginas: 0, cantos: 0 });
+      if (!semanal || i % 7 === 0) grupos.push({ f: d.f, visitas: 0, paginas: 0, cantos: 0 });
       const g = grupos[grupos.length - 1];
-      g.hasta = d.f; g.visitas += d.visitas || 0; g.paginas += d.paginas || 0; g.cantos += d.cantos || 0;
+      g.visitas += d.visitas || 0; g.paginas += d.paginas || 0; g.cantos += d.cantos || 0;
     });
     const cadaCuanto = Math.ceil(grupos.length / 7);
     const cajaDias = caja("dias");
-    const datosDias = grupos.map((g, i) => ({
+    cajaDias.innerHTML = `<div class="pn-dias-g"></div><details class="pn-tabla-ver"><summary>Ver como tabla</summary>
+      <table class="pn-tabla"><thead><tr><th>${semanal ? "Semana del" : "Día"}</th><th>Visitas</th><th>Páginas</th><th>Cantos</th></tr></thead>
+      <tbody>${grupos.slice().reverse().map((g) => `<tr><td>${fecha(g.f, { weekday: "short", day: "numeric", month: "short" })}</td><td>${n(g.visitas)}</td><td>${n(g.paginas)}</td><td>${n(g.cantos)}</td></tr>`).join("")}</tbody></table></details>`;
+    columnas($(".pn-dias-g", cajaDias), grupos.map((g, i) => ({
       v: g.visitas,
       etiqueta: i % cadaCuanto === 0 ? fecha(g.f) : "",
       tip: `<strong>${semanal ? `Semana del ${fecha(g.f)}` : fecha(g.f, { weekday: "short", day: "numeric", month: "short" })}</strong>
         ${plural(g.visitas, "visita", "visitas")}<br>${plural(g.paginas, "página", "páginas")} · ${plural(g.cantos, "canto", "cantos")}`,
-    }));
-    cajaDias.innerHTML = `<div class="pn-dias-g"></div><details class="pn-tabla-ver"><summary>Ver como tabla</summary>
-      <table class="pn-tabla"><thead><tr><th>${semanal ? "Semana del" : "Día"}</th><th>Visitas</th><th>Páginas</th><th>Cantos</th></tr></thead>
-      <tbody>${grupos.slice().reverse().map((g) => `<tr><td>${fecha(g.f, { weekday: "short", day: "numeric", month: "short" })}</td><td>${n(g.visitas)}</td><td>${n(g.paginas)}</td><td>${n(g.cantos)}</td></tr>`).join("")}</tbody></table></details>`;
-    columnas($(".pn-dias-g", cajaDias), datosDias);
+    })));
 
-    // de dónde llegan
-    caja("origenes").innerHTML = barras((r.origenes || []).map((x) => ({ k: ORIGENES[x.k] || x.k || "Directo", n: x.n })), { total: visitas });
-
-    // qué ven, por sección
+    // qué ven, por sección (y las fichas de especie, para la tabla de aves)
     const secciones = {};
     const fichas = {};
     for (const p of r.paginas || []) {
@@ -185,7 +198,9 @@
     }
     const filas = Object.values(aves).map((x) => ({ ...x, total: x.fichas + x.propia + x.ref })).sort((a, b) => b.total - a.total).slice(0, 12);
     caja("aves").innerHTML = filas.length ? `<table class="pn-tabla pn-aves"><thead><tr><th>Ave</th><th>Fichas</th><th>Cantos de la sonda</th><th>Cantos de referencia</th><th>Días escuchada</th></tr></thead><tbody>${
-      filas.map((x) => { const a = ave(x.s); return `<tr><td><a href="/especie/${esc(x.s)}/">${foto(a)}<span><b>${esc(a.n)}</b>${a.k ? `<small>${NIVELES[a.k] || ""}</small>` : ""}</span></a></td>
+      filas.map((x) => { const a = ave(x.s), en = Boolean(estacion?.porSlug?.[x.s]);
+        const dentro = `${foto(a)}<span><b>${esc(a.n)}</b>${a.k ? `<small>${NIVELES[a.k] || ""}</small>` : en ? "" : "<small>ya no está en el diario</small>"}</span>`;
+        return `<tr><td>${en ? `<a href="/especie/${esc(x.s)}/">${dentro}</a>` : `<span class="pn-ave-fuera">${dentro}</span>`}</td>
         <td>${n(x.fichas)}</td><td>${n(x.propia)}</td><td>${n(x.ref)}</td><td>${a.d != null ? n(a.d) : "—"}</td></tr>`; }).join("")
     }</tbody></table>` : `<p class="pn-vacio">Cuando alguien abra una ficha o escuche un canto, aparecerá aquí.</p>`;
 
@@ -201,19 +216,136 @@
     (r.horas || []).forEach((x) => { if (x.k >= 0 && x.k < 24) porHora[x.k] = x.n; });
     columnas(caja("horas"), porHora.map((v, h) => ({ v, etiqueta: h % 6 === 0 ? hora12(h) : "", tip: `<strong>${hora12(h)}–${hora12((h + 1) % 24)}</strong>${plural(v, "visita", "visitas")}` })), { alto: 160 });
 
-    // quiénes: país, dispositivo e idioma
-    caja("publico").innerHTML = `<h3>País</h3>${barras((r.paises || []).map((x) => ({ k: pais(x.k), n: x.n })), { total: visitas })}
-      <h3>Dispositivo</h3>${barras((r.dispositivos || []).map((x) => ({ k: x.k === "movil" ? "Celular" : "Computadora", n: x.n })), { total: visitas })}
-      <h3>Idioma del sitio</h3>${barras((r.idiomas || []).map((x) => ({ k: x.k === "en" ? "Inglés" : "Español", n: x.n })), { total: visitas })}`;
-
     // mapa y filtros
     caja("uso").innerHTML = `<h3>Zonas del mapa</h3>${barras((r.zonas || []).map((x) => ({ k: x.k || "Zona sin nombre", n: x.n })), { vacio: "Nadie ha abierto una zona todavía." })}
       <h3>Filtros de rareza</h3>${barras((r.filtros || []).map((x) => ({ k: NIVELES[x.k] || x.k, n: x.n })), { vacio: "Nadie ha filtrado todavía." })}`;
 
+    pintarPublico(r, visitas);
+    pintarActions(r.actions);
     pintarEstacion(r);
-    pintarClaves(r, { visitas, abrieron, paypal, filas, porHora, grupos, semanal });
+    pintarResumen(r, { visitas, paginas, cantos, abrieron, paypal, filas, porHora, grupos, semanal });
     const ds = r.desde_siempre;
     $(".pn-desde", raiz).textContent = ds?.primero ? `Contando desde el ${fecha(ds.primero, { day: "numeric", month: "long", year: "numeric" })} (${plural(ds.n, "evento", "eventos")} en total).` : "";
+  };
+
+  // de dónde nos visitan: mapa con banderas, top 10, dispositivo e idioma
+  const pintarPublico = async (r, visitas) => {
+    const c = caja("publico");
+    const lista = (r.paises || []).filter((x) => x.k);
+    const top = lista.slice(0, 10);
+    const otros = (r.dispositivos || []).length || (r.idiomas || []).length ? `<div class="pn-dos">
+        <div><h3>Dispositivo</h3>${barras((r.dispositivos || []).map((x) => ({ k: x.k === "movil" ? "Celular" : "Computadora", n: x.n })), { total: visitas })}</div>
+        <div><h3>Idioma del sitio</h3>${barras((r.idiomas || []).map((x) => ({ k: x.k === "en" ? "Inglés" : "Español", n: x.n })), { total: visitas })}</div></div>` : "";
+    c.innerHTML = `<div class="pn-mundo-fila"><div class="pn-mundo"><div class="pn-mundo-cargando">Cargando el mapa…</div></div>
+      <div class="pn-top"><h3>Top 10 países</h3>${top.length ? `<ol class="pn-barras pn-paises">${top.map((x, i) => `<li title="${esc(pais(x.k))}: ${n(x.n)}">
+        <span class="pn-et"><span class="pn-rank">${i + 1}</span><span class="pn-flag">${bandera(x.k)}</span>${esc(pais(x.k))}</span>
+        <span class="pn-pista"><i style="width:${Math.max(2, (x.n / top[0].n) * 100).toFixed(1)}%"></i></span><b>${n(x.n)}</b><small>${pct(x.n, visitas)} %</small></li>`).join("")}</ol>`
+        : `<p class="pn-vacio">Todavía no hay visitas con país.</p>`}
+        ${lista.length > 10 ? `<p class="pn-nota">y ${plural(lista.length - 10, "país más", "países más")}</p>` : ""}</div></div>${otros}`;
+    try {
+      if (!mundo) mundo = await (await fetch("/mundo.svg", { cache: "force-cache" })).text();
+    } catch { $(".pn-mundo-cargando", c).textContent = "No pude cargar el mapa."; return; }
+    const marco = $(".pn-mundo", c);
+    if (!marco) return;  // ya se redibujó con otro periodo
+    marco.innerHTML = `${mundo}<div class="pn-banderas"></div><div class="pn-tip" hidden></div><div class="pn-leyenda" aria-hidden="true"></div>`;
+    const svg = $("svg", marco);
+    svg.setAttribute("role", "img");
+    svg.setAttribute("aria-label", `Mapa de visitas por país: ${top.map((x) => `${pais(x.k)} ${x.n}`).join(", ") || "sin datos"}`);
+    const por = Object.fromEntries(lista.map((x) => [x.k, x.n]));
+    const max = Math.max(1, ...lista.map((x) => x.n));
+    const nivel = (v) => (v ? Math.max(1, Math.ceil((Math.log(1 + v) / Math.log(1 + max)) * 5)) : 0);  // 5 tonos de un solo verde
+    const vb = svg.viewBox.baseVal;
+    const banderas = $(".pn-banderas", marco);
+    const centros = {};
+    for (const p of $$("path", svg)) {
+      const k = p.dataset.p, v = por[k] || 0;
+      p.setAttribute("class", `pn-m${nivel(v)}`);
+      if (v && p.dataset.c) centros[k] = p.dataset.c.split(",").map(Number);
+    }
+    // una banderita por país con visitas (de más a menos visitas); si dos quedan encima, la segunda se corre un poco
+    const W = marco.clientWidth || 600, H = marco.clientHeight || 300, sx = W / vb.width, sy = H / vb.height;
+    const puestas = [], minimo = W < 500 ? 15 : 19;
+    const corrimientos = [[0, 0], [minimo, 0], [-minimo, 0], [0, -minimo], [0, minimo], [minimo, -minimo], [-minimo, minimo], [minimo, minimo], [-minimo, -minimo]];
+    lista.filter((x) => centros[x.k]).slice(0, 40).forEach((x, i) => {
+      const [cx, cy] = centros[x.k];
+      let px = cx * sx, py = cy * sy;
+      for (const [dx, dy] of corrimientos) {
+        if (puestas.every(([qx, qy]) => Math.hypot(px + dx - qx, py + dy - qy) >= minimo)) { px += dx; py += dy; break; }
+      }
+      puestas.push([px, py]);
+      const b = Object.assign(document.createElement("span"), { className: "pn-bandera", textContent: bandera(x.k), title: `${pais(x.k)}: ${n(x.n)}` });
+      b.style.left = `${(px / W) * 100}%`;
+      b.style.top = `${(py / H) * 100}%`;
+      b.style.animationDelay = `${(i * 0.07).toFixed(2)}s`;
+      b.dataset.p = x.k;
+      banderas.append(b);
+    });
+    $(".pn-leyenda", marco).innerHTML = `<span>1</span>${[1, 2, 3, 4, 5].map((i) => `<i class="pn-m${i}"></i>`).join("")}<span>${n(max)}</span>`;
+    const tip = $(".pn-tip", marco);
+    const mostrar = (ev) => {
+      const el = ev.target.closest("[data-p]");
+      if (!el) { tip.hidden = true; return; }
+      const k = el.dataset.p, v = por[k] || 0;
+      tip.innerHTML = `<strong>${bandera(k)} ${esc(pais(k))}</strong>${v ? `${plural(v, "visita", "visitas")} · ${pct(v, visitas)} %` : "sin visitas"}`;
+      tip.hidden = false;
+      const caja_ = marco.getBoundingClientRect();
+      tip.style.left = `${Math.min(Math.max(ev.clientX - caja_.left, 70), caja_.width - 70)}px`;
+      tip.style.top = `${ev.clientY - caja_.top - 12}px`;
+    };
+    marco.addEventListener("pointermove", mostrar);
+    marco.addEventListener("pointerleave", () => { tip.hidden = true; });
+  };
+
+  // minutos de GitHub Actions del mes (los calcula el Worker con la duración de cada corrida)
+  const pintarActions = (a) => {
+    const c = caja("actions");
+    if (!a || a.error) {
+      c.innerHTML = `<p class="pn-vacio">No pude consultar GitHub${a?.error ? ` (${esc(a.error)})` : ""}. Se vuelve a intentar al recargar.</p>`;
+      return;
+    }
+    const usados = a.usados || 0, incluidos = a.incluidos || 2000, proy = a.proyeccion;
+    const completo = a.mes_completo ?? 0;
+    const estado = proy == null ? null
+      : proy > incluidos ? ["critico", "!", "Este mes no alcanza"]
+      : completo > incluidos ? ["critico", "!", "Un mes completo no alcanza"]
+      : Math.max(proy, completo) > incluidos * 0.85 ? ["alerta", "!", "Muy justo"] : ["ok", "✓", "Alcanza"];
+    const T = a.tipos || {};
+    const fila = (k, nombre, detalle) => {
+      const x = T[k] || { n: 0, min: 0 };
+      return `<tr><td><b>${nombre}</b><small>${detalle}</small></td><td>${n(x.n)}</td><td>${n(x.min)}</td><td>${x.n ? `${Math.round(x.min / x.n)} min` : "—"}</td></tr>`;
+    };
+    const mes = new Date(`${a.mes}-15T12:00:00Z`).toLocaleDateString("es-GT", { month: "long", timeZone: "UTC" });
+    c.innerHTML = `<div class="pn-act-cabeza">
+        <div><p class="pn-act-n">${n(usados)} <span>de ${n(incluidos)} min usados en ${mes}</span></p>
+          <div class="pn-medidor ${estado ? `pn-${estado[0]}` : ""}">
+            ${proy ? `<u style="width:${Math.min(100, (proy / incluidos) * 100).toFixed(1)}%" title="Proyección al cierre del mes: ~${n(proy)} min"></u>` : ""}
+            <i style="width:${Math.min(100, (usados / incluidos) * 100).toFixed(1)}%" title="Usados: ${n(usados)} min"></i></div>
+          <p class="pn-medidor-eje"><span>0</span><span>${proy ? `<i class="pn-clave-usado"></i>usados <i class="pn-clave-proy"></i>proyección del mes` : ""}</span><span>${n(incluidos)}</span></p>
+          <p class="pn-act-sub">${proy != null ? `Al ritmo de los últimos días (<b>~${n(a.ritmo_diario)} min al día</b>), este mes cerraría con <b>~${n(proy)} min</b>
+            y un mes completo serían <b>~${n(a.mes_completo)} min</b>.` : "Todavía es muy pronto para calcular el ritmo."}
+            ${a.en_curso ? ` Hay ${plural(a.en_curso, "corrida", "corridas")} en curso (aún no cuenta).` : ""}</p></div>
+        ${estado ? `<p class="pn-estado pn-${estado[0]}"><span aria-hidden="true">${estado[1]}</span>${estado[2]}</p>` : ""}
+      </div>
+      <table class="pn-tabla pn-act-tabla"><thead><tr><th>Corridas</th><th>Veces</th><th>Minutos</th><th>Promedio</th></tr></thead><tbody>
+        ${fila("automatica", "Automáticas", "9:07 a. m. y 9:07 p. m.")}
+        ${fila("boton", "Botón «Escuchar lo de hoy ahora»", "lo que tú pides")}
+        ${fila("cambios", "Cambios del sitio", "cuando corres publicar.sh")}
+        ${fila("vigilancia", "Vigilancia", "solo cuando hay un problema y una vez al día")}
+      </tbody></table>
+      <h3>Minutos por día</h3><div class="pn-act-g"></div>
+      <p class="pn-nota">Cada corrida revisa todo el audio que llegó desde la anterior: tocar el botón no repite trabajo, BirdNET
+        tarda lo mismo en total. Lo que suma cada corrida extra es la preparación (instalar BirdNET y publicar el sitio,
+        unos 3 a 5 minutos). Solo cuenta este repositorio: si otros repos privados tuyos usan Actions, gastan de los mismos 2,000.</p>`;
+    const porDia = Object.fromEntries((a.por_dia || []).map((x) => [x.dia, x.min]));
+    const desde = `${a.mes}-01`;
+    const hoy = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Guatemala" }).format(new Date());
+    const dias_ = [];
+    for (let f = desde; f <= hoy && f.startsWith(a.mes); f = sumarDia(f, 1)) dias_.push(f);
+    const cada = Math.ceil(dias_.length / 7) || 1;
+    columnas($(".pn-act-g", c), dias_.map((f, i) => ({
+      v: porDia[f] || 0, etiqueta: i % cada === 0 ? fecha(f) : "",
+      tip: `<strong>${fecha(f, { weekday: "short", day: "numeric", month: "short" })}</strong>${n(porDia[f] || 0)} min`,
+    })), { alto: 140 });
   };
 
   // lo que escuchó la sonda en esos mismos días (datos/panel.json)
@@ -241,26 +373,40 @@
     })), { alto: 150 });
   };
 
-  // lo más importante, en frases
-  const pintarClaves = (r, { visitas, abrieron, paypal, filas, porHora, grupos, semanal }) => {
-    const frases = [];
-    const o = (r.origenes || [])[0];
-    if (o && visitas) {
-      frases.push(o.k === "directo"
-        ? `La mayoría entra directo (${pct(o.n, visitas)} %): enlaces guardados, escritos a mano o compartidos sin referencia.`
-        : `La mayoría llega por <b>${esc(ORIGENES[o.k] || o.k)}</b> (${pct(o.n, visitas)} % de las visitas).`);
+  // el resumen: una frase y lo más destacado del periodo, en tarjetas
+  const pintarResumen = (r, { visitas, paginas, cantos, abrieron, paypal, filas, porHora, grupos, semanal }) => {
+    const caja_ = $(".pn-resumen", raiz);
+    if (!visitas) { caja_.hidden = true; return; }
+    const periodo = r.dias === 365 ? "el último año" : `los últimos ${r.dias} días`;
+    const frase = `En ${periodo}, <b>${plural(visitas, "persona visitó", "personas visitaron")}</b> el diario: vieron ${plural(paginas, "página", "páginas")}`
+      + (cantos ? ` y escucharon ${plural(cantos, "canto", "cantos")}.` : ".");
+    const tarjetas = [];
+    const estrella = filas.find((x) => estacion?.porSlug?.[x.s]);
+    if (estrella) {
+      const a = ave(estrella.s);
+      tarjetas.push(`<a class="pn-dest pn-dest-ave" href="/especie/${esc(a.s)}/">${foto(a, "pn-dest-foto")}<span><small>Ave estrella</small><b>${esc(a.n)}</b>
+        <em>${plural(estrella.fichas, "ficha", "fichas")} · ${plural(estrella.propia + estrella.ref, "canto", "cantos")}</em></span></a>`);
     }
     const mejor = grupos.reduce((m, g) => (g.visitas > (m?.visitas || 0) ? g : m), null);
-    if (mejor) frases.push(`${semanal ? "La mejor semana" : "El mejor día"}: <b>${semanal ? `la del ${fecha(mejor.f)}` : fecha(mejor.f, { weekday: "long", day: "numeric", month: "long" })}</b>, con ${plural(mejor.visitas, "visita", "visitas")}.`);
+    if (mejor) {
+      tarjetas.push(`<div class="pn-dest"><span class="pn-dest-icono">${ICONO.dia}</span><span><small>${semanal ? "Mejor semana" : "Mejor día"}</small>
+        <b>${semanal ? `Del ${fecha(mejor.f)}` : fecha(mejor.f, { weekday: "short", day: "numeric", month: "short" })}</b><em>${plural(mejor.visitas, "visita", "visitas")}</em></span></div>`);
+    }
     const h = porHora.indexOf(Math.max(...porHora));
-    if (visitas && porHora[h]) frases.push(`La hora con más visitas: <b>de ${hora12(h)} a ${hora12((h + 1) % 24)}</b> (hora de Guatemala).`);
-    if (filas[0]) frases.push(`El ave que más interesa: <b>${esc(ave(filas[0].s).n)}</b> (${plural(filas[0].fichas, "ficha abierta", "fichas abiertas")}, ${plural(filas[0].propia + filas[0].ref, "canto escuchado", "cantos escuchados")}).`);
-    if (visitas) frases.push(abrieron ? `${pct(abrieron, visitas)} de cada 100 visitas abrieron «Apoya la estación»${paypal ? ` y ${plural(paypal, "fue", "fueron")} a PayPal` : ", pero nadie fue a PayPal todavía"}.`
-      : "Nadie ha abierto «Apoya la estación» en este periodo.");
-    let ul = $(".pn-claves", raiz);
-    if (!ul) { ul = document.createElement("ul"); ul.className = "pn-claves"; $(".pn-kpis", raiz).after(ul); }
-    ul.innerHTML = frases.map((f) => `<li>${f}</li>`).join("");
-    ul.hidden = !frases.length;
+    if (porHora[h]) {
+      tarjetas.push(`<div class="pn-dest"><span class="pn-dest-icono">${ICONO.hora}</span><span><small>Hora pico</small>
+        <b>${hora12(h)}</b><em>hasta las ${hora12((h + 1) % 24)}</em></span></div>`);
+    }
+    const p = (r.paises || []).find((x) => x.k);
+    if (p) {
+      tarjetas.push(`<div class="pn-dest"><span class="pn-dest-icono pn-dest-flag" aria-hidden="true">${bandera(p.k)}</span><span><small>Desde dónde</small>
+        <b>${esc(pais(p.k))}</b><em>${n(p.n)} de ${plural(visitas, "visita", "visitas")}</em></span></div>`);
+    }
+    tarjetas.push(`<div class="pn-dest"><span class="pn-dest-icono pn-dest-corazon">${ICONO.corazon}</span><span><small>Apoyo</small>
+      <b>${n(abrieron)} de ${n(visitas)}</b>
+      <em>${abrieron ? `${abrieron === 1 ? "abrió" : "abrieron"} «Apoyar» · ${n(paypal)} a PayPal` : "nadie abrió «Apoyar» todavía"}</em></span></div>`);
+    caja_.innerHTML = `<p class="pn-frase">${frase}</p><div class="pn-destacados">${tarjetas.join("")}</div>`;
+    caja_.hidden = false;
   };
 
   // ---------- sesión

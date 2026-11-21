@@ -10,14 +10,15 @@ días en que se oyó, rachas) y cada año su resumen estilo *Wrapped* (`/resumen
 El clima de cada día (temperatura, lluvia, cielo y viento, hora por hora) viene de Open-Meteo, sin clave.
 
 **Panel privado:** https://aves.selvinmejia.com/panel/ (no sale en buscadores ni en el menú). Entra con la clave del botón
-«Escuchar lo de hoy ahora» y muestra visitas por día, de dónde llegan, qué secciones y qué aves interesan, cantos
-escuchados, a qué hora entran, país/dispositivo/idioma, el embudo de «Apoya la estación» → PayPal y lo que escuchó la
-sonda en el mismo periodo. El sitio cuenta de forma anónima (sin cookies ni IP; respeta *No rastrear*) en una base D1
-(`aves-panel`) que crea `publicar.sh`. Para saber de dónde viene un enlace que compartes, agrégale `?ref=whatsapp`
-(o `?ref=facebook`, `?ref=qr`…). Al entrar al panel, tus visitas en ese navegador dejan de contarse.
+«Escuchar lo de hoy ahora» y muestra un resumen del periodo, visitas por día, un mapa de países con banderas y el
+top 10, qué secciones y qué aves interesan, cantos escuchados, a qué hora entran, el embudo de «Apoya la estación» →
+PayPal, **los minutos de GitHub Actions del mes** (de los 2,000 gratis: automáticas, botón, cambios y vigilancia, con
+la proyección al cierre) y lo que escuchó la sonda en el mismo periodo. El sitio cuenta de forma anónima (sin cookies
+ni IP; respeta *No rastrear*) en una base D1 (`aves-panel`) que crea `publicar.sh`. Al entrar al panel, tus visitas
+en ese navegador dejan de contarse.
 
 No depende de ninguna computadora encendida: solo de la sonda. Su salud (memoria, CPU, almacenamiento,
-temperatura, señal Wi-Fi o de datos, ubicación, micrófono, cola de subida) se ve en https://aves.selvinmejia.com/sonda/
+temperatura, señal Wi-Fi o de datos, micrófono, subida, audio por revisar) se ve en https://aves.selvinmejia.com/sonda/
 
 ```
 Teléfono (IP Webcam + Termux)        Cloudflare (Worker + R2)              GitHub Actions (9:07 a.m. y p.m.)
@@ -73,8 +74,8 @@ Ya tienes Termux y Termux:Boot (de F-Droid). Falta:
 4. HyperOS: Ajustes → Aplicaciones → **IP Webcam**, **Termux** y **Termux:Boot** → *Inicio automático* activado y
    *Ahorro de batería: Sin restricciones*. En recientes, mantén presionado IP Webcam y Termux y toca el candado.
 5. **Si Android cierra IP Webcam** (pasó la noche del 20 nov 2026, mientras cargaba), la estación lo detecta, deja de
-   reintentar cada 5 s y la página Sonda dice «IP Webcam está cerrada»; el correo de vigilar avisa cuando pasa más de
-   una hora sin audio. Hay que abrirla a mano y tocar *Iniciar servidor*. Abrirla sola desde Termux no se puede con la
+   reintentar cada 5 s y la página Sonda dice «IP Webcam está cerrada»; el correo de vigilancia llega
+   en 1 a 1.5 horas. Hay que abrirla a mano y tocar *Iniciar servidor*. Abrirla sola desde Termux no se puede con la
    versión actual de IP Webcam (Android responde *not exported*); `~/aves/estacion.sh abrir` queda para probarlo.
 
 Puede ser el mismo teléfono del dashboard de la red: no chocan (IP Webcam usa el puerto 8080; el dashboard, 8787).
@@ -118,9 +119,10 @@ Android no deja que una app como Termux los modifique.
 
 ## Botón "Escuchar lo de hoy ahora"
 
-Al final de la portada hay un botón discreto (con candado) que pide a GitHub Actions procesar ya el audio que el teléfono ha subido (el mismo
-workflow de la noche). En ~5 minutos la página se recarga con el día "en curso" (*Hasta las 13:40 cantaron…*).
-A las 9:07 a. m. y p. m. se actualiza solo, se presione o no el botón.
+Está en la página **Sonda** (con candado): pide a GitHub Actions procesar ya el audio que el teléfono ha subido (el
+mismo workflow de las 9:07). Tarda de 10 a 30 minutos según cuántas horas haya pendientes y avisa ahí mismo cuando
+termina. A las 9:07 a. m. y p. m. se actualiza solo, se presione o no el botón. Tocarlo no repite trabajo (cada corrida
+revisa solo el audio nuevo); lo que suma son los 3 a 5 minutos de preparación de cada corrida.
 
 - La clave del botón la muestra `publicar.sh` al final (se escribe una vez por navegador).
 - El Worker usa un token de GitHub que solo puede correr el workflow del repo `bird` (Actions: read/write).
@@ -134,13 +136,17 @@ A las 9:07 a. m. y p. m. se actualiza solo, se presione o no el botón.
 - **9:07 p. m.** — lo mismo con el día y el atardecer, para no esperar hasta la mañana.
 - Quien dispara esas dos corridas es el **Worker de Cloudflare** (`triggers` en `worker/wrangler.jsonc`), no el
   horario de GitHub, que se atrasa horas o se salta corridas. Usa el mismo token del botón.
-- **Cada 2 h** — *Vigilar la estación*: si el teléfono lleva más de una hora sin subir audio, o el diario lleva más
-  de 13 horas sin publicarse, el workflow falla y GitHub te manda un correo.
+- **Cada 30 min** — el Worker vigila: si no llega audio (35 min sin bloques, dos revisiones seguidas) o el diario
+  lleva más de 13 horas sin publicarse, corre *Vigilar la estación* con el motivo; ese workflow falla a propósito y
+  GitHub te manda el correo (repite cada 6 h mientras siga el problema). Mientras todo va bien no gasta minutos de
+  Actions. Además *Vigilar la estación* corre solo una vez al día (8:23 a. m.) por si el Worker dejara de vigilar.
 - A mano: Actions → *Diario de aves* → Run workflow (con *solo sitio* para republicar sin procesar audio).
 
 ## Ajustes
 
-- `config.json` → `confianza_minima` (0.7), `confianza_sola` (0.85: una sola detección basta si supera esto),
+- `config.json` → `confianza_minima` (0.6), `confianza_sola` (0.8: una sola detección basta si supera esto),
+  `confianza_muy_rara` (0.85 si no está: una especie «muy rara» según BirdNET solo entra si alguna vez tuvo una
+  detección así; si no, ni como visita fugaz),
   ubicación y `horario` (el que muestra el sitio; el real se cambia en `~/aves/config` del teléfono).
 - `nombres_locales.json` → nombres guatemaltecos. Si no hay, se usa el nombre en español de iNaturalist, y si
   tampoco, el de BirdNET (español de España).
