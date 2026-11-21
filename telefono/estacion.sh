@@ -25,7 +25,7 @@
 #   ./estacion.sh reiniciar  detiene y vuelve a arrancar
 #   ./estacion.sh detener    detiene todo
 
-VERSION="2026-11-21.2"
+VERSION="2026-11-21.3"
 set -u
 umask 077
 DIR="$(cd "$(dirname "$0")" && pwd)"
@@ -128,35 +128,43 @@ fuente_responde() {  # ¿IP Webcam está abierta y con el servidor encendido? (s
 
 abrir_ipwebcam() {  # Android (HyperOS) a veces cierra IP Webcam: se vuelve a abrir con el servidor encendido
   # La forma oficial (ip-webcam.appspot.com/cheats.html) es abrir la clase com.pas.webcam.Rolling, que enciende el
-  # servidor; sirve para IP Webcam y para IP Webcam Pro (paquete com.pas.webcam.pro). Con "abrir_ipwebcam 1" muestra
-  # lo que responde Android en cada intento.
-  local ver="${1:-0}" p salida codigo i
-  if ! command -v am >/dev/null; then
-    log "no puedo abrir IP Webcam: falta el comando am"
-    (( ver )) && echo "   Falta el comando am. Instálalo con:  pkg install termux-am"
+  # servidor; sirve para IP Webcam y para IP Webcam Pro (paquete com.pas.webcam.pro).
+  # Primero con termux-am (paquete termux-am-socket): se lo pide a la app de Termux, que tiene permiso de abrir
+  # ventanas en segundo plano. El "am" de siempre (app_process) falla en Android 12+ con InvocationTargetException.
+  # Con "abrir_ipwebcam 1" muestra lo que responde Android en cada intento.
+  local ver="${1:-0}" l p salida codigo i
+  local lanzadores=()
+  command -v termux-am >/dev/null && lanzadores+=(termux-am)
+  command -v am >/dev/null && lanzadores+=(am)
+  if (( ${#lanzadores[@]} == 0 )); then
+    log "no puedo abrir IP Webcam: faltan termux-am y am"
+    (( ver )) && echo "   Falta termux-am. Instálalo con:  pkg install termux-am-socket"
     return 1
   fi
-  for p in com.pas.webcam com.pas.webcam.pro; do
-    # a un archivo y no a $(…): si algo que lanza am se queda con la salida abierta, la estación no se traba
-    timeout 25 am start -n "$p/com.pas.webcam.Rolling" > "$DIR/.am" 2>&1 < /dev/null
-    codigo=$?
-    salida="$(tr '\n' ' ' < "$DIR/.am" 2>/dev/null | cut -c1-300)"
-    (( ver )) && printf '   %s → código %s: %s\n' "$p" "$codigo" "${salida:-(sin respuesta)}"
-    case "$salida" in
-      *"does not exist"*|*"Error type 3"*|*"nable to resolve"*) continue ;;  # esa versión no está instalada
-    esac
-    # lo que cuenta no es lo que diga am, sino que el servidor de IP Webcam responda después
-    for i in 1 2 3 4 5 6 7 8 9 10; do
-      sleep 2
-      if fuente_responde; then
-        log "abrí IP Webcam de nuevo ($p)"
-        return 0
-      fi
+  (( ver )) && ! command -v termux-am >/dev/null && echo "   (no está termux-am: instálalo con  pkg install termux-am-socket)"
+  for l in "${lanzadores[@]}"; do
+    for p in com.pas.webcam com.pas.webcam.pro; do
+      # a un archivo y no a $(…): si algo que lanza am se queda con la salida abierta, la estación no se traba
+      timeout 25 "$l" start -n "$p/com.pas.webcam.Rolling" > "$DIR/.am" 2>&1 < /dev/null
+      codigo=$?
+      salida="$(tr '\n\t' '  ' < "$DIR/.am" 2>/dev/null | tr -s ' ' | cut -c1-240)"
+      (( ver )) && printf '   %s · %s → código %s: %s\n' "$l" "$p" "$codigo" "${salida:-(sin respuesta)}"
+      case "$salida" in
+        *"does not exist"*|*"Error type 3"*|*"nable to resolve"*) continue ;;  # esa versión no está instalada
+      esac
+      # lo que cuenta no es lo que diga am, sino que el servidor de IP Webcam responda después
+      for i in 1 2 3 4 5 6 7 8 9 10; do
+        sleep 2
+        if fuente_responde; then
+          log "abrí IP Webcam de nuevo ($l, $p)"
+          return 0
+        fi
+      done
+      log "pedí abrir IP Webcam ($l, $p) y no responde: ${salida:0:160}"
+      break  # con este lanzador no funcionó: probar con el siguiente
     done
-    log "pedí abrir IP Webcam ($p) y no responde: ${salida:0:160}"
-    return 1
   done
-  log "no encontré IP Webcam instalada (ni com.pas.webcam ni com.pas.webcam.pro)"
+  log "no pude abrir IP Webcam: ábrela y toca Iniciar servidor"
   return 1
 }
 

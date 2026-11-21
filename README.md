@@ -74,7 +74,8 @@ Ya tienes Termux y Termux:Boot (de F-Droid). Falta:
    *Ahorro de batería: Sin restricciones*. En recientes, mantén presionado IP Webcam y Termux y toca el candado.
 5. Para que la estación pueda **volver a abrir IP Webcam si Android la cierra**: Ajustes → Aplicaciones → **Termux** →
    *Mostrar sobre otras apps* activado y, en *Otros permisos*, *Mostrar ventanas emergentes mientras se ejecuta en
-   segundo plano*. Pruébalo con `~/aves/estacion.sh abrir`. Si IP Webcam deja de responder, la estación lo detecta,
+   segundo plano*. Hace falta `termux-am` (`pkg install termux-am-socket`; el `am` de siempre falla en Android 12+).
+   Pruébalo con `~/aves/estacion.sh abrir`. Si IP Webcam deja de responder, la estación lo detecta,
    intenta abrirla al minuto (y luego cada 10 min) y la página Sonda lo dice: «IP Webcam está cerrada».
 
 Puede ser el mismo teléfono del dashboard de la red: no chocan (IP Webcam usa el puerto 8080; el dashboard, 8787).
