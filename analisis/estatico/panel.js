@@ -126,6 +126,8 @@
     return `<p class="pn-delta ${d > 0 ? "pn-sube" : d < 0 ? "pn-baja" : ""}"><span aria-hidden="true">${flecha}</span> ${d > 0 ? "+" : ""}${d} % <span>vs. periodo anterior</span></p>`;
   };
   const caja = (clave) => $(`[data-caja="${clave}"] .pn-cuerpo`, raiz);
+  // ¿sigue en el diario? (si no se pudo leer datos/panel.json, no se sabe: se muestra)
+  const enDiario = (slug) => !estacion || Boolean(estacion.porSlug?.[slug]);
   const ave = (slug) => estacion?.porSlug?.[slug] || { s: slug, n: slug.replace(/-/g, " ").replace(/^./, (c) => c.toUpperCase()), f: null };
   const foto = (a, clase = "pn-foto") =>
     a.f ? `<img class="${clase}${a.v ? " vertical" : ""}" src="/${esc(a.f)}" alt="" loading="lazy">` : `<span class="${clase} pn-sin-foto" aria-hidden="true"></span>`;
@@ -188,7 +190,8 @@
     }
     caja("secciones").innerHTML = barras(Object.entries(secciones).map(([k, v]) => ({ k, n: v })).sort((a, b) => b.n - a.n), { total: paginas });
 
-    // las aves que más interesan: fichas + cantos (de la sonda y de referencia)
+    // las aves que más interesan: fichas + cantos (de la sonda y de referencia). Solo las que siguen en el diario: las
+    // que se retiraron (p. ej. una "muy rara" sin pruebas suficientes) ya no tienen ficha y no se muestran.
     const aves = {};
     const de = (s) => (aves[s] ||= { s, fichas: 0, propia: 0, ref: 0 });
     Object.entries(fichas).forEach(([s, v]) => { de(s).fichas += v; });
@@ -196,11 +199,11 @@
       const [s, cual] = String(c.k || "").split("|");
       if (s) de(s)[cual === "ref" ? "ref" : "propia"] += c.n;
     }
-    const filas = Object.values(aves).map((x) => ({ ...x, total: x.fichas + x.propia + x.ref })).sort((a, b) => b.total - a.total).slice(0, 12);
+    const filas = Object.values(aves).filter((x) => enDiario(x.s)).map((x) => ({ ...x, total: x.fichas + x.propia + x.ref }))
+      .sort((a, b) => b.total - a.total).slice(0, 12);
     caja("aves").innerHTML = filas.length ? `<table class="pn-tabla pn-aves"><thead><tr><th>Ave</th><th>Fichas</th><th>Cantos de la sonda</th><th>Cantos de referencia</th><th>Días escuchada</th></tr></thead><tbody>${
-      filas.map((x) => { const a = ave(x.s), en = Boolean(estacion?.porSlug?.[x.s]);
-        const dentro = `${foto(a)}<span><b>${esc(a.n)}</b>${a.k ? `<small>${NIVELES[a.k] || ""}</small>` : en ? "" : "<small>ya no está en el diario</small>"}</span>`;
-        return `<tr><td>${en ? `<a href="/especie/${esc(x.s)}/">${dentro}</a>` : `<span class="pn-ave-fuera">${dentro}</span>`}</td>
+      filas.map((x) => { const a = ave(x.s);
+        return `<tr><td><a href="/especie/${esc(x.s)}/">${foto(a)}<span><b>${esc(a.n)}</b><small>${NIVELES[a.k] || ""}</small></span></a></td>
         <td>${n(x.fichas)}</td><td>${n(x.propia)}</td><td>${n(x.ref)}</td><td>${a.d != null ? n(a.d) : "—"}</td></tr>`; }).join("")
     }</tbody></table>` : `<p class="pn-vacio">Cuando alguien abra una ficha o escuche un canto, aparecerá aquí.</p>`;
 
@@ -221,6 +224,7 @@
       <h3>Filtros de rareza</h3>${barras((r.filtros || []).map((x) => ({ k: NIVELES[x.k] || x.k, n: x.n })), { vacio: "Nadie ha filtrado todavía." })}
       <h3>Botón Compartir</h3>${barras(Object.entries((r.compartidos || []).reduce((a, x) => {
         const m = /^\/especie\/([^/]+)/.exec(x.k || "");
+        if (m && !enDiario(m[1])) return a;  // fichas que ya no existen
         const k = m ? ave(m[1]).n : (SECCIONES.find(([re]) => re.test(x.k || "/")) || [null, "Otras"])[1];
         a[k] = (a[k] || 0) + x.n;
         return a;

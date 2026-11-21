@@ -1,3 +1,6 @@
+/* "hidden" siempre oculta, aunque la clase diga display: grid/flex (p. ej. las aves de más en la ficha de una zona del mapa) */
+[hidden] { display: none !important; }
+
 :root {
   --calor: #c96a1f; --lluvia: #2f74c0;
   --papel: #f6f1e7;
@@ -413,6 +416,16 @@ ol.aves > li[hidden] { display: none; }
   .ave-foto { width: 60px; height: 60px; border-radius: 12px; }
   .cabecera nav { gap: 4px 14px; }
   main, .cabecera, .pie { padding-left: 18px; padding-right: 18px; }
+  /* que no se corte "descargar mp3" en dos renglones */
+  .descargar { white-space: nowrap; }
+  /* en las gráficas por hora, en pantallas chicas basta con 0, 6, 12, 18 y 24 (las de cada 3 h se encimaban) */
+  .eje-sec { display: none; }
+  /* en el celular las secciones van en una sola fila que se desliza (antes "Cómo funciona" caía sola abajo) */
+  .cabecera .nav-principal { justify-self: stretch; min-width: 0; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none;
+    margin: -4px -18px 0; padding: 4px 18px 2px; scroll-padding: 0 18px;
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 14px, #000 calc(100% - 26px), transparent);
+            mask-image: linear-gradient(to right, transparent 0, #000 14px, #000 calc(100% - 26px), transparent); }
+  .cabecera .nav-principal::-webkit-scrollbar { display: none; }
 }
 .espectro .play svg { width: 16px; height: 16px; fill: currentColor; }
 .espectro .i-pausa, .espectro.sonando .i-play { display: none; }
@@ -707,6 +720,9 @@ details.mes summary .a-caras .a-foto { box-shadow: 0 0 0 2px var(--papel); }
 .s-detalle { margin: 2px 0 0; color: var(--tenue); font-size: .9rem; }
 .sonda-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; margin: 14px 0 10px; }
 .s-pie { margin: 6px 2px 0; font-size: .82rem; color: var(--tenue); line-height: 1.5; }
+/* sin reportes recientes: las tarjetas son el último dato que llegó, no lo de ahora */
+.sonda-grid.vieja .tarjeta { opacity: .55; filter: saturate(.4); }
+.sonda-grid.vieja .t-aviso { display: none; }
 .sonda-intro { margin: 22px 2px 0; padding-top: 14px; border-top: 1px solid var(--linea); color: var(--tenue); font-size: .9rem; }
 .texto p.s-pie, .texto p.sonda-intro { max-width: none; }
 .sonda-estado { margin-top: 0 !important; }
@@ -1093,10 +1109,9 @@ body:has(.pn-panel) main { max-width: 1060px; }
 .pn-tabla th:first-child, .pn-tabla td:first-child { text-align: left; padding-left: 0; }
 .pn-tabla td { text-align: right; padding: 7px 8px; border-bottom: 1px solid var(--linea); font-variant-numeric: tabular-nums; }
 .pn-tabla tr:last-child td { border-bottom: 0; }
-.pn-aves td:first-child a, .pn-ave-fuera { display: flex; align-items: center; gap: 10px; color: var(--tinta); text-decoration: none; }
-.pn-ave-fuera { opacity: .6; }
+.pn-aves td:first-child a { display: flex; align-items: center; gap: 10px; color: var(--tinta); text-decoration: none; }
 .pn-aves td:first-child a:hover b { text-decoration: underline; }
-.pn-aves td:first-child span, .pn-nuevas span { display: grid; line-height: 1.25; }
+.pn-aves td:first-child a > span, .pn-nuevas a > span { display: grid; line-height: 1.25; }
 .pn-aves small, .pn-nuevas small { font-size: .74rem; color: var(--tenue); }
 .pn-foto { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; flex: none; background: var(--papel); }
 .pn-foto.vertical { object-position: 50% 28%; }
@@ -1126,7 +1141,7 @@ body:has(.pn-panel) main { max-width: 1060px; }
 a.pn-dest:hover { border-color: var(--tenue); }
 .pn-dest > span:last-child { display: grid; min-width: 0; line-height: 1.25; }
 .pn-dest small { font: 600 .64rem var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--tenue); }
-.pn-dest b { font: 600 1rem var(--sans); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin: 2px 0 1px; }
+.pn-dest b { font: 600 1rem var(--sans); margin: 2px 0 1px; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .pn-dest em { font: 400 .8rem var(--sans); color: var(--tinta-2); font-style: normal; }
 .pn-dest-icono { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%;
   background: color-mix(in srgb, var(--verde) 14%, var(--superficie)); color: var(--verde); }
@@ -1214,6 +1229,10 @@ a.pn-dest:hover { border-color: var(--tenue); }
   .pn-kpi-n { font-size: 1.6rem; }
   .pn-caja { padding: 14px 14px 16px; }
   .pn-aves th:nth-child(5), .pn-aves td:nth-child(5) { display: none; }
+  .pn-aves .pn-foto { width: 30px; height: 30px; }
+  .pn-aves td:first-child a { gap: 8px; }
+  .pn-aves th:first-child, .pn-aves td:first-child { width: 54%; }
+  .pn-aves b { font-size: .86rem; }
   .pn-tabla th { font-size: .6rem; padding: 0 4px 8px; }
   .pn-tabla td { padding: 7px 4px; }
 }

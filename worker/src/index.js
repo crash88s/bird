@@ -143,7 +143,7 @@ async function estado(env) {
       minutos: hace(lat.ts),
       bloque: lat.bloque,
       subidos_hoy: lat.fecha === hoy ? lat.subidos_hoy || 0 : 0,
-      mb_hoy: lat.fecha === hoy ? Math.round((lat.bytes_hoy || 0) / 1048576) : 0,
+      mb_hoy: lat.fecha === hoy ? Math.round((lat.bytes_hoy || 0) / 104857.6) / 10 : 0,  // con un decimal: 0.4 MB no es "0 MB"
       horas_hoy: lat.fecha === hoy && Array.isArray(lat.horas) ? lat.horas : null,
     });
   }

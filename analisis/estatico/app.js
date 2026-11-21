@@ -43,8 +43,23 @@
     // un ?ref= propio (correo, qr, grupo…) se guarda tal cual; un sitio desconocido cuenta como "otro"
     return /^[a-z0-9-]{2,20}$/.test(r) && !r.includes(".") ? r : "otro";
   };
+  // página que no existe: se cuenta como /404 (no como la ruta pedida) y, si era una ficha de especie, se explica
+  const es404 = Boolean(document.querySelector("[data-no-encontrado]"));
+  if (es404 && /^(\/en)?\/especie\//.test(location.pathname)) {
+    const retirada = document.querySelector(".ficha-retirada");
+    if (retirada) { retirada.hidden = false; retirada.previousElementSibling.hidden = true; }
+  }
+  // la sección actual a la vista en el menú del celular (que se desliza de lado)
   {
-    const ruta = location.pathname.replace(/^\/en(\/|$)/, "/");
+    const enMenu = document.querySelector(".nav-principal [aria-current]");
+    const menu = enMenu?.parentElement;
+    if (menu && menu.scrollWidth > menu.clientWidth) {
+      const x = enMenu.getBoundingClientRect().left - menu.getBoundingClientRect().left + menu.scrollLeft;
+      menu.scrollLeft = x - (menu.clientWidth - enMenu.offsetWidth) / 2;
+    }
+  }
+  {
+    const ruta = es404 ? "/404" : location.pathname.replace(/^\/en(\/|$)/, "/");
     let nueva = true;
     try { nueva = !sessionStorage.getItem("aves.v"); sessionStorage.setItem("aves.v", "1"); } catch {}
     if (nueva) evento("visita", ruta, { o: origenVisita() });
@@ -484,6 +499,8 @@
       else [clase, titulo, detalle] = ["pausa", L("En línea · en pausa", "Online · paused"), L(`Graba de ${sinCero(ini)} a ${sinCero(fin)} · último reporte ${hace(rep)}`, `Records from ${sinCero(ini)} to ${sinCero(fin)} · last report ${hace(rep)}`)];
       const cab = sonda.querySelector(".sonda-estado");
       cab.className = `sonda-estado ${clase}`;
+      // sin reportes recientes, las tarjetas muestran el último que llegó: se atenúan para no parecer "en vivo"
+      sonda.querySelector(".sonda-grid").classList.toggle("vieja", rep != null && rep > 25);
       cab.querySelector(".s-titulo").textContent = titulo;
       cab.querySelector(".s-detalle").textContent = detalle;
       if (rep == null) return;
@@ -550,8 +567,9 @@
       }
 
       // datos usados hoy (importa con datos móviles)
-      const mb = d.mb_hoy ?? 0;
-      const tamano = (m) => m >= 1024 ? `${(m / 1024).toFixed(1)} GB` : `${Math.round(m)} MB`;
+      const mb = d.mb_hoy || (d.subidos_hoy ? 0.01 : 0);  // ya subió algo, aunque redondee a 0
+      const tamano = (m) => m >= 1024 ? `${(m / 1024).toFixed(1)} GB` : m > 0 && m < 1 ? L("menos de 1 MB", "under 1 MB")
+        : m < 10 ? `${Math.round(m * 10) / 10} MB` : `${Math.round(m)} MB`;
       const horasHoy = (d.subidos_hoy || 0) * (t.bloque_s || 600) / 3600;
       const [hi, hf] = ((t.horario || "0400-2000").match(/\d{4}/g) || ["0400", "2000"]).map((x) => +x.slice(0, 2) + +x.slice(2) / 60);
       const horasDia = hf > hi ? hf - hi : 16;
@@ -662,9 +680,10 @@
         f > 2 || r > 3 ? "alerta" : "ok", null, L("Estable", "Stable"));
       const hora = new Date(t.ts).toLocaleTimeString(LOCAL, { hour: "numeric", minute: "2-digit", timeZone: "America/Guatemala" });
       const horario = (t.horario || "").replace(/(\d\d)(\d\d)/g, "$1:$2").replace(/^0/, "").replace("-0", "–").replace("-", "–");
+      const viejo = rep > 25 ? L(` (${hace(rep)}: son los últimos datos que llegaron)`, ` (${hace(rep)}: the last data that arrived)`) : "";
       sonda.querySelector(".s-pie").textContent = EN
-        ? `Report at ${hora} · version ${t.version || "?"} · schedule ${horario} · ${Math.round(bloque / 60)}-min blocks`
-        : `Reporte de las ${hora} · versión ${t.version || "?"} · horario ${horario} · bloques de ${Math.round(bloque / 60)} min`;
+        ? `Report at ${hora}${viejo} · version ${t.version || "?"} · schedule ${horario} · ${Math.round(bloque / 60)}-min blocks`
+        : `Reporte de las ${hora}${viejo} · versión ${t.version || "?"} · horario ${horario} · bloques de ${Math.round(bloque / 60)} min`;
     };
     actualizar();
     setInterval(actualizar, 30000);
