@@ -25,7 +25,7 @@
 #   ./estacion.sh reiniciar  detiene y vuelve a arrancar
 #   ./estacion.sh detener    detiene todo
 
-VERSION="2026-11-21.1"
+VERSION="2026-11-21.2"
 set -u
 umask 077
 DIR="$(cd "$(dirname "$0")" && pwd)"
@@ -127,17 +127,36 @@ fuente_responde() {  # ¿IP Webcam está abierta y con el servidor encendido? (s
 }
 
 abrir_ipwebcam() {  # Android (HyperOS) a veces cierra IP Webcam: se vuelve a abrir con el servidor encendido
-  local p salida
-  command -v am >/dev/null || { log "no puedo abrir IP Webcam: falta el comando am"; return 1; }
+  # La forma oficial (ip-webcam.appspot.com/cheats.html) es abrir la clase com.pas.webcam.Rolling, que enciende el
+  # servidor; sirve para IP Webcam y para IP Webcam Pro (paquete com.pas.webcam.pro). Con "abrir_ipwebcam 1" muestra
+  # lo que responde Android en cada intento.
+  local ver="${1:-0}" p salida codigo i
+  if ! command -v am >/dev/null; then
+    log "no puedo abrir IP Webcam: falta el comando am"
+    (( ver )) && echo "   Falta el comando am. Instálalo con:  pkg install termux-am"
+    return 1
+  fi
   for p in com.pas.webcam com.pas.webcam.pro; do
     # a un archivo y no a $(…): si algo que lanza am se queda con la salida abierta, la estación no se traba
-    timeout 25 am start -n "$p/.Rolling" > "$DIR/.am" 2>&1 < /dev/null || continue
-    salida="$(cat "$DIR/.am" 2>/dev/null)"
-    [[ "$salida" == *Error* || "$salida" == *"does not exist"* || "$salida" == *Exception* ]] && continue
-    log "abrí IP Webcam de nuevo ($p)"
-    return 0
+    timeout 25 am start -n "$p/com.pas.webcam.Rolling" > "$DIR/.am" 2>&1 < /dev/null
+    codigo=$?
+    salida="$(tr '\n' ' ' < "$DIR/.am" 2>/dev/null | cut -c1-300)"
+    (( ver )) && printf '   %s → código %s: %s\n' "$p" "$codigo" "${salida:-(sin respuesta)}"
+    case "$salida" in
+      *"does not exist"*|*"Error type 3"*|*"nable to resolve"*) continue ;;  # esa versión no está instalada
+    esac
+    # lo que cuenta no es lo que diga am, sino que el servidor de IP Webcam responda después
+    for i in 1 2 3 4 5 6 7 8 9 10; do
+      sleep 2
+      if fuente_responde; then
+        log "abrí IP Webcam de nuevo ($p)"
+        return 0
+      fi
+    done
+    log "pedí abrir IP Webcam ($p) y no responde: ${salida:0:160}"
+    return 1
   done
-  log "no pude abrir IP Webcam: ábrela y toca Iniciar servidor (Termux necesita «Mostrar sobre otras apps»)"
+  log "no encontré IP Webcam instalada (ni com.pas.webcam ni com.pas.webcam.pro)"
   return 1
 }
 
@@ -519,14 +538,13 @@ case "${1:-}" in
     exit 0 ;;
   abrir)
     # prueba de que la estación puede volver a abrir IP Webcam si Android la cierra
+    # (para probarla de verdad: cierra IP Webcam primero, con «Detener» y saliendo de la app)
+    fuente_responde && echo "(IP Webcam ya estaba abierta y respondiendo)"
     echo "Abriendo IP Webcam con su servidor encendido..."
-    if abrir_ipwebcam; then
-      sleep 8
-      if fuente_responde; then echo "Listo: IP Webcam responde. Si Android la cierra, la estación la vuelve a abrir sola."
-      else echo "Se pidió abrirla, pero no responde todavía. Si no se abrió en pantalla, dale a Termux el permiso"
-           echo "«Mostrar sobre otras apps» (y en HyperOS «Mostrar ventanas emergentes en segundo plano»)."; fi
+    if abrir_ipwebcam 1; then
+      echo "Listo: IP Webcam responde. Si Android la cierra, la estación la vuelve a abrir sola."
     else
-      echo "No se pudo. Mira las últimas líneas con:  ~/aves/estacion.sh estado"
+      echo "No respondió. Mándale a Claude lo de arriba (las líneas con «código»)."
     fi
     exit 0 ;;
   detener)
