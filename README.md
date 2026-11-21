@@ -3,11 +3,18 @@
 Una sonda acústica (un Android con su micrófono) escucha afuera. Cada noche BirdNET (Cornell Lab of Ornithology + TU Chemnitz) identifica los cantos
 y se publica un diario con la foto de cada ave: *"Hoy cantaron 11 especies. La primera fue un cenzontle a las 5:42."*
 
-El sitio está en español (/) y en inglés (/en/), con modo claro, oscuro o automático. Los nombres en inglés vienen de BirdNET (`nombres_en.json`).
+El sitio está en español (/) y en inglés (/en/), con modo claro u oscuro (un botón que alterna, como el del idioma; la primera vez sigue al sistema). Los nombres en inglés vienen de BirdNET (`nombres_en.json`).
 
 Además del día: cada especie tiene su ficha (`/especie/<nombre-cientifico>/`: a qué hora canta, calendario de los
 días en que se oyó, rachas) y cada año su resumen estilo *Wrapped* (`/resumen/AAAA/`, enlazado desde el Archivo).
 El clima de cada día (temperatura, lluvia, cielo y viento, hora por hora) viene de Open-Meteo, sin clave.
+
+**Panel privado:** https://aves.selvinmejia.com/panel/ (no sale en buscadores ni en el menú). Entra con la clave del botón
+«Escuchar lo de hoy ahora» y muestra visitas por día, de dónde llegan, qué secciones y qué aves interesan, cantos
+escuchados, a qué hora entran, país/dispositivo/idioma, el embudo de «Apoya la estación» → PayPal y lo que escuchó la
+sonda en el mismo periodo. El sitio cuenta de forma anónima (sin cookies ni IP; respeta *No rastrear*) en una base D1
+(`aves-panel`) que crea `publicar.sh`. Para saber de dónde viene un enlace que compartes, agrégale `?ref=whatsapp`
+(o `?ref=facebook`, `?ref=qr`…). Al entrar al panel, tus visitas en ese navegador dejan de contarse.
 
 No depende de ninguna computadora encendida: solo de la sonda. Su salud (memoria, CPU, almacenamiento,
 temperatura, señal Wi-Fi o de datos, ubicación, micrófono, cola de subida) se ve en https://aves.selvinmejia.com/sonda/
@@ -25,10 +32,10 @@ Teléfono (IP Webcam + Termux)        Cloudflare (Worker + R2)              GitH
 |---|---|
 | `publicar.sh` | **Puesta en marcha desde la Mac** (una vez; repetir si cambia el Worker) |
 | `telefono/` | `instalar.sh` y `estacion.sh` para Termux: graba, corta en bloques Opus de 96 kbps y sube con reintentos |
-| `worker/` | Worker de Cloudflare: recibe el audio, lo guarda en R2 y sirve el sitio, los clips y las fotos |
+| `worker/` | Worker de Cloudflare: recibe el audio, lo guarda en R2, sirve el sitio, los clips y las fotos, y guarda el conteo anónimo del panel (D1) |
 | `analisis/diario.py` | Baja el audio pendiente, corre BirdNET, junta detecciones, corta clips, pide el clima y escribe `data/dias/AAAA-MM-DD.json` |
 | `analisis/fotos.py` | Una foto por especie desde iNaturalist, solo con licencias CC que permiten reutilizarla con crédito |
-| `analisis/sitio.py` | Genera el sitio estático desde los JSON: día, archivo, especies (y una página por especie), resumen anual, RSS |
+| `analisis/sitio.py` | Genera el sitio estático desde los JSON: día, archivo, especies (y una página por especie), resumen anual y el panel privado |
 | `analisis/publicar_sitio.py` | Sube a R2 solo los archivos del sitio que cambiaron |
 | `config.json` | Ubicación, umbrales de confianza, horario |
 | `nombres_locales.json` | Nombres de Guatemala (cenzontle, zanate, cristofué…) |
@@ -43,7 +50,7 @@ Usa tu sesión de wrangler (la de amigo-secreto; si expiró, abre el navegador p
 (si no lo tienes lo instala con brew y te pide autorizarlo en el navegador). Hace:
 
 1. Genera los tokens de la estación en `.tokens` (fuera de git).
-2. Crea el bucket R2 `aves-estacion`, publica el Worker en `aves.selvinmejia.com` y le pone los tokens.
+2. Crea el bucket R2 `aves-estacion` y la base D1 `aves-panel`, publica el Worker en `aves.selvinmejia.com` y le pone los tokens.
 3. Publica la primera versión del sitio.
 4. Crea el repo privado `bird` en GitHub, guarda el secreto `AVES_ADMIN_TOKEN` y sube el código.
 

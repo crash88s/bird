@@ -1,15 +1,42 @@
 {
-  "$schema": "./node_modules/wrangler/config-schema.json",
-  "name": "aves",
-  "main": "src/index.js",
-  "compatibility_date": "2026-09-01",
-  "r2_buckets": [{ "binding": "BUCKET", "bucket_name": "aves-estacion" }],
-  "vars": { "ZONA_HORARIA": "America/Guatemala", "GITHUB_REPO": "crash88s/bird" },
-  "routes": [{ "pattern": "aves.selvinmejia.com", "custom_domain": true }],
-  "observability": { "enabled": true },
-  // las dos actualizaciones del día, en UTC (Guatemala es UTC-6): 9:07 a. m. y 9:07 p. m.
-  "triggers": { "crons": ["7 15 * * *", "7 3 * * *"] }
-  // Secretos (no van aquí; los pone publicar.sh con wrangler): SUBIDA_TOKEN, ADMIN_TOKEN,
-  // ACTUALIZAR_CLAVE (clave del botón del sitio) y GITHUB_TOKEN (token de GitHub solo para correr el workflow).
-  // El sitio no va como assets: lo sube GitHub Actions a R2 (sitio/) cada noche.
+	"$schema": "./node_modules/wrangler/config-schema.json",
+	"name": "aves",
+	"main": "src/index.js",
+	"compatibility_date": "2026-09-01",
+	"r2_buckets": [
+		{
+			"binding": "BUCKET",
+			"bucket_name": "aves-estacion"
+		}
+	],
+	"vars": {
+		"ZONA_HORARIA": "America/Guatemala",
+		"GITHUB_REPO": "crash88s/bird"
+	},
+	"routes": [
+		{
+			"pattern": "aves.selvinmejia.com",
+			"custom_domain": true
+		}
+	],
+	"observability": {
+		"enabled": true
+	},
+	// las dos actualizaciones del día, en UTC (Guatemala es UTC-6): 9:07 a. m. y 9:07 p. m.
+	"triggers": {
+		"crons": [
+			"7 15 * * *",
+			"7 3 * * *"
+		]
+	},
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "aves-panel",
+			"database_id": "ce460e8a-04fb-4b19-9946-505d97f4cec7"
+		}
+	]
+	// Secretos (no van aquí; los pone publicar.sh con wrangler): SUBIDA_TOKEN, ADMIN_TOKEN,
+	// ACTUALIZAR_CLAVE (clave del botón del sitio) y GITHUB_TOKEN (token de GitHub solo para correr el workflow).
+	// El sitio no va como assets: lo sube GitHub Actions a R2 (sitio/) cada noche.
 }

@@ -13,7 +13,7 @@ import math
 import os
 import re
 import shutil
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from email.utils import format_datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -69,6 +69,8 @@ ICONOS = {
                   '<circle cx="12" cy="10" r="2.3"/>'),
     "candado": _icono('<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5v-3a4 4 0 0 1 8 0v3M12 14.5V17"/>'),
     "mapa": _icono('<path d="M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6zM9 4v14M15 6v14"/>'),
+    "ojo": _icono('<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/>'
+                  '<circle cx="12" cy="12" r="2.8"/><path d="M4 20 20 4"/>'),
 }
 
 
@@ -697,10 +699,6 @@ def grafica_horas(dia: dict, sol: tuple[float, float] | None = None, horario: tu
     for lx in lunas:  # una luna creciente arriba de cada tramo de noche
         partes.append(f'<path class="luna" transform="translate({lx:.1f} {arriba - 12})" '
                       f'd="M2.2-5.6A6 6 0 1 0 5.6 2.4 4.6 4.6 0 0 1 2.2-5.6Z"/>')
-    if en_curso and h0 <= ahora_h <= h1 + 1:
-        cx = xh(ahora_h)
-        partes.append(f'<line class="ahora" x1="{cx:.1f}" x2="{cx:.1f}" y1="{arriba}" y2="{base}"/>'
-                      f'<text class="eje ahora-txt" x="{cx + 5:.1f}" y="{arriba + 12}">{t("ahora", "now")}</text>')
     pico = max(horas, key=lambda h: datos[h])
     cada = 3 if len(horas) > 18 else 2
     r_foto = 11 if banda >= 30 else 9
@@ -720,7 +718,8 @@ def grafica_horas(dia: dict, sol: tuple[float, float] | None = None, horario: tu
             if quien:
                 partes.append(f'<g class="cara"><circle cx="{cx:.1f}" cy="{cy:.1f}" r="{r_foto + 1.5}"/>'
                               f'<image href="/{e(quien["foto"]["archivo"])}" x="{cx - r_foto:.1f}" y="{cy - r_foto:.1f}" '
-                              f'width="{2 * r_foto}" height="{2 * r_foto}" preserveAspectRatio="xMidYMid slice" '
+                              f'width="{2 * r_foto}" height="{2 * r_foto}" '
+                              f'preserveAspectRatio="{"xMidYMin" if es_vertical(quien["foto"]) else "xMidYMid"} slice" '
                               f'clip-path="url(#redondo)"/></g>')
             if h == pico:
                 partes.append(f'<text class="valor" x="{cx:.1f}" y="{(cy - r_foto - 5) if quien else (top - 6):.1f}" '
@@ -872,11 +871,17 @@ def credito(foto: dict) -> str:
     return f'{t("Foto", "Photo")}: <a href="{e(foto["fuente"])}" rel="noopener">{e(foto["autor"])}</a> ({e(foto["licencia"])})'
 
 
+def es_vertical(foto: dict | None) -> bool:
+    """Foto más alta que ancha: al recortarla a lo ancho se perdería la cabeza o la cola del ave."""
+    return bool(foto) and foto.get("alto", 0) > foto.get("ancho", 0) * 1.05
+
+
 def miniatura(esp: dict, clase: str = "ave-foto") -> str:
     foto = esp.get("foto")
     if not foto:
         return f'<span class="{clase} sin-foto" aria-hidden="true">{AVE_SVG}</span>'
-    return (f'<img class="{clase}" src="/{e(foto["archivo"])}" alt="{t("Foto", "Photo")}: {e(esp["nombre"])}" loading="lazy" '
+    vertical = " vertical" if es_vertical(foto) else ""
+    return (f'<img class="{clase}{vertical}" src="/{e(foto["archivo"])}" alt="{t("Foto", "Photo")}: {e(esp["nombre"])}" loading="lazy" '
             f'width="{foto["ancho"]}" height="{foto["alto"]}">')
 
 
@@ -917,12 +922,17 @@ def foto_grande(esp: dict, enlace: str | None = None) -> str:
     foto = esp.get("foto")
     if not foto:
         return f'<div class="ave-foto-grande sin-foto" aria-hidden="true">{AVE_SVG}</div>'
-    fondo = f' style="background-color:{foto["color"]}"' if foto.get("color") else ""
+    # una foto vertical va entera dentro de un marco apaisado, sobre una versión difuminada de sí misma
+    vertical = es_vertical(foto)
+    estilo = (f'background-color:{foto["color"]};' if foto.get("color") else "") + (
+        f'background-image:url({foto["lqip"]});' if vertical and foto.get("lqip") else "")
+    fondo = f' style="{estilo}"' if estilo else ""
+    clase = "ave-foto-grande es-vertical" if vertical else "ave-foto-grande"
     img = (f'<img src="/{e(foto["archivo"])}" alt="{t("Foto", "Photo")}: {e(esp["nombre"])}" loading="lazy" '
            f'decoding="async" width="{foto["ancho"]}" height="{foto["alto"]}">')
     if enlace:
-        return f'<a class="ave-foto-grande" href="{enlace}"{fondo}>{img}</a>'
-    return f'<div class="ave-foto-grande"{fondo}>{img}</div>'
+        return f'<a class="{clase}" href="{enlace}"{fondo}>{img}</a>'
+    return f'<div class="{clase}"{fondo}>{img}</div>'
 
 
 def tarjeta(esp: dict, nueva: bool) -> str:
@@ -1051,28 +1061,45 @@ def barras_w(valores: list[int], etiquetas: list[str], resaltar: int, etiquetas_
     return "".join(partes + zonas) + "</svg>"
 
 
-def curva_especies(dias: list[dict], anio: int) -> str:
-    """Especies acumuladas de la estación a lo largo del año (la curva de descubrimiento)."""
-    ancho, alto, abajo, arriba, der = 640, 150, 22, 12, 40
-    inicio = date(anio, 1, 1)
-    largo = (date(anio + 1, 1, 1) - inicio).days
-    x = lambda d: (d - inicio).days / (largo - 1) * (ancho - der)
+def curva_especies(dias: list[dict], anio: int, primer_dia: date, hoy: date) -> str:
+    """Especies acumuladas de la estación en el año (la curva de descubrimiento), en escalones: sube el día que
+    aparece una nueva. El eje va desde que hubo estación ese año, no desde un enero vacío."""
+    ancho, alto, abajo, arriba, der = 640, 150, 22, 14, 40
+    inicio = max(date(anio, 1, 1), primer_dia)
+    fin = date(anio, 12, 31) if hoy.year > anio else max(dias[-1]["d"], inicio + timedelta(days=13))
+    largo = max(1, (fin - inicio).days + 1)
+    x = lambda d: ((d - inicio).days + 0.5) / largo * (ancho - der)
     hi = max(d["acumuladas"] for d in dias)
-    lo = dias[0]["acumuladas"] - len(dias[0]["nuevas"])  # las que ya se conocían el 1 de enero
+    lo = dias[0]["acumuladas"] - len(dias[0]["nuevas"])  # las que ya se conocían al empezar el año
     y = lambda v: arriba + (alto - abajo - arriba) * (1 - (v - lo) / max(1, hi - lo))
-    puntos = [(x(dias[0]["d"]), y(lo))] + [(x(d["d"]), y(d["acumuladas"])) for d in dias]
+    puntos, previo = [(x(inicio) - ((ancho - der) / largo) / 2, y(lo))], lo
+    for d in dias:
+        puntos += [(x(d["d"]), y(previo)), (x(d["d"]), y(d["acumuladas"]))]
+        previo = d["acumuladas"]
+    puntos.append((x(fin) if hoy.year > anio else x(dias[-1]["d"]), y(previo)))
     linea = " ".join(f"{a:.1f},{b:.1f}" for a, b in puntos)
     area = f"M{puntos[0][0]:.1f},{alto - abajo} L" + linea.replace(" ", " L") + f" L{puntos[-1][0]:.1f},{alto - abajo} Z"
-    meses = "".join(f'<text class="eje" x="{x(date(anio, m, 1)):.1f}" y="{alto - 5}">{t("EFMAMJJASOND", "JFMAMJJASOND")[m - 1]}</text>'
-                    for m in range(1, 13))
+    # los días con especies nuevas, marcados; el tamaño dice cuántas
+    marcas = "".join(
+        f'<circle class="w-dia-nuevo" cx="{x(d["d"]):.1f}" cy="{y(d["acumuladas"]):.1f}" r="{min(7, 2.5 + len(d["nuevas"])):.1f}">'
+        f'<title>{fecha_corta(d["d"])}: +{len(d["nuevas"])}</title></circle>' for d in dias if d["nuevas"])
+    if largo <= 75:  # pocas semanas: fechas cada semana
+        paso = 7 if largo > 21 else 3
+        corta = lambda d: t(f"{d.day} {MESES[d.month - 1][:3]}", f"{MONTHS[d.month - 1][:3]} {d.day}")
+        etiquetas = "".join(
+            f'<text class="eje" x="{x(inicio + timedelta(days=k)):.1f}" y="{alto - 5}" '
+            f'text-anchor="{"start" if k == 0 else "middle"}">{corta(inicio + timedelta(days=k))}</text>'
+            for k in range(0, largo, paso))
+    else:
+        etiquetas = "".join(
+            f'<text class="eje" x="{x(date(anio, m, 1)):.1f}" y="{alto - 5}">{t("EFMAMJJASOND", "JFMAMJJASOND")[m - 1]}</text>'
+            for m in range(1, 13) if inicio <= date(anio, m, 1) <= fin)
     ux, uy = puntos[-1]
     return (f'<svg class="grafica w-graf" viewBox="0 0 {ancho} {alto}" role="img" '
             f'aria-label="{t(f"De {lo} a {hi} especies en {anio}", f"From {lo} to {hi} species in {anio}")}">'
             f'<line class="w-base" x1="0" x2="{ancho - der}" y1="{alto - abajo}" y2="{alto - abajo}"/>'
-            f'<path class="w-area" d="{area}"/><polyline class="w-linea" points="{linea}"/>'
-            f'<circle class="w-punto" cx="{ux:.1f}" cy="{uy:.1f}" r="4.5"/>'
-            f'<text class="w-valor" x="{ux + 9:.1f}" y="{uy + 5:.1f}">{hi}</text>{meses}</svg>')
-
+            f'<path class="w-area" d="{area}"/><polyline class="w-linea" points="{linea}"/>{marcas}'
+            f'<text class="w-valor" x="{ux + 9:.1f}" y="{uy + 5:.1f}">{hi}</text>{etiquetas}</svg>')
 
 def nivel_cal(n: int, tope: int) -> int:
     """Intensidad de una celda del calendario (0 = escuchado sin nada; 1 a 4 = de menos a más)."""
@@ -1118,7 +1145,7 @@ class Sitio:
         destino.write_text(contenido, encoding="utf-8")
 
     def pagina(self, titulo: str, cuerpo: str, descripcion: str = "", ruta: str = "/", activa: str = "",
-               imagen: str | None = None) -> str:
+               imagen: str | None = None, privada: bool = False) -> str:
         cfg = self.cfg
         en = IDIOMA[0] == "en"
         base = cfg["sitio_url"].rstrip("/")
@@ -1128,6 +1155,8 @@ class Sitio:
             extra_head += f'<link rel="stylesheet" href="/leaflet.css?v={self.version}">\n'
         extra_js = (f'<script src="/leaflet.js?v={self.version}" defer></script>\n'
                     f'<script src="/mapa.js?v={self.version}" defer></script>\n') if con_mapa else ""
+        if 'class="pn-panel"' in cuerpo:
+            extra_js += f'<script src="/panel.js?v={self.version}" defer></script>\n'
         url = base + u(ruta)
         og_imagen = (f'<meta property="og:image" content="{e(base + "/" + imagen)}">\n'
                      f'<meta name="twitter:card" content="summary_large_image">\n') if imagen else ""
@@ -1135,8 +1164,7 @@ class Sitio:
                      ("archivo", "/archivo/", t("Archivo", "Archive")), ("mapa", "/mapa/", t("Mapa", "Map")),
                      ("sonda", "/sonda/", t("Sonda", "Probe")), ("acerca", "/acerca/", t("Cómo funciona", "How it works"))]
         nav = "".join(f'<a href="{u(href)}"{ACTUAL if clave == activa else ""}>{txt}</a>' for clave, href, txt in secciones)
-        nav_pie = "".join(f'<a href="{u(href)}">{txt}</a>' for _, href, txt in secciones) + \
-            f'<a href="{u("/feed.xml")}">RSS</a>'
+        nav_pie = "".join(f'<a href="{u(href)}">{txt}</a>' for _, href, txt in secciones)
         desc = e(descripcion or t(f"Lo que escucha una estación de aves en {cfg['lugar']}.",
                                   f"What a bird-listening station hears in {cfg['lugar']}."))
         inicio = int(str(cfg.get("desde", "2026"))[:4])
@@ -1148,16 +1176,18 @@ class Sitio:
         idioma = (f'<a class="idioma" href="{otra}" hreflang="{"es" if en else "en"}" lang="{"es" if en else "en"}" '
                   f'title="{"Leer en español" if en else "Read in English"}">{ICONO_GLOBO}'
                   f'<span>{"ES" if en else "EN"}</span></a>')
-        tema = (f'<div class="tema"><button type="button" class="tema-boton" aria-haspopup="true" aria-expanded="false" '
-                f'title="{t("Apariencia", "Appearance")}" aria-label="{t("Apariencia", "Appearance")}">'
-                f'{ICONO_TEMA["auto"]}{ICONO_TEMA["claro"]}{ICONO_TEMA["oscuro"]}</button>'
-                f'<div class="tema-menu" role="menu" hidden>'
-                f'<p class="tema-titulo">{t("Apariencia", "Appearance")}</p>'
-                + "".join(f'<button type="button" role="menuitemradio" data-tema="{k}" aria-checked="false">'
-                          f'{ICONO_TEMA[k]}<span>{txt}</span></button>'
-                          for k, txt in [("auto", t("Automático", "Automatic")), ("claro", t("Claro", "Light")),
-                                         ("oscuro", t("Oscuro", "Dark"))])
-                + '</div></div>')
+        # un interruptor, como el del idioma: muestra la luna en modo claro y el sol en modo oscuro
+        tema = (f'<button type="button" class="tema-boton" title="{t("Cambiar de modo claro u oscuro", "Switch light or dark mode")}" '
+                f'aria-label="{t("Cambiar de modo claro u oscuro", "Switch light or dark mode")}">'
+                f'{ICONO_TEMA["claro"]}{ICONO_TEMA["oscuro"]}</button>')
+        # el panel es privado: que no salga en buscadores ni tenga versión en inglés
+        enlaces = ('<meta name="robots" content="noindex, nofollow">\n' if privada else
+                   f'<link rel="canonical" href="{e(url)}">\n'
+                   f'<link rel="alternate" hreflang="es" href="{e(base + ruta)}">\n'
+                   f'<link rel="alternate" hreflang="en" href="{e(base + "/en" + ruta)}">\n'
+                   f'<link rel="alternate" hreflang="x-default" href="{e(base + ruta)}">\n')
+        if privada:
+            idioma = ""
         return f'''<!DOCTYPE html>
 <html lang="{"en" if en else "es"}">
 <head>
@@ -1171,12 +1201,7 @@ class Sitio:
 <meta property="og:description" content="{desc}">
 <meta property="og:url" content="{e(url)}">
 <meta property="og:locale" content="{"en_US" if en else "es_GT"}">
-{og_imagen}<link rel="canonical" href="{e(url)}">
-<link rel="alternate" hreflang="es" href="{e(base + ruta)}">
-<link rel="alternate" hreflang="en" href="{e(base + "/en" + ruta)}">
-<link rel="alternate" hreflang="x-default" href="{e(base + ruta)}">
-<link rel="alternate" type="application/rss+xml" title="{e(titulo_sitio)}" href="{u("/feed.xml")}">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+{og_imagen}{enlaces}<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="theme-color" content="#f6f1e7">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1201,12 +1226,6 @@ class Sitio:
   <div class="pie-cols">
     <div class="pie-marca">
       <p class="pie-nombre">{AVE_SVG}<strong>{e(titulo_sitio)}</strong></p>
-      <p>{t('Una sonda acústica escucha afuera; <a href="https://birdnet.cornell.edu/">BirdNET</a> (Cornell Lab of '
-            'Ornithology y Universidad Tecnológica de Chemnitz) identifica los cantos y este diario se escribe solo. '
-            'Las identificaciones automáticas pueden equivocarse.',
-            'An acoustic probe listens outdoors; <a href="https://birdnet.cornell.edu/">BirdNET</a> (Cornell Lab of '
-            'Ornithology and Chemnitz University of Technology) identifies the songs and this diary writes itself. '
-            'Automatic identifications can be wrong.')}</p>
     </div>
     <nav class="pie-nav" aria-label="{t("Secciones", "Sections")}">{nav_pie}</nav>
   </div>
@@ -1913,9 +1932,16 @@ class Sitio:
             else:
                 texto += "."
             nn = len(nuevas)
+            # el muro de las nuevas: sus fotos, de la primera a la más reciente
+            especies_nuevas = [est.vida[c] for _, c in nuevas]
+            muro = ('<div class="w-muro">' + "".join(
+                f'<a href="{u("/especie/" + v["slug"] + "/")}" title="{e(v["nombre"])}">{miniatura(v, "w-cara")}</a>'
+                for v in especies_nuevas[:24])
+                + (f'<span class="w-mas">+{nn - 24}</span>' if nn > 24 else "") + '</div>')
             tarjetas.append(tarjeta_w("w-nuevas", t("Descubrimientos", "Discoveries"),
                 f'<p class="w-grande">+{nn} <span>{plural(nn, "especie nueva", "especies nuevas", "new species", "new species")} '
-                f'{t("para la estación", "for the station")}</span></p>{curva_especies(dias, anio)}<p class="w-texto">{texto}</p>'))
+                f'{t("para la estación", "for the station")}</span></p>'
+                f'{curva_especies(dias, anio, est.dias[0]["d"], est.ahora.date())}{muro}<p class="w-texto">{texto}</p>'))
 
         # 6. horarios: la madrugadora, la que se duerme tarde y las de la noche
         def mediana(xs):
@@ -2068,7 +2094,8 @@ class Sitio:
             ("temperatura", t("Temperatura", "Temperature")), ("bateria", t("Batería", "Battery")),
             ("conexion", t("Conexión", "Connection")), ("ubicacion", t("Ubicación", "Location")),
             ("datos", t("Internet usado hoy", "Internet used today")), ("microfono", t("Micrófono", "Microphone")),
-            ("cola", t("Cola de subida", "Upload queue")), ("hoy", t("Audio de hoy", "Audio today")),
+            ("cola", t("Subida a la nube", "Upload to the cloud")), ("revisar", t("Por revisar con BirdNET", "Waiting for BirdNET")),
+            ("hoy", t("Audio de hoy", "Audio today")),
             ("estabilidad", t("Estabilidad", "Stability")),
         ]
         senal = "".join(f"<span>{x}</span>" for x in (t("débil", "weak"), t("aceptable", "fair"), t("buena", "good"),
@@ -2086,18 +2113,18 @@ class Sitio:
             for k, nombre in tarjetas)
         return f'''<article class="texto sonda-pagina">
 <h1 class="sr-only">{t("Sonda", "Probe")}</h1>
-<p class="relato">{t("La sonda es el Android que escucha afuera. Cada 10 minutos reporta cómo está; esta página se "
-                     "actualiza sola cada 30 segundos.",
-                     "The probe is the Android phone listening outdoors. It reports its health every 10 minutes; "
-                     "this page refreshes itself every 30 seconds.")}</p>
 <div class="sonda" data-inicio="{e(cfg["horario"]["inicio"])}" data-fin="{e(cfg["horario"]["fin"])}">
   <section class="sonda-estado">
     <span class="punto"></span>
     <div><p class="s-titulo">{t("Consultando la sonda…", "Checking the probe…")}</p><p class="s-detalle"></p></div>
   </section>
   <div class="sonda-grid">{celdas}</div>
-  <p class="nota s-pie"></p>
+  <p class="s-pie"></p>
 </div>
+<p class="sonda-intro">{t("La sonda es el Android que escucha afuera. Cada 10 minutos reporta cómo está; esta página se "
+                          "actualiza sola cada 30 segundos.",
+                          "The probe is the Android phone listening outdoors. It reports its health every 10 minutes; "
+                          "this page refreshes itself every 30 seconds.")}</p>
 </article>'''
 
     def cuerpo_acerca(self) -> str:
@@ -2198,6 +2225,11 @@ class Sitio:
             garantia(ICONOS["candado"], t("Acceso con llave", "Locked access"),
                      t("Solo la sonda puede subir audio, y solo con clave se puede pedir un procesamiento.",
                        "Only the probe can upload audio, and a processing run can only be requested with a password.")),
+            garantia(ICONOS["ojo"], t("Sin cookies ni rastreo", "No cookies or tracking"),
+                     t("El sitio solo cuenta visitas y clics de forma anónima (sin cookies, sin IP, sin anuncios). "
+                       "Si tu navegador pide no rastrear, no se cuenta nada.",
+                       "The site only counts visits and clicks anonymously (no cookies, no IP, no ads). "
+                       "If your browser asks not to be tracked, nothing is counted.")),
         ])
         creditos = "".join(f"<li><strong>{x}</strong> · {y}</li>" for x, y in [
             ('<a href="https://birdnet.cornell.edu/">BirdNET</a>',
@@ -2408,10 +2440,12 @@ class Sitio:
             f'<h1 class="titulo">{t("Aquí no canta nadie.", "Nobody sings here.")}</h1><p class="relato">'
             f'{t("Esa página no existe.", "That page does not exist.")} <a href="{u("/")}">'
             f'{t("Volver al diario", "Back to the diary")} →</a></p>'))
-        self.escribir("feed.xml", self.feed())
         if not es:
             return
         ultimo = dias[-1] if dias else None
+        self.escribir("panel/index.html", self.pagina(f"Panel · {titulo_sitio}", self.cuerpo_panel(),
+                                                      "Panel privado del diario.", "/panel/", privada=True))
+        self.escribir("datos/panel.json", json.dumps(self.datos_panel(), ensure_ascii=False))
         self.escribir("datos/diagnostico.json", json.dumps(self.diagnostico(), ensure_ascii=False, indent=1))
         self.escribir("datos/actualizado.json", json.dumps({
             "generado": self.generado,
@@ -2426,6 +2460,83 @@ class Sitio:
              "lista": [{"cientifico": x["cientifico"], "nombre": x["nombre"], "primera": hora(x["primera"]),
                         "detecciones": x["n"]} for x in d["confirmadas"]]}
             for d in dias], ensure_ascii=False, indent=1))
+
+    # ------------------------------------------------------------------ panel privado
+
+    def datos_panel(self) -> dict:
+        """Lo de la estación que el panel cruza con las visitas: cada especie (nombre, foto, días, rareza) y cada
+        día (especies, detecciones, horas grabadas y especies nuevas, como índices en la lista de especies)."""
+        est = self.est
+        vida = list(est.vida.values())
+        indice = {v["cientifico"]: i for i, v in enumerate(vida)}
+        return {
+            "generado": self.generado,
+            "especies": [{"s": v["slug"], "n": v["nombre"], "c": v["cientifico"], "d": v["dias"], "x": v["detecciones"],
+                          "f": v["foto"]["archivo"] if v.get("foto") else None,
+                          "v": bool(v.get("foto") and es_vertical(v["foto"])),
+                          "k": (nivel(v.get("geo")) or NIVELES[-1])[1]} for v in vida],
+            "dias": [{"f": d["fecha"], "d": d["detecciones"], "h": round(d["segundos"] / 3600, 1),
+                      "s": [indice[x["cientifico"]] for x in d["confirmadas"] if x["cientifico"] in indice],
+                      "n": [indice[c] for c in d["nuevas"] if c in indice] if i else []}
+                     for i, d in enumerate(est.dias)],
+        }
+
+    def cuerpo_panel(self) -> str:
+        """El panel privado (/panel/): visitas, de dónde llegan, qué aves interesan, cantos escuchados y apoyo.
+        Lo llena panel.js con /api/panel (pide la clave del botón) y datos/panel.json."""
+        def seccion(clave: str, titulo: str, nota: str = "", ancho: bool = False) -> str:
+            n = f'<p class="pn-nota">{nota}</p>' if nota else ""
+            return (f'<section class="pn-caja{" pn-ancha" if ancho else ""}" data-caja="{clave}">'
+                    f'<h2>{titulo}</h2>{n}<div class="pn-cuerpo"></div></section>')
+        rangos = "".join(f'<button type="button" data-dias="{d}" aria-pressed="{"true" if d == 30 else "false"}">{txt}</button>'
+                         for d, txt in [(7, "7 días"), (30, "30 días"), (90, "90 días"), (365, "1 año")])
+        return f'''<div class="pn-panel">
+<section class="pn-entrar" hidden>
+  <p class="pn-kicker">{ICONOS["candado"]}Panel privado</p>
+  <h1 class="titulo">¿Cómo va el diario?</h1>
+  <p class="relato">Visitas, de dónde llegan, qué aves interesan más y cuánta gente abre «Apoya la estación».
+    Entra con la misma clave del botón «Escuchar lo de hoy ahora».</p>
+  <form class="pn-form">
+    <input type="password" name="clave" autocomplete="current-password" placeholder="Clave" aria-label="Clave" required>
+    <button type="submit">Entrar</button>
+  </form>
+  <p class="pn-error" role="alert" hidden></p>
+</section>
+<div class="pn-tablero" hidden>
+  <header class="pn-cabeza">
+    <div>
+      <p class="pn-kicker">{ICONOS["candado"]}Panel privado</p>
+      <h1 class="titulo">¿Cómo va el diario?</h1>
+      <p class="pn-periodo"></p>
+    </div>
+    <div class="pn-controles">
+      <div class="pn-rangos" role="group" aria-label="Periodo">{rangos}</div>
+      <button type="button" class="pn-salir">Salir</button>
+    </div>
+  </header>
+  <p class="pn-aviso" role="status" hidden></p>
+  <div class="pn-kpis"></div>
+  <div class="pn-rejilla">
+    {seccion("dias", "Visitas por día", "Una visita es una persona que abre el sitio (cuenta una vez por pestaña). "
+             "Pasa el dedo o el ratón por las barras.", True)}
+    {seccion("origenes", "De dónde llegan", "Para saber de dónde viene cada enlace que compartes, agrégale "
+             "<code>?ref=whatsapp</code> (o facebook, instagram…).")}
+    {seccion("secciones", "Qué ven", "Páginas vistas por sección.")}
+    {seccion("aves", "Las aves que más interesan", "Fichas abiertas y cantos escuchados por especie: "
+             "buenas candidatas para compartir.", True)}
+    {seccion("apoyo", "Apoyo", "PayPal no le avisa al sitio si la donación se completó; eso llega a tu correo.")}
+    {seccion("horas", "A qué hora entran", "Hora de Guatemala.")}
+    {seccion("publico", "Quiénes")}
+    {seccion("uso", "Mapa y filtros", "Zonas del mapa que más abren y filtros de rareza que más usan.")}
+    {seccion("estacion", "La estación en el periodo", "Lo que escuchó la sonda en esos mismos días.", True)}
+  </div>
+  <footer class="pn-pie">
+    <label class="pn-nocontar"><input type="checkbox"> No contar mis visitas en este navegador</label>
+    <p>Conteo anónimo: sin cookies, sin IP y sin anuncios; los navegadores que piden no ser rastreados no se cuentan.
+      <span class="pn-desde"></span></p>
+  </footer>
+</div>
+</div>'''
 
     def diagnostico(self) -> dict:
         """Calidad del audio y lo que BirdNET sospechó (aunque no llegue al umbral) en el último día."""
@@ -2463,7 +2574,8 @@ class Sitio:
                         z["nombre"] = nombres[idx]
                     e_ = z["especies"].setdefault(esp["slug"], {
                         "slug": esp["slug"], "nombre": esp["nombre"], "cientifico": esp["cientifico"],
-                        "foto": ("/" + esp["foto"]["archivo"]) if esp.get("foto") else None, "n": 0, "dias": 0})
+                        "foto": ("/" + esp["foto"]["archivo"]) if esp.get("foto") else None, "n": 0, "dias": 0,
+                        **({"vertical": True, "color": esp["foto"].get("color")} if es_vertical(esp.get("foto")) else {})})
                     e_["n"] += n
                     if esp.get("geo") is not None:  # rareza: la más baja de los días en que se oyó ahí
                         e_["geo"] = min(e_.get("geo") or 1.0, esp["geo"])
@@ -2514,28 +2626,6 @@ class Sitio:
         d = self.destacada(dia)
         p = d[0] if d and d[0].get("foto") else self.estrella(dia)
         return p["foto"]["archivo"] if p else None
-
-    def feed(self) -> str:
-        cfg = self.cfg
-        base = cfg["sitio_url"].rstrip("/")
-        items = []
-        # solo días terminados: un lector de RSS no vuelve a leer una entrada que ya bajó
-        for d in [x for x in reversed(self.est.dias) if not x["en_curso"]][:30]:
-            lead, resto = self.est.relato(d)
-            fecha = datetime(d["d"].year, d["d"].month, d["d"].day, 21, 0, tzinfo=self.est.tz)
-            n = len(d["confirmadas"])
-            enlace = base + u(f'/dia/{d["fecha"]}/')
-            items.append(f'''<item><title>{e(fecha_corta(d["d"], True).capitalize())}: {n} {plural(n, "especie", "especies", "species", "species")}</title>
-<link>{enlace}</link><guid>{enlace}</guid>
-<pubDate>{format_datetime(fecha)}</pubDate><description>{e(" ".join([lead] + resto))}</description></item>''')
-        return f'''<?xml version="1.0" encoding="utf-8"?>
-<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>{e(t(cfg["titulo"], cfg.get("titulo_en", "Bird diary")))} · {e(cfg["lugar"])}</title><link>{base}{u("/")}</link>
-<atom:link href="{base}{u("/feed.xml")}" rel="self" type="application/rss+xml"/>
-<description>{e(t(f"Lo que escucha una estación de aves en {cfg['lugar']}.", f"What a bird-listening station hears in {cfg['lugar']}."))}</description><language>{t("es", "en")}</language>
-<lastBuildDate>{format_datetime(self.est.ahora)}</lastBuildDate>
-{"".join(items)}
-</channel></rss>
-'''
 
 
 def main(argv=None):

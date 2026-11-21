@@ -75,6 +75,38 @@ elif npx wrangler r2 bucket lifecycle add aves-estacion borrar-crudo crudo/ --ex
 else
   echo "  (no pude poner la regla de limpieza automática; no es grave, el audio se borra cada noche)"
 fi
+# Base de datos D1 del panel privado (/panel/): visitas y clics anónimos. Plan gratis: 5 GB.
+if grep -q '"d1_databases"' wrangler.jsonc; then
+  ok "base de datos del panel (ya existía)"
+else
+  hay_d1() { npx wrangler d1 list --json 2>/dev/null | python3 -c 'import json,sys
+try: d=json.load(sys.stdin)
+except Exception: sys.exit(1)
+sys.exit(0 if any(x.get("name")=="aves-panel" for x in d) else 1)'; }
+  if ! hay_d1; then
+    SALIDA="$(npx wrangler d1 create aves-panel --binding DB --update-config </dev/null 2>&1)" || {
+      printf '%s\n' "$SALIDA" | tail -n 8
+      die "No pude crear la base de datos D1 del panel (arriba está el error de Cloudflare)."
+    }
+  fi
+  if ! grep -q '"d1_databases"' wrangler.jsonc; then
+    # wrangler viejo (o la base ya existía): se agrega a wrangler.jsonc a mano
+    D1_ID="$(npx wrangler d1 list --json 2>/dev/null | python3 -c 'import json,sys
+try: print(next((x.get("uuid") or x.get("database_id") for x in json.load(sys.stdin) if x.get("name")=="aves-panel"), ""))
+except Exception: print("")')"
+    [[ -n "$D1_ID" ]] || die "No encontré el id de la base aves-panel."
+    python3 - "$D1_ID" <<'PY'
+import sys
+p = "wrangler.jsonc"
+s = open(p, encoding="utf-8").read()
+linea = '  "d1_databases": [{ "binding": "DB", "database_name": "aves-panel", "database_id": "%s" }],\n' % sys.argv[1]
+s = s.replace('  "vars":', linea + '  "vars":', 1)
+open(p, "w", encoding="utf-8").write(s)
+PY
+  fi
+  grep -q '"d1_databases"' wrangler.jsonc || die "No pude conectar la base aves-panel al Worker (wrangler.jsonc)."
+  ok "base de datos del panel creada (aves-panel)"
+fi
 npx wrangler deploy
 printf '%s' "$SUBIDA_TOKEN" | npx wrangler secret put SUBIDA_TOKEN >/dev/null
 printf '%s' "$ADMIN_TOKEN" | npx wrangler secret put ADMIN_TOKEN >/dev/null
@@ -191,7 +223,8 @@ cat <<TXT
 
 $(printf '\033[1;32m')Listo.$(printf '\033[0m')  $SITIO
 
-Clave del botón "Escuchar lo de hoy ahora" (se escribe una sola vez en cada navegador):
+Clave del botón "Escuchar lo de hoy ahora" y del panel privado $SITIO/panel/
+(se escribe una sola vez en cada navegador):
 
   $ACTUALIZAR_CLAVE
 

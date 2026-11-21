@@ -6,39 +6,77 @@
   const L = (es, en) => (EN ? en : es);
   const LOCAL = L("es-GT", "en-US");
 
-  // ---------- apariencia: automático, claro u oscuro (se recuerda en este navegador)
+  // ---------- conteo anónimo para el panel del autor (visitas, páginas, cantos, clics en Apoyar):
+  // sin cookies, sin IP, sin nada que identifique a nadie. Si el navegador pide no rastrear, no se cuenta nada,
+  // y tampoco las visitas del autor (el panel lo marca en su navegador).
+  const local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  const marca = (k) => { try { return localStorage.getItem(k) === "1"; } catch { return false; } };
+  const NO_CONTAR = navigator.globalPrivacyControl === true || navigator.doNotTrack === "1" || window.doNotTrack === "1"
+    || location.pathname.startsWith("/panel") || marca("aves-no-contar") || (local && !marca("aves-contar"));
+  const evento = (t, d = "", extra = {}) => {
+    if (NO_CONTAR) return;
+    try {
+      const body = JSON.stringify({ t, d, i: EN ? "en" : "es", ...extra });
+      if (navigator.sendBeacon) navigator.sendBeacon("/api/evento", new Blob([body], { type: "text/plain" }));
+      else fetch("/api/evento", { method: "POST", body, keepalive: true }).catch(() => {});
+    } catch {}
+  };
+  window.avesEvento = evento;
+  // de dónde llegó la visita: ?ref=whatsapp en el enlace, o la página anterior (Facebook, Google, WhatsApp…)
+  const origenVisita = () => {
+    let r = "";
+    try {
+      const q = new URLSearchParams(location.search);
+      r = (q.get("ref") || q.get("utm_source") || "").toLowerCase();
+      if (r) {
+        ["ref", "utm_source", "utm_medium", "utm_campaign"].forEach((k) => q.delete(k));
+        history.replaceState(null, "", `${location.pathname}${q.toString() ? `?${q}` : ""}${location.hash}`);
+      }
+      if (!r && document.referrer) r = new URL(document.referrer).hostname.toLowerCase();
+    } catch {}
+    if (!r) return "directo";
+    const M = [[/facebook|^fb$|(^|\.)fb\./, "facebook"], [/instagram/, "instagram"], [/whatsapp|wa\.me/, "whatsapp"],
+      [/twitter|^x$|(^|\.)x\.com$|(^|\.)t\.co$/, "x"], [/linkedin|lnkd/, "linkedin"], [/google/, "google"], [/bing/, "bing"],
+      [/duckduckgo/, "duckduckgo"], [/tiktok/, "tiktok"], [/youtube|youtu\.be/, "youtube"], [/reddit/, "reddit"],
+      [/inaturalist/, "inaturalist"], [/ebird/, "ebird"], [/aves\.selvinmejia\.com$/, "interno"], [/selvinmejia\.com$/, "selvinmejia"]];
+    for (const [re, k] of M) if (re.test(r)) return k;
+    // un ?ref= propio (correo, qr, grupo…) se guarda tal cual; un sitio desconocido cuenta como "otro"
+    return /^[a-z0-9-]{2,20}$/.test(r) && !r.includes(".") ? r : "otro";
+  };
+  {
+    const ruta = location.pathname.replace(/^\/en(\/|$)/, "/");
+    let nueva = true;
+    try { nueva = !sessionStorage.getItem("aves.v"); sessionStorage.setItem("aves.v", "1"); } catch {}
+    if (nueva) evento("visita", ruta, { o: origenVisita() });
+    evento("pagina", ruta);
+  }
+
+  // ---------- apariencia: un interruptor claro/oscuro, como el del idioma (se recuerda en este navegador).
+  // Mientras no se toque, sigue lo que diga el teléfono o la compu.
   const TEMA = "aves-tema";
   const raiz = document.documentElement;
-  const temaGuardado = () => { try { return localStorage.getItem(TEMA) || "auto"; } catch { return "auto"; } };
-  const ponerTema = (v) => {
-    if (v === "claro" || v === "oscuro") raiz.dataset.tema = v;
-    else delete raiz.dataset.tema;
-    try { v === "auto" ? localStorage.removeItem(TEMA) : localStorage.setItem(TEMA, v); } catch {}
-    document.querySelectorAll(".tema-menu [data-tema]").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.tema === v)));
+  const sistemaOscuro = matchMedia("(prefers-color-scheme: dark)");
+  const oscuroAhora = () => (raiz.dataset.tema ? raiz.dataset.tema === "oscuro" : sistemaOscuro.matches);
+  const pintarTema = () => {
+    const oscuro = oscuroAhora();
     const boton = document.querySelector(".tema-boton");
-    if (boton) boton.dataset.actual = v;
-    const oscuro = v === "oscuro" || (v === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);
+    if (boton) {
+      boton.dataset.actual = oscuro ? "oscuro" : "claro";
+      const txt = oscuro ? L("Cambiar a modo claro", "Switch to light mode") : L("Cambiar a modo oscuro", "Switch to dark mode");
+      boton.title = txt;
+      boton.setAttribute("aria-label", txt);
+    }
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", oscuro ? "#141812" : "#f6f1e7");
     document.dispatchEvent(new CustomEvent("aves:tema"));
   };
-  const temaCaja = document.querySelector(".tema");
-  if (temaCaja) {
-    const boton = temaCaja.querySelector(".tema-boton");
-    const menu = temaCaja.querySelector(".tema-menu");
-    const abrir = (si) => { menu.hidden = !si; boton.setAttribute("aria-expanded", String(si)); };
-    boton.addEventListener("click", (ev) => { ev.stopPropagation(); abrir(menu.hidden); });
-    menu.addEventListener("click", (ev) => {
-      const b = ev.target.closest("[data-tema]");
-      if (!b) return;
-      ponerTema(b.dataset.tema);
-      abrir(false);
-      boton.focus();
-    });
-    document.addEventListener("click", (ev) => { if (!temaCaja.contains(ev.target)) abrir(false); });
-    document.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && !menu.hidden) { abrir(false); boton.focus(); } });
-    ponerTema(temaGuardado());
-    matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { if (temaGuardado() === "auto") ponerTema("auto"); });
-  }
+  document.querySelector(".tema-boton")?.addEventListener("click", () => {
+    const v = oscuroAhora() ? "claro" : "oscuro";
+    raiz.dataset.tema = v;
+    try { localStorage.setItem(TEMA, v); } catch {}
+    pintarTema();
+  });
+  sistemaOscuro.addEventListener("change", () => { if (!raiz.dataset.tema) pintarTema(); });
+  pintarTema();
   // el idioma elegido se recuerda para la próxima visita a la portada
   document.querySelector(".idioma")?.addEventListener("click", (ev) => {
     try { localStorage.setItem("aves-idioma", ev.currentTarget.hreflang); } catch {}
@@ -97,6 +135,7 @@
       marcar(s, false);
       return;
     }
+    if (actual !== s) evento("escuchar", `${s.split("/").pop().replace(/\.mp3$/, "")}|${el.classList.contains("referencia") ? "ref" : "propia"}`);
     tocar(s, img ? Math.max(0, fraccion() - 0.02) : 0);
   });
   audio.addEventListener("ended", detener);
@@ -237,13 +276,17 @@
   const apoyo = document.getElementById("apoyo");
   if (apoyo && apoyo.showModal) {
     document.addEventListener("click", (ev) => {
-      if (ev.target.closest("[data-apoyar]")) {
+      const boton = ev.target.closest("[data-apoyar]");
+      if (boton) {
         apoyo.querySelector(".apoyo-gracias").hidden = true;
         apoyo.showModal();
+        // qué botón lo abrió: el corazón de arriba, el del pie, el de Cómo funciona o el del resumen anual
+        evento("apoyo_ver", boton.classList.contains("apoyar-boton") ? "cabecera" : boton.classList.contains("pie-apoyar") ? "pie"
+          : boton.closest(".w-apoyar") ? "resumen" : boton.closest(".apoyo-seccion") ? "acerca" : "otro");
       } else if (ev.target === apoyo) apoyo.close(); // clic fuera de la ventana
     });
     apoyo.querySelectorAll(".apoyo-monto").forEach((a) =>
-      a.addEventListener("click", () => { apoyo.querySelector(".apoyo-gracias").hidden = false; }));
+      a.addEventListener("click", () => { apoyo.querySelector(".apoyo-gracias").hidden = false; evento("apoyo_clic", a.dataset.monto); }));
   } else if (apoyo) {
     // navegadores sin <dialog>: los botones llevan directo a PayPal
     document.querySelectorAll("[data-apoyar]").forEach((b) =>
@@ -336,6 +379,7 @@
         if (!b) return;
         nivelActual = nivelActual === b.dataset.nivel ? "" : b.dataset.nivel;  // tocar la misma otra vez la quita
         filtrar();
+        if (nivelActual) evento("filtro", nivelActual);
       });
       buscador.addEventListener("input", filtrar);
       if (nivelActual) filtrar();
@@ -504,8 +548,34 @@
           n < -70 || n > -15 || (hz && hz < 32000) ? "alerta" : "ok");
       } else pintar("microfono", "—", formato || L("se mide al subir cada bloque", "measured as each block uploads"));
       const bloques = (n) => `${n} ${n === 1 ? L("bloque", "block") : L("bloques", "blocks")}`;
+      // subir es rápido (segundos por bloque); lo que espera es la revisión con BirdNET, a horas fijas
       const cola = t.cola ?? 0;
-      pintar("cola", bloques(cola), L(`${t.cola_mb ?? 0} MB por subir (incluye el que se está grabando)`, `${t.cola_mb ?? 0} MB to upload (includes the one being recorded)`), nivel(cola, 4, 12));
+      if (cola <= 1) pintar("cola", L("Al día", "Up to date"),
+        L(`solo falta el bloque que se está grabando (${t.cola_mb ?? 0} MB); cada bloque sube en segundos al terminar`,
+          `only the block being recorded is left (${t.cola_mb ?? 0} MB); each block uploads in seconds when it ends`), "ok");
+      else pintar("cola", EN ? `${cola} blocks waiting` : `${cola} bloques en espera`,
+        L(`${t.cola_mb ?? 0} MB por subir: suben solos en cuanto haya internet`, `${t.cola_mb ?? 0} MB to upload: they go up by themselves when there's internet`),
+        nivel(cola, 4, 12));
+      const pr = d.por_revisar;
+      if (pr) {
+        const [hh, mm] = ahora.split(":").map(Number), m = hh * 60 + mm;
+        const prox = m < 9 * 60 + 7 ? L("9:07 a. m.", "9:07 a.m.") : m < 21 * 60 + 7 ? L("9:07 p. m.", "9:07 p.m.") : L("mañana 9:07 a. m.", "tomorrow 9:07 a.m.");
+        const act = d.actualizacion || {};
+        const revisando = act.pedida && act.atendida !== act.pedida && Date.now() - Date.parse(act.pedida) < 45 * 60e3;
+        const segs = pr.bloques * (t.bloque_s || 600);
+        let desdeTxt = "";
+        if (pr.desde) {
+          const z = pr.desde.match(/^(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)(\d\d)Z$/);
+          if (z) desdeTxt = new Date(Date.UTC(+z[1], z[2] - 1, +z[3], +z[4], +z[5], +z[6]))
+            .toLocaleTimeString(LOCAL, { hour: "numeric", minute: "2-digit", timeZone: "America/Guatemala" });
+        }
+        pintar("revisar", pr.bloques ? `${dur(segs)}${pr.mas ? "+" : ""} ${L("de audio", "of audio")}` : L("Nada pendiente", "Nothing pending"),
+          revisando ? L("BirdNET lo está revisando ahora; tarda de 10 a 30 minutos", "BirdNET is reviewing it now; it takes 10 to 30 minutes")
+            : pr.bloques ? L(`desde las ${desdeTxt} · próxima revisión: ${prox} (tarda de 10 a 30 min) o con el botón de Hoy`,
+              `since ${desdeTxt} · next review: ${prox} (takes 10 to 30 min) or with the button on Today`)
+              : L(`todo revisado · próxima revisión: ${prox}`, `all reviewed · next review: ${prox}`),
+          revisando ? "ok" : segs > 14 * 3600 ? "alerta" : "");
+      }
 
       // audio de hoy, con una barra por hora del horario (verde completa, ámbar a medias, rojo sin audio)
       const bloque = t.bloque_s || 600;

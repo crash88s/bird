@@ -49,6 +49,8 @@ export default {
       if (p === "/api/estado") return await estado(env);
       if (p === "/api/telefono") return await telefono(req, env);
       if (p === "/api/actualizar") return await actualizar(req, env);
+      if (p === "/api/evento") return await evento(req, env);
+      if (p === "/api/panel") return await panel(req, env);
       if (p === "/api/verificar") {
         return (await autorizado(req, env.SUBIDA_TOKEN)) ? json({ ok: true }) : json({ error: "token inválido" }, 401);
       }
@@ -146,6 +148,15 @@ async function estado(env) {
     pedida: act ? (await act.json()).pedida : null,
     publicada: gen ? gen.uploaded.toISOString() : null,
     atendida: gen ? ((await gen.json().catch(() => ({}))).pedido ?? null) : null,
+  };
+  // audio que ya llegó a la nube y espera a BirdNET (se revisa a las 9 a. m. y 9 p. m., o con el botón)
+  const crudo = await env.BUCKET.list({ prefix: "crudo/", limit: 1000 });
+  salida.por_revisar = {
+    bloques: crudo.objects.length,
+    mb: Math.round(crudo.objects.reduce((a, o) => a + o.size, 0) / 1048576),
+    // claves "crudo/AAAA-MM-DD/AAAAMMDDTHHMMSSZ.opus": la primera es la más vieja
+    desde: crudo.objects.length ? crudo.objects[0].key.split("/").pop().slice(0, 16) : null,
+    mas: crudo.truncated,
   };
   return json(salida, 200, { "cache-control": "no-store" });
 }
@@ -277,6 +288,109 @@ function github(env, ruta, opciones = {}) {
       "x-github-api-version": "2022-11-28",
     },
   });
+}
+
+// ------------------------------------------------------------------ conteo anónimo y panel privado
+// El sitio cuenta visitas y clics sin cookies, sin IP y sin nada que identifique a nadie (si el navegador pide
+// no rastrear, no manda nada). Se guarda en D1 (binding DB, lo crea publicar.sh). El panel (/panel/) lo lee
+// con la misma clave del botón "Escuchar lo de hoy ahora".
+
+const EVENTOS = new Set(["visita", "pagina", "escuchar", "apoyo_ver", "apoyo_clic", "mapa_zona", "filtro"]);
+const ESQUEMA = [
+  `CREATE TABLE IF NOT EXISTS eventos (ts INTEGER NOT NULL, dia TEXT NOT NULL, hora INTEGER NOT NULL, tipo TEXT NOT NULL,
+     detalle TEXT, origen TEXT, pais TEXT, disp TEXT, idioma TEXT)`,
+  `CREATE INDEX IF NOT EXISTS eventos_dia ON eventos (dia, tipo)`,
+];
+let esquemaListo = false;
+async function prepararDB(env) {
+  if (esquemaListo) return;
+  await env.DB.batch(ESQUEMA.map((q) => env.DB.prepare(q)));
+  esquemaListo = true;
+}
+
+async function evento(req, env) {
+  if (req.method !== "POST") return json({ error: "usa POST" }, 405);
+  const ua = req.headers.get("user-agent") || "";
+  if (!env.DB || !ua || /bot|crawl|spider|slurp|preview|facebookexternalhit|headless|lighthouse/i.test(ua)) {
+    return new Response(null, { status: 204 });
+  }
+  let d = {};
+  try {
+    d = JSON.parse((await req.text()).slice(0, 2000));
+  } catch {
+    return new Response(null, { status: 204 });
+  }
+  const tipo = String(d.t || "");
+  if (!EVENTOS.has(tipo)) return new Response(null, { status: 204 });
+  const limpio = (x, n) => String(x ?? "").replace(/[\u0000-\u001f<>]/g, "").slice(0, n);
+  const ahora = new Date();
+  try {
+    await prepararDB(env);
+    await env.DB.prepare(
+      "INSERT INTO eventos (ts, dia, hora, tipo, detalle, origen, pais, disp, idioma) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)"
+    ).bind(ahora.getTime(), fechaLocal(ahora, env.ZONA_HORARIA), horaLocal(ahora, env.ZONA_HORARIA), tipo,
+      limpio(d.d, 90), limpio(d.o, 20), limpio(req.cf?.country, 4),
+      /mobi|android|iphone|ipad/i.test(ua) ? "movil" : "compu", d.i === "en" ? "en" : "es").run();
+  } catch (e) {
+    console.error("evento", e);
+  }
+  return new Response(null, { status: 204 });
+}
+
+async function panel(req, env) {
+  if (req.method !== "POST") return json({ error: "usa POST" }, 405);
+  if (!env.ACTUALIZAR_CLAVE) return json({ error: "falta la clave del panel" }, 503);
+  // mismos intentos que el botón: 10 claves malas bloquean una hora
+  const intentosObj = await env.BUCKET.get("estado/intentos.json");
+  const intentos = intentosObj ? await intentosObj.json() : { n: 0, desde: Date.now() };
+  if (Date.now() - intentos.desde > 36e5) Object.assign(intentos, { n: 0, desde: Date.now() });
+  if (intentos.n >= 10) return json({ error: "demasiados intentos; prueba en una hora" }, 429);
+  let pedido = {};
+  try {
+    pedido = await req.json();
+  } catch {}
+  if (!(await iguales(String(pedido.clave || ""), env.ACTUALIZAR_CLAVE))) {
+    intentos.n += 1;
+    await env.BUCKET.put("estado/intentos.json", JSON.stringify(intentos));
+    return json({ error: "clave incorrecta" }, 401);
+  }
+  if (!env.DB) return json({ error: "sin base de datos: corre publicar.sh para crearla" }, 503);
+  await prepararDB(env);
+
+  const dias = [7, 30, 90, 365].includes(Number(pedido.dias)) ? Number(pedido.dias) : 30;
+  const hoy = new Date();
+  const desde = fechaLocal(new Date(hoy.getTime() - (dias - 1) * 864e5), env.ZONA_HORARIA);
+  const antes = fechaLocal(new Date(hoy.getTime() - (2 * dias - 1) * 864e5), env.ZONA_HORARIA);
+  const q = (sql, ...args) => env.DB.prepare(sql).bind(...args);
+  const grupo = (tipo, campo, limite = 12) =>
+    q(`SELECT ${campo} AS k, COUNT(*) AS n FROM eventos WHERE dia >= ? AND tipo = ? GROUP BY k ORDER BY n DESC LIMIT ${limite}`, desde, tipo);
+  const r = await env.DB.batch([
+    q("SELECT tipo AS k, COUNT(*) AS n FROM eventos WHERE dia >= ? GROUP BY tipo", desde),
+    q("SELECT tipo AS k, COUNT(*) AS n FROM eventos WHERE dia >= ? AND dia < ? GROUP BY tipo", antes, desde),
+    q(`SELECT dia, SUM(tipo = 'visita') AS visitas, SUM(tipo = 'pagina') AS paginas, SUM(tipo = 'escuchar') AS cantos
+       FROM eventos WHERE dia >= ? GROUP BY dia ORDER BY dia`, desde),
+    grupo("visita", "origen"),
+    grupo("pagina", "detalle", 400),
+    grupo("escuchar", "detalle", 400),
+    grupo("visita", "pais"),
+    grupo("visita", "disp"),
+    grupo("visita", "idioma"),
+    grupo("apoyo_clic", "detalle"),
+    q("SELECT hora AS k, COUNT(*) AS n FROM eventos WHERE dia >= ? AND tipo = 'visita' GROUP BY hora", desde),
+    grupo("mapa_zona", "detalle"),
+    grupo("filtro", "detalle"),
+    q("SELECT MIN(dia) AS primero, COUNT(*) AS n FROM eventos"),
+    grupo("apoyo_ver", "detalle"),
+  ]);
+  const filas = (i) => r[i].results || [];
+  const conteo = (i) => Object.fromEntries(filas(i).map((x) => [x.k, x.n]));
+  return json({
+    dias, desde, hasta: fechaLocal(hoy, env.ZONA_HORARIA),
+    totales: conteo(0), anteriores: conteo(1), por_dia: filas(2),
+    origenes: filas(3), paginas: filas(4), cantos: filas(5), paises: filas(6), dispositivos: filas(7), idiomas: filas(8),
+    apoyo_montos: filas(9), horas: filas(10), zonas: filas(11), filtros: filas(12),
+    desde_siempre: filas(13)[0] || null, apoyo_botones: filas(14),
+  }, 200, { "cache-control": "no-store" });
 }
 
 // ------------------------------------------------------------------ análisis nocturno

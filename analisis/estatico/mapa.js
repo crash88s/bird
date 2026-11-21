@@ -35,7 +35,7 @@
     const n = especies.length;
     const tam = Math.round(46 + Math.min(22, Math.sqrt(n) * 6));
     const foto = especies.find((x) => x.foto);
-    const cara = foto ? `<img src="${foto.foto}" alt="" loading="lazy">` : `<span class="pin-sin">${QUETZAL}</span>`;
+    const cara = foto ? `<img src="${foto.foto}" alt="" loading="lazy"${foto.vertical ? ' class="vertical"' : ""}>` : `<span class="pin-sin">${QUETZAL}</span>`;
     return L.divIcon({
       className: `pin-ave${lugar.actual ? " pin-actual" : ""}${activo ? " pin-activo" : ""}`,
       html: `<span class="pin">${cara}<b>${n}</b></span>`,
@@ -56,7 +56,8 @@
     const LIMITE = 12;
     const lista = el("ul", { className: "zona-aves" }, ...especies.map((x, i) =>
       el("li", { hidden: !todas && i >= LIMITE },
-        el("a", { className: "za-foto", href: `${pre}/especie/${x.slug}/`, ariaLabel: x.nombre },
+        el("a", { className: x.vertical ? "za-foto vertical" : "za-foto", href: `${pre}/especie/${x.slug}/`, ariaLabel: x.nombre,
+          style: x.vertical && x.color ? `background:${x.color}` : "" },
           x.foto ? el("img", { src: x.foto, alt: "", loading: "lazy" }) : el("span", { className: "pin-sin", innerHTML: QUETZAL }),
           i < 3 ? el("span", { className: "za-pos" }, String(i + 1)) : null),
         el("div", { className: "za-txt" },
@@ -136,7 +137,7 @@
         const item = { marcador, lugar, especies };
         marcador.bindTooltip(`<strong>${nombreZona(lugar)}</strong><br>${cuantas(especies.length)} · ${dias(lugar.dias.length)}`,
           { direction: "top", offset: [0, -28], className: "pin-tip" });
-        if (conFicha) marcador.on("click", () => elegir(item, true));
+        if (conFicha) marcador.on("click", () => { elegir(item, true); window.avesEvento?.("mapa_zona", nombreZona(lugar)); });
         else marcador.bindPopup(ventana(lugar, especies), { maxWidth: 280 });
         marcador.addTo(capa);
         marcadores.push(item);
