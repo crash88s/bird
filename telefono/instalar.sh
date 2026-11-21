@@ -14,7 +14,6 @@ echo "1/4 Instalando paquetes (ffmpeg, curl)..."
 FALTAN=""
 command -v ffmpeg >/dev/null || FALTAN="$FALTAN ffmpeg"
 command -v curl >/dev/null || FALTAN="$FALTAN curl"
-command -v termux-am >/dev/null || FALTAN="$FALTAN termux-am-socket"  # para volver a abrir IP Webcam si Android la cierra
 if [[ -n "$FALTAN" ]]; then
   # shellcheck disable=SC2086
   if ! pkg install -y $FALTAN; then

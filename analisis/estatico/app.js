@@ -448,8 +448,8 @@
       else if (enHorario && (t.sin_fuente_s != null || ((t.reinicios_1h ?? 0) > 60 && (aud == null || aud > 25)))) {
         const cerrada = t.sin_fuente_s != null ? lapso(Math.round(t.sin_fuente_s / 60)) : aud != null ? lapso(aud) : null;
         [clase, titulo, detalle] = ["critico", L("IP Webcam está cerrada", "IP Webcam is closed"),
-          L(`Android cerró la app${cerrada ? ` hace ${cerrada}` : ""} y no llega audio. ${t.sin_fuente_s != null ? "La sonda intenta abrirla sola cada 10 minutos; si no vuelve, " : ""}abre IP Webcam en el teléfono y toca «Iniciar servidor».`,
-            `Android closed the app${cerrada ? ` ${cerrada} ago` : ""} and no audio is arriving. ${t.sin_fuente_s != null ? "The probe tries to reopen it every 10 minutes; if it doesn't come back, " : ""}open IP Webcam on the phone and tap “Start server”.`)];
+          L(`Android cerró la app${cerrada ? ` hace ${cerrada}` : ""} y no llega audio. Abre IP Webcam en el teléfono y toca «Iniciar servidor»: la estación vuelve a grabar sola.`,
+            `Android closed the app${cerrada ? ` ${cerrada} ago` : ""} and no audio is arriving. Open IP Webcam on the phone and tap “Start server”: the station resumes recording by itself.`)];
       }
       else if (enHorario && (aud == null || aud > 25))
         [clase, titulo, detalle] = ["alerta", L("En línea, pero sin audio", "Online, but no audio"), aud == null

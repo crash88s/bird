@@ -20,12 +20,12 @@
 #   ./estacion.sh estado     cómo va: cola, ajustes, últimas líneas del registro
 #   ./estacion.sh prueba     graba 5 s, mide el volumen y verifica el token
 #   ./estacion.sh clave      usuario y contraseña de IP Webcam
-#   ./estacion.sh abrir      prueba que la estación puede volver a abrir IP Webcam (si Android la cierra)
+#   ./estacion.sh abrir      intenta abrir IP Webcam desde Termux (hoy Android no lo permite; queda para probar)
 #   ./estacion.sh token      cambia el token de subida
 #   ./estacion.sh reiniciar  detiene y vuelve a arrancar
 #   ./estacion.sh detener    detiene todo
 
-VERSION="2026-11-21.4"
+VERSION="2026-11-21.5"
 set -u
 umask 077
 DIR="$(cd "$(dirname "$0")" && pwd)"
@@ -188,8 +188,10 @@ grabar() {
         log "IP Webcam no responde (¿Android cerró la app?)"
         [[ -f "$DIR/.sin_fuente" ]] || date +%s > "$DIR/.sin_fuente"
       fi
-      # al minuto sin respuesta se intenta abrirla de nuevo; después, cada 10 minutos
-      if (( fallas >= 4 && $(date +%s) - ultimo_intento >= 600 )); then
+      # Volver a abrirla sola no funciona con la versión actual de IP Webcam: su pantalla com.pas.webcam.Rolling ya no
+      # se deja abrir desde otras apps ("not exported", probado el 21 nov 2026). Queda apagado salvo ABRIR_IPWEBCAM=1
+      # en config; mientras, la página Sonda y el correo de vigilar avisan para abrirla a mano.
+      if [[ "${ABRIR_IPWEBCAM:-0}" == 1 ]] && (( fallas >= 4 && $(date +%s) - ultimo_intento >= 600 )); then
         ultimo_intento=$(date +%s)
         abrir_ipwebcam && echo "$ultimo_intento" >> "$DIR/.reaperturas"
       fi
