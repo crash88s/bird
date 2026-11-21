@@ -29,7 +29,8 @@ const TIPOS = {
   css: "text/css; charset=utf-8",
   js: "text/javascript; charset=utf-8",
   json: "application/json; charset=utf-8",
-  xml: "application/rss+xml; charset=utf-8",
+  xml: "application/xml; charset=utf-8",
+  webmanifest: "application/manifest+json; charset=utf-8",
   svg: "image/svg+xml",
   jpg: "image/jpeg",
   jpeg: "image/jpeg",
@@ -417,7 +418,7 @@ function github(env, ruta, opciones = {}) {
 // no rastrear, no manda nada). Se guarda en D1 (binding DB, lo crea publicar.sh). El panel (/panel/) lo lee
 // con la misma clave del botón "Escuchar lo de hoy ahora".
 
-const EVENTOS = new Set(["visita", "pagina", "escuchar", "apoyo_ver", "apoyo_clic", "mapa_zona", "filtro"]);
+const EVENTOS = new Set(["visita", "pagina", "escuchar", "apoyo_ver", "apoyo_clic", "mapa_zona", "filtro", "compartir"]);
 const ESQUEMA = [
   `CREATE TABLE IF NOT EXISTS eventos (ts INTEGER NOT NULL, dia TEXT NOT NULL, hora INTEGER NOT NULL, tipo TEXT NOT NULL,
      detalle TEXT, origen TEXT, pais TEXT, disp TEXT, idioma TEXT)`,
@@ -503,6 +504,7 @@ async function panel(req, env) {
     grupo("filtro", "detalle"),
     q("SELECT MIN(dia) AS primero, COUNT(*) AS n FROM eventos"),
     grupo("apoyo_ver", "detalle"),
+    grupo("compartir", "detalle", 30),
   ]);
   const filas = (i) => r[i].results || [];
   const conteo = (i) => Object.fromEntries(filas(i).map((x) => [x.k, x.n]));
@@ -513,7 +515,7 @@ async function panel(req, env) {
     totales: conteo(0), anteriores: conteo(1), por_dia: filas(2),
     origenes: filas(3), paginas: filas(4), cantos: filas(5), paises: filas(6), dispositivos: filas(7), idiomas: filas(8),
     apoyo_montos: filas(9), horas: filas(10), zonas: filas(11), filtros: filas(12),
-    desde_siempre: filas(13)[0] || null, apoyo_botones: filas(14),
+    desde_siempre: filas(13)[0] || null, apoyo_botones: filas(14), compartidos: filas(15),
   }, 200, { "cache-control": "no-store" });
 }
 

@@ -274,6 +274,29 @@
     }
   }
 
+  // ---------- compartir: el menú del celular (Web Share) o, en la compu, copiar el enlace
+  document.addEventListener("click", async (ev) => {
+    const b = ev.target.closest("[data-compartir]");
+    if (!b) return;
+    const url = location.origin + location.pathname;
+    const texto = b.dataset.texto || "";
+    evento("compartir", location.pathname.replace(/^\/en(\/|$)/, "/"));
+    if (navigator.share) {
+      try { await navigator.share({ title: document.title, text: texto, url }); } catch {}
+      return;
+    }
+    const rotulo = b.querySelector("span");
+    const antes = rotulo.textContent;
+    try {
+      await navigator.clipboard.writeText(texto ? `${texto} ${url}` : url);
+      rotulo.textContent = L("¡Enlace copiado!", "Link copied!");
+    } catch {
+      rotulo.textContent = url;
+    }
+    b.classList.add("copiado");
+    setTimeout(() => { rotulo.textContent = antes; b.classList.remove("copiado"); }, 2200);
+  });
+
   // ---------- apoyar la estación (PayPal): una ventana con montos sugeridos
   const apoyo = document.getElementById("apoyo");
   if (apoyo && apoyo.showModal) {

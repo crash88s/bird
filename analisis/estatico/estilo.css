@@ -1150,11 +1150,11 @@ a.pn-dest:hover { border-color: var(--tenue); }
 .pn-m3 { fill: color-mix(in srgb, var(--verde) 62%, var(--superficie)); }
 .pn-m4 { fill: color-mix(in srgb, var(--verde) 80%, var(--superficie)); }
 .pn-m5 { fill: var(--verde); }
-.pn-banderas { position: absolute; inset: 0; pointer-events: none; }
-.pn-bandera { position: absolute; transform: translate(-50%, -50%); font-size: 18px; line-height: 1; pointer-events: auto; cursor: default;
-  filter: drop-shadow(0 1px 2px rgb(0 0 0 / .35)); animation: pn-aparece .5s cubic-bezier(.2, 1.4, .4, 1) both; }
-@keyframes pn-aparece { from { opacity: 0; transform: translate(-50%, -20%) scale(.3); } to { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
-@media (prefers-reduced-motion: reduce) { .pn-bandera { animation: none; } }
+.pn-burbujas circle { fill: color-mix(in srgb, var(--q-pecho) 70%, transparent); stroke: var(--superficie); stroke-width: 1.5;
+  animation: pn-aparece-b .5s ease-out both; transform-box: fill-box; transform-origin: center; }
+.pn-burbujas circle:hover { fill: var(--q-pecho); }
+@keyframes pn-aparece-b { from { transform: scale(0); } to { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .pn-burbujas circle { animation: none; } }
 .pn-leyenda { position: absolute; left: 10px; bottom: 8px; display: flex; align-items: center; gap: 3px; padding: 4px 8px; border-radius: 999px;
   background: color-mix(in srgb, var(--superficie) 88%, transparent); font: 400 .7rem var(--sans); color: var(--tenue); }
 .pn-leyenda i { display: block; width: 14px; height: 8px; border-radius: 2px; }
@@ -1205,7 +1205,6 @@ a.pn-dest:hover { border-color: var(--tenue); }
   .pn-destacados { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .pn-dest { flex-direction: column; align-items: flex-start; gap: 8px; }
   .pn-dest-ave { grid-column: 1 / -1; flex-direction: row; align-items: center; }
-  .pn-bandera { font-size: 14px; }
   .pn-mundo-fila, .pn-dos { grid-template-columns: 1fr; }
   .pn-frase { font-size: 1.08rem; }
   .pn-act-n { font-size: 1.6rem; }
@@ -1219,3 +1218,21 @@ a.pn-dest:hover { border-color: var(--tenue); }
   .pn-tabla td { padding: 7px 4px; }
 }
 body:has(.pn-panel) .cabecera, body:has(.pn-panel) .pie { max-width: 1060px; }
+
+/* portada: hoy todavía sin aves confirmadas, se muestra el último día con aves */
+.aviso-hoy { display: flex; align-items: flex-start; gap: 10px; margin: 18px 0 4px; padding: 10px 14px; border-radius: 12px;
+  border: 1px solid var(--linea); background: var(--superficie); font: 400 .9rem/1.5 var(--sans); color: var(--tinta-2); }
+.aviso-hoy a { white-space: nowrap; }
+.punto-vivo { flex: none; width: 9px; height: 9px; margin-top: 6px; border-radius: 50%; background: var(--verde);
+  box-shadow: 0 0 0 0 color-mix(in srgb, var(--verde) 60%, transparent); animation: punto-vivo 2s ease-out infinite; }
+@keyframes punto-vivo { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--verde) 55%, transparent); } 70%, 100% { box-shadow: 0 0 0 8px transparent; } }
+@media (prefers-reduced-motion: reduce) { .punto-vivo { animation: none; } }
+
+/* botón Compartir (día y especie) */
+.compartir-fila { margin: 12px 0 0; }
+.compartir { display: inline-flex; align-items: center; gap: 7px; padding: 7px 14px 7px 12px; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--linea); background: var(--superficie); color: var(--tinta); font: 500 .84rem var(--sans);
+  transition: border-color .15s, transform .15s; }
+.compartir svg { width: 16px; height: 16px; color: var(--verde); }
+.compartir:hover { border-color: var(--tenue); transform: translateY(-1px); }
+.compartir.copiado { border-color: var(--verde); background: color-mix(in srgb, var(--verde) 12%, var(--superficie)); }

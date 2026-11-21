@@ -74,6 +74,15 @@ ICONOS = {
 }
 
 
+ICONO_COMPARTIR = _icono('<path d="M12 15V3.5M7.5 8 12 3.5 16.5 8"/><path d="M6 11.5H5a1.5 1.5 0 0 0-1.5 1.5v6A1.5 1.5 0 0 0 5 20.5h14a1.5 1.5 0 0 0 1.5-1.5v-6a1.5 1.5 0 0 0-1.5-1.5h-1"/>')
+
+
+def boton_compartir(texto: str) -> str:
+    """Compartir la página (en el celular abre el menú de compartir; en la compu copia el enlace)."""
+    return (f'<button type="button" class="compartir" data-compartir data-texto="{e(texto)}">{ICONO_COMPARTIR}'
+            f'<span>{t("Compartir", "Share")}</span></button>')
+
+
 ICONO_CORAZON = _icono('<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>')
 PAYPAL = "https://www.paypal.com/paypalme/crash88s"  # mismo enlace que analizador.selvinmejia.com
 ICONO_GLOBO = _icono('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9'
@@ -1201,8 +1210,16 @@ class Sitio:
         if 'class="pn-panel"' in cuerpo:
             extra_js += f'<script src="/panel.js?v={self.version}" defer></script>\n'
         url = base + u(ruta)
-        og_imagen = (f'<meta property="og:image" content="{e(base + "/" + imagen)}">\n'
-                     f'<meta name="twitter:card" content="summary_large_image">\n') if imagen else ""
+        # imagen al compartir: la foto del ave del día o de la especie; si la página no tiene, la tarjeta del sitio
+        # (og.jpg / og-en.jpg, 1200×630, en estatico/)
+        if imagen:
+            og_imagen = f'<meta property="og:image" content="{e(base + "/" + imagen)}">\n'
+        else:
+            og_imagen = (f'<meta property="og:image" content="{base}/{"og-en.jpg" if en else "og.jpg"}?v=2">\n'
+                         '<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n')
+        og_imagen += (f'<meta property="og:site_name" content="{e(t(cfg["titulo"], cfg.get("titulo_en", "Bird diary")))}">\n'
+                      '<meta name="twitter:card" content="summary_large_image">\n'
+                      f'<link rel="manifest" href="/{"manifest-en" if en else "manifest"}.webmanifest">\n')
         secciones = [("hoy", "/", t("Hoy", "Today")), ("especies", "/especies/", t("Especies", "Species")),
                      ("archivo", "/archivo/", t("Archivo", "Archive")), ("mapa", "/mapa/", t("Mapa", "Map")),
                      ("sonda", "/sonda/", t("Sonda", "Probe")), ("acerca", "/acerca/", t("Cómo funciona", "How it works"))]
@@ -1433,9 +1450,9 @@ class Sitio:
         lista = ('<ul class="momentos">' + "".join(
             f'<li class="{c}"><span class="m-icono" aria-hidden="true">{i}</span><span>{txt}</span></li>'
             for c, i, txt in momentos[:3]) + '</ul>') if momentos else ""
-        return heroe + marcador + lista
+        return heroe + marcador + lista + f'<p class="compartir-fila">{boton_compartir(self.descripcion_dia(dia))}</p>'
 
-    def cuerpo_dia(self, dia: dict, anterior: dict | None, siguiente: dict | None) -> str:
+    def cuerpo_dia(self, dia: dict, anterior: dict | None, siguiente: dict | None, aviso: str = "") -> str:
         conf = dia["confirmadas"]
         primer_dia = dia["fecha"] == self.est.dias[0]["fecha"]
         tarjetas = "\n".join(tarjeta(x, x["cientifico"] in dia["nuevas"] and not primer_dia) for x in conf)
@@ -1488,7 +1505,7 @@ class Sitio:
                                  f'aria-hidden="true">✦</span><span><strong>{t(f"Ya está el resumen de {a_}", f"The {a_} review is here")}'
                                  f'</strong></span><span class="ir-flecha" aria-hidden="true">→</span></a>')
         return f'''<article class="entrada">
-  <p class="fecha"><a href="{u("/dia/" + dia["fecha"] + "/")}">{fecha_larga(dia["d"])}</a>{lugares_dia}</p>
+  {aviso}<p class="fecha"><a href="{u("/dia/" + dia["fecha"] + "/")}">{fecha_larga(dia["d"])}</a>{lugares_dia}</p>
   {self.portada_dia(dia)}
   {aviso_resumen}
   {lista}
@@ -1522,6 +1539,15 @@ class Sitio:
                 f'placeholder="{clave}" aria-label="{clave}" required>'
                 f'<button type="submit">{t("Guardar", "Save")}</button></form>'
                 f'<p class="act-mensaje" role="status" aria-live="polite"></p></div>')
+
+    def aviso_hoy_vacio(self, hoy: dict) -> str:
+        """Arriba de la portada cuando el día de hoy todavía no tiene aves confirmadas."""
+        ahora = self.est.ahora
+        prox = t("9:07 p. m.", "9:07 p.m.") if (ahora.hour, ahora.minute) >= (9, 7) and (ahora.hour, ahora.minute) < (21, 7) \
+            else t("9:07 a. m.", "9:07 a.m.")
+        return (f'<p class="aviso-hoy"><span class="punto-vivo" aria-hidden="true"></span>'
+                f'<span>{t(f"Hoy la sonda sigue escuchando y BirdNET revisa el audio a las {prox}; mientras tanto, esto fue lo último:", f"Today the probe keeps listening and BirdNET reviews the audio at {prox}; meanwhile, here is the latest:")}'
+                f' <a href="{u("/dia/" + hoy["fecha"] + "/")}">{t("Ver hoy", "See today")} →</a></span></p>\n  ')
 
     def cuerpo_vacio(self) -> str:
         return f'''<article class="entrada">
@@ -1811,6 +1837,7 @@ class Sitio:
     {botones_escuchar(v, v["mejor"], t("Escuchar la mejor grabación", "Play the best recording"))}
     {reproductor(v["mejor"], v["nombre"], t("Mejor grabación", "Best recording") + ": " + fecha_corta(date.fromisoformat(v["mejor_fecha"]))) if v["mejor"] else ""}
     {creditos(v)}
+    <p class="compartir-fila">{boton_compartir(t(f'{v["nombre"]}, escuchada por una estación de aves en {self.cfg["lugar"]}.', f'{v["nombre"]}, heard by a bird-listening station in {self.cfg.get("lugar_en", self.cfg["lugar"])}.'))}</p>
   </div>
 </div>'''
         datos = cifras([
@@ -2440,10 +2467,17 @@ class Sitio:
                                       imagen=self.imagen(dia)))
         if dias:
             ult = dias[-1]
-            lead = self.descripcion_dia(ult)
+            # si hoy todavía no hay ninguna especie confirmada (temprano, o la sonda estuvo apagada), la portada muestra
+            # el último día con aves, con un aviso arriba: quien llega por un enlace compartido no ve un día vacío
+            i = len(dias) - 1
+            if not ult["confirmadas"]:
+                i = next((k for k in range(len(dias) - 1, -1, -1) if dias[k]["confirmadas"]), i)
+            portada = dias[i]
+            aviso = self.aviso_hoy_vacio(ult) if portada is not ult else ""
+            lead = self.descripcion_dia(portada)
             inicio = self.pagina(f'{titulo_sitio} · {self.cfg["lugar"]}',
-                                 self.cuerpo_dia(ult, dias[-2] if len(dias) > 1 else None, None), lead, "/", "hoy",
-                                 imagen=self.imagen(ult))
+                                 self.cuerpo_dia(portada, dias[i - 1] if i else None, dias[i + 1] if i + 1 < len(dias) else None,
+                                                 aviso), lead, "/", "hoy", imagen=self.imagen(portada))
         else:
             inicio = self.pagina(f'{titulo_sitio} · {self.cfg["lugar"]}', self.cuerpo_vacio(), "", "/", "hoy")
         self.escribir("index.html", inicio)
@@ -2492,6 +2526,7 @@ class Sitio:
         if not es:
             return
         ultimo = dias[-1] if dias else None
+        self.escribir_sitemap()
         self.escribir("panel/index.html", self.pagina(f"Panel · {titulo_sitio}", self.cuerpo_panel(),
                                                       "Panel privado del diario.", "/panel/", privada=True))
         self.escribir("datos/panel.json", json.dumps(self.datos_panel(), ensure_ascii=False))
@@ -2509,6 +2544,37 @@ class Sitio:
              "lista": [{"cientifico": x["cientifico"], "nombre": x["nombre"], "primera": hora(x["primera"]),
                         "detecciones": x["n"]} for x in d["confirmadas"]]}
             for d in dias], ensure_ascii=False, indent=1))
+
+    # ------------------------------------------------------------------ buscadores e instalación
+
+    def escribir_sitemap(self):
+        """sitemap.xml (español e inglés), robots.txt (sin el panel ni la API) y los manifiestos para instalar el sitio."""
+        base = self.cfg["sitio_url"].rstrip("/")
+        est = self.est
+        rutas = ["/", "/especies/", "/archivo/", "/mapa/", "/sonda/", "/acerca/"]
+        rutas += [f'/dia/{d["fecha"]}/' for d in est.dias]
+        rutas += [f'/especie/{v["slug"]}/' for v in est.vida.values()]
+        rutas += [f"/resumen/{a}/" for a in sorted({d["d"].year for d in est.dias})]
+        hoy = est.ahora.date().isoformat()
+        urls = "".join(
+            f'<url><loc>{e(base + pre + r)}</loc><lastmod>{hoy if r in ("/", "/especies/", "/archivo/", "/mapa/") else (r[5:15] if r.startswith("/dia/") else hoy)}</lastmod>'
+            f'<xhtml:link rel="alternate" hreflang="es" href="{e(base + r)}"/><xhtml:link rel="alternate" hreflang="en" href="{e(base + "/en" + r)}"/></url>'
+            for r in rutas for pre in ("", "/en"))
+        self.escribir("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
+                                     f'xmlns:xhtml="http://www.w3.org/1999/xhtml">{urls}</urlset>\n')
+        self.escribir("robots.txt", f"User-agent: *\nDisallow: /panel/\nDisallow: /api/\n\nSitemap: {base}/sitemap.xml\n")
+        for idioma, nombre in (("es", "manifest"), ("en", "manifest-en")):
+            es_ = idioma == "es"
+            self.escribir(f"{nombre}.webmanifest", json.dumps({
+                "name": self.cfg["titulo"] if es_ else self.cfg.get("titulo_en", "Bird diary"),
+                "short_name": "Aves" if es_ else "Birds",
+                "description": (f"Lo que escucha una estación de aves en {self.cfg['lugar']}." if es_
+                                else f"What a bird-listening station hears in {self.cfg.get('lugar_en', self.cfg['lugar'])}."),
+                "lang": idioma, "start_url": "/" if es_ else "/en/", "scope": "/", "display": "standalone",
+                "background_color": "#f6f1e7", "theme_color": "#3f7d38",
+                "icons": [{"src": "/apple-touch-icon.png", "sizes": "180x180", "type": "image/png"},
+                          {"src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml"}],
+            }, ensure_ascii=False, indent=1))
 
     # ------------------------------------------------------------------ panel privado
 
@@ -2575,7 +2641,7 @@ class Sitio:
     {seccion("aves", "Las aves que más interesan", "Fichas abiertas y cantos escuchados por especie: "
              "buenas candidatas para compartir.", True)}
     {seccion("apoyo", "Apoyo", "PayPal no le avisa al sitio si la donación se completó; eso llega a tu correo.")}
-    {seccion("uso", "Mapa y filtros", "Zonas del mapa que más abren y filtros de rareza que más usan.")}
+    {seccion("uso", "Uso del sitio", "Zonas del mapa que más abren, filtros de rareza y qué comparten.")}
     {seccion("actions", "Minutos de GitHub Actions", "El repositorio es privado: GitHub regala 2,000 minutos al mes "
              "(se reinician el día 1). Aquí se ve en qué se van.", True)}
     {seccion("estacion", "La estación en el periodo", "Lo que escuchó la sonda en esos mismos días.", True)}

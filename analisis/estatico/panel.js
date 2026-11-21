@@ -218,7 +218,13 @@
 
     // mapa y filtros
     caja("uso").innerHTML = `<h3>Zonas del mapa</h3>${barras((r.zonas || []).map((x) => ({ k: x.k || "Zona sin nombre", n: x.n })), { vacio: "Nadie ha abierto una zona todavía." })}
-      <h3>Filtros de rareza</h3>${barras((r.filtros || []).map((x) => ({ k: NIVELES[x.k] || x.k, n: x.n })), { vacio: "Nadie ha filtrado todavía." })}`;
+      <h3>Filtros de rareza</h3>${barras((r.filtros || []).map((x) => ({ k: NIVELES[x.k] || x.k, n: x.n })), { vacio: "Nadie ha filtrado todavía." })}
+      <h3>Botón Compartir</h3>${barras(Object.entries((r.compartidos || []).reduce((a, x) => {
+        const m = /^\/especie\/([^/]+)/.exec(x.k || "");
+        const k = m ? ave(m[1]).n : (SECCIONES.find(([re]) => re.test(x.k || "/")) || [null, "Otras"])[1];
+        a[k] = (a[k] || 0) + x.n;
+        return a;
+      }, {})).map(([k, v]) => ({ k, n: v })).sort((a, b) => b.n - a.n).slice(0, 8), { vacio: "Nadie ha compartido todavía." })}`;
 
     pintarPublico(r, visitas);
     pintarActions(r.actions);
@@ -228,7 +234,7 @@
     $(".pn-desde", raiz).textContent = ds?.primero ? `Contando desde el ${fecha(ds.primero, { day: "numeric", month: "long", year: "numeric" })} (${plural(ds.n, "evento", "eventos")} en total).` : "";
   };
 
-  // de dónde nos visitan: mapa con banderas, top 10, dispositivo e idioma
+  // de dónde nos visitan: mapa con un punto por país, top 10 con banderas, dispositivo e idioma
   const pintarPublico = async (r, visitas) => {
     const c = caja("publico");
     const lista = (r.paises || []).filter((x) => x.k);
@@ -247,39 +253,33 @@
     } catch { $(".pn-mundo-cargando", c).textContent = "No pude cargar el mapa."; return; }
     const marco = $(".pn-mundo", c);
     if (!marco) return;  // ya se redibujó con otro periodo
-    marco.innerHTML = `${mundo}<div class="pn-banderas"></div><div class="pn-tip" hidden></div><div class="pn-leyenda" aria-hidden="true"></div>`;
+    marco.innerHTML = `${mundo}<div class="pn-tip" hidden></div><div class="pn-leyenda" aria-hidden="true"></div>`;
     const svg = $("svg", marco);
     svg.setAttribute("role", "img");
     svg.setAttribute("aria-label", `Mapa de visitas por país: ${top.map((x) => `${pais(x.k)} ${x.n}`).join(", ") || "sin datos"}`);
     const por = Object.fromEntries(lista.map((x) => [x.k, x.n]));
     const max = Math.max(1, ...lista.map((x) => x.n));
     const nivel = (v) => (v ? Math.max(1, Math.ceil((Math.log(1 + v) / Math.log(1 + max)) * 5)) : 0);  // 5 tonos de un solo verde
-    const vb = svg.viewBox.baseVal;
-    const banderas = $(".pn-banderas", marco);
     const centros = {};
     for (const p of $$("path", svg)) {
       const k = p.dataset.p, v = por[k] || 0;
       p.setAttribute("class", `pn-m${nivel(v)}`);
       if (v && p.dataset.c) centros[k] = p.dataset.c.split(",").map(Number);
     }
-    // una banderita por país con visitas (de más a menos visitas); si dos quedan encima, la segunda se corre un poco
-    const W = marco.clientWidth || 600, H = marco.clientHeight || 300, sx = W / vb.width, sy = H / vb.height;
-    const puestas = [], minimo = W < 500 ? 15 : 19;
-    const corrimientos = [[0, 0], [minimo, 0], [-minimo, 0], [0, -minimo], [0, minimo], [minimo, -minimo], [-minimo, minimo], [minimo, minimo], [-minimo, -minimo]];
-    lista.filter((x) => centros[x.k]).slice(0, 40).forEach((x, i) => {
+    // un punto por país con visitas, del tamaño de sus visitas: así se ven también los países chicos (Guatemala
+    // apenas se nota en un mapa del mundo). Las banderas van solo en el top 10.
+    const ns = "http://www.w3.org/2000/svg";
+    const capa = document.createElementNS(ns, "g");
+    capa.setAttribute("class", "pn-burbujas");
+    lista.filter((x) => centros[x.k]).forEach((x) => {  // de más a menos visitas: las chicas quedan encima
       const [cx, cy] = centros[x.k];
-      let px = cx * sx, py = cy * sy;
-      for (const [dx, dy] of corrimientos) {
-        if (puestas.every(([qx, qy]) => Math.hypot(px + dx - qx, py + dy - qy) >= minimo)) { px += dx; py += dy; break; }
-      }
-      puestas.push([px, py]);
-      const b = Object.assign(document.createElement("span"), { className: "pn-bandera", textContent: bandera(x.k), title: `${pais(x.k)}: ${n(x.n)}` });
-      b.style.left = `${(px / W) * 100}%`;
-      b.style.top = `${(py / H) * 100}%`;
-      b.style.animationDelay = `${(i * 0.07).toFixed(2)}s`;
-      b.dataset.p = x.k;
-      banderas.append(b);
+      const c = document.createElementNS(ns, "circle");
+      c.setAttribute("cx", cx); c.setAttribute("cy", cy);
+      c.setAttribute("r", (3 + 9 * Math.sqrt(x.n / max)).toFixed(1));
+      c.dataset.p = x.k;
+      capa.append(c);
     });
+    svg.append(capa);
     $(".pn-leyenda", marco).innerHTML = `<span>1</span>${[1, 2, 3, 4, 5].map((i) => `<i class="pn-m${i}"></i>`).join("")}<span>${n(max)}</span>`;
     const tip = $(".pn-tip", marco);
     const mostrar = (ev) => {
