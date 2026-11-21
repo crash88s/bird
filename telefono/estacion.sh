@@ -25,7 +25,7 @@
 #   ./estacion.sh reiniciar  detiene y vuelve a arrancar
 #   ./estacion.sh detener    detiene todo
 
-VERSION="2026-11-21.3"
+VERSION="2026-11-21.4"
 set -u
 umask 077
 DIR="$(cd "$(dirname "$0")" && pwd)"
@@ -128,39 +128,45 @@ fuente_responde() {  # ¿IP Webcam está abierta y con el servidor encendido? (s
 
 abrir_ipwebcam() {  # Android (HyperOS) a veces cierra IP Webcam: se vuelve a abrir con el servidor encendido
   # La forma oficial (ip-webcam.appspot.com/cheats.html) es abrir la clase com.pas.webcam.Rolling, que enciende el
-  # servidor; sirve para IP Webcam y para IP Webcam Pro (paquete com.pas.webcam.pro).
-  # Primero con termux-am (paquete termux-am-socket): se lo pide a la app de Termux, que tiene permiso de abrir
-  # ventanas en segundo plano. El "am" de siempre (app_process) falla en Android 12+ con InvocationTargetException.
+  # servidor; sirve para IP Webcam y para IP Webcam Pro (paquete com.pas.webcam.pro). Se prueba con:
+  #   - termux-am (termux-am-socket): se lo pide a la app de Termux; solo existe en Termux 0.119+, así que se usa
+  #     únicamente si su socket está;
+  #   - am de Termux (app_process) con --user 0 (sin eso, versiones viejas fallan con SecurityException);
+  #   - /system/bin/am, el de Android.
+  # Lo que cuenta no es lo que responda am, sino que el servidor de IP Webcam conteste después.
   # Con "abrir_ipwebcam 1" muestra lo que responde Android en cada intento.
-  local ver="${1:-0}" l p salida codigo i
+  local ver="${1:-0}" l p salida codigo i corta
   local lanzadores=()
-  command -v termux-am >/dev/null && lanzadores+=(termux-am)
-  command -v am >/dev/null && lanzadores+=(am)
+  local sock="${PREFIX:-/data/data/com.termux/files/usr}/../apps/com.termux/termux-am/am.sock"
+  command -v termux-am >/dev/null && [[ -S "$sock" ]] && lanzadores+=("termux-am")
+  command -v am >/dev/null && lanzadores+=("am")
+  [[ -x /system/bin/am ]] && lanzadores+=("/system/bin/am")
   if (( ${#lanzadores[@]} == 0 )); then
-    log "no puedo abrir IP Webcam: faltan termux-am y am"
-    (( ver )) && echo "   Falta termux-am. Instálalo con:  pkg install termux-am-socket"
+    log "no puedo abrir IP Webcam: no hay comando am"
+    (( ver )) && echo "   No hay comando am. Instálalo con:  pkg install termux-am"
     return 1
   fi
-  (( ver )) && ! command -v termux-am >/dev/null && echo "   (no está termux-am: instálalo con  pkg install termux-am-socket)"
   for l in "${lanzadores[@]}"; do
     for p in com.pas.webcam com.pas.webcam.pro; do
       # a un archivo y no a $(…): si algo que lanza am se queda con la salida abierta, la estación no se traba
-      timeout 25 "$l" start -n "$p/com.pas.webcam.Rolling" > "$DIR/.am" 2>&1 < /dev/null
+      timeout 25 "$l" start --user 0 -n "$p/com.pas.webcam.Rolling" > "$DIR/.am" 2>&1 < /dev/null
       codigo=$?
-      salida="$(tr '\n\t' '  ' < "$DIR/.am" 2>/dev/null | tr -s ' ' | cut -c1-240)"
-      (( ver )) && printf '   %s · %s → código %s: %s\n' "$l" "$p" "$codigo" "${salida:-(sin respuesta)}"
+      salida="$(tr '\t' ' ' < "$DIR/.am" 2>/dev/null | tr -s ' ')"
+      # la primera línea y la causa de la excepción (lo útil de un error de Java)
+      corta="$({ head -n 1 <<< "$salida"; grep -m 2 -iE 'caused by|securityexception|exception:|error:' <<< "$salida"; } | tr '\n' ' ' | cut -c1-300)"
+      (( ver )) && printf '   %s · %s → código %s: %s\n' "$l" "$p" "$codigo" "${corta:-(sin respuesta)}"
       case "$salida" in
         *"does not exist"*|*"Error type 3"*|*"nable to resolve"*) continue ;;  # esa versión no está instalada
       esac
-      # lo que cuenta no es lo que diga am, sino que el servidor de IP Webcam responda después
-      for i in 1 2 3 4 5 6 7 8 9 10; do
+      for i in $(seq 1 15); do
         sleep 2
         if fuente_responde; then
           log "abrí IP Webcam de nuevo ($l, $p)"
+          (( ver )) && echo "   → IP Webcam respondió a los $(( i * 2 )) s"
           return 0
         fi
       done
-      log "pedí abrir IP Webcam ($l, $p) y no responde: ${salida:0:160}"
+      log "pedí abrir IP Webcam ($l, $p) y no responde: ${corta:0:200}"
       break  # con este lanzador no funcionó: probar con el siguiente
     done
   done
@@ -552,8 +558,11 @@ case "${1:-}" in
     if abrir_ipwebcam 1; then
       echo "Listo: IP Webcam responde. Si Android la cierra, la estación la vuelve a abrir sola."
     else
-      echo "No respondió. Mándale a Claude lo de arriba (las líneas con «código»)."
+      echo "No respondió. ¿Se abrió IP Webcam en la pantalla aunque sea sin encender el servidor?"
+      echo "Mándale a Claude todo esto (las líneas con «código» y las de abajo)."
     fi
+    echo "--- lo último sobre IP Webcam en el registro"
+    grep -E 'IP Webcam' "$LOG" 2>/dev/null | tail -n 8
     exit 0 ;;
   detener)
     detener
