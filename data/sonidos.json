@@ -31,6 +31,14 @@
   "licencia": "CC BY-NC",
   "lugar": "Amozoc, Pue., México"
  },
+ "Cardinalis cardinalis": {
+  "archivo": "sonidos/cardinalis-cardinalis.mp3",
+  "autor": "joe dziewa",
+  "duracion": 10.8,
+  "fuente": "https://www.inaturalist.org/observations/124140418",
+  "licencia": "CC BY-NC",
+  "lugar": "New York, US"
+ },
  "Chondrohierax uncinatus": {
   "archivo": "sonidos/chondrohierax-uncinatus.mp3",
   "autor": "Mabelin",
@@ -86,6 +94,14 @@
   "fuente": "https://www.inaturalist.org/observations/92060784",
   "licencia": "CC BY-NC",
   "lugar": "Burbank, WA 99323, USA"
+ },
+ "Icterus pectoralis": {
+  "archivo": "sonidos/icterus-pectoralis.mp3",
+  "autor": "no rights reserved",
+  "duracion": 12.2,
+  "fuente": "https://www.inaturalist.org/observations/39985388",
+  "licencia": "CC0",
+  "lugar": "Pembroke Pines, FL, USA"
  },
  "Leptotila verreauxi": {
   "archivo": "sonidos/leptotila-verreauxi.mp3",
@@ -183,6 +199,14 @@
   "licencia": "CC BY-NC",
   "lugar": "San Miguel de los Bancos, EC-PI, EC"
  },
+ "Pharomachrus mocinno": {
+  "archivo": "sonidos/pharomachrus-mocinno.mp3",
+  "autor": "Alberto G. Nadal",
+  "duracion": 15.9,
+  "fuente": "https://www.inaturalist.org/observations/225367387",
+  "licencia": "CC BY-NC",
+  "lugar": "Chiapas, MX"
+ },
  "Pheucticus ludovicianus": {
   "archivo": "sonidos/pheucticus-ludovicianus.mp3",
   "autor": "Frode Jacobsen",
@@ -190,6 +214,14 @@
   "fuente": "https://www.inaturalist.org/observations/216588210",
   "licencia": "CC BY-NC",
   "lugar": "Accident, MD, US"
+ },
+ "Piranga flava": {
+  "archivo": "sonidos/piranga-flava.mp3",
+  "autor": "Trent R. Stanley",
+  "duracion": 20.0,
+  "fuente": "https://www.inaturalist.org/observations/336019676",
+  "licencia": "CC BY-NC",
+  "lugar": "Tierrasanta, San Diego, CA 92124, USA"
  },
  "Piranga ludoviciana": {
   "archivo": "sonidos/piranga-ludoviciana.mp3",
@@ -255,6 +287,14 @@
   "licencia": "CC0",
   "lugar": "Ed R. Levin County Park, CA, USA"
  },
+ "Stelgidopteryx serripennis": {
+  "archivo": "sonidos/stelgidopteryx-serripennis.mp3",
+  "autor": "FlooperSquid",
+  "duracion": 20.0,
+  "fuente": "https://www.inaturalist.org/observations/361697608",
+  "licencia": "CC BY-NC",
+  "lugar": "Iowa Falls, IA 50126, USA"
+ },
  "Streptopelia decaocto": {
   "archivo": "sonidos/streptopelia-decaocto.mp3",
   "autor": "Biowall",
@@ -286,6 +326,14 @@
   "fuente": "https://www.inaturalist.org/observations/295482001",
   "licencia": "CC BY-NC",
   "lugar": "Heredia Province, Sarapiqui, Costa Rica"
+ },
+ "Trogon caligatus": {
+  "archivo": "sonidos/trogon-caligatus.mp3",
+  "autor": "dbeadle",
+  "duracion": 20.0,
+  "fuente": "https://www.inaturalist.org/observations/36143628",
+  "licencia": "CC BY-NC",
+  "lugar": "San Vicente de Chucurí, Santander, Colombia"
  },
  "Tyrannus melancholicus": {
   "archivo": "sonidos/tyrannus-melancholicus.mp3",

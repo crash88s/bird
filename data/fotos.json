@@ -55,6 +55,20 @@
   "taxon": "https://www.inaturalist.org/taxa/1584283",
   "taxon_id": 1584283
  },
+ "Cardinalis cardinalis": {
+  "alto": 349,
+  "ancho": 500,
+  "archivo": "fotos/cardinalis-cardinalis.jpg",
+  "atribucion": "(c) Laura Keene, some rights reserved (CC BY-NC), uploaded by Laura Keene",
+  "autor": "Laura Keene",
+  "color": "#625548",
+  "fuente": "https://www.inaturalist.org/photos/189434971",
+  "licencia": "CC BY-NC",
+  "lqip": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAARABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwCrHEqKxkGcCmRhp42IGMUh1GCQFWyMioba8hhEi+Z16GsrO5ouXl13GE7XwwooedHPUH3oqyTOHSopOtFFMRJFRRRQB//Z",
+  "nombre_inat": "Cardenal rojo",
+  "taxon": "https://www.inaturalist.org/taxa/9083",
+  "taxon_id": 9083
+ },
  "Chondrohierax uncinatus": {
   "alto": 313,
   "ancho": 500,
@@ -152,6 +166,20 @@
   "nombre_inat": "Golondrina tijereta",
   "taxon": "https://www.inaturalist.org/taxa/11901",
   "taxon_id": 11901
+ },
+ "Icterus pectoralis": {
+  "alto": 398,
+  "ancho": 500,
+  "archivo": "fotos/icterus-pectoralis.jpg",
+  "atribucion": "(c) Steve Mayo, some rights reserved (CC BY-NC), uploaded by Steve Mayo",
+  "autor": "Steve Mayo",
+  "color": "#595c4d",
+  "fuente": "https://www.inaturalist.org/photos/362427473",
+  "licencia": "CC BY-NC",
+  "lqip": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAATABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwCu0uYGCcnrWTJbT3DO4UketWEhvYmDtCwU8citCUXElusUKCMH7xrF8yeiDlVjmHBAwe1FbU+h/udyPufuKK2JszXeaRzh2JFN3MdvNFFV0H1IrJ2a6ZSSRnpRRRUstH//2Q==",
+  "nombre_inat": "Calandria Pecho Moteado",
+  "taxon": "https://www.inaturalist.org/taxa/9333",
+  "taxon_id": 9333
  },
  "Leptotila verreauxi": {
   "alto": 313,
@@ -321,6 +349,20 @@
   "taxon": "https://www.inaturalist.org/taxa/2062",
   "taxon_id": 2062
  },
+ "Pharomachrus mocinno": {
+  "alto": 500,
+  "ancho": 483,
+  "archivo": "fotos/pharomachrus-mocinno.jpg",
+  "atribucion": "(c) Don Marsille, some rights reserved (CC BY-NC), uploaded by Don Marsille",
+  "autor": "Don Marsille",
+  "color": "#acb882",
+  "fuente": "https://www.inaturalist.org/photos/177163816",
+  "licencia": "CC BY-NC",
+  "lqip": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAAZABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwCTa1vdLNHlo89R2rVm1FY7USjkdxUFzbrDCWiJB9KpowmhKE/N/dxXM2mrieppPLFcweYpGCOlFZkCOEKyAjnAornlG70HY3buz86PYnHvVeHTRbne2PrWsOlRXX+oNdFPawtykbRZIiR0oq1B/wAetFWox7DZ/9k=",
+  "nombre_inat": "Quetzal mesoamericano",
+  "taxon": "https://www.inaturalist.org/taxa/20856",
+  "taxon_id": 20856
+ },
  "Pheucticus ludovicianus": {
   "alto": 333,
   "ancho": 500,
@@ -334,6 +376,20 @@
   "nombre_inat": "Picogordo Degollado",
   "taxon": "https://www.inaturalist.org/taxa/10271",
   "taxon_id": 10271
+ },
+ "Piranga flava": {
+  "alto": 333,
+  "ancho": 500,
+  "archivo": "fotos/piranga-flava.jpg",
+  "atribucion": "(c) Manequinho Correia, some rights reserved (CC BY-NC), uploaded by Manequinho Correia",
+  "autor": "Manequinho Correia",
+  "color": "#9b8779",
+  "fuente": "https://www.inaturalist.org/photos/396726768",
+  "licencia": "CC BY-NC",
+  "lqip": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAAQABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwCvpsbGXKjJFbl1qMluFjAGGX8qzbYx2qFFbc57iklBn56kd6zlrsawsn7wtzvVAM5J5Ioq1BZKbcM78nqaKLks/9k=",
+  "nombre_inat": "Piranga Encinera",
+  "taxon": "https://www.inaturalist.org/taxa/9924",
+  "taxon_id": 9924
  },
  "Piranga ludoviciana": {
   "alto": 281,
@@ -447,6 +503,20 @@
   "taxon": "https://www.inaturalist.org/taxa/145308",
   "taxon_id": 145308
  },
+ "Stelgidopteryx serripennis": {
+  "alto": 334,
+  "ancho": 500,
+  "archivo": "fotos/stelgidopteryx-serripennis.jpg",
+  "atribucion": "(c) Jing-Yi Lu, some rights reserved (CC BY-NC), uploaded by Jing-Yi Lu",
+  "autor": "Jing-Yi Lu",
+  "color": "#89a87e",
+  "fuente": "https://www.inaturalist.org/photos/206149012",
+  "licencia": "CC BY-NC",
+  "lqip": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAAQABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwC4QBTYj5kjKv8ACOTROHKYiHJp9rAYY8E5J61hFaamSsNPBop0vFFUo6CP/9k=",
+  "nombre_inat": "Golondrina Alas Aserradas",
+  "taxon": "https://www.inaturalist.org/taxa/11970",
+  "taxon_id": 11970
+ },
  "Streptopelia decaocto": {
   "alto": 281,
   "ancho": 500,
@@ -502,6 +572,20 @@
   "nombre_inat": "Garza tigre mexicana",
   "taxon": "https://www.inaturalist.org/taxa/5049",
   "taxon_id": 5049
+ },
+ "Trogon caligatus": {
+  "alto": 500,
+  "ancho": 333,
+  "archivo": "fotos/trogon-caligatus.jpg",
+  "atribucion": "(c) Nigel Voaden, some rights reserved (CC BY)",
+  "autor": "Nigel Voaden",
+  "color": "#858679",
+  "fuente": "https://www.inaturalist.org/photos/2029458",
+  "licencia": "CC BY",
+  "lqip": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAAkABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDevClwIliYHJ5x6VmahcxWrmHI5HSqcd1JaM6ueQODWfcq1y3ml/m9DU8y6hZ9C9HL8/PAoqjDK5bBHSis02ib2NzU/LOnyPsG7HWsW0iadC4/hFbOoIY9NcN3qrpUTR2w+XKtya0cb6milZWM4u0Z+7lqK1bi3jB3bNufWilZk6GzeW8c0G1xkVBHGsduUUYA6UUVqBUnQOpDZOKKKKhiP//Z",
+  "nombre_inat": "Coa Violácea Norteña",
+  "taxon": "https://www.inaturalist.org/taxa/73523",
+  "taxon_id": 73523
  },
  "Tyrannus melancholicus": {
   "alto": 478,
