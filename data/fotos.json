@@ -69,6 +69,20 @@
   "taxon": "https://www.inaturalist.org/taxa/9083",
   "taxon_id": 9083
  },
+ "Chaetura vauxi": {
+  "alto": 333,
+  "ancho": 500,
+  "archivo": "fotos/chaetura-vauxi.jpg",
+  "atribucion": "(c) Caleb Villar, some rights reserved (CC BY-NC), uploaded by Caleb Villar",
+  "autor": "Caleb Villar",
+  "color": "#7496c3",
+  "fuente": "https://www.inaturalist.org/photos/438477143",
+  "licencia": "CC BY-NC",
+  "lqip": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAAQABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwC3Vee6WJ1QDLt0FT1XNsGujIwzxxXY79DnVupOpJUFhg0UtFAj/9k=",
+  "nombre_inat": "Vencejo de Vaux",
+  "taxon": "https://www.inaturalist.org/taxa/6557",
+  "taxon_id": 6557
+ },
  "Chondrohierax uncinatus": {
   "alto": 313,
   "ancho": 500,
@@ -320,6 +334,20 @@
   "nombre_inat": "Garza Nocturna Corona Negra",
   "taxon": "https://www.inaturalist.org/taxa/4981",
   "taxon_id": 4981
+ },
+ "Ortalis vetula": {
+  "alto": 481,
+  "ancho": 500,
+  "archivo": "fotos/ortalis-vetula.jpg",
+  "atribucion": "(c) herper47, some rights reserved (CC BY-NC)",
+  "autor": "herper47",
+  "color": "#72974e",
+  "fuente": "https://www.inaturalist.org/photos/61287530",
+  "licencia": "CC BY-NC",
+  "lqip": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAAXABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwC7FMEbG0gVFeSliip1JqG6lKjzIjk+lQ2nmSN5smcjoK4lTSXMzGMPtMszRkgFhmipCwIPrRWCRNjOd5GKuuBjtSedKuWzxRRXa5uxrcdFPJtwcHNFFFYSm0yG2f/Z",
+  "nombre_inat": "Chachalaca Oriental",
+  "taxon": "https://www.inaturalist.org/taxa/2090",
+  "taxon_id": 2090
  },
  "Pachyramphus aglaiae": {
   "alto": 355,

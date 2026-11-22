@@ -39,6 +39,14 @@
   "licencia": "CC BY-NC",
   "lugar": "New York, US"
  },
+ "Chaetura vauxi": {
+  "archivo": "sonidos/chaetura-vauxi.mp3",
+  "autor": "Alex Capaldo",
+  "duracion": 10.7,
+  "fuente": "https://www.inaturalist.org/observations/397983661",
+  "licencia": "CC BY-NC",
+  "lugar": "Ferry St SE, Salem, OR, US"
+ },
  "Chondrohierax uncinatus": {
   "archivo": "sonidos/chondrohierax-uncinatus.mp3",
   "autor": "Mabelin",
@@ -182,6 +190,14 @@
   "fuente": "https://www.inaturalist.org/observations/36862413",
   "licencia": "CC BY-NC",
   "lugar": "Conceição, 8800, Portugal"
+ },
+ "Ortalis vetula": {
+  "archivo": "sonidos/ortalis-vetula.mp3",
+  "autor": "Tomek Tomasik",
+  "duracion": 18.1,
+  "fuente": "https://www.inaturalist.org/observations/104280242",
+  "licencia": "CC BY-NC",
+  "lugar": "Zona Hotelera Tulum, Quintana Roo, Mexico"
  },
  "Pachyramphus aglaiae": {
   "archivo": "sonidos/pachyramphus-aglaiae.mp3",
