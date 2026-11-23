@@ -63,6 +63,14 @@
   "licencia": "CC BY-NC",
   "lugar": "New York, US"
  },
+ "Contopus cinereus": {
+  "archivo": "sonidos/contopus-cinereus.mp3",
+  "autor": "Matheus M. Santos",
+  "duracion": 12.3,
+  "fuente": "https://www.inaturalist.org/observations/177471446",
+  "licencia": "CC BY-NC",
+  "lugar": "Jardim Primavera, Itupeva - SP, Brasil"
+ },
  "Contopus virens": {
   "archivo": "sonidos/contopus-virens.mp3",
   "autor": "Paul List",
