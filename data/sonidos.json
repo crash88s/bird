@@ -31,6 +31,15 @@
   "licencia": "CC BY-NC",
   "lugar": "Amozoc, Pue., México"
  },
+ "Cantorchilus modestus": {
+  "archivo": "sonidos/cantorchilus-modestus.mp3",
+  "autor": "Melisa Ojeda",
+  "duracion": 13.2,
+  "fuente": "https://www.inaturalist.org/observations/209669993",
+  "licencia": "CC BY",
+  "lugar": "Col Cd Nueva, Cdad. de Guatemala, Guatemala",
+  "taxon_id": 518292
+ },
  "Cardinalis cardinalis": {
   "archivo": "sonidos/cardinalis-cardinalis.mp3",
   "autor": "joe dziewa",
@@ -264,6 +273,15 @@
   "licencia": "CC BY-NC",
   "lugar": "North Carolina, US"
  },
+ "Psaltriparus minimus": {
+  "archivo": "sonidos/psaltriparus-minimus.mp3",
+  "autor": "Kalvin Chan",
+  "duracion": 20.0,
+  "fuente": "https://www.inaturalist.org/observations/402938201",
+  "licencia": "CC BY",
+  "lugar": "West Point Grey, Vancouver, BC, Canada",
+  "taxon_id": 7266
+ },
  "Quiscalus mexicanus": {
   "archivo": "sonidos/quiscalus-mexicanus.mp3",
   "autor": "Miguel Berkemeier",
@@ -298,11 +316,12 @@
  },
  "Setophaga petechia": {
   "archivo": "sonidos/setophaga-petechia.mp3",
-  "autor": "James Bailey",
-  "duracion": 7.2,
-  "fuente": "https://www.inaturalist.org/observations/281040977",
+  "autor": "WildGrace",
+  "duracion": 9.1,
+  "fuente": "https://www.inaturalist.org/observations/79694976",
   "licencia": "CC BY-NC",
-  "lugar": "Comondú Municipality, BCS, Mexico"
+  "lugar": "67 Riverview Dr SE, Calgary, AB T2C 4H8, Canada",
+  "taxon_id": 1188207
  },
  "Spinus psaltria": {
   "archivo": "sonidos/spinus-psaltria.mp3",
