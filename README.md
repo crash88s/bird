@@ -131,7 +131,7 @@ revisa solo el audio nuevo); lo que suma son los 3 a 5 minutos de preparación d
 
 ## Cada día
 
-- **9:07 a. m.** — *Diario de aves* (GitHub Actions) procesa la noche y el coro del amanecer, y con eso cierra el día
+- **9:07 a. m.** — *Diario de Aves* (GitHub Actions) procesa la noche y el coro del amanecer, y con eso cierra el día
   anterior: BirdNET, fotos nuevas, clima, commit de `data/` y sitio publicado.
 - **9:07 p. m.** — lo mismo con el día y el atardecer, para no esperar hasta la mañana.
 - Quien dispara esas dos corridas es el **Worker de Cloudflare** (`triggers` en `worker/wrangler.jsonc`), no el
@@ -140,7 +140,7 @@ revisa solo el audio nuevo); lo que suma son los 3 a 5 minutos de preparación d
   lleva más de 13 horas sin publicarse, corre *Vigilar la estación* con el motivo; ese workflow falla a propósito y
   GitHub te manda el correo (repite cada 6 h mientras siga el problema). Mientras todo va bien no gasta minutos de
   Actions. Además *Vigilar la estación* corre solo una vez al día (8:23 a. m.) por si el Worker dejara de vigilar.
-- A mano: Actions → *Diario de aves* → Run workflow (con *solo sitio* para republicar sin procesar audio).
+- A mano: Actions → *Diario de Aves* → Run workflow (con *solo sitio* para republicar sin procesar audio).
 
 ## Ajustes
 

@@ -1,4 +1,4 @@
-// Diario de aves: reproductor de cantos, tooltip de la gráfica y estado de la estación.
+// Diario de Aves: reproductor de cantos, tooltip de la gráfica y estado de la estación.
 
 (() => {
   // ---------- idioma de la página (el sitio existe en / y en /en/)

@@ -41,7 +41,7 @@ SONIDOS = RAIZ / "data" / "sonidos"
 INDICE_SONIDOS = RAIZ / "data" / "sonidos.json"
 MAX_DESCARGA = 40 * 1024 * 1024
 API = os.environ.get("INAT_API", "https://api.inaturalist.org/v1")
-AGENTE = "estacion-aves/1.0 (diario de aves; https://aves.selvinmejia.com)"
+AGENTE = "estacion-aves/1.0 (Diario de Aves; https://aves.selvinmejia.com)"
 LICENCIAS = {"cc0": "CC0", "cc-by": "CC BY", "cc-by-sa": "CC BY-SA", "cc-by-nc": "CC BY-NC", "cc-by-nc-sa": "CC BY-NC-SA"}
 # El 16 de nov. de 2026 se probó preferir fotos de machos ("criterio": 2): se veían peor. Las fotos elegidas
 # así se vuelven a elegir con la foto principal del taxón, como siempre (unas cuantas por noche).

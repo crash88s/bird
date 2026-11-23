@@ -191,7 +191,8 @@ def con_articulo(esp: dict, definido: bool = False) -> str:
         if definido:
             return f"the {nombre}"
         return ("an " if nombre[:1].lower() in "aeiou" else "a ") + nombre
-    return f"{articulo(esp, definido)} {en_frase(esp['nombre'])}"
+    # el nombre va igual que en todo el sitio, con mayúscula en cada palabra ("el Tordo Cantor")
+    return f"{articulo(esp, definido)} {esp['nombre']}"
 
 
 def sin_tildes(texto: str) -> str:
@@ -201,7 +202,7 @@ def sin_tildes(texto: str) -> str:
 
 
 def nombre_en_frase(nombre: str) -> str:
-    return nombre if IDIOMA[0] == "en" else en_frase(nombre)
+    return nombre  # igual que en el resto del sitio (antes iba en minúsculas dentro de las frases)
 
 
 def enumerar(items: list[str]) -> str:
@@ -1235,9 +1236,9 @@ class Sitio:
         if imagen:
             og_imagen = f'<meta property="og:image" content="{e(base + "/" + imagen)}">\n'
         else:
-            og_imagen = (f'<meta property="og:image" content="{base}/{"og-en.jpg" if en else "og.jpg"}?v=2">\n'
+            og_imagen = (f'<meta property="og:image" content="{base}/{"og-en.jpg" if en else "og.jpg"}?v=3">\n'
                          '<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n')
-        og_imagen += (f'<meta property="og:site_name" content="{e(t(cfg["titulo"], cfg.get("titulo_en", "Bird diary")))}">\n'
+        og_imagen += (f'<meta property="og:site_name" content="{e(t(cfg["titulo"], cfg.get("titulo_en", "Bird Diary")))}">\n'
                       '<meta name="twitter:card" content="summary_large_image">\n'
                       f'<link rel="manifest" href="/{"manifest-en" if en else "manifest"}.webmanifest">\n')
         secciones = [("hoy", "/", t("Hoy", "Today")), ("especies", "/especies/", t("Especies", "Species")),
@@ -1249,7 +1250,7 @@ class Sitio:
                                   f"What a bird-listening station hears in {cfg['lugar']}."))
         inicio = int(str(cfg.get("desde", "2026"))[:4])
         anios = f"{inicio}" if self.est.ahora.year <= inicio else f"{inicio}–{self.est.ahora.year}"
-        titulo_sitio = t(cfg["titulo"], cfg.get("titulo_en", "Bird diary"))
+        titulo_sitio = t(cfg["titulo"], cfg.get("titulo_en", "Bird Diary"))
         lugar = self.est.lugar_actual or cfg["lugar"]  # dónde está la sonda (cambia si viaja)
         # el mismo contenido en el otro idioma
         otra = ruta if en else "/en" + ruta
@@ -2448,7 +2449,7 @@ class Sitio:
         IDIOMA[0] = self.idioma
         es = self.idioma == "es"
         est = self.est
-        titulo_sitio = t(self.cfg["titulo"], self.cfg.get("titulo_en", "Bird diary"))
+        titulo_sitio = t(self.cfg["titulo"], self.cfg.get("titulo_en", "Bird Diary"))
         if self.salida.exists():
             for hijo in self.salida.iterdir():
                 if hijo.name == "clips":
@@ -2603,7 +2604,7 @@ class Sitio:
         for idioma, nombre in (("es", "manifest"), ("en", "manifest-en")):
             es_ = idioma == "es"
             self.escribir(f"{nombre}.webmanifest", json.dumps({
-                "name": self.cfg["titulo"] if es_ else self.cfg.get("titulo_en", "Bird diary"),
+                "name": self.cfg["titulo"] if es_ else self.cfg.get("titulo_en", "Bird Diary"),
                 "short_name": "Aves" if es_ else "Birds",
                 "description": (f"Lo que escucha una estación de aves en {self.cfg['lugar']}." if es_
                                 else f"What a bird-listening station hears in {self.cfg.get('lugar_en', self.cfg['lugar'])}."),

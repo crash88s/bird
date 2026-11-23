@@ -1,4 +1,4 @@
-name: Diario de aves
+name: Diario de Aves
 
 # Corre a las 9:07 a. m. y 9:07 p. m. de Guatemala, pero quien lo dispara es el Worker de Cloudflare
 # ("triggers" en worker/wrangler.jsonc): el horario propio de GitHub Actions se atrasa horas o se salta
