@@ -361,7 +361,11 @@
     const distintas = new Set(ds.flatMap((d) => d.s));
     const nuevas = ds.flatMap((d) => d.n.map((i) => ({ a: estacion.especies[i], f: d.f })));
     const horas = ds.reduce((a, d) => a + d.h, 0), det = ds.reduce((a, d) => a + d.d, 0);
-    c.innerHTML = `<div class="pn-kpis pn-kpis-mini">${[
+    // una especie sin foto no debería pasar (fotos.py la busca cada noche y GitHub lo avisa), pero si pasa, se ve aquí
+    const sinFoto = estacion.especies.filter((a) => !a.f);
+    const avisoFoto = sinFoto.length ? `<p class="pn-aviso-foto"><span aria-hidden="true">!</span><span>${sinFoto.length === 1 ? "Una especie sigue" : `${sinFoto.length} especies siguen`}
+      sin foto: ${sinFoto.map((a) => `<a href="/especie/${esc(a.s)}/">${esc(a.n)}</a>`).join(", ")}. Se vuelve a buscar cada noche en iNaturalist.</span></p>` : "";
+    c.innerHTML = `${avisoFoto}<div class="pn-kpis pn-kpis-mini">${[
       tile("Días grabados", n(ds.length)), tile("Horas de audio", n(Math.round(horas))), tile("Especies distintas", n(distintas.size)),
       tile("Detecciones", n(det)), tile("Especies nuevas", n(nuevas.length)),
     ].join("")}</div><h3>Especies por día</h3><div class="pn-esp-g"></div>${nuevas.length ? `<h3>Nuevas en el periodo</h3><ul class="pn-nuevas">${

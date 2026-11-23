@@ -269,6 +269,8 @@ class Estacion:
         foto = self.fotos.get(cientifico)
         # nombre: el de Guatemala si lo hay; si no, el de iNaturalist (español de América); si no, el de BirdNET.
         # Todos con mayúscula inicial en cada palabra, como los de BirdNET (iNaturalist los trae en minúscula)
+        # BirdNET marca algunos grupos de subespecies entre paréntesis ("Pibí Tropical (grupo cinereus)"): no va
+        oficial = re.sub(r"\s*\([^)]*\)\s*$", "", oficial or "") or oficial
         nombre = nombre_titulo(loc.get("nombre") or (foto or {}).get("nombre_inat") or oficial)
         oficial = nombre_titulo(oficial)
         if IDIOMA[0] == "en":  # en inglés: el nombre común de BirdNET; el de aquí, como dato local

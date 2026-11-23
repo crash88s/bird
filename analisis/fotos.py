@@ -1,14 +1,19 @@
 #!/usr/bin/env python3
 """Consigue foto y canto de referencia, con licencia abierta, para cada especie del diario (de iNaturalist).
 
-Para cada especie confirmada que todavía no tenga foto en data/fotos.json:
-  1. busca el taxón por nombre científico en la API de iNaturalist,
+Para cada especie del diario que todavía no tenga foto en data/fotos.json:
+  1. busca el taxón por nombre científico en la API de iNaturalist. BirdNET usa la taxonomía de 2021: si la
+     especie cambió de nombre se encuentra por el nombre viejo, y si se dividió en varias (Contopus cinereus →
+     C. bogotensis en Centroamérica y C. cinereus en Sudamérica) se queda con la que vive cerca de la estación,
   2. elige la foto principal del taxón (la que escoge la comunidad de iNaturalist) si su licencia
      permite reutilizarla con atribución (CC0, CC BY, CC BY-SA, CC BY-NC, CC BY-NC-SA; nunca "todos
-     los derechos reservados"); si no, la primera de sus otras fotos que sí lo permita,
+     los derechos reservados"); si no, la primera de sus otras fotos que sí lo permita; y si ninguna foto
+     del taxón tiene licencia abierta, la de una observación de grado de investigación con licencia abierta
+     (primero cerca de la estación, después de cualquier lugar),
   3. la baja, la reduce a 720 px y la guarda en data/fotos/<especie>.jpg con su crédito.
   4. busca también una grabación de su canto en observaciones de iNaturalist (grado de investigación,
      licencia CC), la recorta a 20 s y la guarda en data/sonidos/<especie>.mp3 con su crédito.
+Una especie que se quede sin foto se vuelve a buscar cada noche (y GitHub Actions lo avisa).
 
 Uso:  python analisis/fotos.py            (lo corre GitHub Actions cada noche)
       python analisis/fotos.py --reintentar  (vuelve a buscar las que antes no tenían foto)
@@ -41,9 +46,22 @@ LICENCIAS = {"cc0": "CC0", "cc-by": "CC BY", "cc-by-sa": "CC BY-SA", "cc-by-nc":
 # El 16 de nov. de 2026 se probó preferir fotos de machos ("criterio": 2): se veían peor. Las fotos elegidas
 # así se vuelven a elegir con la foto principal del taxón, como siempre (unas cuantas por noche).
 CRITERIO_DESCARTADO = 2
-# búsquedas sin resultado anteriores a la de nombres viejos (versión 2) se repiten ya, sin esperar 30 días
-BUSQUEDA = 2
+# versión de la búsqueda: las "sin resultado" de versiones anteriores se repiten ya, sin esperar.
+# 2: nombres viejos · 3: especies divididas y fotos de observaciones
+BUSQUEDA = 3
 REHACER_POR_NOCHE = 20
+# fotos que ya estaban, buscadas antes de la versión 3: se revisa (pocas por noche) que sean del taxón correcto
+REVISAR_POR_NOCHE = 15
+CERCA_KM = 300  # "vive cerca de la estación": observaciones de grado de investigación a menos de esto
+ANCHO_MINIMO = 400  # fotos de observaciones más chicas que esto no sirven para la ficha
+
+
+def estacion_latlon() -> tuple[float, float] | None:
+    try:
+        cfg = json.loads((RAIZ / "config.json").read_text(encoding="utf-8"))
+        return float(cfg["latitud"]), float(cfg["longitud"])
+    except Exception:
+        return None
 
 
 def slug(cientifico: str) -> str:
@@ -98,25 +116,75 @@ def autor_de(foto: dict) -> str:
     return nombre
 
 
+def observaciones_cerca(taxon_id: int, latlon: tuple[float, float]) -> int:
+    q = urllib.parse.urlencode({"taxon_id": taxon_id, "lat": latlon[0], "lng": latlon[1], "radius": CERCA_KM,
+                                "quality_grade": "research", "per_page": 0})
+    return int(json.loads(obtener(f"{API}/observations?{q}")).get("total_results") or 0)
+
+
+def candidatos_taxon(cientifico: str, resultados: list[dict]) -> dict[int, int]:
+    """Las especies actuales que corresponden al nombre de BirdNET, con su prioridad (menor = más directa):
+    0 el mismo nombre, 1 la especie con otro nombre (Calocitta formosa → Cyanocorax formosus) y 2 las especies en
+    que se dividió, que iNaturalist encuentra por el nombre viejo de sus subespecies ("Contopus cinereus
+    brachytarsus" → Contopus bogotensis brachytarsus, cuya especie es Contopus bogotensis)."""
+    nombre = cientifico.lower()
+    cand: dict[int, int] = {}
+    for t in resultados:
+        nom, termino, rango = t.get("name", "").lower(), (t.get("matched_term") or "").lower(), t.get("rank")
+        if rango == "species" and nom == nombre:
+            cand[t["id"]] = 0
+        elif rango == "species" and termino == nombre:
+            cand.setdefault(t["id"], 1)
+        elif termino.startswith(nombre + " "):
+            especie = t["id"] if rango == "species" else t.get("parent_id") if rango in ("subspecies", "variety", "form") else None
+            if especie:
+                cand.setdefault(especie, 2)
+    return cand
+
+
 def buscar_taxon(cientifico: str) -> dict | None:
-    q = urllib.parse.urlencode({"q": cientifico, "rank": "species", "is_active": "true", "per_page": 10, "locale": "es"})
-    datos = json.loads(obtener(f"{API}/taxa?{q}"))
-    resultados = datos.get("results", [])
-    exacto = [t for t in resultados if t.get("name", "").lower() == cientifico.lower()]
-    if not exacto:
-        # BirdNET usa la taxonomía de 2021 e iNaturalist la actual: si la especie cambió de nombre
-        # (Calocitta formosa → Cyanocorax formosus), iNaturalist la encuentra por su nombre viejo ("matched_term")
-        exacto = [t for t in resultados if (t.get("matched_term") or "").lower() == cientifico.lower()
-                  and t.get("rank") == "species"]
-    if not exacto:
+    time.sleep(1.1)  # iNaturalist pide no más de ~1 consulta por segundo
+    q = urllib.parse.urlencode({"q": cientifico, "is_active": "true", "per_page": 30, "locale": "es"})
+    cand = candidatos_taxon(cientifico, json.loads(obtener(f"{API}/taxa?{q}")).get("results", []))
+    if not cand:
         return None
-    taxon = exacto[0]
-    if not elegir_foto(taxon):  # la foto principal no sirve: mirar todas las del taxón
-        time.sleep(1)
-        detalle = json.loads(obtener(f"{API}/taxa/{taxon['id']}?locale=es"))
-        if detalle.get("results"):
-            taxon = detalle["results"][0]
-    return taxon
+    elegido = min(cand, key=cand.get)
+    latlon = estacion_latlon()
+    if len(cand) > 1 and latlon:
+        # la especie se dividió: se queda con la que más se observa cerca de la estación (si ninguna, la más directa)
+        cerca = {}
+        for tid in cand:
+            time.sleep(1.1)
+            cerca[tid] = observaciones_cerca(tid, latlon)
+        elegido = max(cand, key=lambda tid: (cerca[tid], -cand[tid]))
+        if elegido != min(cand, key=cand.get):
+            log(f"  {cientifico}: se dividió; cerca de la estación vive el taxón {elegido} ({cerca[elegido]} observaciones)")
+    time.sleep(1.1)
+    detalle = json.loads(obtener(f"{API}/taxa/{elegido}?locale=es")).get("results") or []
+    return detalle[0] if detalle else None
+
+
+def foto_de_observaciones(taxon_id: int) -> dict | None:
+    """Cuando ninguna foto del taxón tiene licencia abierta: la de una observación de grado de investigación con
+    licencia abierta, de las más votadas, primero cerca de la estación y después de cualquier lugar."""
+    latlon = estacion_latlon()
+    zonas = ([{"lat": latlon[0], "lng": latlon[1], "radius": 1500}] if latlon else []) + [{}]
+    for zona in zonas:
+        q = urllib.parse.urlencode({"taxon_id": taxon_id, "photos": "true", "photo_license": ",".join(LICENCIAS),
+                                    "quality_grade": "research", "order_by": "votes", "per_page": 30, **zona})
+        time.sleep(1.1)
+        for obs in json.loads(obtener(f"{API}/observations?{q}")).get("results", []):
+            for foto in obs.get("photos") or []:
+                dim = foto.get("original_dimensions") or {}
+                grande = min(dim.get("width") or 0, dim.get("height") or 0) >= ANCHO_MINIMO if dim else True
+                if ((foto.get("license_code") or "").lower() in LICENCIAS and url_tamano(foto) and not foto.get("flags")
+                        and grande):
+                    return {**foto, "observacion": obs.get("id")}
+    return None
+
+
+def conseguir_foto(taxon: dict) -> dict | None:
+    return elegir_foto(taxon) or foto_de_observaciones(taxon["id"])
 
 
 def guardar_jpg(contenido: bytes, destino: Path, ancho: int = 720):
@@ -176,12 +244,17 @@ def guardar_mp3(contenido: bytes, destino: Path, segundos: int = 20) -> float:
     return round(float(salida.stdout.strip() or 0), 1)
 
 
-def sonidos(especies: list[str], fotos: dict, reintentar: bool):
+def sonidos(especies: list[str], fotos: dict, reintentar: bool, taxon_cambiado: set[str] = frozenset()):
     indice = json.loads(INDICE_SONIDOS.read_text(encoding="utf-8")) if INDICE_SONIDOS.is_file() else {}
     nuevos = 0
     for cientifico in especies:
         actual = indice.get(cientifico)
-        if actual and actual.get("archivo"):
+        tid_foto = (fotos.get(cientifico) or {}).get("taxon_id")
+        if (actual and actual.get("archivo") and cientifico in taxon_cambiado and tid_foto
+                and actual.get("taxon_id") != tid_foto):
+            log(f"  canto de {cientifico}: era de otro taxón, se busca de nuevo")
+            actual = None  # el canto era de otra especie (p. ej. la de Sudamérica de una especie dividida)
+        elif actual and actual.get("archivo"):
             continue
         if (actual and not reintentar and actual.get("busqueda", 1) >= BUSQUEDA
                 and (date.today() - date.fromisoformat(actual["buscado"])).days < 30):
@@ -208,6 +281,7 @@ def sonidos(especies: list[str], fotos: dict, reintentar: bool):
             autor = re.sub(r"^\(c\)\s*", "", (snd.get("attribution") or "").split(",")[0]).strip()
             indice[cientifico] = {
                 "archivo": f"sonidos/{s}.mp3",
+                "taxon_id": tid,
                 "duracion": dur,
                 "autor": autor or (obs.get("user") or {}).get("login") or "iNaturalist",
                 "licencia": licencia,
@@ -252,35 +326,51 @@ def main(argv=None):
     especies = list(dict.fromkeys(especies + args.rehacer))
     nuevas = 0
     por_rehacer = REHACER_POR_NOCHE
+    por_revisar = REVISAR_POR_NOCHE
+    taxon_cambiado: set[str] = set()  # su foto (y su canto) eran de otro taxón, o es la primera vez
     for cientifico in especies:
         actual = indice.get(cientifico)
         rehacer = cientifico in args.rehacer
+        revisar = False
         if actual and actual.get("archivo") and not rehacer:
-            if actual.get("criterio") != CRITERIO_DESCARTADO or por_rehacer <= 0:
+            if actual.get("criterio") == CRITERIO_DESCARTADO and por_rehacer > 0:
+                por_rehacer -= 1  # foto de la prueba de "machos": se vuelve a la foto principal (pocas por noche)
+                rehacer = True
+            elif actual.get("busqueda", 1) < BUSQUEDA and por_revisar > 0:
+                por_revisar -= 1  # foto de antes de las especies divididas: ¿es del taxón correcto?
+                revisar = True
+            else:
                 continue
-            por_rehacer -= 1  # foto de la prueba de "machos": se vuelve a la foto principal (pocas por noche)
-            rehacer = True
-        if (actual and not actual.get("archivo") and not args.reintentar and not rehacer
-                and actual.get("busqueda", 1) >= BUSQUEDA
-                and (date.today() - date.fromisoformat(actual["buscada"])).days < 30):
-            continue  # sin foto: se vuelve a buscar cada 30 días
+        # sin foto: se vuelve a buscar cada noche (antes, cada 30 días)
         try:
             taxon = buscar_taxon(cientifico)
-            foto = elegir_foto(taxon) if taxon else None
+            if revisar:
+                if taxon and taxon["id"] != actual.get("taxon_id"):
+                    log(f"  {cientifico}: la foto era del taxón {actual.get('taxon_id')}; ahora es {taxon['id']}")
+                    rehacer = True
+                else:
+                    actual["busqueda"] = BUSQUEDA  # era del taxón correcto: se queda
+                    continue
+            foto = conseguir_foto(taxon) if taxon else None
             if not foto:
-                if actual and actual.get("archivo"):  # al rehacer, mejor quedarse con la que había
+                if actual and actual.get("archivo") and not revisar:  # al rehacer, mejor quedarse con la que había
                     actual.pop("criterio", None)
                     continue
                 log(f"  sin foto con licencia abierta: {cientifico}")
-                indice[cientifico] = {"archivo": None, "buscada": date.today().isoformat(), "busqueda": BUSQUEDA}
+                indice[cientifico] = {"archivo": None, "buscada": date.today().isoformat(), "busqueda": BUSQUEDA,
+                                      **({"taxon_id": taxon["id"]} if taxon else {})}
                 continue
-            if actual and actual.get("archivo") and actual.get("fuente", "").endswith(f"/{foto.get('id')}"):
+            if (actual and actual.get("archivo") and actual.get("taxon_id") == taxon["id"]
+                    and actual.get("fuente", "").endswith(f"/{foto.get('id')}")):
                 actual.pop("criterio", None)  # es la misma foto: nada que cambiar
+                actual["busqueda"] = BUSQUEDA
                 continue
             s = slug(cientifico)
             ancho, alto = guardar_jpg(obtener(url_tamano(foto, "medium")), FOTOS / f"{s}.jpg")
             previa = vista_previa(FOTOS / f"{s}.jpg")
             licencia = LICENCIAS[foto["license_code"].lower()]
+            if not actual or actual.get("taxon_id") != taxon["id"]:
+                taxon_cambiado.add(cientifico)
             indice[cientifico] = {
                 "archivo": f"fotos/{s}.jpg",
                 "ancho": ancho,
@@ -289,21 +379,28 @@ def main(argv=None):
                 "atribucion": foto.get("attribution") or "",
                 "licencia": licencia,
                 "fuente": f"https://www.inaturalist.org/photos/{foto['id']}" if foto.get("id") else "https://www.inaturalist.org",
+                **({"observacion": f"https://www.inaturalist.org/observations/{foto['observacion']}"}
+                   if foto.get("observacion") else {}),
                 "taxon": f"https://www.inaturalist.org/taxa/{taxon['id']}",
                 "taxon_id": taxon["id"],
+                "busqueda": BUSQUEDA,
                 **previa,
                 "nombre_inat": taxon.get("preferred_common_name"),
             }
             nuevas += 1
             log(f"  foto{' (cambiada)' if actual and actual.get('archivo') else ''}: {cientifico} "
-                f"({licencia}, {indice[cientifico]['autor']})")
+                f"({licencia}, {indice[cientifico]['autor']}{', de una observación' if foto.get('observacion') else ''})")
         except Exception as e:  # sin internet o API caída: se intenta otra noche
             log(f"  ! no pude conseguir la foto de {cientifico}: {e}")
         time.sleep(1.1)  # iNaturalist pide no más de ~1 consulta por segundo
 
     INDICE.write_text(json.dumps(indice, ensure_ascii=False, indent=1, sort_keys=True) + "\n", encoding="utf-8")
     log(f"Fotos nuevas: {nuevas} · total con foto: {sum(1 for v in indice.values() if v.get('archivo'))}")
-    sonidos(especies, indice, args.reintentar)
+    # que no pase inadvertido: GitHub Actions muestra estos avisos en el resumen de la corrida
+    for cientifico in especies:
+        if not (indice.get(cientifico) or {}).get("archivo"):
+            print(f"::warning title=Especie sin foto::{cientifico} sigue sin foto con licencia abierta; se vuelve a buscar cada noche.")
+    sonidos(especies, indice, args.reintentar, taxon_cambiado)
 
 
 if __name__ == "__main__":
