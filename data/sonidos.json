@@ -65,11 +65,12 @@
  },
  "Contopus cinereus": {
   "archivo": "sonidos/contopus-cinereus.mp3",
-  "autor": "Matheus M. Santos",
-  "duracion": 12.3,
-  "fuente": "https://www.inaturalist.org/observations/177471446",
+  "autor": "Rodríguez Viky",
+  "duracion": 20.0,
+  "fuente": "https://www.inaturalist.org/observations/124344898",
   "licencia": "CC BY-NC",
-  "lugar": "Jardim Primavera, Itupeva - SP, Brasil"
+  "lugar": "El Salvador",
+  "taxon_id": 1441511
  },
  "Contopus virens": {
   "archivo": "sonidos/contopus-virens.mp3",
