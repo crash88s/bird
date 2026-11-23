@@ -700,6 +700,14 @@ details.mes summary .a-caras .a-foto { box-shadow: 0 0 0 2px var(--papel); }
 .pie-legal { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 20px; margin-top: 26px; padding-top: 16px;
   border-top: 1px solid var(--linea); font-size: .78rem; }
 .pie-legal p { margin: 0; }
+.pie-firma { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
+.pie-firma a { color: var(--tinta-2); text-decoration: none; }
+.pie-firma a:hover { color: var(--tinta); text-decoration: underline; }
+.pie-firma .sep { color: var(--tenue); }
+@media (max-width: 560px) {  /* en el celular: el © en su renglón, sin un punto colgando al final */
+  .pie-firma > span:first-child { flex-basis: 100%; }
+  .pie-firma > span:first-child + .sep { display: none; }
+}
 @media (max-width: 560px) { .pie-cols { grid-template-columns: 1fr; } }
 .estado { display: flex; align-items: center; gap: 8px; color: var(--tinta-2); font-weight: 500; }
 .punto { width: 9px; height: 9px; border-radius: 50%; background: var(--tenue); flex: none; }

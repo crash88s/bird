@@ -1269,6 +1269,12 @@ class Sitio:
                    f'<link rel="alternate" hreflang="x-default" href="{e(base + ruta)}">\n')
         if privada:
             idioma = ""
+        # contacto y sitio del autor, como en el pie de PacketLens (config.json: "contacto" y "web_autor")
+        contacto, web = cfg.get("contacto", "info@selvinmejia.com"), cfg.get("web_autor", "https://selvinmejia.com")
+        sep = '<span class="sep" aria-hidden="true">·</span>'
+        dominio = re.sub(r"^https?://(www\.)?", "", web or "").rstrip("/")
+        firma = ((f'{sep}<a href="mailto:{e(contacto)}">{e(contacto)}</a>' if contacto else "")
+                 + (f'{sep}<a href="{e(web)}" rel="noopener">{e(dominio)}</a>' if web else ""))
         cabecera = f'''<header class="cabecera">
   <a class="marca" href="{u("/")}">{AVE_SVG}
     <span><strong>{e(titulo_sitio)}</strong><small>{e(lugar)}</small></span></a>
@@ -1287,7 +1293,7 @@ class Sitio:
   <p class="pie-apoyo"><button type="button" class="pie-apoyar" data-apoyar aria-haspopup="dialog">{ICONO_CORAZON}{t("Apoya la estación", "Support the station")}</button>
     <span>{t("Gratis y sin anuncios, gracias a quienes la apoyan.", "Free and ad-free, thanks to those who support it.")}</span></p>
   <div class="pie-legal">
-    <p>© {anios} {e(cfg.get("autor", "Selvin Mejía"))}. {t("Todos los derechos reservados.", "All rights reserved.")}</p>
+    <p class="pie-firma"><span>© {anios} {e(cfg.get("autor", "Selvin Mejía"))}. {t("Todos los derechos reservados.", "All rights reserved.")}</span>{firma}</p>
     <p>{t("Fotos y cantos de referencia: sus autores en iNaturalist, con licencias Creative Commons · "
           "Mapa satelital: Esri, Maxar, Earthstar Geographics · Nombres de lugares: © colaboradores de OpenStreetMap · "
           '<a href="https://open-meteo.com/">Clima: Open-Meteo.com</a> (CC BY 4.0)',
