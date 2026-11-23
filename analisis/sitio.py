@@ -1245,7 +1245,6 @@ class Sitio:
                      ("archivo", "/archivo/", t("Archivo", "Archive")), ("mapa", "/mapa/", t("Mapa", "Map")),
                      ("sonda", "/sonda/", t("Sonda", "Probe")), ("acerca", "/acerca/", t("Cómo funciona", "How it works"))]
         nav = "".join(f'<a href="{u(href)}"{ACTUAL if clave == activa else ""}>{txt}</a>' for clave, href, txt in secciones)
-        nav_pie = "".join(f'<a href="{u(href)}">{txt}</a>' for _, href, txt in secciones)
         desc = e(descripcion or t(f"Lo que escucha una estación de aves en {cfg['lugar']}.",
                                   f"What a bird-listening station hears in {cfg['lugar']}."))
         inicio = int(str(cfg.get("desde", "2026"))[:4])
@@ -1281,26 +1280,10 @@ class Sitio:
   <nav class="nav-principal" aria-label="{t("Secciones", "Sections")}">{nav}</nav>
   <div class="ajustes"><button type="button" class="apoyar-boton" data-apoyar aria-haspopup="dialog" title="{t("Apoya la estación", "Support the station")}" aria-label="{t("Apoya la estación", "Support the station")}">{ICONO_CORAZON}</button>{idioma}{tema}</div>
 </header>'''
+        # pie: una sola línea centrada, como el de packetlens.selvinmejia.com. Los créditos de fotos, mapa, nombres de
+        # lugares y clima (Open-Meteo pide atribución) están completos en Cómo funciona → Créditos
         pie = f'''<footer class="pie">
-  <p class="estado" data-inicio="{e(cfg.get("horario", {}).get("inicio", "04:00"))}" data-fin="{e(cfg.get("horario", {}).get("fin", "20:00"))}">
-    <span class="punto"></span><a class="estado-texto" href="{u("/sonda/")}">{t("Consultando la sonda…", "Checking the probe…")}</a></p>
-  <div class="pie-cols">
-    <div class="pie-marca">
-      <p class="pie-nombre">{AVE_SVG}<strong>{e(titulo_sitio)}</strong></p>
-    </div>
-    <nav class="pie-nav" aria-label="{t("Secciones", "Sections")}">{nav_pie}</nav>
-  </div>
-  <p class="pie-apoyo"><button type="button" class="pie-apoyar" data-apoyar aria-haspopup="dialog">{ICONO_CORAZON}{t("Apoya la estación", "Support the station")}</button>
-    <span>{t("Gratis y sin anuncios, gracias a quienes la apoyan.", "Free and ad-free, thanks to those who support it.")}</span></p>
-  <div class="pie-legal">
-    <p class="pie-firma"><span>© {anios} {e(cfg.get("autor", "Selvin Mejía"))}. {t("Todos los derechos reservados.", "All rights reserved.")}</span>{firma}</p>
-    <p>{t("Fotos y cantos de referencia: sus autores en iNaturalist, con licencias Creative Commons · "
-          "Mapa satelital: Esri, Maxar, Earthstar Geographics · Nombres de lugares: © colaboradores de OpenStreetMap · "
-          '<a href="https://open-meteo.com/">Clima: Open-Meteo.com</a> (CC BY 4.0)',
-          "Reference photos and recordings: their authors on iNaturalist, under Creative Commons licenses · "
-          "Satellite map: Esri, Maxar, Earthstar Geographics · Place names: © OpenStreetMap contributors · "
-          '<a href="https://open-meteo.com/">Weather data by Open-Meteo.com</a> (CC BY 4.0)')}</p>
-  </div>
+  <span>© {anios} {e(cfg.get("autor", "Selvin Mejía"))}</span>{firma}{sep}<a href="{u("/acerca/")}#creditos">{t("Créditos", "Credits")}</a>{sep}<button type="button" class="pie-apoyo-link" data-apoyar aria-haspopup="dialog">{ICONO_CORAZON}<span>{t("Apoya la estación", "Support the station")}</span></button>
 </footer>
 {self.ventana_apoyo()}'''
         if privada:
@@ -1311,8 +1294,8 @@ class Sitio:
     <span><strong>{e(titulo_sitio)}</strong><small>Panel privado</small></span></span>
   <div class="ajustes"><a class="ver-sitio" href="{u("/")}" target="_blank" rel="noopener">Ver el sitio <span aria-hidden="true">↗</span></a>{tema}</div>
 </header>'''
-            pie = (f'<footer class="pie pie-panel"><p>© {anios} {e(cfg.get("autor", "Selvin Mejía"))} · Panel privado: '
-                   'no aparece en buscadores y tus visitas aquí no se cuentan.</p></footer>')
+            pie = (f'<footer class="pie"><span>© {anios} {e(cfg.get("autor", "Selvin Mejía"))}</span>{firma}{sep}'
+                   '<span>Panel privado: tus visitas aquí no se cuentan</span></footer>')
         return f'''<!DOCTYPE html>
 <html lang="{"en" if en else "es"}">
 <head>
@@ -2424,7 +2407,7 @@ class Sitio:
   <div class="garantias">{privacidad}</div>
 </section>
 
-<section>
+<section id="creditos">
   <h2>{t("Créditos", "Credits")}</h2>
   <ul class="creditos-lista">{creditos}</ul>
 </section>

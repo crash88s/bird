@@ -321,7 +321,7 @@
         apoyo.querySelector(".apoyo-gracias").hidden = true;
         apoyo.showModal();
         // qué botón lo abrió: el corazón de arriba, el del pie, el de Cómo funciona o el del resumen anual
-        evento("apoyo_ver", boton.classList.contains("apoyar-boton") ? "cabecera" : boton.classList.contains("pie-apoyar") ? "pie"
+        evento("apoyo_ver", boton.classList.contains("apoyar-boton") ? "cabecera" : boton.classList.contains("pie-apoyar") || boton.classList.contains("pie-apoyo-link") ? "pie"
           : boton.closest(".w-apoyar") ? "resumen" : boton.closest(".apoyo-seccion") ? "acerca" : "otro");
       } else if (ev.target === apoyo) apoyo.close(); // clic fuera de la ventana
     });
@@ -690,11 +690,12 @@
   }
 
   // ---------- estado de la estación
+  // (el renglón de estado del pie se quitó: el estado completo está en Sonda; esto sigue sirviendo si vuelve)
   const estado = document.querySelector(".estado");
-  if (!estado) return;
-  const texto = estado.querySelector(".estado-texto");
-  const inicio = estado.dataset.inicio || "04:00";
-  const fin = estado.dataset.fin || "20:00";
+  if (!estado && !barra) return;
+  const texto = estado?.querySelector(".estado-texto");
+  const inicio = estado?.dataset.inicio || "04:00";
+  const fin = estado?.dataset.fin || "20:00";
   const corta = (hhmm) => hhmm.replace(/^0(\d)/, "$1");
   const hace = (min) =>
     min < 60 ? `${min} min` : min < 48 * 60 ? `${Math.round(min / 60)} h` : `${Math.round(min / 1440)} ${L("días", "days")}`;
@@ -715,6 +716,7 @@
           if (!terminado) procesando(a.pedida);
         }).catch(() => {});
       }
+      if (!estado) return;
       if (!d.ultima_subida) {
         texto.textContent = L("La estación todavía no ha subido audio.", "The station hasn't uploaded audio yet.");
         return;
@@ -737,5 +739,5 @@
         texto.textContent = L(`En pausa · graba de ${corta(inicio)} a ${corta(fin)}`, `Paused · records from ${corta(inicio)} to ${corta(fin)}`);
       }
     })
-    .catch(() => (texto.textContent = L("No se pudo consultar la estación.", "Couldn't reach the station.")));
+    .catch(() => { if (texto) texto.textContent = L("No se pudo consultar la estación.", "Couldn't reach the station."); });
 })();
