@@ -464,6 +464,11 @@
     guardar("aves-panel-dias", String(dias));
     cargar();
   });
+  // los enlaces al sitio (las fichas de las aves) abren en otra pestaña: el panel no se deja
+  raiz.addEventListener("click", (ev) => {
+    const a = ev.target.closest('a[href^="/"]');
+    if (a && !a.target) { a.target = "_blank"; a.rel = "noopener"; }
+  });
   $(".pn-nocontar input", raiz).addEventListener("change", (ev) => guardar("aves-no-contar", ev.target.checked ? "1" : "0"));
   let espera;
   let anchoPrevio = innerWidth;

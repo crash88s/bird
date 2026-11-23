@@ -1241,6 +1241,27 @@ a.pn-dest:hover { border-color: var(--tenue); }
   .pn-tabla td { padding: 7px 4px; }
 }
 body:has(.pn-panel) .cabecera, body:has(.pn-panel) .pie { max-width: 1060px; }
+/* el panel es una herramienta aparte: cabecera mínima (marca, ver el sitio, modo) y sin el pie del sitio */
+.cabecera-panel { grid-template-columns: 1fr auto; position: sticky; top: 0; z-index: 20; margin-bottom: 26px;
+  background: color-mix(in srgb, var(--papel) 88%, transparent); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.cabecera-panel .marca { cursor: default; }
+.cabecera-panel .marca:hover svg { transform: none; }
+.ver-sitio { display: inline-flex; align-items: center; gap: 5px; height: 32px; padding: 0 13px; border: 1px solid var(--linea);
+  border-radius: 999px; background: var(--superficie); color: var(--tinta-2); font: 600 .8rem var(--sans); text-decoration: none;
+  transition: border-color .15s, color .15s; }
+.ver-sitio:hover { color: var(--tinta); border-color: color-mix(in srgb, var(--verde) 55%, var(--linea)); }
+.pie-panel { margin-top: 40px; padding-top: 16px; padding-bottom: 28px; border-top: 1px solid var(--linea);
+  font: 400 .78rem/1.5 var(--sans); color: var(--tenue); }
+.pie-panel p { margin: 0; }
+/* entrada al panel: una tarjeta al centro */
+.pn-entrar:not([hidden]) { max-width: 440px; margin: 6vh auto 0; padding: 26px 26px 28px; border: 1px solid var(--linea);
+  border-radius: 18px; background: var(--superficie); box-shadow: 0 10px 30px -18px rgba(0, 0, 0, .25); }
+.pn-entrar .pn-kicker { margin-top: 0; }
+.pn-entrar .pn-form input { max-width: none; }
+@media (max-width: 560px) {
+  .cabecera-panel .marca small { display: none; }
+  .pn-entrar:not([hidden]) { margin-top: 2vh; padding: 20px 18px 22px; }
+}
 
 /* portada: hoy todavía sin aves confirmadas, se muestra el último día con aves */
 .aviso-hoy { display: flex; align-items: flex-start; gap: 10px; margin: 18px 0 4px; padding: 10px 14px; border-radius: 12px;

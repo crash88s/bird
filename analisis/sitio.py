@@ -1268,6 +1268,44 @@ class Sitio:
                    f'<link rel="alternate" hreflang="x-default" href="{e(base + ruta)}">\n')
         if privada:
             idioma = ""
+        cabecera = f'''<header class="cabecera">
+  <a class="marca" href="{u("/")}">{AVE_SVG}
+    <span><strong>{e(titulo_sitio)}</strong><small>{e(lugar)}</small></span></a>
+  <nav class="nav-principal" aria-label="{t("Secciones", "Sections")}">{nav}</nav>
+  <div class="ajustes"><button type="button" class="apoyar-boton" data-apoyar aria-haspopup="dialog" title="{t("Apoya la estación", "Support the station")}" aria-label="{t("Apoya la estación", "Support the station")}">{ICONO_CORAZON}</button>{idioma}{tema}</div>
+</header>'''
+        pie = f'''<footer class="pie">
+  <p class="estado" data-inicio="{e(cfg.get("horario", {}).get("inicio", "04:00"))}" data-fin="{e(cfg.get("horario", {}).get("fin", "20:00"))}">
+    <span class="punto"></span><a class="estado-texto" href="{u("/sonda/")}">{t("Consultando la sonda…", "Checking the probe…")}</a></p>
+  <div class="pie-cols">
+    <div class="pie-marca">
+      <p class="pie-nombre">{AVE_SVG}<strong>{e(titulo_sitio)}</strong></p>
+    </div>
+    <nav class="pie-nav" aria-label="{t("Secciones", "Sections")}">{nav_pie}</nav>
+  </div>
+  <p class="pie-apoyo"><button type="button" class="pie-apoyar" data-apoyar aria-haspopup="dialog">{ICONO_CORAZON}{t("Apoya la estación", "Support the station")}</button>
+    <span>{t("Gratis y sin anuncios, gracias a quienes la apoyan.", "Free and ad-free, thanks to those who support it.")}</span></p>
+  <div class="pie-legal">
+    <p>© {anios} {e(cfg.get("autor", "Selvin Mejía"))}. {t("Todos los derechos reservados.", "All rights reserved.")}</p>
+    <p>{t("Fotos y cantos de referencia: sus autores en iNaturalist, con licencias Creative Commons · "
+          "Mapa satelital: Esri, Maxar, Earthstar Geographics · Nombres de lugares: © colaboradores de OpenStreetMap · "
+          '<a href="https://open-meteo.com/">Clima: Open-Meteo.com</a> (CC BY 4.0)',
+          "Reference photos and recordings: their authors on iNaturalist, under Creative Commons licenses · "
+          "Satellite map: Esri, Maxar, Earthstar Geographics · Place names: © OpenStreetMap contributors · "
+          '<a href="https://open-meteo.com/">Weather data by Open-Meteo.com</a> (CC BY 4.0)')}</p>
+  </div>
+</footer>
+{self.ventana_apoyo()}'''
+        if privada:
+            # el panel es una herramienta aparte (como el de PacketLens): sin las secciones del sitio, sin estado de
+            # la sonda ni "Apoya la estación"; solo la marca, el modo claro/oscuro y un enlace al sitio en otra pestaña
+            cabecera = f'''<header class="cabecera cabecera-panel">
+  <span class="marca">{AVE_SVG}
+    <span><strong>{e(titulo_sitio)}</strong><small>Panel privado</small></span></span>
+  <div class="ajustes"><a class="ver-sitio" href="{u("/")}" target="_blank" rel="noopener">Ver el sitio <span aria-hidden="true">↗</span></a>{tema}</div>
+</header>'''
+            pie = (f'<footer class="pie pie-panel"><p>© {anios} {e(cfg.get("autor", "Selvin Mejía"))} · Panel privado: '
+                   'no aparece en buscadores y tus visitas aquí no se cuentan.</p></footer>')
         return f'''<!DOCTYPE html>
 <html lang="{"en" if en else "es"}">
 <head>
@@ -1291,37 +1329,11 @@ class Sitio:
 {extra_head}
 </head>
 <body>
-<header class="cabecera">
-  <a class="marca" href="{u("/")}">{AVE_SVG}
-    <span><strong>{e(titulo_sitio)}</strong><small>{e(lugar)}</small></span></a>
-  <nav class="nav-principal" aria-label="{t("Secciones", "Sections")}">{nav}</nav>
-  <div class="ajustes"><button type="button" class="apoyar-boton" data-apoyar aria-haspopup="dialog" title="{t("Apoya la estación", "Support the station")}" aria-label="{t("Apoya la estación", "Support the station")}">{ICONO_CORAZON}</button>{idioma}{tema}</div>
-</header>
+{cabecera}
 <main>
 {cuerpo}
 </main>
-<footer class="pie">
-  <p class="estado" data-inicio="{e(cfg.get("horario", {}).get("inicio", "04:00"))}" data-fin="{e(cfg.get("horario", {}).get("fin", "20:00"))}">
-    <span class="punto"></span><a class="estado-texto" href="{u("/sonda/")}">{t("Consultando la sonda…", "Checking the probe…")}</a></p>
-  <div class="pie-cols">
-    <div class="pie-marca">
-      <p class="pie-nombre">{AVE_SVG}<strong>{e(titulo_sitio)}</strong></p>
-    </div>
-    <nav class="pie-nav" aria-label="{t("Secciones", "Sections")}">{nav_pie}</nav>
-  </div>
-  <p class="pie-apoyo"><button type="button" class="pie-apoyar" data-apoyar aria-haspopup="dialog">{ICONO_CORAZON}{t("Apoya la estación", "Support the station")}</button>
-    <span>{t("Gratis y sin anuncios, gracias a quienes la apoyan.", "Free and ad-free, thanks to those who support it.")}</span></p>
-  <div class="pie-legal">
-    <p>© {anios} {e(cfg.get("autor", "Selvin Mejía"))}. {t("Todos los derechos reservados.", "All rights reserved.")}</p>
-    <p>{t("Fotos y cantos de referencia: sus autores en iNaturalist, con licencias Creative Commons · "
-          "Mapa satelital: Esri, Maxar, Earthstar Geographics · Nombres de lugares: © colaboradores de OpenStreetMap · "
-          '<a href="https://open-meteo.com/">Clima: Open-Meteo.com</a> (CC BY 4.0)',
-          "Reference photos and recordings: their authors on iNaturalist, under Creative Commons licenses · "
-          "Satellite map: Esri, Maxar, Earthstar Geographics · Place names: © OpenStreetMap contributors · "
-          '<a href="https://open-meteo.com/">Weather data by Open-Meteo.com</a> (CC BY 4.0)')}</p>
-  </div>
-</footer>
-{self.ventana_apoyo()}
+{pie}
 <script src="/app.js?v={self.version}" defer></script>
 {extra_js}
 </body>
@@ -2645,7 +2657,6 @@ class Sitio:
 <div class="pn-tablero" hidden>
   <header class="pn-cabeza">
     <div>
-      <p class="pn-kicker">{ICONOS["candado"]}Panel privado</p>
       <h1 class="titulo">¿Cómo va el diario?</h1>
       <p class="pn-periodo"></p>
     </div>
