@@ -64,6 +64,15 @@
   "licencia": "CC BY-NC",
   "lugar": "Taboga, Provincia de Panamá, Panamá"
  },
+ "Colaptes auratus": {
+  "archivo": "sonidos/colaptes-auratus.mp3",
+  "autor": "Diego Manzano Méndez",
+  "duracion": 19.5,
+  "fuente": "https://www.inaturalist.org/observations/365912309",
+  "licencia": "CC BY-NC",
+  "lugar": "San Cristóbal de las Casas, MX-CH, MX",
+  "taxon_id": 1578718
+ },
  "Columba livia": {
   "archivo": "sonidos/columba-livia.mp3",
   "autor": "Misha Zitser",
@@ -209,6 +218,15 @@
   "licencia": "CC BY-NC",
   "lugar": "Conceição, 8800, Portugal"
  },
+ "Oreothlypis superciliosa": {
+  "archivo": "sonidos/oreothlypis-superciliosa.mp3",
+  "autor": "Abraham Alejandro Gómez Landero",
+  "duracion": 20.0,
+  "fuente": "https://www.inaturalist.org/observations/115785710",
+  "licencia": "CC BY-NC",
+  "lugar": "Reserva Moxviquil",
+  "taxon_id": 145215
+ },
  "Ortalis vetula": {
   "archivo": "sonidos/ortalis-vetula.mp3",
   "autor": "Tomek Tomasik",
@@ -298,6 +316,15 @@
   "licencia": "CC0",
   "lugar": "Water Bank, Belize"
  },
+ "Saltator grandis": {
+  "archivo": "sonidos/saltator-grandis.mp3",
+  "autor": "elpatitojuan",
+  "duracion": 20.0,
+  "fuente": "https://www.inaturalist.org/observations/81955189",
+  "licencia": "CC BY-NC",
+  "lugar": "59, 77515 Cancún, Q.R., México",
+  "taxon_id": 1286901
+ },
  "Sayornis nigricans": {
   "archivo": "sonidos/sayornis-nigricans.mp3",
   "autor": "Jessica Huang AWB®",
@@ -313,6 +340,15 @@
   "fuente": "https://www.inaturalist.org/observations/13166024",
   "licencia": "CC0",
   "lugar": "Oxford County, ME, USA"
+ },
+ "Setophaga dominica": {
+  "archivo": "sonidos/setophaga-dominica.mp3",
+  "autor": "no rights reserved",
+  "duracion": 3.7,
+  "fuente": "https://www.inaturalist.org/observations/283628709",
+  "licencia": "CC0",
+  "lugar": "Raleigh, NC 27612, USA",
+  "taxon_id": 145246
  },
  "Setophaga petechia": {
   "archivo": "sonidos/setophaga-petechia.mp3",

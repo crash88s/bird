@@ -119,6 +119,21 @@
   "taxon": "https://www.inaturalist.org/taxa/5329",
   "taxon_id": 5329
  },
+ "Colaptes auratus": {
+  "alto": 375,
+  "ancho": 500,
+  "archivo": "fotos/colaptes-auratus.jpg",
+  "atribucion": "(c) Heidi Pasch de Viteri, some rights reserved (CC BY-NC), uploaded by Heidi Pasch de Viteri",
+  "autor": "Heidi Pasch de Viteri",
+  "busqueda": 3,
+  "color": "#646550",
+  "fuente": "https://www.inaturalist.org/photos/126295796",
+  "licencia": "CC BY-NC",
+  "lqip": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAASABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDEibackZFbFhBBdQucbWxxzWKinH3TWzp0KNCpYOCD2rLlT3BaGNeo8crK4wQaK1taj89QY0O4d8UVasgsXI0XP3R+VaUCjZ0FFFYlkd0q+g/KiiiqEf/Z",
+  "nombre_inat": "Carpintero de Pechera Mesoamericano",
+  "taxon": "https://www.inaturalist.org/taxa/1578718",
+  "taxon_id": 1578718
+ },
  "Columba livia": {
   "alto": 375,
   "ancho": 500,
@@ -389,6 +404,21 @@
   "taxon": "https://www.inaturalist.org/taxa/4981",
   "taxon_id": 4981
  },
+ "Oreothlypis superciliosa": {
+  "alto": 493,
+  "ancho": 500,
+  "archivo": "fotos/oreothlypis-superciliosa.jpg",
+  "atribucion": "(c) Juan Manuel Carmona, some rights reserved (CC BY-NC), uploaded by Juan Manuel Carmona",
+  "autor": "Juan Manuel Carmona",
+  "busqueda": 3,
+  "color": "#696452",
+  "fuente": "https://www.inaturalist.org/photos/275945863",
+  "licencia": "CC BY-NC",
+  "lqip": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAAYABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDIYPc3YJ5LVqWaP9ohgfghqzon+zTbnHTpTjqbJdJMOcGseafOuxVlym1rsgMHknqKKo3U32w+YeAaKJybY4aIzfOE3AGc1cj0o3NuI9ojlPIJ70UVpFEy0IVaXTnNvdLkdjRRRUyirji9D//Z",
+  "nombre_inat": "Chipe Cejas Blancas",
+  "taxon": "https://www.inaturalist.org/taxa/145215",
+  "taxon_id": 145215
+ },
  "Ortalis vetula": {
   "alto": 481,
   "ancho": 500,
@@ -554,6 +584,21 @@
   "taxon": "https://www.inaturalist.org/taxa/9854",
   "taxon_id": 9854
  },
+ "Saltator grandis": {
+  "alto": 327,
+  "ancho": 500,
+  "archivo": "fotos/saltator-grandis.jpg",
+  "atribucion": "(c) Ad Konings, some rights reserved (CC BY-NC), uploaded by Ad Konings",
+  "autor": "Ad Konings",
+  "busqueda": 3,
+  "color": "#6d6843",
+  "fuente": "https://www.inaturalist.org/photos/184001856",
+  "licencia": "CC BY-NC",
+  "lqip": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAAQABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwCBEEI4HFNZY2aR5sfKOKsMjMNoGMd6pzWkhfaW5auaLW5dtDNuCSCQML6UVpz6bsgyaK0jO5PKf//Z",
+  "nombre_inat": "Saltador gris mesoamericano",
+  "taxon": "https://www.inaturalist.org/taxa/1286901",
+  "taxon_id": 1286901
+ },
  "Sayornis nigricans": {
   "alto": 400,
   "ancho": 500,
@@ -583,6 +628,21 @@
   "nombre_inat": "Chipe coronado",
   "taxon": "https://www.inaturalist.org/taxa/145245",
   "taxon_id": 145245
+ },
+ "Setophaga dominica": {
+  "alto": 370,
+  "ancho": 500,
+  "archivo": "fotos/setophaga-dominica.jpg",
+  "atribucion": "(c) Peter May, some rights reserved (CC BY-NC), uploaded by Peter May",
+  "autor": "Peter May",
+  "busqueda": 3,
+  "color": "#605f47",
+  "fuente": "https://www.inaturalist.org/photos/542751103",
+  "licencia": "CC BY-NC",
+  "lqip": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAASABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwCvccrgVAlr8hdjwKkEiOfvgih5UB2hht+tZDKcqbDRTp1aRuCMfWigCPHNOAFFFIERvRRRQB//2Q==",
+  "nombre_inat": "Chipe garganta amarilla",
+  "taxon": "https://www.inaturalist.org/taxa/145246",
+  "taxon_id": 145246
  },
  "Setophaga petechia": {
   "alto": 334,
