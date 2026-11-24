@@ -25,7 +25,7 @@
 #   ./estacion.sh reiniciar  detiene y vuelve a arrancar
 #   ./estacion.sh detener    detiene todo
 
-VERSION="2026-11-21.5"
+VERSION="2026-11-24.1"
 set -u
 umask 077
 DIR="$(cd "$(dirname "$0")" && pwd)"
@@ -35,7 +35,7 @@ REMOTO="$DIR/remoto.env"
 
 cargar_config() {
   # se lee desde cero cada vez: si no, un ajuste viejo (p. ej. la calidad para datos) se quedaría pegado
-  unset FUENTE INICIO FIN BITRATE BITRATE_DATOS BLOQUE_S MAX_COLA_MB
+  unset FUENTE INICIO FIN BITRATE BITRATE_DATOS BLOQUE_S MAX_COLA_MB VIGIA_S
   # shellcheck disable=SC1090
   source "$CONFIG"
   # ajustes publicados en el sitio (ganan sobre los locales); ya vienen validados
@@ -48,6 +48,7 @@ cargar_config() {
   BITRATE_DATOS="${BITRATE_DATOS:-64k}"
   BLOQUE_S="${BLOQUE_S:-600}"
   MAX_COLA_MB="${MAX_COLA_MB:-3000}"
+  VIGIA_S="${VIGIA_S:-120}"         # sin audio nuevo este tiempo con ffmpeg "corriendo": la grabación se reinicia
   if [[ "$(cat "$DIR/.conexion" 2>/dev/null)" == datos ]]; then BITRATE="$BITRATE_DATOS"; fi
 }
 cargar_config
@@ -102,7 +103,10 @@ ffmpeg_corriendo() { [[ -f "$PID_FFMPEG" ]] && kill -0 "$(cat "$PID_FFMPEG")" 2>
 
 opciones_entrada() {
   case "$FUENTE" in
-    http*) echo "-reconnect 1 -reconnect_streamed 1 -reconnect_delay_max 10 -rw_timeout 20000000" ;;
+    # sin "-reconnect": IP Webcam está en el mismo teléfono y su audio.wav es en vivo. Reconectar a media
+    # transmisión ("Will reconnect at …") dejó a ffmpeg colgado 23 min sin audio el 24 nov 2026; es mejor que
+    # ffmpeg termine (a los 20 s sin datos) y que grabar() abra una conexión nueva
+    http*) echo "-rw_timeout 20000000" ;;
     rtsp*) echo "-rtsp_transport tcp -timeout 20000000" ;;
   esac
 }
@@ -174,6 +178,26 @@ abrir_ipwebcam() {  # Android (HyperOS) a veces cierra IP Webcam: se vuelve a ab
   return 1
 }
 
+vigilar_ffmpeg() {  # mientras ffmpeg corre: si el bloque que graba deja de crecer VIGIA_S segundos, se reinicia
+  local pid=$1 firma="" nueva ultimo actual
+  ultimo=$(date +%s)
+  while kill -0 "$pid" 2>/dev/null; do
+    sleep 10
+    actual="$(ls -1t "$COLA"/*.opus 2>/dev/null | head -n 1)"
+    nueva="$actual:$( [[ -n "$actual" ]] && stat -c %s "$actual" 2>/dev/null)"
+    if [[ "$nueva" != "$firma" ]]; then
+      firma="$nueva"
+      ultimo=$(date +%s)
+    elif (( $(date +%s) - ultimo >= VIGIA_S )); then
+      log "ffmpeg sigue abierto pero sin audio nuevo hace $VIGIA_S s: se reinicia la grabación"
+      kill "$pid" 2>/dev/null
+      sleep 3
+      kill -9 "$pid" 2>/dev/null
+      return
+    fi
+  done
+}
+
 grabar() {
   local fallas=0 ultimo_intento=0 rapidas=0 inicio
   while true; do
@@ -213,8 +237,10 @@ grabar() {
       -vn -ac 1 -ar 48000 -c:a libopus -b:a "$BITRATE" -application audio \
       -f segment -segment_time "$BLOQUE_S" -segment_atclocktime 1 -reset_timestamps 1 -strftime 1 \
       "$COLA/%Y%m%dT%H%M%SZ.opus" 2>> "$LOG" &
-    echo $! > "$PID_FFMPEG"
-    wait $!
+    local pid=$!
+    echo "$pid" > "$PID_FFMPEG"
+    vigilar_ffmpeg "$pid"
+    wait "$pid" 2>/dev/null
     log "ffmpeg terminó"
     rm -f "$PID_FFMPEG"
     # si ffmpeg se cae enseguida una y otra vez (p. ej. IP Webcam abierta pero sin audio), esperar más entre intentos

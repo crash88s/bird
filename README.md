@@ -71,12 +71,15 @@ Ya tienes Termux y Termux:Boot (de F-Droid). Falta:
    Pega el token de subida cuando lo pida. Al final prueba el micrófono y el token.
 3. Arranca: `nohup ~/aves/estacion.sh >/dev/null 2>&1 &` · Ver cómo va: `~/aves/estacion.sh estado`.
    Otros comandos: `prueba`, `clave` (usuario/contraseña de IP Webcam), `abrir` (intenta abrir IP Webcam; hoy Android no lo deja), `token`, `reiniciar`, `detener`.
-4. HyperOS: Ajustes → Aplicaciones → **IP Webcam**, **Termux** y **Termux:Boot** → *Inicio automático* activado y
+4. HyperOS: Ajustes → Aplicaciones → **IP Webcam**, **Termux**, **Termux:API** y **Termux:Boot** → *Inicio automático* activado y
    *Ahorro de batería: Sin restricciones*. En recientes, mantén presionado IP Webcam y Termux y toca el candado.
 5. **Si Android cierra IP Webcam** (pasó la noche del 20 nov 2026, mientras cargaba), la estación lo detecta, deja de
    reintentar cada 5 s y la página Sonda dice «IP Webcam está cerrada»; el correo de vigilancia llega
    en 1 a 1.5 horas. Hay que abrirla a mano y tocar *Iniciar servidor*. Abrirla sola desde Termux no se puede con la
    versión actual de IP Webcam (Android responde *not exported*); `~/aves/estacion.sh abrir` queda para probarlo.
+6. **Si la grabación se traba** (IP Webcam abierta pero sin entregar audio, como el 24 nov 2026: ffmpeg se quedó 23 min
+   «reconectando» sin grabar), la estación lo nota sola: si el bloque que se graba no crece en 2 minutos
+   (`VIGIA_S=120` en config), reinicia ffmpeg con una conexión nueva. ffmpeg ya no intenta reconectar a media transmisión.
 
 Puede ser el mismo teléfono del dashboard de la red: no chocan (IP Webcam usa el puerto 8080; el dashboard, 8787).
 
