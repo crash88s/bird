@@ -234,6 +234,49 @@
    }
   }
  },
+ "Cantorchilus modestus": {
+  "actualizado": "2026-11-25",
+  "familia": {
+   "comun_en": "Wrens",
+   "comun_es": "Matracas y saltaparedes",
+   "nombre": "Troglodytidae"
+  },
+  "gbif": {
+   "clave": 7341074,
+   "paises": {
+    "BZ": 2931,
+    "CO": 7,
+    "CR": 96421,
+    "GT": 23735,
+    "HN": 13614,
+    "MX": 3263,
+    "NI": 6181,
+    "PA": 19610,
+    "SV": 4216,
+    "ZZ": 1
+   },
+   "total": 170012
+  },
+  "observaciones": 640,
+  "orden": {
+   "comun_en": "Perching Birds",
+   "comun_es": "Aves de percha",
+   "nombre": "Passeriformes"
+  },
+  "uicn": "LC",
+  "wiki": {
+   "en": {
+    "texto": "Cabanis's wren is a species of bird in the family Troglodytidae. It is found in Belize, Costa Rica, El Salvador, Guatemala, Honduras, Mexico, and Nicaragua.",
+    "titulo": "Cabanis's wren",
+    "url": "https://en.wikipedia.org/wiki/Cabanis's_wren"
+   },
+   "es": {
+    "texto": "El cucarachero modesto es una especie de ave paseriforme de la familia Troglodytidae perteneciente al numeroso género Cantorchilus. Es nativo del sur de México y de América Central.",
+    "titulo": "Cantorchilus modestus",
+    "url": "https://es.wikipedia.org/wiki/Cantorchilus_modestus"
+   }
+  }
+ },
  "Cardinalis cardinalis": {
   "actualizado": "2026-11-25",
   "familia": {
@@ -294,6 +337,53 @@
    }
   }
  },
+ "Chaetura vauxi": {
+  "actualizado": "2026-11-25",
+  "familia": {
+   "comun_en": "Swifts",
+   "comun_es": "Vencejos",
+   "nombre": "Apodidae"
+  },
+  "gbif": {
+   "clave": 5228612,
+   "paises": {
+    "AW": 1,
+    "BZ": 10042,
+    "CA": 28755,
+    "CO": 1,
+    "CR": 25116,
+    "GT": 10482,
+    "HN": 3596,
+    "MX": 39321,
+    "NI": 3643,
+    "PA": 3112,
+    "SV": 7193,
+    "US": 240978,
+    "VE": 954,
+    "ZZ": 2
+   },
+   "total": 373289
+  },
+  "observaciones": 3938,
+  "orden": {
+   "comun_en": "Swifts and Hummingbirds",
+   "comun_es": "Colibríes y vencejos",
+   "nombre": "Apodiformes"
+  },
+  "uicn": "LC",
+  "wiki": {
+   "en": {
+    "texto": "Vaux's swift is a small swift native to North America, Central America, and northern South America. It was named for the American scientist William Sansom Vaux.",
+    "titulo": "Vaux's swift",
+    "url": "https://en.wikipedia.org/wiki/Vaux's_swift"
+   },
+   "es": {
+    "texto": "El vencejo de Vaux, también vencejo común, vencejo grisáceo, vencejo de lomo marrón o vencejo lomimarrón es una especie de ave apodiforme de la familia Apodidae. Su área de distribución incluye América del Norte, América Central y el norte de Sudamérica. Su nombre le fue dado en honor al científico William Samsom Vaux.",
+    "titulo": "Chaetura vauxi",
+    "url": "https://es.wikipedia.org/wiki/Chaetura_vauxi"
+   }
+  }
+ },
  "Chondrohierax uncinatus": {
   "actualizado": "2026-11-25",
   "familia": {
@@ -350,6 +440,44 @@
     "texto": "El milano picogarfio, es una especie de ave rapaz de la familia Accipitridae, que también incluye muchas otras rapaces diurnas, como milanos, águilas y aguiluchos. Habita en América, incluyendo la América del Sur tropical, América Central, el Caribe, México, y el Valle del Río Grande de Texas, en los Estados Unidos.",
     "titulo": "Chondrohierax uncinatus",
     "url": "https://es.wikipedia.org/wiki/Chondrohierax_uncinatus"
+   }
+  }
+ },
+ "Colaptes auratus": {
+  "actualizado": "2026-11-25",
+  "familia": {
+   "comun_en": "Woodpeckers",
+   "comun_es": "Carpinteros y parientes",
+   "nombre": "Picidae"
+  },
+  "gbif": {
+   "clave": 10711487,
+   "paises": {
+    "GT": 21769,
+    "HN": 3377,
+    "MX": 2660,
+    "NI": 291,
+    "SV": 272
+   },
+   "total": 28369
+  },
+  "observaciones": 465,
+  "orden": {
+   "comun_en": "Woodpeckers and Allies",
+   "comun_es": "Tucanes y carpinteros",
+   "nombre": "Piciformes"
+  },
+  "uicn": "LC",
+  "wiki": {
+   "en": {
+    "texto": "The Guatemalan flicker is a species of bird in the family Picidae, the woodpeckers. It is found in Middle America from southern Mexico to Nicaragua.",
+    "titulo": "Guatemalan flicker",
+    "url": "https://en.wikipedia.org/wiki/Guatemalan_flicker"
+   },
+   "es": {
+    "texto": "El carpintero escapulario o carpintero de pechera, es una especie de ave que habita la mayor parte de América del Norte, América Central, Cuba y Gran Caimán. Pertenece a la familia Picidae del orden Piciformes.",
+    "titulo": "Colaptes auratus",
+    "url": "https://es.wikipedia.org/wiki/Colaptes_auratus"
    }
   }
  },
@@ -624,6 +752,54 @@
     "texto": "La paloma bravía, paloma asiática o paloma doméstica es una especie de ave columbiforme de la familia de las colúmbidas nativa del sur de Eurasia y del norte de África. En México se considera como una especie exótica invasora; el género Columba alberga a las denominadas \"palomas del viejo mundo\".",
     "titulo": "Columba livia",
     "url": "https://es.wikipedia.org/wiki/Columba_livia"
+   }
+  }
+ },
+ "Contopus cinereus": {
+  "actualizado": "2026-11-25",
+  "familia": {
+   "comun_en": "Tyrant Flycatchers",
+   "comun_es": "tiranos, papamoscas y parientes",
+   "nombre": "Tyrannidae"
+  },
+  "gbif": {
+   "clave": 5229752,
+   "paises": {
+    "BO": 1,
+    "BZ": 20038,
+    "CO": 6143,
+    "CR": 31749,
+    "GF": 4,
+    "GT": 5875,
+    "GY": 16,
+    "HN": 1753,
+    "MX": 9653,
+    "NI": 2826,
+    "PA": 6367,
+    "SR": 33,
+    "SV": 1727,
+    "TT": 2390,
+    "VE": 2080
+   },
+   "total": 90663
+  },
+  "observaciones": 2601,
+  "orden": {
+   "comun_en": "Perching Birds",
+   "comun_es": "Aves de percha",
+   "nombre": "Passeriformes"
+  },
+  "uicn": "LC",
+  "wiki": {
+   "en": {
+    "texto": "The northern tropical pewee is a species of bird in the family Tyrannidae, the tyrant flycatchers. It is found from southeastern Mexico to northern South America.",
+    "titulo": "Northern tropical pewee",
+    "url": "https://en.wikipedia.org/wiki/Northern_tropical_pewee"
+   },
+   "es": {
+    "texto": "El pibí tropical norteño o papamoscas tropical norteño, es una especie de ave paseriforme de la familia Tyrannidae perteneciente al numeroso género Contopus, hasta recientemente (2022) considerada un grupo de subespecies de Contopus cinereus. Es nativa de México, América Central y del norte de América del Sur, también en Trinidad y Tobago.",
+    "titulo": "Contopus bogotensis",
+    "url": "https://es.wikipedia.org/wiki/Contopus_bogotensis"
    }
   }
  },
@@ -2134,6 +2310,91 @@
    }
   }
  },
+ "Oreothlypis superciliosa": {
+  "actualizado": "2026-11-25",
+  "familia": {
+   "comun_en": "New World Warblers",
+   "comun_es": "Chipes, mascaritas, parulas y pavitos",
+   "nombre": "Parulidae"
+  },
+  "gbif": {
+   "clave": 7342019,
+   "paises": {
+    "CO": 2,
+    "CR": 1,
+    "GT": 6348,
+    "HN": 1434,
+    "MX": 20726,
+    "NI": 69,
+    "SV": 775,
+    "US": 552,
+    "ZZ": 2
+   },
+   "total": 29977
+  },
+  "observaciones": 1731,
+  "orden": {
+   "comun_en": "Perching Birds",
+   "comun_es": "Aves de percha",
+   "nombre": "Passeriformes"
+  },
+  "uicn": "LC",
+  "wiki": {
+   "en": {
+    "texto": "The crescent-chested warbler is a small New World warbler. It is common throughout its montane range, from northern Mexico to northern Nicaragua, and is an occasional vagrant to Arizona and Texas. It shows an affinity for oaks.",
+    "titulo": "Crescent-chested warbler",
+    "url": "https://en.wikipedia.org/wiki/Crescent-chested_warbler"
+   },
+   "es": {
+    "texto": "La reinita cejuda o chipe pechimanchado, es una especie de ave paseriforme de la familia Parulidae, una de las dos pertenecientes al género Oreothlypis. Es residente en el sur de México y en el oeste de América Central.",
+    "titulo": "Oreothlypis superciliosa",
+    "url": "https://es.wikipedia.org/wiki/Oreothlypis_superciliosa"
+   }
+  }
+ },
+ "Ortalis vetula": {
+  "actualizado": "2026-11-25",
+  "familia": {
+   "comun_en": "Guans, Chachalacas, and Curassows",
+   "comun_es": "Chachalacas, pavas, pavones, hocofaisanes y pajuiles",
+   "nombre": "Cracidae"
+  },
+  "gbif": {
+   "clave": 5229429,
+   "paises": {
+    "BZ": 40363,
+    "CR": 3078,
+    "GT": 15913,
+    "HN": 6168,
+    "MX": 65405,
+    "NI": 1537,
+    "SV": 70,
+    "US": 116306,
+    "VE": 1,
+    "ZZ": 15
+   },
+   "total": 249107
+  },
+  "observaciones": 15273,
+  "orden": {
+   "comun_en": "Landfowl",
+   "comun_es": "Chachalacas, guajolotes silvestres, codornices y pavón",
+   "nombre": "Galliformes"
+  },
+  "uicn": "LC",
+  "wiki": {
+   "en": {
+    "texto": "The plain chachalaca is a large bird in the chachalaca, guan and curassow family Cracidae. It breeds in tropical and subtropical environments from mezquital thickets in the Rio Grande Valley in southernmost Texas, United States to northernmost Costa Rica.",
+    "titulo": "Plain chachalaca",
+    "url": "https://en.wikipedia.org/wiki/Plain_chachalaca"
+   },
+   "es": {
+    "texto": "La chachalaca oriental, chachalaca vetula, guacharaca norteña, chachalaca del golfo o chachalaca de vientre blanco es una especie de ave galliforme de la familia Cracidae (chachalacas). Mide entre 50 a 56 cm de longitud y pesa entre 430 y 800 g. Cabeza y cuello de esta chachalaca son color gris oscuro o negruzco, dorso y alas castaño oliváceo y cola negro verdoso con la punta blanca; está salpicada de plumas rojizas. Tiene pico negruzco y garganta roja.",
+    "titulo": "Ortalis vetula",
+    "url": "https://es.wikipedia.org/wiki/Ortalis_vetula"
+   }
+  }
+ },
  "Pachyramphus aglaiae": {
   "actualizado": "2026-11-25",
   "familia": {
@@ -2234,6 +2495,58 @@
    }
   }
  },
+ "Pharomachrus mocinno": {
+  "actualizado": "2026-11-25",
+  "familia": {
+   "comun_en": "Trogons",
+   "comun_es": "Trogones y quetzales",
+   "nombre": "Trogonidae"
+  },
+  "gbif": {
+   "clave": 2496723,
+   "paises": {
+    "AT": 1,
+    "BO": 6,
+    "BR": 1,
+    "CO": 19,
+    "CR": 33492,
+    "DE": 1,
+    "EC": 11,
+    "GR": 1,
+    "GT": 4346,
+    "HN": 1427,
+    "MX": 1702,
+    "NI": 329,
+    "PA": 4199,
+    "PE": 2,
+    "PY": 2,
+    "SV": 104,
+    "US": 25,
+    "VE": 15,
+    "ZZ": 27
+   },
+   "total": 45964
+  },
+  "observaciones": 4844,
+  "orden": {
+   "comun_en": "Trogons and Quetzals",
+   "comun_es": "Trogones y quetzales",
+   "nombre": "Trogoniformes"
+  },
+  "uicn": "NT",
+  "wiki": {
+   "en": {
+    "texto": "The resplendent quetzal is a small bird found in Central America and southern Mexico that lives in tropical forests, particularly montane cloud forests. They are part of the family Trogonidae and have two recognized subspecies, P. m. mocinno and P. m. costaricensis. Like other quetzals, the resplendent is mostly omnivorous; its diet mainly consists of fruits of plants in the laurel family, Lauraceae, but it occasionally also preys on insects, lizards, frogs and snails.",
+    "titulo": "Resplendent quetzal",
+    "url": "https://en.wikipedia.org/wiki/Resplendent_quetzal"
+   },
+   "es": {
+    "texto": "El quetzal también conocido como quetzal resplandeciente, quetzal guatemalteco, quetzal mesoamericano, quetzal centroamericano o ave maya es una pequeña ave que se puede encontrar en Guatemala, el sur de México y otras partes de Centroamérica que vive en bosques tropicales, particularmente en bosque nubosos montanos. Son parte de la familia de los trogones (Trogonidae) y tienen dos subespecies reconocidas, P. m. mocinno y P. m. costaricensis.",
+    "titulo": "Pharomachrus mocinno",
+    "url": "https://es.wikipedia.org/wiki/Pharomachrus_mocinno"
+   }
+  }
+ },
  "Pheucticus ludovicianus": {
   "actualizado": "2026-11-25",
   "familia": {
@@ -2322,6 +2635,120 @@
    }
   }
  },
+ "Piranga flava": {
+  "actualizado": "2026-11-25",
+  "familia": {
+   "comun_en": "Cardinals and Allies",
+   "comun_es": "Cardenales, pirangas, picogordos, colorines y parientes",
+   "nombre": "Cardinalidae"
+  },
+  "gbif": {
+   "clave": 2488498,
+   "paises": {
+    "AR": 16874,
+    "BO": 1487,
+    "BR": 5029,
+    "BZ": 6921,
+    "CA": 167,
+    "CO": 15517,
+    "CR": 13354,
+    "CU": 1,
+    "DM": 4,
+    "EC": 1834,
+    "GF": 21,
+    "GP": 1,
+    "GT": 740,
+    "GY": 260,
+    "HN": 3735,
+    "MX": 24611,
+    "NI": 1232,
+    "PA": 7073,
+    "PE": 6182,
+    "PY": 446,
+    "SR": 101,
+    "SV": 327,
+    "TT": 244,
+    "US": 84784,
+    "UY": 3261,
+    "VE": 3141,
+    "ZZ": 5
+   },
+   "total": 197538
+  },
+  "observaciones": 10944,
+  "orden": {
+   "comun_en": "Perching Birds",
+   "comun_es": "Aves de percha",
+   "nombre": "Passeriformes"
+  },
+  "uicn": "LC",
+  "wiki": {
+   "en": {
+    "texto": "The red tanager is a medium-sized American songbird in the family Cardinalidae.",
+    "titulo": "Red tanager",
+    "url": "https://en.wikipedia.org/wiki/Red_tanager"
+   },
+   "es": {
+    "texto": "La piranga bermeja o fueguero es una especie de ave paseriforme de la familia Cardinalidae propia de América del Sur. Anteriormente se consideraba conespecífica de la piranga hepática y la piranga montana. Mide entre 17 y 19 cm de longitud. El macho tiene el plumaje rojo anaranjado y el dorso rufo, mientras que la hembra es de color verde oliváceo en las partes superiores y amarillo en las inferiores.",
+    "titulo": "Piranga flava",
+    "url": "https://es.wikipedia.org/wiki/Piranga_flava"
+   }
+  }
+ },
+ "Piranga ludoviciana": {
+  "actualizado": "2026-11-25",
+  "familia": {
+   "comun_en": "Cardinals and Allies",
+   "comun_es": "Cardenales, pirangas, picogordos, colorines y parientes",
+   "nombre": "Cardinalidae"
+  },
+  "gbif": {
+   "clave": 2488484,
+   "paises": {
+    "BM": 8,
+    "BQ": 1,
+    "BS": 7,
+    "BZ": 74,
+    "CA": 136119,
+    "CL": 1,
+    "CO": 1,
+    "CR": 2643,
+    "CU": 1,
+    "EC": 1,
+    "GT": 9627,
+    "HN": 1445,
+    "JM": 1,
+    "KY": 5,
+    "MX": 52079,
+    "NI": 1440,
+    "PA": 113,
+    "PM": 1,
+    "SV": 3962,
+    "US": 1082827,
+    "ZZ": 11
+   },
+   "total": 1290588
+  },
+  "observaciones": 39162,
+  "orden": {
+   "comun_en": "Perching Birds",
+   "comun_es": "Aves de percha",
+   "nombre": "Passeriformes"
+  },
+  "uicn": "LC",
+  "wiki": {
+   "en": {
+    "texto": "The western tanager is a medium-sized American songbird. Formerly placed in the tanager family (Thraupidae), it and other members of its genus are now classified in the cardinal family (Cardinalidae). The species' plumage and vocalizations are similar to other members of the cardinal family.",
+    "titulo": "Western tanager",
+    "url": "https://en.wikipedia.org/wiki/Western_tanager"
+   },
+   "es": {
+    "texto": "La tangara aliblanca migratoria es una especie de ave paseriforme de la familia Cardinalidae. Anida en el oeste de Norteamérica e invierna en el sur de México y América Central.",
+    "titulo": "Piranga ludoviciana",
+    "url": "https://es.wikipedia.org/wiki/Piranga_ludoviciana"
+   }
+  }
+ },
  "Piranga rubra": {
   "actualizado": "2026-11-25",
   "familia": {
@@ -2400,6 +2827,46 @@
     "texto": "La tángara roja migratoria es una especie de ave paseriforme de la familia Cardinalidae.",
     "titulo": "Piranga rubra",
     "url": "https://es.wikipedia.org/wiki/Piranga_rubra"
+   }
+  }
+ },
+ "Psaltriparus minimus": {
+  "actualizado": "2026-11-25",
+  "familia": {
+   "comun_en": "Long-tailed Tits and Bushtits",
+   "comun_es": "Sastrecillos",
+   "nombre": "Aegithalidae"
+  },
+  "gbif": {
+   "clave": 2494988,
+   "paises": {
+    "CA": 173658,
+    "GR": 1,
+    "GT": 10316,
+    "IT": 1,
+    "MX": 61002,
+    "US": 2155548,
+    "ZZ": 1
+   },
+   "total": 2400734
+  },
+  "observaciones": 53497,
+  "orden": {
+   "comun_en": "Perching Birds",
+   "comun_es": "Aves de percha",
+   "nombre": "Passeriformes"
+  },
+  "uicn": "LC",
+  "wiki": {
+   "en": {
+    "texto": "The American bushtit, or simply bushtit, is a social songbird belonging to the monotypic genus Psaltriparus. It is one of the smallest passerines in North America and it is the only species in the family Aegithalidae found in the Americas; the other eleven species occur in Eurasia.",
+    "titulo": "American bushtit",
+    "url": "https://en.wikipedia.org/wiki/American_bushtit"
+   },
+   "es": {
+    "texto": "El mito sastrecillo, o simplemente sastrecillo, es una especie de ave paseriforme de la familia Aegithalidae que vive principalmente del oeste de América del Norte. Es la única especie del género Psaltriparus, y la única de la familia que se encuentra en América.",
+    "titulo": "Psaltriparus minimus",
+    "url": "https://es.wikipedia.org/wiki/Psaltriparus_minimus"
    }
   }
  },
@@ -2513,6 +2980,53 @@
     "texto": "El pepitero cabecinegro, también conocido como saltador de cabeza negra, chica cabeza negra, saltator o saltador cabecinegro, picurero cabeza negra o saltador chorcha, es una especie de ave paseriforme de la familia Thraupidae perteneciente al numeroso género Saltator, anteriormente colocada en la familia Cardinalidae. Es nativo de México y América Central.",
     "titulo": "Saltator atriceps",
     "url": "https://es.wikipedia.org/wiki/Saltator_atriceps"
+   }
+  }
+ },
+ "Saltator grandis": {
+  "actualizado": "2026-11-25",
+  "familia": {
+   "comun_en": "Tanagers and Allies",
+   "comun_es": "Tangaras, mieleros, semilleros y parientes",
+   "nombre": "Thraupidae"
+  },
+  "gbif": {
+   "clave": 9126320,
+   "paises": {
+    "AR": 1,
+    "BO": 1,
+    "BR": 2,
+    "BZ": 23531,
+    "CO": 11,
+    "CR": 73076,
+    "GT": 28754,
+    "HN": 22207,
+    "MX": 72970,
+    "NI": 14752,
+    "PA": 858,
+    "PR": 1,
+    "SV": 21243,
+    "ZZ": 1
+   },
+   "total": 257434
+  },
+  "observaciones": 6854,
+  "orden": {
+   "comun_en": "Perching Birds",
+   "comun_es": "Aves de percha",
+   "nombre": "Passeriformes"
+  },
+  "uicn": "LC",
+  "wiki": {
+   "en": {
+    "texto": "The cinnamon-bellied saltator is a passerine bird in the family Thraupidae, the tanagers and allies. It is found from Mexico to Panama.",
+    "titulo": "Cinnamon-bellied saltator",
+    "url": "https://en.wikipedia.org/wiki/Cinnamon-bellied_saltator"
+   },
+   "es": {
+    "texto": "El pepitero ventricanelo, pepitero grisáceo norteño, saltador ventricanelo o saltador gris mesoamericano, también denominado dichosofuí, es una especie de ave paseriforme de la familia Thraupidae perteneciente al numeroso género Saltator, anteriormente considerada un grupo de subespecies de Saltator coerulescens. Es nativo de México y de América Central.",
+    "titulo": "Saltator grandis",
+    "url": "https://es.wikipedia.org/wiki/Saltator_grandis"
    }
   }
  },
@@ -2650,6 +3164,148 @@
    }
   }
  },
+ "Setophaga dominica": {
+  "actualizado": "2026-11-25",
+  "familia": {
+   "comun_en": "New World Warblers",
+   "comun_es": "Chipes, mascaritas, parulas y pavitos",
+   "nombre": "Parulidae"
+  },
+  "gbif": {
+   "clave": 7341800,
+   "paises": {
+    "AG": 1,
+    "BM": 1382,
+    "BQ": 4,
+    "BS": 6363,
+    "BZ": 20928,
+    "CA": 5305,
+    "CO": 207,
+    "CR": 865,
+    "CU": 10969,
+    "DO": 1030,
+    "EC": 1,
+    "FR": 2,
+    "GF": 12,
+    "GP": 6,
+    "GT": 1348,
+    "HN": 2588,
+    "HT": 135,
+    "JM": 1037,
+    "KY": 2091,
+    "MS": 1,
+    "MX": 31089,
+    "NI": 260,
+    "PA": 207,
+    "PM": 24,
+    "PR": 738,
+    "PT": 6,
+    "SV": 107,
+    "TC": 440,
+    "US": 831155,
+    "VE": 26,
+    "VG": 5,
+    "VI": 11,
+    "ZZ": 10
+   },
+   "total": 918492
+  },
+  "observaciones": 15643,
+  "orden": {
+   "comun_en": "Perching Birds",
+   "comun_es": "Aves de percha",
+   "nombre": "Passeriformes"
+  },
+  "uicn": "LC",
+  "wiki": {
+   "en": {
+    "texto": "The yellow-throated warbler is a small migratory songbird species in the New World warbler family (Parulidae) found in temperate North America.",
+    "titulo": "Yellow-throated warbler",
+    "url": "https://en.wikipedia.org/wiki/Yellow-throated_warbler"
+   },
+   "es": {
+    "texto": "La reinita gorjiamarilla es una especie de ave paseriforme de la familia Parulidae perteneciente al numeroso género Setophaga. Es un ave parcialmente migratoria; poblaciones anidan en el centro este de Estados Unidos y pasan el invierno en el sur de Florida, México, América Central y Antillas Mayores, otras poblaciones son residentes en el sureste de Estados Unidos.",
+    "titulo": "Setophaga dominica",
+    "url": "https://es.wikipedia.org/wiki/Setophaga_dominica"
+   }
+  }
+ },
+ "Setophaga magnolia": {
+  "actualizado": "2026-11-25",
+  "familia": {
+   "comun_en": "New World Warblers",
+   "comun_es": "Chipes, mascaritas, parulas y pavitos",
+   "nombre": "Parulidae"
+  },
+  "gbif": {
+   "clave": 6093209,
+   "paises": {
+    "AG": 6,
+    "AW": 12,
+    "BB": 6,
+    "BL": 3,
+    "BM": 1155,
+    "BQ": 27,
+    "BS": 853,
+    "BZ": 51620,
+    "CA": 433203,
+    "CO": 412,
+    "CR": 1246,
+    "CU": 1976,
+    "CW": 19,
+    "DM": 2,
+    "DO": 339,
+    "GB": 175,
+    "GL": 3,
+    "GP": 71,
+    "GR": 2,
+    "GT": 26112,
+    "HN": 14374,
+    "HT": 23,
+    "IS": 3,
+    "JM": 388,
+    "KN": 1,
+    "KY": 537,
+    "MF": 5,
+    "MS": 1,
+    "MX": 44668,
+    "NI": 1573,
+    "PA": 1185,
+    "PM": 237,
+    "PR": 817,
+    "PT": 30,
+    "SV": 1592,
+    "SX": 2,
+    "TC": 66,
+    "TT": 2,
+    "US": 1223470,
+    "VE": 39,
+    "VG": 2,
+    "VI": 37,
+    "ZZ": 16
+   },
+   "total": 1806585
+  },
+  "observaciones": 31358,
+  "orden": {
+   "comun_en": "Perching Birds",
+   "comun_es": "Aves de percha",
+   "nombre": "Passeriformes"
+  },
+  "uicn": "LC",
+  "wiki": {
+   "en": {
+    "texto": "The magnolia warbler is a member of the wood warbler family Parulidae.",
+    "titulo": "Magnolia warbler",
+    "url": "https://en.wikipedia.org/wiki/Magnolia_warbler"
+   },
+   "es": {
+    "texto": "La reinita de magnolia es una especie de ave paseriforme de la familia Parulidae perteneciente al numeroso género Setophaga. Es un ave migratoria que anida en el norte de América del Norte y pasa el invierno en México, América Central y las Antillas.",
+    "titulo": "Setophaga magnolia",
+    "url": "https://es.wikipedia.org/wiki/Setophaga_magnolia"
+   }
+  }
+ },
  "Setophaga petechia": {
   "actualizado": "2026-11-25",
   "familia": {
@@ -2780,6 +3436,65 @@
     "texto": "El jilguero menor, cápita negra, chinchimbacal, chirulí, chisga, pardillo pequeño, jilguerito dominico, jilguero aliblanco o mozotillo de charral es una especie de ave paseriforme de la familia Fringillidae propia de América. En esta familia se ubican los pinzones, jilgueritos, eufonías y parientes. Es pariente próximo del jilguero yanqui y del jilguero gris.",
     "titulo": "Spinus psaltria",
     "url": "https://es.wikipedia.org/wiki/Spinus_psaltria"
+   }
+  }
+ },
+ "Stelgidopteryx serripennis": {
+  "actualizado": "2026-11-25",
+  "familia": {
+   "comun_en": "Swallows and Martins",
+   "comun_es": "Golondrinas",
+   "nombre": "Hirundinidae"
+  },
+  "gbif": {
+   "clave": 2489202,
+   "paises": {
+    "BM": 43,
+    "BR": 1,
+    "BS": 35,
+    "BZ": 18007,
+    "CA": 226644,
+    "CO": 38,
+    "CR": 38121,
+    "CU": 799,
+    "DO": 94,
+    "GP": 7,
+    "GT": 17821,
+    "HN": 11515,
+    "HT": 20,
+    "JM": 141,
+    "KY": 345,
+    "MQ": 4,
+    "MX": 97632,
+    "NI": 925,
+    "PA": 1787,
+    "PM": 4,
+    "PR": 75,
+    "SV": 8935,
+    "TC": 15,
+    "US": 2512038,
+    "VI": 6,
+    "ZZ": 1
+   },
+   "total": 2935157
+  },
+  "observaciones": 35909,
+  "orden": {
+   "comun_en": "Perching Birds",
+   "comun_es": "Aves de percha",
+   "nombre": "Passeriformes"
+  },
+  "uicn": "LC",
+  "wiki": {
+   "en": {
+    "texto": "The northern rough-winged swallow is a small, migratory swallow. It is very similar to the southern rough-winged swallow, Stelgidopteryx ruficollis.",
+    "titulo": "Northern rough-winged swallow",
+    "url": "https://en.wikipedia.org/wiki/Northern_rough-winged_swallow"
+   },
+   "es": {
+    "texto": "La golondrina aserrada es una especie de ave paseriforme de la familia de los hirundínidos (Hirundinidae). Es un ave migratoria nativa de América del Norte que pasa el invierno en América Central y el Caribe. Su área de distribución incluye Bahamas, Belice, Canadá, Islas Caimán, Costa Rica, Cuba, El Salvador, Haití, Guatemala, Honduras, Jamaica, México, Nicaragua, Estados Unidos, Panamá, Puerto Rico, San Pedro y Miquelón, Islas Turcas y Caicos, Islas Vírgenes.",
+    "titulo": "Stelgidopteryx serripennis",
+    "url": "https://es.wikipedia.org/wiki/Stelgidopteryx_serripennis"
    }
   }
  },
@@ -3118,6 +3833,109 @@
     "texto": "El hocó cuellinudo, garza tigre o avetigre mexicana es una especie de ave pelecaniforme de la familia Ardeidae autóctona de América Central y del norte de Colombia y Perú. Su nombre se debe a su cuello completamente adornado con rayas.",
     "titulo": "Tigrisoma mexicanum",
     "url": "https://es.wikipedia.org/wiki/Tigrisoma_mexicanum"
+   }
+  }
+ },
+ "Todirostrum cinereum": {
+  "actualizado": "2026-11-25",
+  "familia": {
+   "comun_en": "Tyrant Flycatchers",
+   "comun_es": "tiranos, papamoscas y parientes",
+   "nombre": "Tyrannidae"
+  },
+  "gbif": {
+   "clave": 2483274,
+   "paises": {
+    "AR": 1316,
+    "AT": 1,
+    "BO": 548,
+    "BR": 89717,
+    "BZ": 29604,
+    "CO": 135051,
+    "CR": 144706,
+    "EC": 21883,
+    "FR": 1,
+    "GF": 603,
+    "GT": 7138,
+    "GY": 2061,
+    "HN": 5742,
+    "MX": 8672,
+    "NI": 5956,
+    "PA": 41065,
+    "PE": 10489,
+    "PY": 648,
+    "SR": 1558,
+    "SV": 1143,
+    "TT": 5,
+    "US": 1,
+    "VE": 27881,
+    "ZZ": 5
+   },
+   "total": 535900
+  },
+  "observaciones": 8839,
+  "orden": {
+   "comun_en": "Perching Birds",
+   "comun_es": "Aves de percha",
+   "nombre": "Passeriformes"
+  },
+  "uicn": "LC",
+  "wiki": {
+   "en": {
+    "texto": "The common tody-flycatcher is a small passerine bird in the family Tyrannidae, the tyrant flycatchers. It is found in Mexico, in every Central American country, and in every mainland South American country except Chile and Uruguay.",
+    "titulo": "Common tody-flycatcher",
+    "url": "https://en.wikipedia.org/wiki/Common_tody-flycatcher"
+   },
+   "es": {
+    "texto": "El titirijí común es una especie de ave paseriforme de la familia Tyrannidae, perteneciente al género Todirostrum. Es nativo de América Central y del Sur.",
+    "titulo": "Todirostrum cinereum",
+    "url": "https://es.wikipedia.org/wiki/Todirostrum_cinereum"
+   }
+  }
+ },
+ "Trogon caligatus": {
+  "actualizado": "2026-11-25",
+  "familia": {
+   "comun_en": "Trogons",
+   "comun_es": "Trogones y quetzales",
+   "nombre": "Trogonidae"
+  },
+  "gbif": {
+   "clave": 5788446,
+   "paises": {
+    "BZ": 26341,
+    "CO": 4134,
+    "CR": 60662,
+    "EC": 2615,
+    "GT": 11130,
+    "HN": 5243,
+    "MX": 21027,
+    "NI": 2204,
+    "PA": 15285,
+    "PE": 85,
+    "SV": 3860,
+    "US": 1,
+    "VE": 689,
+    "ZZ": 1
+   },
+   "total": 153316
+  },
+  "observaciones": 5595,
+  "orden": {
+   "comun_en": "Trogons and Quetzals",
+   "comun_es": "Trogones y quetzales",
+   "nombre": "Trogoniformes"
+  },
+  "wiki": {
+   "en": {
+    "texto": "The gartered violaceous trogon, also known as the northern violaceous trogon, is a bird in the family Trogonidae, the quetzals and trogons. It is found in Mexico, all of Central America, and Colombia, Ecuador, Peru, and Venezuela.",
+    "titulo": "Gartered trogon",
+    "url": "https://en.wikipedia.org/wiki/Gartered_trogon"
+   },
+   "es": {
+    "texto": "El trogón enligado es una especie de ave de la familia de los trogones (Trogonidae). Su área de distribución geográfica incluye México, América Central y el noroeste de Sudamérica, donde habita los bosques tropicales y subtropicales.",
+    "titulo": "Trogon caligatus",
+    "url": "https://es.wikipedia.org/wiki/Trogon_caligatus"
    }
   }
  },
