@@ -289,17 +289,28 @@
     }
   }
 
-  // ---------- compartir: el menú del celular (Web Share) o, en la compu, copiar el enlace
-  document.addEventListener("click", async (ev) => {
-    const b = ev.target.closest("[data-compartir]");
-    if (!b) return;
-    const url = location.origin + location.pathname;
-    const texto = b.dataset.texto || "";
-    evento("compartir", location.pathname.replace(/^\/en(\/|$)/, "/"));
-    if (navigator.share) {
-      try { await navigator.share({ title: document.title, text: texto, url }); } catch {}
-      return;
-    }
+  // ---------- compartir: en el celular, el menú del teléfono (Web Share); en la compu, un menú con WhatsApp,
+  // Facebook, X y "copiar enlace". Cada ave tiene su botón (comparte su ficha); el de arriba comparte la página.
+  const ENLACES = [
+    ["whatsapp", "WhatsApp", (u, x) => `https://wa.me/?text=${encodeURIComponent(`${x} ${u}`.trim())}`],
+    ["facebook", "Facebook", (u) => `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(u)}`],
+    ["x", "X", (u, x) => `https://twitter.com/intent/tweet?text=${encodeURIComponent(x)}&url=${encodeURIComponent(u)}`],
+  ];
+  // íconos genéricos (sin logotipos de marcas): un globo de chat, unas personas y un mensaje
+  const ICONOS_C = {
+    whatsapp: '<path d="M4 20l1.4-3.8A8 8 0 1 1 8.2 19z"/>',
+    facebook: '<circle cx="9" cy="8.5" r="3"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><circle cx="17" cy="9.5" r="2.4"/><path d="M15.5 14.2A4.5 4.5 0 0 1 21 18.5"/>',
+    x: '<path d="M4 5.5h16v10H9l-5 4z"/>',
+    copiar: '<rect x="8.5" y="8.5" width="11" height="11" rx="2"/><path d="M15.5 8.5V6a1.5 1.5 0 0 0-1.5-1.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"/>',
+  };
+
+  const svgC = (k) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONOS_C[k]}</svg>`;
+  let menuC = null, botonC = null;
+  const cerrarMenuC = () => {
+    if (menuC) { menuC.remove(); menuC = null; }
+    if (botonC) { botonC.setAttribute("aria-expanded", "false"); botonC = null; }
+  };
+  const copiarC = async (b, url, texto) => {
     const rotulo = b.querySelector("span");
     const antes = rotulo.textContent;
     try {
@@ -310,7 +321,93 @@
     }
     b.classList.add("copiado");
     setTimeout(() => { rotulo.textContent = antes; b.classList.remove("copiado"); }, 2200);
+  };
+  document.addEventListener("click", async (ev) => {
+    const b = ev.target.closest("[data-compartir]");
+    if (menuC && !ev.target.closest(".compartir-menu") && b !== botonC) cerrarMenuC();
+    if (!b) return;
+    if (b === botonC) { ev.stopPropagation(); cerrarMenuC(); return; }  // tocar el mismo botón otra vez lo cierra
+    const url = new URL(b.dataset.url || location.pathname, location.origin).href;
+    const texto = b.dataset.texto || "";
+    const titulo = b.dataset.titulo || document.title;
+    evento("compartir", new URL(url).pathname.replace(/^\/en(\/|$)/, "/"));
+    // en el celular (pantalla táctil), el menú de compartir del teléfono
+    if (navigator.share && matchMedia("(pointer: coarse)").matches) {
+      try { await navigator.share({ title: titulo, text: texto, url }); } catch {}
+      return;
+    }
+    // en la compu: un menú pegado al botón
+    ev.stopPropagation();
+    botonC = b;
+    b.setAttribute("aria-expanded", "true");
+    menuC = document.createElement("div");
+    menuC.className = "compartir-menu";
+    menuC.setAttribute("role", "menu");
+    menuC.innerHTML = ENLACES.map(([k, nombre, f]) =>
+      `<a role="menuitem" class="cm-${k}" href="${f(url, texto)}" target="_blank" rel="noopener">${svgC(k)}${nombre}</a>`).join("")
+      + `<button type="button" role="menuitem" class="cm-copiar">${svgC("copiar")}<span>${L("Copiar enlace", "Copy link")}</span></button>`;
+    document.body.append(menuC);
+    const r = b.getBoundingClientRect();
+    const ancho = menuC.offsetWidth;
+    menuC.style.left = `${Math.max(8, Math.min(scrollX + r.left, scrollX + innerWidth - ancho - 8))}px`;
+    menuC.style.top = `${scrollY + r.bottom + 8}px`;
+    menuC.querySelector(".cm-copiar").addEventListener("click", () => { copiarC(b, url, texto); cerrarMenuC(); });
+    menuC.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => setTimeout(cerrarMenuC, 50)));
+    menuC.querySelector("a, button").focus({ preventScroll: true });
   });
+  document.addEventListener("keydown", (ev) => { if (ev.key === "Escape") cerrarMenuC(); });
+  addEventListener("resize", cerrarMenuC);
+
+  // ---------- ficha: nombres de países en el idioma de quien lee, y el mapa del mundo de dónde vive (GBIF)
+  const regionesC = (() => { try { return new Intl.DisplayNames([L("es", "en")], { type: "region" }); } catch { return null; } })();
+  const nombrePais = (c) => { try { return regionesC?.of(c) || c; } catch { return c; } };
+  document.querySelectorAll("[data-pais]").forEach((x) => { x.textContent = nombrePais(x.dataset.pais); });
+  const mundoAve = document.querySelector(".mundo-ave");
+  if (mundoAve) {
+    fetch("/mundo.svg", { cache: "force-cache" }).then((r) => r.text()).then((svgTxt) => {
+      const paises = JSON.parse(mundoAve.dataset.paises || "{}");
+      const aqui = mundoAve.dataset.aqui;
+      const formato = new Intl.NumberFormat(LOCAL);
+      mundoAve.innerHTML = `${svgTxt}<div class="mundo-tip" hidden></div>`;
+      const svg = mundoAve.querySelector("svg");
+      svg.removeAttribute("class");
+      svg.setAttribute("aria-hidden", "true");
+      const max = Math.max(1, ...Object.values(paises));
+      const nivel = (v) => (v ? Math.max(1, Math.ceil((Math.log(1 + v) / Math.log(1 + max)) * 5)) : 0);
+      for (const p of svg.querySelectorAll("path[data-p]")) {
+        p.setAttribute("class", `mw${nivel(paises[p.dataset.p] || 0)}${p.dataset.p === aqui ? " mw-aqui" : ""}`);
+      }
+      // una estrella donde escucha la estación
+      const pAqui = svg.querySelector(`path[data-p="${aqui}"]`);
+      if (pAqui?.dataset.c) {
+        const [cx, cy] = pAqui.dataset.c.split(",").map(Number);
+        const k = Math.min(2.2, Math.max(1, 700 / (mundoAve.clientWidth || 700)));  // en el celular, más grande
+        const puntas = Array.from({ length: 10 }, (_, i) => {
+          const r = (i % 2 ? 3.4 : 8.5) * k, a = -Math.PI / 2 + (i * Math.PI) / 5;
+          return `${(cx + r * Math.cos(a)).toFixed(1)},${(cy + r * Math.sin(a)).toFixed(1)}`;
+        }).join(" ");
+        svg.insertAdjacentHTML("beforeend", `<polygon class="mw-estrella" points="${puntas}"/>`);
+      }
+      mundoAve.insertAdjacentHTML("afterend", `<p class="mundo-leyenda" aria-hidden="true"><span>${L("pocos", "few")}</span>`
+        + [1, 2, 3, 4, 5].map((i) => `<i class="mw${i}"></i>`).join("")
+        + `<span>${L("muchos registros", "many records")}</span><span class="ml-aqui"><span class="ml-estrella">★</span>${L("la estación", "the station")}</span></p>`);
+      const tip = mundoAve.querySelector(".mundo-tip");
+      mundoAve.addEventListener("pointermove", (ev) => {
+        const p = ev.target.closest("path[data-p]");
+        if (!p) { tip.hidden = true; return; }
+        const v = paises[p.dataset.p] || 0;
+        tip.innerHTML = `<strong>${nombrePais(p.dataset.p)}</strong>${v ? `${formato.format(v)} ${v === 1 ? L("registro", "record") : L("registros", "records")}` : L("sin registros", "no records")}`;
+        tip.hidden = false;
+        const caja = mundoAve.getBoundingClientRect();
+        tip.style.left = `${Math.min(Math.max(ev.clientX - caja.left, 70), caja.width - 70)}px`;
+        tip.style.top = `${ev.clientY - caja.top - 12}px`;
+      });
+      mundoAve.addEventListener("pointerleave", () => { tip.hidden = true; });
+    }).catch(() => {
+      const c = mundoAve.querySelector(".mundo-cargando");
+      if (c) c.textContent = L("No se pudo cargar el mapa.", "Couldn't load the map.");
+    });
+  }
 
   // ---------- apoyar la estación (PayPal): una ventana con montos sugeridos
   const apoyo = document.getElementById("apoyo");

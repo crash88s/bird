@@ -77,10 +77,21 @@ ICONOS = {
 ICONO_COMPARTIR = _icono('<path d="M12 15V3.5M7.5 8 12 3.5 16.5 8"/><path d="M6 11.5H5a1.5 1.5 0 0 0-1.5 1.5v6A1.5 1.5 0 0 0 5 20.5h14a1.5 1.5 0 0 0 1.5-1.5v-6a1.5 1.5 0 0 0-1.5-1.5h-1"/>')
 
 
-def boton_compartir(texto: str) -> str:
-    """Compartir la página (en el celular abre el menú de compartir; en la compu copia el enlace)."""
-    return (f'<button type="button" class="compartir" data-compartir data-texto="{e(texto)}">{ICONO_COMPARTIR}'
-            f'<span>{t("Compartir", "Share")}</span></button>')
+def boton_compartir(texto: str, url: str | None = None, titulo: str | None = None, mini: bool = False) -> str:
+    """Compartir (en el celular abre el menú del teléfono; en la compu, un menú con WhatsApp, Facebook, X y copiar el
+    enlace: ver app.js). Sin `url` comparte la página; con `url`, esa (p. ej. la ficha de un ave desde la lista)."""
+    extra = (f' data-url="{e(url)}"' if url else "") + (f' data-titulo="{e(titulo)}"' if titulo else "")
+    if titulo:
+        extra += f' aria-label="{t("Compartir", "Share")}: {e(titulo)}"'
+    return (f'<button type="button" class="compartir{" mini" if mini else ""}" data-compartir data-texto="{e(texto)}"{extra}'
+            f' aria-haspopup="menu">{ICONO_COMPARTIR}<span>{t("Compartir", "Share")}</span></button>')
+
+
+def compartir_ave(esp: dict) -> str:
+    """El botón Compartir de cada ave (en Hoy y en Especies): comparte su ficha, con su foto al pegar el enlace."""
+    return boton_compartir(t(f'{esp["nombre"]} ({esp["cientifico"]}), escuchada por la estación del Diario de Aves en Guatemala.',
+                             f'{esp["nombre"]} ({esp["cientifico"]}), heard by the Bird Diary station in Guatemala.'),
+                           url=u("/especie/" + esp["slug"] + "/"), titulo=esp["nombre"], mini=True)
 
 
 ICONO_CORAZON = _icono('<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>')
@@ -880,7 +891,7 @@ ICONO_SONAR = ('<svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play"
                '<path class="i-pausa" d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>')
 
 
-def botones_escuchar(esp: dict, mejor: dict | None, propia: str | None = None) -> str:
+def botones_escuchar(esp: dict, mejor: dict | None, propia: str | None = None, extra: str = "") -> str:
     """Botones para oír el canto: lo que grabó la sonda y una grabación de referencia de iNaturalist."""
     propia = propia or t("Escuchar la grabación de hoy", "Play today's recording")
     asi = t("Así suena", "What it sounds like")
@@ -891,6 +902,8 @@ def botones_escuchar(esp: dict, mejor: dict | None, propia: str | None = None) -
     if esp.get("sonido"):
         partes.append(f'<button type="button" class="sonar referencia" data-src="/{e(esp["sonido"]["archivo"])}" '
                       f'aria-label="{asi}: {e(esp["nombre"])}">{ICONO_SONAR}<span>{asi}</span></button>')
+    if extra:
+        partes.append(extra)
     return f'<div class="escuchar">{"".join(partes)}</div>' if partes else ""
 
 
@@ -958,6 +971,12 @@ def nombre_titulo(nombre: str) -> str:
     return " ".join(salida)
 
 
+# estados de la Lista Roja de la UICN, como los nombra la propia UICN (los mismos de info.py)
+UICN = {"LC": ("Preocupación menor", "Least Concern"), "NT": ("Casi amenazada", "Near Threatened"),
+        "VU": ("Vulnerable", "Vulnerable"), "EN": ("En peligro", "Endangered"),
+        "CR": ("En peligro crítico", "Critically Endangered"), "EW": ("Extinta en estado silvestre", "Extinct in the Wild"),
+        "EX": ("Extinta", "Extinct"), "DD": ("Datos insuficientes", "Data Deficient")}
+
 RARA = 0.10  # probabilidad del modelo geográfico por debajo de la cual una especie es rara
 # niveles de rareza, como cartas coleccionables: (tope de probabilidad, clave, español, inglés, gemas)
 NIVELES = [(0.06, "muy-rara", "muy rara", "very rare", 5), (0.10, "rara", "rara", "rare", 4),
@@ -1024,7 +1043,7 @@ def tarjeta(esp: dict, nueva: bool) -> str:
       <p class="ave-datos">{miles(esp["n"])} {plural(esp["n"], "detección", "detecciones", "detection", "detections")} · {rango} ·
         {t("confianza máx.", "max. confidence")} {round(esp["conf_max"] * 100)}%</p>
       {tira_horas(esp["horas"])}
-      {botones_escuchar(esp, esp["mejor"])}
+      {botones_escuchar(esp, esp["mejor"], extra=compartir_ave(esp))}
       {reproductor(esp["mejor"], esp["nombre"], hay_referencia=bool(esp.get("sonido")))}
       {creditos(esp)}
     </div>
@@ -1211,6 +1230,9 @@ class Sitio:
         self.dir_fotos = dir_fotos
         self.cfg = est.cfg
         self.salida = salida
+        # lo que la ficha cuenta además de la estación: descripción, países y datos curiosos (ver info.py)
+        archivo_info = dir_fotos.parent / "info.json"
+        self.info = json.loads(archivo_info.read_text(encoding="utf-8")) if archivo_info.is_file() else {}
 
     def escribir(self, ruta: str, contenido: str):
         destino = self.salida / ruta
@@ -1357,24 +1379,34 @@ class Sitio:
 
     # ------------------------------------------------------------------ la portada del día
 
-    def destacada(self, dia: dict) -> tuple[dict, tuple, bool] | None:
-        """El premio del día: la especie confirmada menos esperable ahí en esa época (la más rara), con su
-        nivel de rareza y si además es nueva para la estación."""
+    def destacada(self, dia: dict) -> tuple[dict, tuple, bool, bool] | None:
+        """El premio del día: la especie confirmada menos esperable ahí en esa época (la más rara), con su nivel de
+        rareza y si además es nueva para la estación. Si la más rara de hoy es común (no hubo nada especial), la
+        portada es para la estrella del día: la más escuchada (con foto, si se puede). El último valor dice cuál."""
         conf = dia["confirmadas"]
         if not conf:
             return None
         p = min(conf, key=lambda x: (x["geo"] if x.get("geo") is not None else 1.0, -x["n"]))
-        primer_dia = dia["fecha"] == self.est.dias[0]["fecha"]
-        return p, nivel(p.get("geo")) or NIVELES[-1], (not primer_dia and p["cientifico"] in dia["nuevas"])
+        nv = nivel(p.get("geo")) or NIVELES[-1]
+        estrella = nv[1] in ("comun", "muy-comun")
+        if estrella:
+            p = max(conf, key=lambda x: (bool(x.get("foto")), x["n"], x["conf_max"]))
+            nv = nivel(p.get("geo")) or NIVELES[-1]
+        return p, nv, p["cientifico"] in dia["nuevas"], estrella
 
     def descripcion_dia(self, dia: dict) -> str:
         """El texto corto que se ve al compartir el enlace (WhatsApp, redes), con el mismo estilo de la portada."""
         dest = self.destacada(dia)
         if not dest:
             return self.est.relato(dia)[0]
-        p, nv, _ = dest
+        p, nv, _, estrella = dest
         conf = dia["confirmadas"]
         n, det = len(conf), dia["detecciones"]
+        if estrella:
+            return (f'{t("La estrella del día", "Star of the day")}: {p["nombre"]}, '
+                    f'{t("la más escuchada", "the most heard")} · '
+                    f'{n} {plural(n, "especie", "especies", "species", "species")} · '
+                    f'{miles(det)} {plural(det, "detección", "detecciones", "detection", "detections")}.')
         return (f'{t("El hallazgo del día", "Find of the day")}: {p["nombre"]} ({t(nv[2], nv[3])}) · '
                 f'{n} {plural(n, "especie", "especies", "species", "species")} · '
                 f'{miles(det)} {plural(det, "detección", "detecciones", "detection", "detections")}.')
@@ -1387,14 +1419,14 @@ class Sitio:
         if not dest:  # nada confirmado todavía: una frase corta basta
             lead, resto = self.est.relato(dia)
             return (f'<h1 class="lead">{e(lead)}</h1>' + "".join(f"<p class='relato'>{e(r)}</p>" for r in resto))
-        p, nv, es_nueva = dest
+        p, nv, es_nueva, estrella = dest
         curso = dia["en_curso"]
         clave = nv[1]
         nd = lambda n: f'{miles(n)} {plural(n, "detección", "detecciones", "detection", "detections")}'
         enlace = lambda x: f'<a href="{u("/especie/" + x["slug"] + "/")}">{e(x["nombre"])}</a>'
-        primer_dia = dia["fecha"] == self.est.dias[0]["fecha"]
-        nuevas = [x for x in conf if x["cientifico"] in dia["nuevas"]] if not primer_dia else []
-        kicker = (t("✦ ¡El hallazgo del día!", "✦ Find of the day!") if clave in ("muy-rara", "rara")
+        nuevas = [x for x in conf if x["cientifico"] in dia["nuevas"]]
+        kicker = (t("★ La estrella del día", "★ Star of the day") if estrella
+                  else t("✦ ¡El hallazgo del día!", "✦ Find of the day!") if clave in ("muy-rara", "rara")
                   else t("✦ El hallazgo del día", "✦ Find of the day"))
         # qué tan especial es, en pocas palabras
         por_nivel = {"muy-rara": t("Casi nunca se oye aquí", "Hardly ever heard here"),
@@ -1402,7 +1434,7 @@ class Sitio:
                      "poco-comun": t("No se oye todos los días", "Not heard every day"),
                      "comun": t("La menos común de hoy", "Today's least common"),
                      "muy-comun": t("La menos común de hoy", "Today's least common")}
-        partes_linea = [por_nivel[clave]]
+        partes_linea = [t("La más escuchada hoy", "Heard the most today") if estrella else por_nivel[clave]]
         if es_nueva:
             partes_linea.append(t("primera vez en la estación", "first time at the station"))
         partes_linea.append(nd(p["n"]))
@@ -1416,15 +1448,15 @@ class Sitio:
                       f'onload="this.classList.add(\'lista\')" width="{f_["ancho"]}" height="{f_["alto"]}"></div>')
         else:
             imagen = f'<div class="portada-marco portada-sin-foto" aria-hidden="true">{AVE_SVG}</div>'
-        heroe = (f'<figure class="portada portada-r-{clave}"><a class="portada-enlace" href="{u("/especie/" + p["slug"] + "/")}" '
+        heroe = (f'<figure class="portada {"portada-estrella" if estrella else "portada-r-" + clave}"><a class="portada-enlace" href="{u("/especie/" + p["slug"] + "/")}" '
                  f'tabindex="-1" aria-hidden="true">{imagen}</a>'
                  f'<figcaption class="portada-texto"><p class="portada-kicker">{kicker}</p>'
                  f'<h1 class="portada-titulo">{enlace(p)}</h1>'
-                 f'<p class="portada-linea">{linea}{rareza(p, explicar=True)}</p></figcaption></figure>'
+                 f'<p class="portada-linea">{linea}{"" if estrella else rareza(p, explicar=True)}</p></figcaption></figure>'
                  + (f'<p class="credito portada-credito">{credito(f_)}</p>' if f_ else ""))
         # marcador: cuatro cifras para entender el día de un vistazo
         n = len(conf)
-        nn = len(dia["nuevas"]) if dia["fecha"] != self.est.dias[0]["fecha"] else 0
+        nn = len(dia["nuevas"])
         primera = conf[0]
         ultima = max(conf, key=lambda x: x["ultima"])
         rc = resumen_clima(dia, dia["hasta"] / 3600 if curso else None)
@@ -1477,7 +1509,7 @@ class Sitio:
     def cuerpo_dia(self, dia: dict, anterior: dict | None, siguiente: dict | None, aviso: str = "") -> str:
         conf = dia["confirmadas"]
         primer_dia = dia["fecha"] == self.est.dias[0]["fecha"]
-        tarjetas = "\n".join(tarjeta(x, x["cientifico"] in dia["nuevas"] and not primer_dia) for x in conf)
+        tarjetas = "\n".join(tarjeta(x, x["cientifico"] in dia["nuevas"]) for x in conf)
         posibles = ""
         if dia["posibles"]:
             items = "".join(
@@ -1700,7 +1732,7 @@ class Sitio:
                 primera = t("sin especies confirmadas", "no confirmed species")
             nn = len(d["nuevas"])
             sello = (f'<span class="sello">{nn} {plural(nn, "nueva", "nuevas", "new", "new")}</span>'
-                     if d["nuevas"] and d is not primer_dia else "")
+                     if d["nuevas"] else "")
             mini = (f'<span class="a-caras">{"".join(miniatura(x, "a-foto") for x in sorted(c, key=lambda x: -x["n"])[:4])}</span>'
                     if c else '<span class="a-caras"><span class="a-foto sin-foto"></span></span>')
             dia_sem = t(DIAS_SEMANA[d["d"].weekday()][:3], WEEKDAYS[d["d"].weekday()][:3])
@@ -1737,19 +1769,12 @@ class Sitio:
         total = self.cfg["especies_en_guatemala"]
         n = len(vida)
         pct = n / total * 100
-        ordenar = t("Ordenar", "Sort")
-        botones = "".join(
-            f'<button type="button" data-orden="{k}" aria-pressed="{"true" if k == "recientes" else "false"}">{txt}</button>'
-            for k, txt in [("recientes", t("Recientes", "Recent")), ("primeras", t("Primeras", "First heard")),
-                           ("mas", t("Más escuchadas", "Most heard")), ("nombre", "A–Z")])
         partes = [f'<h1 class="sr-only">{t("Especies", "Species")}</h1>',
                   '<p class="lead lead-chico">' + t(f'{n} {"especie" if n == 1 else "especies"} de las más de {total} '
                                                     f'que tiene Guatemala.',
                                                     f'{n} of the more than {total} bird species in Guatemala.') + '</p>',
                   f'<div class="medidor" role="img" aria-label="{n} / {total}"><span style="width:{min(100, pct):.2f}%"></span></div>',
-                  self.filtros_especies(vida),
-                  f'<div class="orden" role="group" aria-label="{ordenar}"><span class="orden-txt">{ordenar}:</span>{botones}</div>',
-                  f'<p class="nota orden-nota">{t("La que se escuchó más recientemente va primero.", "Most recently heard first.")}</p>']
+                  self.filtros_especies(vida)]
         if not vida:
             partes.append(f'<p class="relato">{t("Todavía ninguna.", "None yet.")}</p>')
         raras = sorted((v for v in vida if v.get("geo") is not None and v["geo"] < RARA), key=lambda v: v["geo"])[:6]
@@ -1788,7 +1813,7 @@ class Sitio:
     <p class="ave-sub">{oficial}<i>{e(v["cientifico"])}</i></p>
     <p class="ave-datos">{ultima}{t("Primera vez", "First heard")}: <a href="{u("/dia/" + v["primera_fecha"] + "/")}#{v["slug"]}">{fecha_corta(d0, True)}</a>, {t("a las", "at")} {hora(v["primera_hora"])} ·
       {v["dias"]} {plural(v["dias"], "día", "días", "day", "days")} · {miles(v["detecciones"])} {plural(v["detecciones"], "detección", "detecciones", "detection", "detections")}</p>
-    {botones_escuchar(v, v["mejor"], t("Escuchar la mejor grabación", "Play the best recording"))}
+    {botones_escuchar(v, v["mejor"], t("Escuchar la mejor grabación", "Play the best recording"), extra=compartir_ave(v))}
     {reproductor(v["mejor"], v["nombre"], t("Mejor grabación", "Best recording") + ": " + fecha_corta(date.fromisoformat(v["mejor_fecha"]))) if v["mejor"] else ""}
     {creditos(v)}
     <p class="ave-datos"><a href="{u("/especie/" + v["slug"] + "/")}">{t("Todo sobre esta especie", "All about this species")} →</a>{f' · <a href="{u("/mapa/")}?especie={v["slug"]}">{t("Ver dónde se escuchó", "See where it was heard")} →</a>' if v["slug"] in self.slugs_mapa else ""}</p>
@@ -1799,23 +1824,40 @@ class Sitio:
         return "".join(partes)
 
     def filtros_especies(self, vida: list[dict]) -> str:
-        """Buscador y filtro por rareza (las insignias son botones); lo maneja app.js."""
+        """Buscador, orden y filtro por rareza, todo en un mismo bloque; lo maneja app.js. Las rarezas son fichas
+        (como cartas coleccionables: sus gemas, el nombre y cuántas hay); en el celular se deslizan de lado."""
         cuenta = {}
         for v in vida:
             n = nivel(v.get("geo"))
             if n:
                 cuenta[n[1]] = cuenta.get(n[1], 0) + 1
-        chips = [f'<button type="button" class="chip-todas" data-nivel="" aria-pressed="true">{t("Todas", "All")} '
-                 f'<span class="chip-n">{len(vida)}</span></button>']
+        total = len(vida) or 1
+
+        def ficha(clase: str, nivel_: str, gemas: str, nombre: str, n: int, presionado: bool) -> str:
+            return (f'<button type="button" class="nivel {clase}" data-nivel="{nivel_}" aria-pressed="{"true" if presionado else "false"}">'
+                    f'<span class="nv-gemas" aria-hidden="true">{gemas}</span><span class="nv-nombre">{nombre}</span>'
+                    f'<span class="nv-n">{n}</span><span class="nv-barra" aria-hidden="true"><i style="width:{n / total * 100:.1f}%"></i></span></button>')
+        fichas = [ficha("chip-todas", "", "✦", t("Todas", "All"), len(vida), True)]
         for tope, clave, r_es, r_en, gemas in reversed(NIVELES):
             if clave in cuenta:
-                chips.append(f'<button type="button" class="rareza r-{clave}" data-nivel="{clave}" aria-pressed="false">'
-                             f'<span class="gemas" aria-hidden="true">{"◆" * gemas}</span>{t(r_es, r_en)} '
-                             f'<span class="chip-n">{cuenta[clave]}</span></button>')
-        return (f'<div class="filtros"><label class="buscar"><span class="sr-only">{t("Buscar especie", "Search species")}'
-                f'</span><input type="search" placeholder="{t("Buscar especie…", "Search species…")}" autocomplete="off"></label>'
-                f'<div class="chips" role="group" aria-label="{t("Filtrar por rareza", "Filter by rarity")}">{"".join(chips)}</div>'
-                f'<p class="nota filtro-nota" aria-live="polite"></p></div>')
+                fichas.append(ficha(f"r-{clave}", clave, "◆" * gemas, t(r_es, r_en), cuenta[clave], False))
+        ordenar = t("Ordenar", "Sort")
+        iconos = {"recientes": '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+                  "primeras": '<path d="M5.5 21V4M5.5 4.5h11l-2 4 2 4h-11"/>',
+                  "mas": '<path d="M5 20v-6M10 20V9M15 20v-8M20 20V4"/>',
+                  "nombre": '<path d="M3.5 17 7 7l3.5 10M4.8 13.5h4.4M14 7h6l-6 10h6"/>'}
+        botones = "".join(
+            f'<button type="button" data-orden="{k}" aria-pressed="{"true" if k == "recientes" else "false"}">'
+            f'<svg viewBox="0 0 24 24" aria-hidden="true">{iconos[k]}</svg><span>{txt}</span></button>'
+            for k, txt in [("recientes", t("Recientes", "Recent")), ("primeras", t("Primeras", "First heard")),
+                           ("mas", t("Más escuchadas", "Most heard")), ("nombre", "A–Z")])
+        return (f'<div class="filtros">'
+                f'<div class="filtros-barra"><label class="buscar"><span class="sr-only">{t("Buscar especie", "Search species")}'
+                f'</span><input type="search" placeholder="{t("Buscar por nombre…", "Search by name…")}" autocomplete="off"></label>'
+                f'<div class="orden" role="group" aria-label="{ordenar}"><span class="orden-txt">{ordenar}</span>{botones}</div></div>'
+                f'<div class="chips niveles" role="group" aria-label="{t("Filtrar por rareza", "Filter by rarity")}">{"".join(fichas)}</div>'
+                f'<p class="filtros-notas"><span class="orden-nota">{t("La que se escuchó más recientemente va primero.", "Most recently heard first.")}</span>'
+                f'<span class="filtro-nota" aria-live="polite"></span></p></div>')
 
     # ------------------------------------------------------------------ una especie
 
@@ -1905,7 +1947,82 @@ class Sitio:
         nav += (f'<a href="{u("/especie/" + siguiente["slug"] + "/")}" rel="next">{e(siguiente["nombre"])} →</a>'
                 if siguiente else "<span></span>")
         nav += "</nav>"
-        return f'<article class="especie-pag">{cabeza}{datos}{horas_panel}{dias_panel}{nav}</article>'
+        return f'<article class="especie-pag">{cabeza}{datos}{self.sobre_especie(v)}{horas_panel}{dias_panel}{nav}</article>'
+
+    def sobre_especie(self, v: dict) -> str:
+        """Lo que la ficha cuenta del ave más allá de la estación: una descripción (Wikipedia), en qué países vive
+        (GBIF, con un mapa del mundo que pinta app.js) y datos curiosos. Si info.json todavía no la tiene, nada."""
+        info = self.info.get(v["cientifico"]) or {}
+        en = IDIOMA[0] == "en"
+        partes = []
+        w = (info.get("wiki") or {}).get("en" if en else "es")
+        if w and w.get("texto"):
+            partes.append(f'<div class="sobre-texto"><p>{e(w["texto"])}</p>'
+                          f'<p class="nota">{t("Texto", "Text")}: <a href="{e(w["url"])}" rel="noopener">Wikipedia</a> '
+                          f'(<a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noopener">CC BY-SA 4.0</a>)</p></div>')
+        # datos curiosos: solo lo que se puede decir con datos
+        curiosos = []
+        fam, orden = info.get("familia") or {}, info.get("orden") or {}
+        if fam.get("nombre"):
+            comun = fam.get("comun_en" if en else "comun_es")
+            comun = (comun[0].lower() + comun[1:]) if comun and not en else comun
+            de_orden = ""
+            if orden.get("nombre"):
+                oc = orden.get("comun_en" if en else "comun_es")
+                if oc and comun and oc.lower() == comun.lower():  # p. ej. palomas: familia y orden se llaman igual
+                    oc = None
+                de_orden = t(f', del orden <i>{e(orden["nombre"])}</i>' + (f' ({e(oc[0].lower() + oc[1:])})' if oc else ""),
+                             f', order <i>{e(orden["nombre"])}</i>' + (f' ({e(oc)})' if oc else ""))
+            curiosos.append(("familia", t(f'Pertenece a la familia <i>{e(fam["nombre"])}</i>' + (f' ({e(comun)})' if comun else "")
+                                          + de_orden + ".",
+                                          f'It belongs to the family <i>{e(fam["nombre"])}</i>' + (f' ({e(comun)})' if comun else "")
+                                          + de_orden + ".")))
+            parientes = [x for x in self.est.vida.values() if x is not v and
+                         ((self.info.get(x["cientifico"]) or {}).get("familia") or {}).get("nombre") == fam["nombre"]]
+            if parientes:
+                nombres = [f'<a href="{u("/especie/" + x["slug"] + "/")}">{e(x["nombre"])}</a>'
+                           for x in sorted(parientes, key=lambda x: -x["detecciones"])[:3]]
+                if len(parientes) > 3:
+                    nombres.append(t(f"{len(parientes) - 3} más", f"{len(parientes) - 3} more"))
+                curiosos.append(("parientes", t(f'De su misma familia, la estación también escuchó: {enumerar(nombres)}.',
+                                                f'From the same family, the station also heard: {enumerar(nombres)}.')))
+        uicn = info.get("uicn")
+        if uicn:
+            nombre_estado = UICN.get(uicn, (uicn, uicn))[1 if en else 0]
+            curiosos.append(("uicn", t(f'Estado de conservación: <span class="uicn uicn-{e(uicn.lower())}">{e(nombre_estado)}</span> '
+                                       f'según la Lista Roja de la UICN.',
+                                       f'Conservation status: <span class="uicn uicn-{e(uicn.lower())}">{e(nombre_estado)}</span> '
+                                       f'on the IUCN Red List.')))
+        g = info.get("gbif") or {}
+        paises = g.get("paises") or {}
+        if paises:
+            top = max(paises, key=paises.get)
+            np_ = len(paises)
+            curiosos.append(("gbif", t(f'Hay {miles(g.get("total") or sum(paises.values()))} registros suyos en GBIF, de '
+                                       f'{np_} {plural(np_, "país", "países", "", "")}; donde más se ha registrado es '
+                                       f'<span data-pais="{e(top)}">{e(top)}</span>.',
+                                       f'GBIF holds {miles(g.get("total") or sum(paises.values()))} records of it from '
+                                       f'{np_} {plural(np_, "", "", "country", "countries")}; the most come from '
+                                       f'<span data-pais="{e(top)}">{e(top)}</span>.')))
+        if info.get("observaciones"):
+            curiosos.append(("inat", t(f'En iNaturalist la han observado {miles(info["observaciones"])} veces.',
+                                       f'It has been observed {miles(info["observaciones"])} times on iNaturalist.')))
+        if curiosos:
+            partes.append(f'<div class="curiosos"><h3>{t("Datos curiosos", "Fun facts")}</h3><ul>'
+                          + "".join(f'<li class="c-{k}">{txt}</li>' for k, txt in curiosos) + '</ul></div>')
+        sobre = (f'<section class="sobre-ave"><h2>{t("Sobre esta ave", "About this bird")}</h2>'
+                 f'<div class="sobre-cols">{"".join(partes)}</div></section>') if partes else ""
+        mundo = ""
+        if paises:
+            datos_paises = json.dumps(paises, separators=(",", ":"))
+            aqui = self.cfg.get("pais", "GT")
+            mundo = (f'<section class="mundo-sec"><h2>{t("Dónde vive en el mundo", "Where it lives in the world")}</h2>'
+                     f'<p class="nota">{t(f"Países con registros de la especie en GBIF (museos, eBird, iNaturalist y más). Más verde, más registros. La estrella es donde escucha la estación.", "Countries with records of the species on GBIF (museums, eBird, iNaturalist and more). Greener means more records. The star is where the station listens.")}</p>'
+                     f'<div class="mundo-ave" data-paises="{e(datos_paises)}" data-aqui="{e(aqui)}" role="img" '
+                     f'aria-label="{t("Mapa del mundo con los países donde se ha registrado", "World map of the countries where it has been recorded")}">'
+                     f'<p class="mundo-cargando">{t("Cargando el mapa…", "Loading the map…")}</p></div>'
+                     f'<p class="nota mundo-fuente">{t("Datos", "Data")}: <a href="https://www.gbif.org/species/{e(str(g.get("clave", "")))}" rel="noopener">GBIF.org</a></p></section>')
+        return sobre + mundo
 
     # ------------------------------------------------------------------ resumen del año ("Wrapped")
 
@@ -2342,6 +2459,16 @@ class Sitio:
                "lleva su autor y enlace al original.",
                "reference photos and recordings shared by its community under Creative Commons licenses; each one "
                "credits its author and links to the original.")),
+            ('<a href="https://www.wikipedia.org/">Wikipedia</a>',
+             t('la descripción de cada especie (el primer párrafo de su artículo), con licencia '
+               '<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>; cada ficha enlaza al original.',
+               'the description of each species (the first paragraph of its article), under '
+               '<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>; each page links to the original.')),
+            ('<a href="https://www.gbif.org/">GBIF</a>',
+             t("los países con registros de cada especie (el mapa del mundo de su ficha), de museos, eBird, "
+               "iNaturalist y cientos de fuentes más.",
+               "the countries with records of each species (the world map on its page), from museums, eBird, "
+               "iNaturalist and hundreds of other sources.")),
             ('<a href="https://www.esri.com/">Esri</a>',
              t('imágenes satelitales del mapa (Esri, Maxar, Earthstar Geographics), dibujado con '
                '<a href="https://leafletjs.com/">Leaflet</a>.',
@@ -2743,15 +2870,46 @@ class Sitio:
         return {"precision_m": metros, "centro": [self.cfg["latitud"], self.cfg["longitud"]],
                 "lugares": lugares, "especies": [{"slug": a, "nombre": b} for a, b in especies]}
 
+    def filtro_mapa(self) -> str:
+        """Elegir una especie en el mapa: un buscador y las aves como fichas con su foto (las más escuchadas primero),
+        en dos filas que se deslizan de lado; así sigue siendo cómodo con cien especies. Lo maneja mapa.js."""
+        por_esp: dict[str, dict] = {}
+        for z in self.mapa["lugares"]:
+            for x in z["especies"]:
+                d = por_esp.setdefault(x["slug"], {**x, "n": 0, "zonas": 0})
+                d["n"] += x["n"]
+                d["zonas"] += 1
+        especies = sorted(por_esp.values(), key=lambda x: (-x["n"], x["nombre"]))
+
+        def cara(x: dict) -> str:
+            if x.get("foto"):
+                clase = ' class="vertical"' if x.get("vertical") else ""
+                return f'<img src="{e(x["foto"])}" alt="" loading="lazy"{clase}>'
+            return f'<span class="mf-sin">{AVE_SVG}</span>'
+        fichas = [f'<button type="button" class="mf-todas" data-especie="" aria-pressed="true">'
+                  f'<span class="mf-cara" aria-hidden="true">✦</span><span class="mf-txt"><strong>{t("Todas", "All")}</strong>'
+                  f'<small>{len(especies)} {plural(len(especies), "especie", "especies", "species", "species")}</small></span></button>']
+        for x in especies:
+            zonas = f'{x["zonas"]} {plural(x["zonas"], "zona", "zonas", "area", "areas")}'
+            fichas.append(f'<button type="button" data-especie="{e(x["slug"])}" aria-pressed="false" '
+                          f'data-buscar="{e(sin_tildes(x["nombre"] + " " + x.get("cientifico", "")).lower())}" '
+                          f'title="{e(x["nombre"])} · {zonas} · {miles(x["n"])} {plural(x["n"], "detección", "detecciones", "detection", "detections")}">'
+                          f'<span class="mf-cara">{cara(x)}</span><span class="mf-txt"><strong>{e(x["nombre"])}</strong>'
+                          f'<small>{zonas}</small></span></button>')
+        return (f'<div class="mapa-filtro"><div class="mf-barra"><label class="buscar"><span class="sr-only">'
+                f'{t("Buscar especie en el mapa", "Search species on the map")}</span><input type="search" '
+                f'placeholder="{t("Buscar especie…", "Search species…")}" autocomplete="off"></label>'
+                f'<p class="mf-estado" aria-live="polite"></p></div>'
+                f'<div class="mf-lista" role="group" aria-label="{t("Ver una especie en el mapa", "Show one species on the map")}">'
+                f'{"".join(fichas)}</div><p class="nota mf-vacio" hidden>{t("Ninguna especie coincide.", "No species match.")}</p></div>')
+
     def bloque_mapa(self, titulo: str, fecha: str = "", alto: int = 420, selector: bool = True) -> str:
-        opciones = f'<option value="">{t("Todas las especies", "All species")}</option>' + "".join(
-            f'<option value="{e(x["slug"])}">{e(x["nombre"])}</option>' for x in self.mapa["especies"])
-        filtro = (f'<label class="mapa-filtro">{t("Especie", "Species")} <select>{opciones}</select></label>' if selector else "")
+        filtro = self.filtro_mapa() if selector else ""
         # en la página del mapa, tocar una zona abre su ficha debajo; en un día, una ventanita
         ficha = ' data-ficha="1"' if selector else ""
         panel = '<div class="mapa-zona" hidden aria-live="polite"></div>' if selector else ""
         return (f'<section class="mapa" data-fecha="{e(fecha)}" data-datos="{u("/datos/mapa.json")}"{ficha}>'
-                f'<div class="mapa-cabeza"><h2>{e(titulo)}</h2>{filtro}</div>'
+                f'<div class="mapa-cabeza"><h2>{e(titulo)}</h2></div>{filtro}'
                 f'<div class="mapa-lienzo" style="height:{alto}px"></div>'
                 f'<p class="nota mapa-resumen"></p>{panel}<template class="ave-svg">{AVE_SVG}</template></section>')
 

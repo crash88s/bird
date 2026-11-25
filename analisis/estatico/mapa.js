@@ -106,7 +106,6 @@
     }).addTo(mapa);
     mapa.attributionControl.setPrefix(false);
     const capa = L.layerGroup().addTo(mapa);
-    const select = nodo.querySelector("select");
     const resumen = nodo.querySelector(".mapa-resumen");
     const panel = nodo.querySelector(".mapa-zona");
     let marcadores = [];
@@ -159,16 +158,63 @@
       }
     };
 
-    if (select) {
-      const inicial = new URLSearchParams(location.search).get("especie") || "";
-      if ([...select.options].some((o) => o.value === inicial)) select.value = inicial;
-      select.addEventListener("change", () => {
+    // filtro por especie (solo en la página del mapa): fichas con foto y un buscador
+    const filtro = nodo.querySelector(".mapa-filtro");
+    if (filtro) {
+      const botones = [...filtro.querySelectorAll("button[data-especie]")];
+      const buscador = filtro.querySelector("input");
+      const estado = filtro.querySelector(".mf-estado");
+      const vacio = filtro.querySelector(".mf-vacio");
+      const listaF = filtro.querySelector(".mf-lista");
+      const normal = (x) => x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+      let actual = new URLSearchParams(location.search).get("especie") || "";
+      if (!botones.some((b) => b.dataset.especie === actual)) actual = "";
+      const marcar = (centrar) => {
+        let elegido = null;
+        for (const b of botones) {
+          const si = b.dataset.especie === actual;
+          b.setAttribute("aria-pressed", String(si));
+          if (si) elegido = b;
+        }
+        const nombre = elegido && actual ? elegido.querySelector("strong").textContent : "";
+        estado.innerHTML = "";
+        if (nombre) {
+          const quitar = el("button", { type: "button", className: "mf-quitar" }, T("Ver todas", "Show all"));
+          quitar.addEventListener("click", () => elegir_especie(""));
+          estado.append(T("Solo: ", "Only: "), el("strong", {}, nombre), quitar);
+        }
+        // que la ficha elegida quede a la vista dentro de la tira
+        if (centrar && elegido && listaF.scrollWidth > listaF.clientWidth) {
+          const r = elegido.getBoundingClientRect(), c = listaF.getBoundingClientRect();
+          listaF.scrollBy({ left: r.left - c.left - (c.width - r.width) / 2, behavior: "smooth" });
+        }
+      };
+      const elegir_especie = (slug) => {
+        actual = actual === slug ? "" : slug;   // tocar la misma otra vez la quita
         const url = new URL(location.href);
-        select.value ? url.searchParams.set("especie", select.value) : url.searchParams.delete("especie");
+        actual ? url.searchParams.set("especie", actual) : url.searchParams.delete("especie");
         history.replaceState(null, "", url);
-        dibujar(select.value);
+        marcar(false);
+        dibujar(actual);
+        if (actual) window.avesEvento?.("mapa_especie", actual);
+      };
+      listaF.addEventListener("click", (ev) => {
+        const b = ev.target.closest("button[data-especie]");
+        if (b) elegir_especie(b.dataset.especie);
       });
-      dibujar(select.value);
+      buscador.addEventListener("input", () => {
+        const q = normal(buscador.value);
+        let visibles = 0;
+        for (const b of botones) {
+          const ok = !q || !b.dataset.especie || (b.dataset.buscar || "").includes(q);
+          b.hidden = !ok;
+          if (ok && b.dataset.especie) visibles += 1;
+        }
+        vacio.hidden = !q || visibles > 0;
+        listaF.scrollLeft = 0;
+      });
+      marcar(true);
+      dibujar(actual);
     } else {
       dibujar("");
     }

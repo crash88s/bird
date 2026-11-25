@@ -219,13 +219,6 @@ details.tabla table { border-collapse: collapse; margin-top: 8px; font-variant-n
 details.tabla td, details.tabla th { padding: 2px 14px 2px 0; text-align: left; border-bottom: 1px solid var(--linea); }
 
 /* especies */
-.orden { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px 0 10px; }
-.orden-txt { color: var(--tenue); font-size: .85rem; margin-right: 4px; }
-.orden button { font: 500 .85rem var(--sans); color: var(--tinta-2); background: var(--superficie); border: 1px solid var(--linea);
-  border-radius: 999px; padding: 5px 13px; cursor: pointer; transition: background .15s, color .15s, border-color .15s; }
-.orden button:hover { border-color: color-mix(in srgb, var(--verde) 50%, var(--linea)); color: var(--tinta); }
-.orden button[aria-pressed="true"] { background: var(--verde); border-color: var(--verde); color: var(--sobre-verde); }
-.orden-nota { margin-top: 0; }
 ol.aves { list-style: none; padding: 0; margin: 0; }
 .ave { display: grid; grid-template-columns: 52px 1fr; gap: 12px; padding: 18px 0; border-top: 1px solid var(--linea); }
 .ave-hora, .ave-num { font: 600 .98rem var(--serif); font-variant-numeric: tabular-nums; color: var(--tinta-2); padding-top: 3px; }
@@ -361,21 +354,10 @@ h3 .rareza { font-size: .62rem; }
 .p-txt small .rareza { margin-left: 0; margin-right: 4px; font-size: .6rem; vertical-align: 1px; }
 .mapa-popup .rareza { margin-left: 6px; font-size: .56rem; padding: 1px 7px 1px 5px; vertical-align: 1px; }
 /* especies: buscador y filtro por rareza */
-.filtros { margin: 8px 0 6px; }
 .buscar input { width: 100%; max-width: 360px; font: inherit; padding: 8px 14px 8px 36px; border-radius: 999px;
   border: 1px solid var(--linea); background: var(--superficie) no-repeat 13px 50% / 15px; color: var(--tinta);
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E"); }
 .buscar input:focus { outline: 2px solid color-mix(in srgb, var(--verde) 60%, transparent); outline-offset: 1px; }
-.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; }
-.chips button { cursor: pointer; margin-left: 0; transition: transform .12s, box-shadow .12s, opacity .12s; }
-.chips .chip-todas { font: 600 .68rem/1.5 var(--sans); letter-spacing: .04em; text-transform: uppercase; color: var(--tinta);
-  background: var(--superficie); border: 1px solid var(--linea); border-radius: 999px; padding: 2px 10px; }
-.chips button[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--papel), 0 0 0 4px var(--tinta-2); }
-.chips:has(button[aria-pressed="true"]:not(.chip-todas)) button[aria-pressed="false"] { opacity: .55; }
-.chips button:hover { transform: translateY(-1px); }
-.chip-n { font-weight: 500; opacity: .7; margin-left: 2px; }
-.filtro-nota:empty { display: none; }
-.filtro-nota { margin: 8px 0 0; }
 ol.aves > li[hidden] { display: none; }
 .leyenda-rareza { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 14px; }
 .leyenda-rareza .rareza { margin-left: 0; }
@@ -782,9 +764,6 @@ details.mes summary .a-caras .a-foto { box-shadow: 0 0 0 2px var(--papel); }
 .mapa { margin-top: 36px; }
 .mapa-cabeza { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 16px; }
 .mapa-cabeza h2 { margin: 0 0 12px; }
-.mapa-filtro { font-size: .88rem; color: var(--tenue); display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
-.mapa-filtro select { font: inherit; color: var(--tinta); background: var(--superficie); border: 1px solid var(--linea);
-  border-radius: 999px; padding: 6px 12px; max-width: 240px; }
 .mapa-lienzo { border-radius: 14px; border: 1px solid var(--linea); overflow: hidden; background: var(--superficie); z-index: 0; }
 /* zonas: la foto del ave que más se oyó, con anillo blanco y la cuenta de especies */
 .pin-ave { background: none; border: 0; }
@@ -1141,6 +1120,8 @@ a.pn-dest:hover { border-color: var(--tenue); }
   background: color-mix(in srgb, var(--lluvia) 7%, var(--papel)); }
 .pn-mundo-cargando { position: absolute; inset: 0; display: grid; place-items: center; color: var(--tenue); font: 400 .85rem var(--sans); }
 .pn-mundo svg { display: block; width: 100%; height: 100%; }
+/* :where() para que las clases de color (pn-m1…) ganen; sin clase (p. ej. territorios sin código) quedan como sin datos */
+:where(.pn-mundo) path { fill: color-mix(in srgb, var(--linea) 85%, var(--superficie)); }
 .pn-mundo path { stroke: var(--superficie); stroke-width: .6; transition: fill .3s; }
 .pn-mundo path:hover { stroke: var(--tinta); stroke-width: 1.2; }
 .pn-m0 { fill: color-mix(in srgb, var(--linea) 85%, var(--superficie)); }
@@ -1253,11 +1234,233 @@ body:has(.pn-panel) .cabecera, body:has(.pn-panel) .pie { max-width: 1060px; }
 @keyframes punto-vivo { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--verde) 55%, transparent); } 70%, 100% { box-shadow: 0 0 0 8px transparent; } }
 @media (prefers-reduced-motion: reduce) { .punto-vivo { animation: none; } }
 
-/* botón Compartir (día y especie) */
-.compartir-fila { margin: 12px 0 0; }
-.compartir { display: inline-flex; align-items: center; gap: 7px; padding: 7px 14px 7px 12px; border-radius: 999px; cursor: pointer;
-  border: 1px solid var(--linea); background: var(--superficie); color: var(--tinta); font: 500 .84rem var(--sans);
-  transition: border-color .15s, transform .15s; }
-.compartir svg { width: 16px; height: 16px; color: var(--verde); }
-.compartir:hover { border-color: var(--tenue); transform: translateY(-1px); }
-.compartir.copiado { border-color: var(--verde); background: color-mix(in srgb, var(--verde) 12%, var(--superficie)); }
+
+/* ---------- botón Compartir: llamativo, con ganas de tocarlo (día, especie y cada ave de Hoy y Especies) */
+.compartir-fila { margin: 14px 0 0; }
+.compartir { --c1: #cf4a2a; --c2: #c2365f; position: relative; display: inline-flex; align-items: center; gap: 8px;
+  padding: 9px 18px 9px 10px; border: 0; border-radius: 999px; cursor: pointer; overflow: hidden; isolation: isolate;
+  color: #fff; font: 700 .9rem var(--sans); letter-spacing: .01em;
+  background: linear-gradient(135deg, var(--c1), var(--c2));
+  box-shadow: 0 6px 18px -6px color-mix(in srgb, var(--c2) 70%, transparent), inset 0 1px 0 rgb(255 255 255 / .22);
+  transition: transform .16s ease, box-shadow .16s ease, filter .16s; }
+.compartir svg { width: 26px; height: 26px; padding: 5px; border-radius: 50%; flex: none;
+  background: rgb(255 255 255 / .2); color: #fff; stroke-width: 2.2; transition: transform .2s ease; }
+/* un destello que cruza el botón de vez en cuando */
+.compartir::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(105deg, transparent 30%, rgb(255 255 255 / .28) 50%, transparent 70%);
+  transform: translateX(-130%); animation: compartir-brillo 6s ease-in-out 2s infinite; }
+@keyframes compartir-brillo { 0%, 78% { transform: translateX(-130%); } 100% { transform: translateX(130%); } }
+.compartir:hover { transform: translateY(-2px); filter: saturate(1.1) brightness(1.05);
+  box-shadow: 0 10px 24px -8px color-mix(in srgb, var(--c2) 80%, transparent), inset 0 1px 0 rgb(255 255 255 / .25); }
+.compartir:hover svg { transform: translateY(-2px) rotate(-8deg); }
+.compartir:active { transform: translateY(0) scale(.98); }
+.compartir:focus-visible { outline: 3px solid color-mix(in srgb, var(--c1) 55%, transparent); outline-offset: 3px; }
+.compartir.copiado { --c1: #2f8a46; --c2: #1f6e4a; }
+.compartir[aria-expanded="true"] { filter: brightness(1.06); }
+/* el de cada ave, junto a Escuchar: del mismo alto que esos botones */
+.compartir.mini { padding: 7px 15px 7px 8px; font-size: .84rem; gap: 7px; }
+.compartir.mini svg { width: 22px; height: 22px; padding: 4px; }
+@media (prefers-reduced-motion: reduce) { .compartir::after { animation: none; opacity: 0; } .compartir, .compartir svg { transition: none; } }
+
+/* el menú de compartir (en la compu) */
+.compartir-menu { position: absolute; z-index: 60; min-width: 220px; padding: 6px; border-radius: 16px;
+  background: var(--superficie); border: 1px solid var(--linea);
+  box-shadow: 0 18px 40px -14px rgb(0 0 0 / .35), 0 2px 6px rgb(0 0 0 / .06); animation: menu-aparece .16s ease-out; }
+@keyframes menu-aparece { from { opacity: 0; transform: translateY(-4px) scale(.98); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .compartir-menu { animation: none; } }
+.compartir-menu a, .compartir-menu button { --m: var(--tinta-2); display: flex; align-items: center; gap: 11px; width: 100%;
+  padding: 8px 12px 8px 8px; border: 0; border-radius: 11px; background: none; cursor: pointer; text-align: left;
+  color: var(--tinta); font: 600 .9rem var(--sans); text-decoration: none; }
+.compartir-menu svg { width: 32px; height: 32px; padding: 7px; border-radius: 50%; flex: none; color: #fff; background: var(--m); }
+.compartir-menu a:hover, .compartir-menu button:hover, .compartir-menu a:focus-visible, .compartir-menu button:focus-visible {
+  background: color-mix(in srgb, var(--m) 12%, var(--superficie)); outline: none; }
+.compartir-menu .cm-whatsapp { --m: #1f9d55; }
+.compartir-menu .cm-facebook { --m: #3b6fd8; }
+.compartir-menu .cm-x { --m: #2b2f2a; }
+.compartir-menu .cm-copiar { --m: #c2365f; margin-top: 4px; border-top: 1px solid var(--linea); border-radius: 0 0 11px 11px; padding-top: 10px; }
+:root[data-tema="oscuro"] .compartir-menu .cm-x { --m: #59615a; }
+@media (prefers-color-scheme: dark) { :root:not([data-tema="claro"]) .compartir-menu .cm-x { --m: #59615a; } }
+
+/* ---------- Hoy: cuando ninguna es rara, la estrella del día es la más escuchada */
+.portada-estrella { --r: #ef7d4f; --k: #ffd0a8; box-shadow: 0 0 0 3px #ef7d4f, 0 10px 30px -8px rgb(239 125 79 / .55); }
+.portada-estrella .portada-kicker { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px 3px 8px; border-radius: 999px;
+  background: rgb(239 125 79 / .92); color: #fff; letter-spacing: .1em; margin-bottom: 8px; }
+@media (max-width: 560px) {
+  .portada-estrella .portada-texto { background: linear-gradient(135deg, #5a2a17, #8a3f22); }
+}
+
+/* ---------- Especies: buscador, orden y rareza en un mismo bloque */
+.filtros { margin: 14px 0 10px; padding: 14px; border-radius: 18px; background: var(--superficie); border: 1px solid var(--linea); }
+.filtros-barra { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 14px; }
+.filtros .buscar { flex: 1 1 220px; }
+.filtros .buscar input { max-width: none; background-color: var(--papel); padding-top: 9px; padding-bottom: 9px; }
+/* ordenar: un control segmentado con íconos */
+.orden { display: flex; align-items: center; gap: 2px; padding: 3px; border-radius: 999px; background: var(--papel);
+  border: 1px solid var(--linea); max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+.orden::-webkit-scrollbar { display: none; }
+.orden-txt { padding: 0 8px 0 10px; color: var(--tenue); font: 600 .68rem var(--sans); letter-spacing: .1em; text-transform: uppercase; white-space: nowrap; }
+.orden button { display: inline-flex; align-items: center; gap: 6px; padding: 6px 13px 6px 10px; border: 0; border-radius: 999px;
+  background: none; color: var(--tinta-2); font: 600 .84rem var(--sans); white-space: nowrap; cursor: pointer;
+  transition: background .18s, color .18s, box-shadow .18s; }
+.orden button svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; opacity: .75; }
+.orden button:hover { color: var(--tinta); background: color-mix(in srgb, var(--verde) 9%, transparent); }
+.orden button[aria-pressed="true"] { background: var(--verde); color: var(--sobre-verde);
+  box-shadow: 0 3px 10px -4px color-mix(in srgb, var(--verde) 80%, transparent); }
+.orden button[aria-pressed="true"] svg { opacity: 1; }
+.orden button:focus-visible { outline: 2px solid var(--verde); outline-offset: 1px; }
+/* rareza: fichas como cartas coleccionables, con sus gemas, el nombre, cuántas y una barrita */
+.chips.niveles { display: grid; grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); gap: 8px; margin: 12px 0 0; }
+.chips .nivel { position: relative; display: grid; grid-template-columns: 1fr auto; grid-template-areas: "gemas n" "nombre nombre" "barra barra";
+  align-items: center; gap: 4px 6px;
+  min-width: 0; margin: 0; padding: 10px 12px 12px; border-radius: 14px; cursor: pointer; text-align: left; color: var(--tinta);
+  text-transform: none; letter-spacing: 0; white-space: normal; vertical-align: 0; animation: none;
+  background: color-mix(in srgb, var(--r) 8%, var(--papel)); border: 1px solid color-mix(in srgb, var(--r) 30%, var(--linea));
+  transition: transform .14s, box-shadow .14s, opacity .14s, border-color .14s, background .14s; }
+.chips .nivel:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--r) 60%, var(--linea));
+  box-shadow: 0 8px 18px -12px color-mix(in srgb, var(--r) 90%, transparent); }
+.chips .nivel:focus-visible { outline: 2px solid var(--r); outline-offset: 2px; }
+.nv-gemas { grid-area: gemas; color: var(--r); font-size: .66rem; letter-spacing: 1px; line-height: 1; white-space: nowrap; }
+.nv-nombre { grid-area: nombre; font: 700 .7rem/1.25 var(--sans); letter-spacing: .06em; text-transform: uppercase; color: var(--tinta-2);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nv-n { grid-area: n; font: 700 1.45rem/1 var(--sans); letter-spacing: -.02em; font-variant-numeric: tabular-nums; color: var(--tinta); }
+.nv-barra { grid-area: barra; height: 4px; margin-top: 2px; border-radius: 4px; overflow: hidden;
+  background: color-mix(in srgb, var(--r) 14%, transparent); }
+.nv-barra i { display: block; height: 100%; min-width: 4px; border-radius: inherit; background: var(--r); }
+.chips .nivel.r-muy-rara { background: linear-gradient(120deg, color-mix(in srgb, #f6d365 26%, var(--papel)),
+  color-mix(in srgb, #fda085 20%, var(--papel)), color-mix(in srgb, #f6d365 26%, var(--papel))); background-size: 200% 100%;
+  animation: brillo 4s ease-in-out infinite; }
+.chips .nivel.chip-todas { --r: var(--verde); }
+.chips .nivel.r-muy-comun { --r: #8a8f86; }
+.chips .nivel.chip-todas .nv-gemas { font-size: .78rem; }
+/* la elegida: borde del color de su rareza y una palomita; las demás se apagan un poco */
+.chips .nivel[aria-pressed="true"] { border-color: var(--r); background: color-mix(in srgb, var(--r) 18%, var(--superficie));
+  box-shadow: 0 0 0 1px var(--r), 0 8px 18px -12px color-mix(in srgb, var(--r) 90%, transparent); }
+.chips .nivel[aria-pressed="true"]::after { content: "✓"; position: absolute; top: -7px; right: -7px; display: grid; place-items: center;
+  width: 20px; height: 20px; box-shadow: 0 0 0 2px var(--superficie); border-radius: 50%; background: var(--r); color: #fff; font: 700 .66rem/1 var(--sans); }
+.chips.niveles:has(.nivel[aria-pressed="true"]:not(.chip-todas)) .nivel[aria-pressed="false"] { opacity: .62; }
+.filtros-notas { margin: 10px 2px 0; color: var(--tenue); font: 400 .84rem/1.4 var(--sans); }
+.filtro-nota:not(:empty) { color: var(--tinta-2); font-weight: 600; }
+.filtro-nota:not(:empty)::before { content: " · "; color: var(--tenue); font-weight: 400; }
+@media (prefers-reduced-motion: reduce) { .chips .nivel.r-muy-rara { animation: none; } }
+@media (max-width: 560px) {
+  .filtros { padding: 12px; margin-left: -4px; margin-right: -4px; }
+  .filtros-barra { flex-direction: column; align-items: stretch; }
+  .filtros .buscar { flex: none; }
+  .orden-txt, .orden button svg { display: none; }
+  .orden button { flex: 1 1 auto; justify-content: center; padding: 7px 9px; font-size: .8rem; }
+  /* las fichas se deslizan de lado */
+  .chips.niveles { display: flex; overflow-x: auto; scroll-snap-type: x proximity; padding: 9px 9px 6px 2px; margin: 2px -2px 0;
+    scrollbar-width: none; mask-image: linear-gradient(to right, #000 88%, transparent); }
+  .chips.niveles::-webkit-scrollbar { display: none; }
+  .chips .nivel { flex: 0 0 112px; scroll-snap-align: start; }
+}
+
+/* ---------- Mapa: elegir una especie (fichas con foto en dos filas que se deslizan, y un buscador) */
+.mapa-cabeza h2 { margin-bottom: 10px; }
+.mapa-filtro { margin: 0 0 14px; padding: 12px; border-radius: 18px; background: var(--superficie); border: 1px solid var(--linea); }
+.mf-barra { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.mf-barra .buscar { flex: 0 1 300px; }
+.mf-barra .buscar input { background-color: var(--papel); }
+.mf-estado { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin: 0; color: var(--tenue); font: 400 .86rem var(--sans); }
+.mf-estado:empty { display: none; }
+.mf-estado strong { color: var(--tinta); }
+.mf-quitar { margin-left: 4px; padding: 3px 11px; border-radius: 999px; border: 1px solid var(--linea); background: var(--papel);
+  color: var(--tinta-2); font: 600 .78rem var(--sans); cursor: pointer; }
+.mf-quitar:hover { border-color: var(--tenue); color: var(--tinta); }
+.mf-lista { display: grid; grid-auto-flow: column; grid-template-rows: repeat(2, auto); grid-auto-columns: max-content;
+  gap: 8px; margin-top: 12px; padding: 2px 2px 8px; overflow-x: auto; scroll-snap-type: x proximity; overscroll-behavior-x: contain;
+  scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--tenue) 50%, transparent) transparent; }
+.mf-lista:has(> button:nth-of-type(7)) { mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent); }
+.mf-lista button { display: flex; align-items: center; gap: 9px; max-width: 230px; padding: 5px 14px 5px 5px; border-radius: 999px;
+  border: 1px solid var(--linea); background: var(--papel); color: var(--tinta); cursor: pointer; text-align: left;
+  scroll-snap-align: start; transition: border-color .14s, background .14s, transform .14s, box-shadow .14s; }
+.mf-lista button:hover { border-color: color-mix(in srgb, var(--verde) 55%, var(--linea)); transform: translateY(-1px); }
+.mf-lista button:focus-visible { outline: 2px solid var(--verde); outline-offset: 1px; }
+.mf-cara { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; overflow: hidden;
+  background: var(--linea); color: var(--verde); font-size: .95rem; }
+.mf-cara img { width: 100%; height: 100%; object-fit: cover; }
+.mf-cara img.vertical { object-position: 50% 28%; }
+.mf-sin svg { width: 26px; height: 26px; opacity: .55; }
+.mf-txt { display: grid; min-width: 0; line-height: 1.2; }
+.mf-txt strong { font: 600 .84rem var(--sans); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mf-txt small { color: var(--tenue); font: 400 .72rem var(--sans); }
+.mf-todas .mf-cara { background: color-mix(in srgb, var(--verde) 18%, var(--superficie)); }
+.mf-lista button[aria-pressed="true"] { border-color: var(--verde); background: var(--verde); color: var(--sobre-verde);
+  box-shadow: 0 6px 16px -8px color-mix(in srgb, var(--verde) 90%, transparent); }
+.mf-lista button[aria-pressed="true"] small { color: color-mix(in srgb, var(--sobre-verde) 80%, transparent); }
+.mf-lista button[aria-pressed="true"] .mf-cara { box-shadow: 0 0 0 2px var(--sobre-verde); }
+.mf-vacio { margin: 8px 2px 0; }
+@media (max-width: 560px) {
+  .mapa-filtro { padding: 10px; margin-left: -4px; margin-right: -4px; }
+  .mf-barra .buscar { flex: 1 1 100%; }
+  .mf-lista button { max-width: 200px; }
+}
+
+/* ---------- ficha de una especie: sobre esta ave, datos curiosos y dónde vive en el mundo */
+.sobre-cols { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 18px 26px; align-items: start; }
+.sobre-cols > :only-child { grid-column: 1 / -1; }
+.sobre-texto > p:first-child { margin: 0; font: 400 1.04rem/1.65 var(--serif); color: var(--tinta); }
+.sobre-texto > p:first-child::first-letter { float: left; margin: 4px 8px 0 0; font: 600 3.1rem/.85 var(--serif); color: var(--verde); }
+.sobre-texto .nota { margin: 10px 0 0; font-size: .78rem; }
+.curiosos { padding: 14px 16px 6px; border-radius: 16px; background: var(--superficie); border: 1px solid var(--linea); }
+.curiosos h3 { margin: 0 0 8px; font: 700 .7rem var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--tenue); }
+.curiosos ul { list-style: none; margin: 0; padding: 0; }
+.curiosos li { --c: var(--verde); position: relative; padding: 8px 0 10px 30px; border-top: 1px solid var(--linea);
+  font: 400 .9rem/1.5 var(--sans); color: var(--tinta-2); }
+.curiosos li:first-child { border-top: 0; padding-top: 2px; }
+.curiosos li::before { position: absolute; left: 0; top: 8px; display: grid; place-items: center; width: 22px; height: 22px;
+  border-radius: 50%; background: color-mix(in srgb, var(--c) 16%, var(--superficie)); color: var(--c); font: 700 .72rem/1 var(--sans); }
+.curiosos li:first-child::before { top: 2px; }
+.curiosos .c-familia { --c: var(--verde); }
+.curiosos .c-familia::before { content: "✦"; }
+.curiosos .c-parientes { --c: #3b82c4; }
+.curiosos .c-parientes::before { content: "∞"; font-size: .9rem; }
+.curiosos .c-uicn { --c: #c96a1f; }
+.curiosos .c-uicn::before { content: "!"; }
+.curiosos .c-gbif { --c: #8b5cf6; }
+.curiosos .c-gbif::before { content: "◎"; }
+.curiosos .c-inat { --c: #2f8a46; }
+.curiosos .c-inat::before { content: "◉"; }
+.curiosos li a { color: var(--tinta); }
+/* estado de conservación con los colores de la Lista Roja */
+.uicn { --u: #60c659; display: inline-block; padding: 1px 9px; border-radius: 999px; font: 700 .76rem/1.5 var(--sans); white-space: nowrap;
+  color: var(--tinta); background: color-mix(in srgb, var(--u) 22%, var(--superficie)); border: 1px solid color-mix(in srgb, var(--u) 60%, transparent); }
+.uicn-nt { --u: #cce226; } .uicn-vu { --u: #f9e814; } .uicn-en { --u: #fc7f3f; } .uicn-cr { --u: #d81e05; }
+.uicn-ew, .uicn-ex { --u: #542344; } .uicn-dd, .uicn-ne { --u: #9a9a9a; }
+/* el mapa del mundo */
+.mundo-ave { position: relative; aspect-ratio: 960 / 470; border-radius: 16px; overflow: hidden; border: 1px solid var(--linea);
+  background: color-mix(in srgb, var(--lluvia) 7%, var(--superficie)); }
+.mundo-ave svg { display: block; width: 100%; height: 100%; }
+:where(.mundo-ave) path { fill: color-mix(in srgb, var(--linea) 85%, var(--superficie)); }
+.mundo-ave path { stroke: var(--superficie); stroke-width: .6; transition: fill .3s; }
+.mundo-ave path:hover { stroke: var(--tinta); stroke-width: 1.2; }
+.mundo-cargando { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; color: var(--tenue); font: 400 .85rem var(--sans); }
+.mw0 { fill: color-mix(in srgb, var(--linea) 85%, var(--superficie)); }
+.mw1 { fill: color-mix(in srgb, var(--verde) 28%, var(--superficie)); }
+.mw2 { fill: color-mix(in srgb, var(--verde) 45%, var(--superficie)); }
+.mw3 { fill: color-mix(in srgb, var(--verde) 62%, var(--superficie)); }
+.mw4 { fill: color-mix(in srgb, var(--verde) 80%, var(--superficie)); }
+.mw5 { fill: var(--verde); }
+.mundo-ave path.mw-aqui { stroke: var(--tinta); stroke-width: 1; }
+.mw-estrella { fill: #f2b53a; stroke: #5e420f; stroke-width: .8; stroke-linejoin: round; pointer-events: none;
+  filter: drop-shadow(0 1px 2px rgb(0 0 0 / .35)); }
+.mundo-tip { position: absolute; z-index: 2; transform: translate(-50%, -100%); pointer-events: none; padding: 6px 10px; border-radius: 9px;
+  background: var(--tinta); color: var(--papel); font: 400 .78rem/1.35 var(--sans); white-space: nowrap; }
+.mundo-tip strong { display: block; font-weight: 700; }
+.mundo-leyenda { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 10px 0 0; color: var(--tenue); font: 400 .76rem var(--sans); }
+.mundo-leyenda i { display: block; width: 18px; height: 9px; border-radius: 2px; }
+.mundo-leyenda i.mw1 { background: color-mix(in srgb, var(--verde) 28%, var(--superficie)); }
+.mundo-leyenda i.mw2 { background: color-mix(in srgb, var(--verde) 45%, var(--superficie)); }
+.mundo-leyenda i.mw3 { background: color-mix(in srgb, var(--verde) 62%, var(--superficie)); }
+.mundo-leyenda i.mw4 { background: color-mix(in srgb, var(--verde) 80%, var(--superficie)); }
+.mundo-leyenda i.mw5 { background: var(--verde); }
+.mundo-leyenda span { margin: 0 4px; }
+.mundo-leyenda .ml-aqui { margin-left: 12px; white-space: nowrap; }
+.mundo-leyenda .ml-estrella { margin: 0 4px 0 0; color: #e0a325; font-size: .95rem; }
+.mundo-fuente { margin: 6px 0 0; font-size: .76rem; }
+:root[data-tema="oscuro"] .mw0 { fill: color-mix(in srgb, var(--linea) 75%, var(--papel)); }
+@media (prefers-color-scheme: dark) { :root:not([data-tema="claro"]) .mw0 { fill: color-mix(in srgb, var(--linea) 75%, var(--papel)); } }
+@media (max-width: 720px) {
+  .sobre-cols { grid-template-columns: 1fr; }
+  .sobre-texto > p:first-child { font-size: 1rem; }
+}

@@ -401,6 +401,12 @@ def main(argv=None):
         if not (indice.get(cientifico) or {}).get("archivo"):
             print(f"::warning title=Especie sin foto::{cientifico} sigue sin foto con licencia abierta; se vuelve a buscar cada noche.")
     sonidos(especies, indice, args.reintentar, taxon_cambiado)
+    # la ficha ampliada de cada especie (descripción, países y datos curiosos): ver info.py
+    try:
+        import info
+        info.actualizar()
+    except Exception as e:  # nunca detiene el diario
+        log(f"  ! no pude actualizar las fichas: {e}")
 
 
 if __name__ == "__main__":
