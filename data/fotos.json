@@ -644,6 +644,21 @@
   "taxon": "https://www.inaturalist.org/taxa/145246",
   "taxon_id": 145246
  },
+ "Setophaga magnolia": {
+  "alto": 333,
+  "ancho": 500,
+  "archivo": "fotos/setophaga-magnolia.jpg",
+  "atribucion": "(c) Andrew C, some rights reserved (CC BY)",
+  "autor": "Andrew C",
+  "busqueda": 3,
+  "color": "#7b8d69",
+  "fuente": "https://www.inaturalist.org/photos/323550530",
+  "licencia": "CC BY",
+  "lqip": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAAQABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwCSeL5SfSmQXG7KsMEdD61MSWU96gRMyc8Vje6JWqIbm3Z5Cy8mirGVSUqTRS52iXJo/9k=",
+  "nombre_inat": "Chipe de Magnolias",
+  "taxon": "https://www.inaturalist.org/taxa/145235",
+  "taxon_id": 145235
+ },
  "Setophaga petechia": {
   "alto": 334,
   "ancho": 500,
@@ -748,6 +763,21 @@
   "nombre_inat": "Garza tigre mexicana",
   "taxon": "https://www.inaturalist.org/taxa/5049",
   "taxon_id": 5049
+ },
+ "Todirostrum cinereum": {
+  "alto": 333,
+  "ancho": 500,
+  "archivo": "fotos/todirostrum-cinereum.jpg",
+  "atribucion": "(c) terence zahner, some rights reserved (CC BY-NC), uploaded by terence zahner",
+  "autor": "terence zahner",
+  "busqueda": 3,
+  "color": "#6c7144",
+  "fuente": "https://www.inaturalist.org/photos/369307358",
+  "licencia": "CC BY-NC",
+  "lqip": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAAQABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDIaT7OSFPNX4JZFhVnXCtwc1QihMrhvTnFascX2qNUY429q5/hHew0SFG+VxRUp0VyC6vRWco3dwuj/9k=",
+  "nombre_inat": "Mosquerito Espatulilla Común",
+  "taxon": "https://www.inaturalist.org/taxa/17148",
+  "taxon_id": 17148
  },
  "Trogon caligatus": {
   "alto": 500,

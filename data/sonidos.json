@@ -350,6 +350,15 @@
   "lugar": "Raleigh, NC 27612, USA",
   "taxon_id": 145246
  },
+ "Setophaga magnolia": {
+  "archivo": "sonidos/setophaga-magnolia.mp3",
+  "autor": "Liren Varghese",
+  "duracion": 20.0,
+  "fuente": "https://www.inaturalist.org/observations/360257708",
+  "licencia": "CC BY",
+  "lugar": "Powderhorn Park, Minneapolis, MN 55407, USA",
+  "taxon_id": 145235
+ },
  "Setophaga petechia": {
   "archivo": "sonidos/setophaga-petechia.mp3",
   "autor": "WildGrace",
@@ -406,6 +415,15 @@
   "fuente": "https://www.inaturalist.org/observations/295482001",
   "licencia": "CC BY-NC",
   "lugar": "Heredia Province, Sarapiqui, Costa Rica"
+ },
+ "Todirostrum cinereum": {
+  "archivo": "sonidos/todirostrum-cinereum.mp3",
+  "autor": "Victor",
+  "duracion": 4.1,
+  "fuente": "https://www.inaturalist.org/observations/230912344",
+  "licencia": "CC BY-NC",
+  "lugar": "Parque Sarapuí, Duque de Caxias - RJ, Brasil",
+  "taxon_id": 17148
  },
  "Trogon caligatus": {
   "archivo": "sonidos/trogon-caligatus.mp3",
