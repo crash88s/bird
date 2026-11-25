@@ -583,6 +583,11 @@ ICONOS_CLIMA = {
 }
 
 
+LUNA_W = '<path d="M15.5 3.5a8.5 8.5 0 1 0 5 13.7A7 7 0 0 1 15.5 3.5z"/>'
+ESTRELLAS_W = '<path d="M12 3.5l1.8 4.3 4.6.4-3.5 3 1.1 4.5L12 13.3l-4 2.4 1.1-4.5-3.5-3 4.6-.4z"/>'
+COPO_W = '<path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5"/>'
+
+
 def clima_hasta_ahora(dia: dict) -> dict | None:
     """El clima del día sin el pronóstico de las horas que todavía no pasan (si el día sigue en curso)."""
     return resumen_clima(dia, dia["hasta"] / 3600 if dia.get("en_curso") else None)
@@ -777,12 +782,12 @@ def grafica_horas(dia: dict, sol: tuple[float, float] | None = None, horario: tu
             x0, x1 = cx - barra / 2, cx + barra / 2
             d = (f"M{x0:.1f},{base:.1f} V{top + r:.1f} Q{x0:.1f},{top:.1f} {x0 + r:.1f},{top:.1f} "
                  f"H{x1 - r:.1f} Q{x1:.1f},{top:.1f} {x1:.1f},{top + r:.1f} V{base:.1f} Z")
-            partes.append(f'<path class="barra{" pico" if h == pico else ""}" d="{d}"/>')
+            partes.append(f'<path class="barra{" pico" if h == pico else ""}" data-h="{h}" d="{d}"/>')
             # la foto del ave que más cantó en esa hora, sobre su columna
             quien = next((x for _, x in por_hora[h] if x.get("foto")), None)
             cy = top - r_foto - 3
             if quien:
-                partes.append(f'<g class="cara"><circle cx="{cx:.1f}" cy="{cy:.1f}" r="{r_foto + 1.5}"/>'
+                partes.append(f'<g class="cara" data-h="{h}"><circle cx="{cx:.1f}" cy="{cy:.1f}" r="{r_foto + 1.5}"/>'
                               f'<image href="/{e(quien["foto"]["archivo"])}" x="{cx - r_foto:.1f}" y="{cy - r_foto:.1f}" '
                               f'width="{2 * r_foto}" height="{2 * r_foto}" '
                               f'preserveAspectRatio="{"xMidYMin" if es_vertical(quien["foto"]) else "xMidYMid"} slice" '
@@ -790,25 +795,34 @@ def grafica_horas(dia: dict, sol: tuple[float, float] | None = None, horario: tu
             if h == pico:
                 partes.append(f'<text class="valor" x="{cx:.1f}" y="{(cy - r_foto - 5) if quien else (top - 6):.1f}" '
                               f'text-anchor="middle">{v}</text>')
-        sp = dia["especies_por_hora"][h]
         rango = f"{h}:00–{h + 1}:00"
+        # lo que muestra la tarjeta al pasar por la columna (app.js): las aves con su foto, y el clima de esa hora
+        tarjeta_ = {"t": rango}
         if v:
             quienes = ", ".join(f'{nombre_en_frase(x["nombre"])} ({n})' for n, x in por_hora[h][:3])
             if len(por_hora[h]) > 3:
                 quienes += t(f" y {len(por_hora[h]) - 3} más", f" and {len(por_hora[h]) - 3} more")
-            info = f"{rango} · {v} {plural(v, 'detección', 'detecciones', 'detection', 'detections')}: {quienes}"
-        elif h in grabadas:
-            info = f"{rango} · " + t("sin cantos confirmados", "no confirmed songs")
-        elif h >= limite:
-            info = f"{rango} · " + t("todavía no", "not yet")
+            total_ = f"{v} {plural(v, 'detección', 'detecciones', 'detection', 'detections')}"
+            info = f"{rango} · {total_}: {quienes}"
+            tarjeta_["n"] = total_
+            tarjeta_["aves"] = [[x["nombre"], n, ("/" + x["foto"]["archivo"]) if x.get("foto") else "",
+                                 1 if es_vertical(x.get("foto")) else 0] for n, x in por_hora[h][:4]]
+            if len(por_hora[h]) > 4:
+                tarjeta_["mas"] = t(f"y {len(por_hora[h]) - 4} más", f"and {len(por_hora[h]) - 4} more")
         else:
-            info = f"{rango} · " + t("la sonda no estaba grabando", "the probe wasn't recording")
+            nota_ = (t("sin cantos confirmados", "no confirmed songs") if h in grabadas else
+                     t("todavía no", "not yet") if h >= limite else t("la sonda no estaba grabando", "the probe wasn't recording"))
+            info = f"{rango} · {nota_}"
+            tarjeta_["nota"] = nota_
         if alto_clima and clima["temp"][h] is not None:
             ll = (clima.get("lluvia") or [None] * 24)[h]
-            info += (f' · {clima["temp"][h]:.0f} °C' + (f', {t("lluvia", "rain")} {mm(ll)} mm' if ll and ll >= 0.1 else "")
-                     + (f' ({t("pronóstico", "forecast")})' if ahora_h is not None and h >= ahora_h else ""))
-        partes.append(f'<rect class="zona" x="{izq + banda * i:.1f}" y="{arriba}" width="{banda:.1f}" '
-                      f'height="{alto_total - arriba}" data-info="{e(info)}"><title>{e(info)}</title></rect>')
+            clima_ = (f'{clima["temp"][h]:.0f} °C' + (f', {t("lluvia", "rain")} {mm(ll)} mm' if ll and ll >= 0.1 else "")
+                      + (f' ({t("pronóstico", "forecast")})' if ahora_h is not None and h >= ahora_h else ""))
+            info += f" · {clima_}"
+            tarjeta_["clima"] = clima_
+        partes.append(f'<rect class="zona" data-h="{h}" x="{izq + banda * i:.1f}" y="{arriba}" width="{banda:.1f}" '
+                      f'height="{alto_total - arriba}" data-info="{e(info)}" '
+                      f'data-tarjeta="{e(json.dumps(tarjeta_, ensure_ascii=False, separators=(",", ":")))}"><title>{e(info)}</title></rect>')
         if h % cada == 0:  # la hora va en el borde de su columna: la barra de las 6 ocupa de 6:00 a 7:00
             partes.append(f'<line class="marca" x1="{xh(h):.1f}" x2="{xh(h):.1f}" y1="{base}" y2="{base + 4}"/>'
                           f'<text class="eje{"" if h % 6 == 0 else " eje-sec"}" x="{xh(h):.1f}" y="{alto - 7}" text-anchor="middle">{h}:00</text>')
@@ -1101,12 +1115,12 @@ def grafica_especie(horas: list[int], sol: tuple[float, float] | None) -> str:
             top = y(v)
             r = min(4, base - top)
             x0, x1 = cx - barra / 2, cx + barra / 2
-            partes.append(f'<path class="barra{" pico" if h == pico else ""}" d="M{x0:.1f},{base:.1f} V{top + r:.1f} '
+            partes.append(f'<path class="barra{" pico" if h == pico else ""}" data-h="{h}" d="M{x0:.1f},{base:.1f} V{top + r:.1f} '
                           f'Q{x0:.1f},{top:.1f} {x0 + r:.1f},{top:.1f} H{x1 - r:.1f} Q{x1:.1f},{top:.1f} {x1:.1f},{top + r:.1f} '
                           f'V{base:.1f} Z"/>')
         info = (f'{h}:00–{h + 1}:00 · {miles(v)} {plural(v, "detección", "detecciones", "detection", "detections")}'
                 f' ({round(v / total * 100)}%)')
-        zonas.append(f'<rect class="zona" x="{xh(h):.1f}" y="{arriba}" width="{banda:.1f}" height="{base - arriba}" '
+        zonas.append(f'<rect class="zona" data-h="{h}" x="{xh(h):.1f}" y="{arriba}" width="{banda:.1f}" height="{base - arriba}" '
                      f'data-info="{e(info)}"><title>{e(info)}</title></rect>')
         if h % 3 == 0:
             partes.append(f'<line class="marca" x1="{xh(h):.1f}" x2="{xh(h):.1f}" y1="{base}" y2="{base + 4}"/>'
@@ -1141,14 +1155,14 @@ def barras_w(valores: list[int], etiquetas: list[str], resaltar: int, etiquetas_
             top = arriba + (base - arriba) * (1 - v / tope)
             r = min(4, base - top)
             x0, x1 = cx - barra / 2, cx + barra / 2
-            partes.append(f'<path class="w-barra{" pico" if i == resaltar else ""}" d="M{x0:.1f},{base:.1f} V{top + r:.1f} '
+            partes.append(f'<path class="w-barra{" pico" if i == resaltar else ""}" data-h="{i}" d="M{x0:.1f},{base:.1f} V{top + r:.1f} '
                           f'Q{x0:.1f},{top:.1f} {x0 + r:.1f},{top:.1f} H{x1 - r:.1f} Q{x1:.1f},{top:.1f} {x1:.1f},{top + r:.1f} '
                           f'V{base:.1f} Z"/>')
         if i % etiquetas_cada == 0:
             partes.append(f'<text class="eje" x="{cx if etiquetas_cada == 1 else banda * i:.1f}" y="{alto - 5}" '
                           f'text-anchor="{"middle" if etiquetas_cada == 1 or i else "start"}">{etiquetas[i]}</text>')
         texto = info(i, v) if info else f"{etiquetas[i]}: {v}"
-        zonas.append(f'<rect class="zona" x="{banda * i:.1f}" y="0" width="{banda:.1f}" height="{base}" '
+        zonas.append(f'<rect class="zona" data-h="{i}" x="{banda * i:.1f}" y="0" width="{banda:.1f}" height="{base}" '
                      f'data-info="{e(texto)}"><title>{e(texto)}</title></rect>')
     return "".join(partes + zonas) + "</svg>"
 
@@ -1947,11 +1961,12 @@ class Sitio:
         nav += (f'<a href="{u("/especie/" + siguiente["slug"] + "/")}" rel="next">{e(siguiente["nombre"])} →</a>'
                 if siguiente else "<span></span>")
         nav += "</nav>"
-        return f'<article class="especie-pag">{cabeza}{datos}{self.sobre_especie(v)}{horas_panel}{dias_panel}{nav}</article>'
+        sobre, mundo = self.sobre_especie(v)
+        return f'<article class="especie-pag">{cabeza}{sobre}{datos}{mundo}{horas_panel}{dias_panel}{nav}</article>'
 
-    def sobre_especie(self, v: dict) -> str:
-        """Lo que la ficha cuenta del ave más allá de la estación: una descripción (Wikipedia), en qué países vive
-        (GBIF, con un mapa del mundo que pinta app.js) y datos curiosos. Si info.json todavía no la tiene, nada."""
+    def sobre_especie(self, v: dict) -> tuple[str, str]:
+        """Lo que la ficha cuenta del ave más allá de la estación: una descripción (Wikipedia) con datos curiosos, y
+        en qué países vive (GBIF, con un mapa del mundo que pinta app.js). Si info.json todavía no la tiene, nada."""
         info = self.info.get(v["cientifico"]) or {}
         en = IDIOMA[0] == "en"
         partes = []
@@ -2015,14 +2030,13 @@ class Sitio:
         mundo = ""
         if paises:
             datos_paises = json.dumps(paises, separators=(",", ":"))
-            aqui = self.cfg.get("pais", "GT")
             mundo = (f'<section class="mundo-sec"><h2>{t("Dónde vive en el mundo", "Where it lives in the world")}</h2>'
-                     f'<p class="nota">{t(f"Países con registros de la especie en GBIF (museos, eBird, iNaturalist y más). Más verde, más registros. La estrella es donde escucha la estación.", "Countries with records of the species on GBIF (museums, eBird, iNaturalist and more). Greener means more records. The star is where the station listens.")}</p>'
-                     f'<div class="mundo-ave" data-paises="{e(datos_paises)}" data-aqui="{e(aqui)}" role="img" '
+                     f'<p class="nota">{t("Países con registros de la especie en GBIF (museos, eBird, iNaturalist y más). Más verde, más registros.", "Countries with records of the species on GBIF (museums, eBird, iNaturalist and more). Greener means more records.")}</p>'
+                     f'<div class="mundo-ave" data-paises="{e(datos_paises)}" role="img" '
                      f'aria-label="{t("Mapa del mundo con los países donde se ha registrado", "World map of the countries where it has been recorded")}">'
                      f'<p class="mundo-cargando">{t("Cargando el mapa…", "Loading the map…")}</p></div>'
                      f'<p class="nota mundo-fuente">{t("Datos", "Data")}: <a href="https://www.gbif.org/species/{e(str(g.get("clave", "")))}" rel="noopener">GBIF.org</a></p></section>')
-        return sobre + mundo
+        return sobre, mundo
 
     # ------------------------------------------------------------------ resumen del año ("Wrapped")
 
@@ -2071,13 +2085,26 @@ class Sitio:
         def enlace(x: dict) -> str:
             return f'<a href="{u("/especie/" + x["slug"] + "/")}">{e(x["nombre"])}</a>'
 
-        # 1. portada
+        def caras_w(aves: list[dict], icono: str = "") -> str:
+            """Las fotos (encimadas si son varias) con un iconito en la esquina: arriba de cada columna."""
+            insignia = f'<svg class="w-insignia" viewBox="0 0 24 24" aria-hidden="true">{icono}</svg>' if icono else ""
+            return (f'<div class="w-caras">' + "".join(
+                f'<a href="{u("/especie/" + x["slug"] + "/")}" tabindex="-1" aria-hidden="true">{miniatura(x, "w-cara")}</a>'
+                for x in aves) + f'{insignia}</div>')
+
+        # 1. portada: el año, las cifras grandes y un racimo con las fotos de las más escuchadas
         hasta = (t(f'Hasta el {fecha_corta(dias[-1]["d"])}.', f'Through {fecha_corta(dias[-1]["d"])}.') if en_curso else "")
+        cifras_ = [(ne, plural(ne, "especie", "especies", "species", "species")),
+                   (nd, plural(nd, "día de escucha", "días de escucha", "day listening", "days listening")),
+                   (round(horas_audio), plural(round(horas_audio), "hora de audio", "horas de audio", "hour of audio", "hours of audio")),
+                   (detecciones, plural(detecciones, "canto", "cantos", "song", "songs"))]
+        racimo = "".join(f'<span class="w-r{i}">{miniatura(x, "w-cara")}</span>'
+                         for i, x in enumerate([x for x in sorted(esp.values(), key=lambda x: -x["n"]) if x.get("foto")][:7]))
         tarjetas.append(tarjeta_w("w-portada", t("Resumen del año", "Year in review"),
-            f'<p class="w-anio">{anio}</p><p class="w-grande">{ne} <span>{plural(ne, "especie", "especies", "species", "species")}</span></p>'
-            f'<p class="w-texto">{t("La estación escuchó", "The station listened on")} {nd} {plural(nd, "día", "días", "day", "days")}, '
-            f'{miles(round(horas_audio))} {t("horas de audio", "hours of audio")} {t("y detectó", "and detected")} '
-            f'{miles(detecciones)} {t("cantos", "songs")}. {hasta}</p>'))
+            f'<div class="w-racimo" aria-hidden="true">{racimo}</div>'
+            f'<p class="w-anio">{anio}</p><div class="w-stats">'
+            + "".join(f'<div><b>{miles(n)}</b><span>{txt}</span></div>' for n, txt in cifras_)
+            + f'</div><p class="w-texto w-hasta">{t("Lo que escuchó la estación este año.", "What the station heard this year.")} {hasta}</p>'))
         if not ranking:
             return '<h1 class="sr-only">' + t(f"Resumen {anio}", f"{anio} in review") + "</h1>" + "".join(tarjetas)
 
@@ -2148,6 +2175,9 @@ class Sitio:
                 f'{t("para la estación", "for the station")}</span></p>'
                 f'{curva_especies(dias, anio, est.dias[0]["d"], est.ahora.date())}{muro}<p class="w-texto">{texto}</p>'))
 
+        # 5b. familias y 5c. por el mundo (con lo de info.json: iNaturalist y GBIF), si ya hay fichas suficientes
+        tarjetas.extend(self.tarjetas_mundo(esp, tarjeta_w, enlace, caras_w))
+
         # 6. horarios: la madrugadora, la que se duerme tarde y las de la noche
         def mediana(xs):
             xs = sorted(xs)
@@ -2157,20 +2187,20 @@ class Sitio:
         madrug = [x for x in constantes if 3 * 3600 <= mediana(x["primeras"]) < 12 * 3600]
         if madrug:
             m_ = min(madrug, key=lambda x: mediana(x["primeras"]))
-            partes_h.append(f'<div><p class="w-etq">{t("La madrugadora", "The early bird")}</p><p class="w-nombre">{enlace(m_)}</p>'
+            partes_h.append(f'<div>{caras_w([m_], ICONOS_CLIMA["sol"])}<p class="w-etq">{t("La madrugadora", "The early bird")}</p><p class="w-nombre">{enlace(m_)}</p>'
                             f'<p class="w-texto">{t("suele empezar a las", "usually starts at")} <strong>{hora(mediana(m_["primeras"]))}</strong></p></div>')
         tarde = [x for x in constantes if 15 * 3600 <= mediana(x["ultimas"]) < 24 * 3600]
         if tarde:
             n_ = max(tarde, key=lambda x: mediana(x["ultimas"]))
             if not madrug or n_ is not m_:
-                partes_h.append(f'<div><p class="w-etq">{t("La última en dormirse", "Last to bed")}</p><p class="w-nombre">{enlace(n_)}</p>'
+                partes_h.append(f'<div>{caras_w([n_], LUNA_W)}<p class="w-etq">{t("La última en dormirse", "Last to bed")}</p><p class="w-nombre">{enlace(n_)}</p>'
                                 f'<p class="w-texto">{t("suele cantar hasta las", "usually sings until")} <strong>{hora(mediana(n_["ultimas"]))}</strong></p></div>')
         sol = self.sol(dias[-1])
         if sol:
             noche = lambda x: sum(v for h, v in enumerate(x["horas"]) if h < int(sol[0]) - 1 or h > int(sol[1]) + 1)
             nocturnas = sorted((x for x in esp.values() if x["n"] >= 10 and noche(x) / x["n"] >= 0.4), key=lambda x: -noche(x))
             if nocturnas:
-                partes_h.append(f'<div><p class="w-etq">{t("Cantaron de noche", "Night singers")}</p><p class="w-nombre">'
+                partes_h.append(f'<div>{caras_w(nocturnas[:3], ESTRELLAS_W)}<p class="w-etq">{t("Cantaron de noche", "Night singers")}</p><p class="w-nombre">'
                                 f'{enumerar([enlace(x) for x in nocturnas[:3]])}</p><p class="w-texto">'
                                 f'{t("la mayoría de sus cantos fueron con el sol abajo", "most of their songs came after dark")}</p></div>')
         if partes_h:
@@ -2204,13 +2234,17 @@ class Sitio:
         racha = racha_mas_larga([d["fecha"] for d in dias])
         fiel = max(esp.values(), key=lambda x: (x["dias"], x["n"]))
         nr = len(record["confirmadas"])
+        del_record = [esp[x["cientifico"]] for x in sorted(record["confirmadas"], key=lambda x: -x["n"])
+                      if x["cientifico"] in esp and x.get("foto")][:3]
+        puntos = ('<p class="w-racha" aria-hidden="true">' + '<i></i>' * min(racha, 14)
+                  + (f'<span>+{racha - 14}</span>' if racha > 14 else "") + '</p>')
         tarjetas.append(tarjeta_w("w-records", t("Récords", "Records"), '<div class="w-columnas">'
-            f'<div><p class="w-etq">{t("Día récord", "Record day")}</p><p class="w-cifra">{nr}</p><p class="w-texto">'
+            f'<div>{caras_w(del_record)}<p class="w-etq">{t("Día récord", "Record day")}</p><p class="w-cifra">{nr}</p><p class="w-texto">'
             f'{plural(nr, "especie", "especies", "species", "species")} {t("el", "on")} '
             f'<a href="{u("/dia/" + record["fecha"] + "/")}">{fecha_corta(record["d"])}</a></p></div>'
-            f'<div><p class="w-etq">{t("Racha de escucha", "Listening streak")}</p><p class="w-cifra">{racha}</p><p class="w-texto">'
+            f'<div>{puntos}<p class="w-etq">{t("Racha de escucha", "Listening streak")}</p><p class="w-cifra">{racha}</p><p class="w-texto">'
             f'{plural(racha, "día seguido", "días seguidos", "day in a row", "days in a row")}</p></div>'
-            f'<div><p class="w-etq">{t("La más fiel", "Most loyal")}</p><p class="w-cifra">{fiel["dias"]}</p><p class="w-texto">'
+            f'<div>{caras_w([fiel])}<p class="w-etq">{t("La más fiel", "Most loyal")}</p><p class="w-cifra">{fiel["dias"]}</p><p class="w-texto">'
             f'{plural(fiel["dias"], "día", "días", "day", "days")}: {enlace(fiel)}</p></div></div>'))
 
         # 10. el clima
@@ -2221,13 +2255,14 @@ class Sitio:
             frio = min(con_clima, key=lambda p: p[1]["min"])
             lluvioso = max(con_clima, key=lambda p: p[1]["lluvia"])
             dia_link = lambda d: f'<a href="{u("/dia/" + d["fecha"] + "/")}">{fecha_corta(d["d"])}</a>'
-            cols = [f'<div><p class="w-etq">{t("El más caluroso", "Hottest")}</p><p class="w-cifra">{round(caliente[1]["max"])}°</p>'
+            ic_w = lambda x: f'<svg class="w-ic-clima" viewBox="0 0 24 24" aria-hidden="true">{x}</svg>'
+            cols = [f'<div>{ic_w(ICONOS_CLIMA["sol"])}<p class="w-etq">{t("El más caluroso", "Hottest")}</p><p class="w-cifra">{round(caliente[1]["max"])}°</p>'
                     f'<p class="w-texto">{dia_link(caliente[0])}</p></div>',
-                    f'<div><p class="w-etq">{t("El más frío", "Coldest")}</p><p class="w-cifra">{round(frio[1]["min"])}°</p>'
+                    f'<div>{ic_w(COPO_W)}<p class="w-etq">{t("El más frío", "Coldest")}</p><p class="w-cifra">{round(frio[1]["min"])}°</p>'
                     f'<p class="w-texto">{dia_link(frio[0])}</p></div>']
             if lluvioso[1]["lluvia"] >= 1:
                 nl = len(lluvioso[0]["confirmadas"])
-                cols.append(f'<div><p class="w-etq">{t("El más lluvioso", "Rainiest")}</p><p class="w-cifra">{mm(lluvioso[1]["lluvia"])} '
+                cols.append(f'<div>{ic_w(ICONOS_CLIMA["lluvia"])}<p class="w-etq">{t("El más lluvioso", "Rainiest")}</p><p class="w-cifra">{mm(lluvioso[1]["lluvia"])} '
                             f'<small>mm</small></p><p class="w-texto">{dia_link(lluvioso[0])} · {nl} '
                             f'{plural(nl, "especie", "especies", "species", "species")}</p></div>')
             # ¿cantan menos con lluvia? horas de día grabadas, con y sin lluvia
@@ -2263,7 +2298,8 @@ class Sitio:
             f'<p class="w-grande w-grande-2">{t("Nos vemos en los cantos de mañana.", "See you in tomorrow’s songs.")}</p>'
             f'<p class="w-texto"><a href="{u(self.ruta_anio(anio))}">{t(f"El archivo de {anio}", f"The {anio} archive")} →</a> · '
             f'<a href="{u("/especies/")}">{t("Todas las especies", "All species")} →</a></p>'
-            f'<p class="w-texto w-apoyo"><button type="button" class="w-apoyar" data-apoyar aria-haspopup="dialog">'
+            f'<p class="w-texto w-apoyo">{boton_compartir(t(f"El {anio} de la estación del Diario de Aves: {ne} especies de aves escuchadas en Guatemala.", f"The Bird Diary station’s {anio}: {ne} bird species heard in Guatemala."))}'
+            f'<button type="button" class="w-apoyar" data-apoyar aria-haspopup="dialog">'
             f'{ICONO_CORAZON}{t("Apoya la estación", "Support the station")}</button></p>'))
         h1 = f'<h1 class="sr-only">{t(f"Resumen {anio}", f"{anio} in review")}</h1>'
         otros = sorted({d["d"].year for d in est.dias}, reverse=True)
@@ -2273,21 +2309,89 @@ class Sitio:
                 f'<a href="{u(f"/resumen/{a}/")}"{ACTUAL if a == anio else ""}>{a}</a>' for a in otros) + '</nav>')
         return f'<div class="wrapped">{h1}{pestanas}{"".join(tarjetas)}</div>'
 
+    def tarjetas_mundo(self, esp: dict, tarjeta_w, enlace, caras_w) -> list[str]:
+        """Dos tarjetas del resumen con lo que se sabe de cada especie fuera de la estación (info.json): las familias
+        del año y «por el mundo» (la más viajera, la más de aquí y la más difícil de ver). Solo si hay fichas para la
+        mayoría de las especies del año."""
+        con_info = [(x, self.info[x["cientifico"]]) for x in esp.values() if self.info.get(x["cientifico"])]
+        if len(con_info) < max(3, len(esp) // 2):
+            return []
+        en = IDIOMA[0] == "en"
+        salida = []
+        # familias
+        familias: dict[str, dict] = {}
+        for x, inf in con_info:
+            f = inf.get("familia") or {}
+            if f.get("nombre"):
+                g = familias.setdefault(f["nombre"], {"comun": f.get("comun_en" if en else "comun_es"), "aves": []})
+                g["aves"].append(x)
+        if len(familias) >= 3:
+            orden_f = sorted(familias.items(), key=lambda kv: (-len(kv[1]["aves"]), -sum(a["n"] for a in kv[1]["aves"])))
+            nf = len(familias)
+            maximo = len(orden_f[0][1]["aves"])
+            filas = []
+            for nombre, g in orden_f[:5]:
+                comun = g["comun"] or ""
+                if comun and not en:
+                    comun = comun[0].lower() + comun[1:]
+                aves = sorted(g["aves"], key=lambda a: -a["n"])
+                na = len(aves)
+                filas.append(
+                    f'<li>{caras_w(aves[:3])}<span class="w-fila-txt"><span><i>{e(nombre)}</i>'
+                    + (f' <small>{e(comun)}</small>' if comun else "") + '</span>'
+                    f'<span class="w-barra-fila"><span style="width:{max(4, na / maximo * 100):.1f}%"></span></span></span>'
+                    f'<span class="w-num">{na}</span></li>')
+            top_n, top_g = orden_f[0]
+            ntop = len(top_g["aves"])
+            texto = t(f'La familia con más especies este año: <i>{e(top_n)}</i>, con {ntop} '
+                      f'{plural(ntop, "especie", "especies", "", "")}.',
+                      f'The family with the most species this year: <i>{e(top_n)}</i>, with {ntop} species.')
+            salida.append(tarjeta_w("w-familias", t("Familias", "Families"),
+                f'<p class="w-grande">{nf} <span>{plural(nf, "familia de aves", "familias de aves", "bird family", "bird families")} '
+                f'{t("en el año", "this year")}</span></p><ol class="w-ranking w-ranking-fam">{"".join(filas)}</ol>'
+                f'<p class="w-texto">{texto}</p>'))
+        # por el mundo
+        con_paises = [(x, inf) for x, inf in con_info if (inf.get("gbif") or {}).get("paises")]
+        cols = []
+        if len(con_paises) >= 3:
+            npais = lambda par: len(par[1]["gbif"]["paises"])
+            viajera = max(con_paises, key=lambda par: (npais(par), par[1]["gbif"].get("total") or 0))
+            local = min(con_paises, key=lambda par: (npais(par), par[1]["gbif"].get("total") or 0))
+            nv, nl = npais(viajera), npais(local)
+            cols.append(f'<div>{caras_w([viajera[0]])}<p class="w-etq">{t("La más viajera", "The globetrotter")}</p>'
+                        f'<p class="w-cifra">{nv}</p><p class="w-texto">{plural(nv, "país", "países", "country", "countries")} '
+                        f'{t("con registros", "with records")}: {enlace(viajera[0])}</p></div>')
+            if local[0] is not viajera[0]:
+                cols.append(f'<div>{caras_w([local[0]])}<p class="w-etq">{t("La más de aquí", "The most local")}</p>'
+                            f'<p class="w-cifra">{nl}</p><p class="w-texto">{t("solo", "only")} {plural(nl, "país", "países", "country", "countries")}: '
+                            f'{enlace(local[0])}</p></div>')
+        con_obs = [(x, inf) for x, inf in con_info if inf.get("observaciones")]
+        if len(con_obs) >= 3:
+            dificil = min(con_obs, key=lambda par: par[1]["observaciones"])
+            no = dificil[1]["observaciones"]
+            cols.append(f'<div>{caras_w([dificil[0]])}<p class="w-etq">{t("La más difícil de ver", "The hardest to see")}</p>'
+                        f'<p class="w-cifra">{miles(no)}</p><p class="w-texto">'
+                        f'{t("observaciones en iNaturalist, en todo el mundo", "iNaturalist observations worldwide")}: {enlace(dificil[0])}</p></div>')
+        if cols:
+            todos = set()
+            for _, inf in con_paises:
+                todos.update(inf["gbif"]["paises"])
+            pie = (f'<p class="w-texto w-efecto">' + t(f'Entre todas, las aves de este año se han registrado en <strong>{len(todos)} países</strong>.',
+                                                     f'Together, this year’s birds have been recorded in <strong>{len(todos)} countries</strong>.')
+                   + '</p>') if todos else ""
+            salida.append(tarjeta_w("w-mundo", t("Por el mundo", "Around the world"),
+                                    f'<div class="w-columnas">{"".join(cols)}</div>{pie}'))
+        return salida
+
     def cuerpo_mapa(self) -> str:
         n = len(self.mapa["lugares"])
-        km = f'{round(self.mapa["precision_m"] / 1000, 1):g}'
         aviso = ("" if n else '<p class="relato">' + t(
             "Todavía no hay ubicaciones. La sonda las manda cuando Termux:API tiene permiso de ubicación «todo el "
             "tiempo»; aparecen aquí después del siguiente procesamiento.",
             "No locations yet. The probe sends them when Termux:API has “allow all the time” location permission; "
             "they show up here after the next processing run.") + '</p>')
-        intro = t(f"Dónde ha escuchado la sonda cada especie. Para no revelar dónde vive la sonda, cada punto es una "
-                  f"zona aproximada de unos {km} km, no el lugar exacto.",
-                  f"Where the probe has heard each species. To avoid revealing where the probe lives, each point is an "
-                  f"approximate area of about {km} km, not the exact spot.")
         return f'''<article class="texto mapa-pagina">
 <h1 class="sr-only">{t("Mapa", "Map")}</h1>
-<p class="relato">{intro}</p>
 {aviso}
 {self.bloque_mapa(t("Zonas con aves", "Areas with birds"), alto=480)}
 </article>'''
@@ -2470,10 +2574,10 @@ class Sitio:
                "the countries with records of each species (the world map on its page), from museums, eBird, "
                "iNaturalist and hundreds of other sources.")),
             ('<a href="https://www.esri.com/">Esri</a>',
-             t('imágenes satelitales del mapa (Esri, Maxar, Earthstar Geographics), dibujado con '
-               '<a href="https://leafletjs.com/">Leaflet</a>.',
-               'satellite imagery for the map (Esri, Maxar, Earthstar Geographics), drawn with '
-               '<a href="https://leafletjs.com/">Leaflet</a>.')),
+             t('las vistas del mapa: satélite (Esri, Maxar, Earthstar Geographics), calles y relieve (Esri, HERE, Garmin, '
+               'USGS y colaboradores de OpenStreetMap), dibujado con <a href="https://leafletjs.com/">Leaflet</a>.',
+               'the map views: satellite (Esri, Maxar, Earthstar Geographics), streets and terrain (Esri, HERE, Garmin, '
+               'USGS and OpenStreetMap contributors), drawn with <a href="https://leafletjs.com/">Leaflet</a>.')),
             ('<a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
              t("nombres de los lugares donde escuchó la sonda (Nominatim), © sus colaboradores (ODbL).",
                "names of the places where the probe listened (Nominatim), © its contributors (ODbL).")),

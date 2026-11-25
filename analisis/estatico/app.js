@@ -155,25 +155,70 @@
   });
   audio.addEventListener("ended", detener);
 
-  // ---------- tooltip de la gráfica por hora
+  // ---------- gráficas por hora: al pasar (o tocar) una columna, la barra se ilumina, la foto del ave crece y
+  // aparece una tarjeta clara pegada a la columna: la hora, cuántas detecciones, quiénes (con su foto) y el clima
   const tip = document.createElement("div");
   tip.className = "tip";
+  tip.setAttribute("role", "tooltip");
   tip.hidden = true;
   document.body.append(tip);
-  for (const z of document.querySelectorAll(".grafica .zona")) {
-    z.querySelector("title")?.remove();
-    const mover = (ev) => {
-      tip.style.left = ev.clientX + "px";
-      tip.style.top = ev.clientY + "px";
-    };
-    z.addEventListener("pointerenter", (ev) => {
-      tip.textContent = z.dataset.info;
-      tip.hidden = false;
-      mover(ev);
-    });
-    z.addEventListener("pointermove", mover);
-    z.addEventListener("pointerleave", () => (tip.hidden = true));
+  const escapar = (x) => String(x).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const contenidoTip = (z) => {
+    let d = null;
+    try { d = z.dataset.tarjeta ? JSON.parse(z.dataset.tarjeta) : null; } catch {}
+    if (!d) {  // las otras gráficas: "8:00–9:00 · 7 detecciones (12%)" → título y detalle
+      const [titulo, ...resto] = (z.dataset.info || "").split(" · ");
+      return `<p class="tip-cab"><strong>${escapar(titulo)}</strong></p>${resto.length ? `<p class="tip-nota">${escapar(resto.join(" · "))}</p>` : ""}`;
+    }
+    let html = `<p class="tip-cab"><strong>${escapar(d.t)}</strong>${d.n ? `<span>${escapar(d.n)}</span>` : ""}</p>`;
+    if (d.aves) {
+      html += `<ul class="tip-aves">${d.aves.map(([nombre, n, foto, vertical]) =>
+        `<li>${foto ? `<img src="${escapar(foto)}" alt=""${vertical ? ' class="vertical"' : ""}>` : '<span class="tip-sin"></span>'}`
+        + `<span>${escapar(nombre)}</span><b>${n}</b></li>`).join("")}</ul>`;
+      if (d.mas) html += `<p class="tip-nota">${escapar(d.mas)}</p>`;
+    }
+    if (d.nota) html += `<p class="tip-nota">${escapar(d.nota)}</p>`;
+    if (d.clima) html += `<p class="tip-clima">${escapar(d.clima)}</p>`;
+    return html;
+  };
+  let svgActivo = null;
+  const apagar = () => {
+    tip.hidden = true;
+    if (svgActivo) { svgActivo.classList.remove("con-activa"); svgActivo.querySelectorAll(".activa").forEach((x) => x.classList.remove("activa")); }
+    svgActivo = null;
+  };
+  const prender = (svg, z) => {
+    if (svgActivo && svgActivo !== svg) apagar();
+    svgActivo = svg;
+    svg.classList.add("con-activa");
+    svg.querySelectorAll(".activa").forEach((x) => x.classList.remove("activa"));
+    const h = z.dataset.h;
+    if (h != null) svg.querySelectorAll(`[data-h="${h}"]:not(.zona)`).forEach((x) => x.classList.add("activa"));
+    tip.innerHTML = contenidoTip(z);
+    tip.hidden = false;
+    // anclada arriba de la foto (o de la barra); si no cabe arriba, va abajo
+    const ancla = svg.querySelector(`.cara[data-h="${h}"] circle`) || svg.querySelector(`[data-h="${h}"]:not(.zona)`);
+    const rz = z.getBoundingClientRect();
+    const ra = ancla ? ancla.getBoundingClientRect() : { top: rz.top + rz.height * 0.45, bottom: rz.top + rz.height * 0.45 };
+    const cx = rz.left + rz.width / 2;
+    const w = tip.offsetWidth, alto = tip.offsetHeight;
+    const izq = Math.max(8, Math.min(cx - w / 2, document.documentElement.clientWidth - w - 8));
+    const arriba = ra.top - alto - 14 >= 8;
+    tip.classList.toggle("abajo", !arriba);
+    tip.style.left = `${izq + scrollX}px`;
+    tip.style.top = `${(arriba ? ra.top - alto - 14 : rz.bottom + 10) + scrollY}px`;
+    tip.style.setProperty("--flecha", `${Math.max(14, Math.min(w - 14, cx - izq))}px`);
+  };
+  for (const svg of document.querySelectorAll("svg.grafica")) {
+    for (const z of svg.querySelectorAll(".zona")) {
+      z.querySelector("title")?.remove();
+      z.addEventListener("pointerenter", () => prender(svg, z));
+    }
+    svg.addEventListener("pointerleave", (ev) => { if (ev.pointerType !== "touch") apagar(); });
   }
+  // en el celular: tocar fuera de la gráfica la cierra; al girar o cambiar el tamaño, también
+  document.addEventListener("pointerdown", (ev) => { if (svgActivo && !ev.target.closest("svg.grafica")) apagar(); });
+  addEventListener("resize", apagar);
 
   // ---------- botón "Escuchar lo de hoy ahora"
   const barra = document.querySelector(".actualizar");
@@ -366,7 +411,6 @@
   if (mundoAve) {
     fetch("/mundo.svg", { cache: "force-cache" }).then((r) => r.text()).then((svgTxt) => {
       const paises = JSON.parse(mundoAve.dataset.paises || "{}");
-      const aqui = mundoAve.dataset.aqui;
       const formato = new Intl.NumberFormat(LOCAL);
       mundoAve.innerHTML = `${svgTxt}<div class="mundo-tip" hidden></div>`;
       const svg = mundoAve.querySelector("svg");
@@ -375,22 +419,11 @@
       const max = Math.max(1, ...Object.values(paises));
       const nivel = (v) => (v ? Math.max(1, Math.ceil((Math.log(1 + v) / Math.log(1 + max)) * 5)) : 0);
       for (const p of svg.querySelectorAll("path[data-p]")) {
-        p.setAttribute("class", `mw${nivel(paises[p.dataset.p] || 0)}${p.dataset.p === aqui ? " mw-aqui" : ""}`);
-      }
-      // una estrella donde escucha la estación
-      const pAqui = svg.querySelector(`path[data-p="${aqui}"]`);
-      if (pAqui?.dataset.c) {
-        const [cx, cy] = pAqui.dataset.c.split(",").map(Number);
-        const k = Math.min(2.2, Math.max(1, 700 / (mundoAve.clientWidth || 700)));  // en el celular, más grande
-        const puntas = Array.from({ length: 10 }, (_, i) => {
-          const r = (i % 2 ? 3.4 : 8.5) * k, a = -Math.PI / 2 + (i * Math.PI) / 5;
-          return `${(cx + r * Math.cos(a)).toFixed(1)},${(cy + r * Math.sin(a)).toFixed(1)}`;
-        }).join(" ");
-        svg.insertAdjacentHTML("beforeend", `<polygon class="mw-estrella" points="${puntas}"/>`);
+        p.setAttribute("class", `mw${nivel(paises[p.dataset.p] || 0)}`);
       }
       mundoAve.insertAdjacentHTML("afterend", `<p class="mundo-leyenda" aria-hidden="true"><span>${L("pocos", "few")}</span>`
         + [1, 2, 3, 4, 5].map((i) => `<i class="mw${i}"></i>`).join("")
-        + `<span>${L("muchos registros", "many records")}</span><span class="ml-aqui"><span class="ml-estrella">★</span>${L("la estación", "the station")}</span></p>`);
+        + `<span>${L("muchos registros", "many records")}</span></p>`);
       const tip = mundoAve.querySelector(".mundo-tip");
       mundoAve.addEventListener("pointermove", (ev) => {
         const p = ev.target.closest("path[data-p]");

@@ -89,6 +89,54 @@
           el("span", {}, el("a", { href: `${pre}/especie/${x.slug}/` }, x.nombre), el("small", {}, detecciones(x.n)))))),
       especies.length > 8 ? el("p", { className: "mp-nota" }, T(`y ${especies.length - 8} más`, `and ${especies.length - 8} more`)) : null);
 
+  // vistas del mapa (Esri, sin llave): satélite, satélite con nombres, calles y relieve. La elegida se recuerda.
+  const ESRI = "https://server.arcgisonline.com/ArcGIS/rest/services/";
+  const esri = (servicio, atribucion) => L.tileLayer(`${ESRI}${servicio}/MapServer/tile/{z}/{y}/{x}`, { maxZoom: 18, attribution: atribucion });
+  const DE_ESRI = '&copy; <a href="https://www.esri.com/">Esri</a>';
+  const VISTAS = [
+    ["satelite", T("Satélite", "Satellite"), () => [esri("World_Imagery", `${T("Imágenes", "Imagery")} ${DE_ESRI}, Maxar, Earthstar Geographics`)]],
+    ["hibrido", T("Híbrido", "Hybrid"), () => [esri("World_Imagery", `${T("Imágenes", "Imagery")} ${DE_ESRI}, Maxar, Earthstar Geographics`),
+      esri("Reference/World_Boundaries_and_Places", `${T("Nombres", "Labels")} ${DE_ESRI}`)]],
+    ["calles", T("Calles", "Streets"), () => [esri("World_Street_Map", `${DE_ESRI}, HERE, Garmin, USGS, &copy; OpenStreetMap`)]],
+    ["relieve", T("Relieve", "Terrain"), () => [esri("World_Topo_Map", `${DE_ESRI}, HERE, Garmin, USGS, NGA, &copy; OpenStreetMap`)]],
+  ];
+  const CLAVE_VISTA = "aves-mapa-vista";
+  const vistaGuardada = () => { try { return localStorage.getItem(CLAVE_VISTA) || "satelite"; } catch { return "satelite"; } };
+  const mapas = [];
+  function ponerVistas(mapa) {
+    let capas = [];
+    const usar = (clave) => {
+      const v = VISTAS.find((x) => x[0] === clave) || VISTAS[0];
+      capas.forEach((c) => mapa.removeLayer(c));
+      capas = v[2]();
+      capas.forEach((c) => c.addTo(mapa));
+      boton.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.vista === v[0])));
+      mapa.getContainer().dataset.vista = v[0];
+    };
+    const Control = L.Control.extend({
+      onAdd() {
+        const caja = L.DomUtil.create("div", "mapa-vistas");
+        caja.setAttribute("role", "group");
+        caja.setAttribute("aria-label", T("Vista del mapa", "Map view"));
+        caja.innerHTML = VISTAS.map(([k, nombre]) => `<button type="button" data-vista="${k}" aria-pressed="false">${nombre}</button>`).join("");
+        L.DomEvent.disableClickPropagation(caja);
+        L.DomEvent.disableScrollPropagation(caja);
+        caja.addEventListener("click", (ev) => {
+          const b = ev.target.closest("button[data-vista]");
+          if (!b) return;
+          try { localStorage.setItem(CLAVE_VISTA, b.dataset.vista); } catch {}
+          mapas.forEach((m) => m(b.dataset.vista));  // si hay más de un mapa en la página, cambian juntos
+          window.avesEvento?.("mapa_vista", b.dataset.vista);
+        });
+        return caja;
+      },
+    });
+    const control = new Control({ position: "topright" }).addTo(mapa);
+    const boton = [...control.getContainer().querySelectorAll("button")];
+    mapas.push(usar);
+    usar(vistaGuardada());
+  }
+
   fetch(nodos[0].dataset.datos || "/datos/mapa.json", { cache: "no-store" })
     .then((r) => r.json())
     .then((datos) => nodos.forEach((nodo) => pintar(nodo, datos)))
@@ -99,12 +147,8 @@
     const conFicha = nodo.dataset.ficha === "1";
     const km = Math.round((datos.precision_m / 1000) * 10) / 10;
     const mapa = L.map(nodo.querySelector(".mapa-lienzo"), { scrollWheelZoom: false, zoomControl: true });
-    // vista satelital (Esri World Imagery, sin llave), sin etiquetas: solo el terreno y las fotos
-    L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
-      maxZoom: 18,
-      attribution: T("Imágenes", "Imagery") + ' &copy; <a href="https://www.esri.com/">Esri</a>, Maxar, Earthstar Geographics',
-    }).addTo(mapa);
     mapa.attributionControl.setPrefix(false);
+    ponerVistas(mapa);
     const capa = L.layerGroup().addTo(mapa);
     const resumen = nodo.querySelector(".mapa-resumen");
     const panel = nodo.querySelector(".mapa-zona");
