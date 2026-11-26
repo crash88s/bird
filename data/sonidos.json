@@ -114,6 +114,15 @@
   "licencia": "CC BY-NC",
   "lugar": "United States"
  },
+ "Geothlypis tolmiei": {
+  "archivo": "sonidos/geothlypis-tolmiei.mp3",
+  "autor": "Justyn Stahl",
+  "duracion": 13.7,
+  "fuente": "https://www.inaturalist.org/observations/310605829",
+  "licencia": "CC BY-NC",
+  "lugar": "Gatos Spur Trail, Mount Laguna, CA, US",
+  "taxon_id": 145223
+ },
  "Glaucidium brasilianum": {
   "archivo": "sonidos/glaucidium-brasilianum.mp3",
   "autor": "José Gabriel Sodré",

@@ -1182,6 +1182,54 @@
    }
   }
  },
+ "Geothlypis tolmiei": {
+  "actualizado": "2026-11-26",
+  "familia": {
+   "comun_en": "New World Warblers",
+   "comun_es": "Chipes, mascaritas, parulas y pavitos",
+   "nombre": "Parulidae"
+  },
+  "gbif": {
+   "clave": 5789146,
+   "paises": {
+    "BM": 4,
+    "BZ": 4,
+    "CA": 53620,
+    "CO": 1,
+    "CR": 689,
+    "EC": 1,
+    "GT": 5693,
+    "HN": 1863,
+    "MX": 33123,
+    "NI": 614,
+    "PA": 187,
+    "SV": 1257,
+    "US": 318373,
+    "VE": 1,
+    "ZZ": 5
+   },
+   "total": 415571
+  },
+  "observaciones": 7078,
+  "orden": {
+   "comun_en": "Perching Birds",
+   "comun_es": "Aves de percha",
+   "nombre": "Passeriformes"
+  },
+  "uicn": "LC",
+  "wiki": {
+   "en": {
+    "texto": "MacGillivray's warbler is a species of bird in the family Parulidae, the New World warblers. It is found from southeastern Alaska and western Canada to Panama.",
+    "titulo": "MacGillivray's warbler",
+    "url": "https://en.wikipedia.org/wiki/MacGillivray's_warbler"
+   },
+   "es": {
+    "texto": "La reinita de Tolmie o chipe cabecigrís de Tolmie es una especie de ave paseriforme de la familia Parulidae perteneciente al numeroso género Geothlypis. Es un ave migratoria que anida en el oeste y suroeste de América del Norte y pasa el invierno en México y América Central.",
+    "titulo": "Geothlypis tolmiei",
+    "url": "https://es.wikipedia.org/wiki/Geothlypis_tolmiei"
+   }
+  }
+ },
  "Glaucidium brasilianum": {
   "actualizado": "2026-11-25",
   "familia": {
