@@ -254,6 +254,21 @@
   "taxon": "https://www.inaturalist.org/taxa/11901",
   "taxon_id": 11901
  },
+ "Hydroprogne caspia": {
+  "alto": 333,
+  "ancho": 500,
+  "archivo": "fotos/hydroprogne-caspia.jpg",
+  "atribucion": "(c) Jef-B, some rights reserved (CC BY-NC), uploaded by Jef-B",
+  "autor": "Jef-B",
+  "busqueda": 3,
+  "color": "#5b647d",
+  "fuente": "https://www.inaturalist.org/photos/486575200",
+  "licencia": "CC BY-NC",
+  "lqip": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAAQABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDJUZbB6VbnsDHEJIjuUinHT5E5yCR2FTolxL+7CmtW+xNjKYYPPWir1xpVxExfGaKq5J//2Q==",
+  "nombre_inat": "Charrán del Caspio",
+  "taxon": "https://www.inaturalist.org/taxa/144537",
+  "taxon_id": 144537
+ },
  "Icterus pectoralis": {
   "alto": 398,
   "ancho": 500,
@@ -463,6 +478,21 @@
   "nombre_inat": "Cabezón Degollado",
   "taxon": "https://www.inaturalist.org/taxa/8671",
   "taxon_id": 8671
+ },
+ "Pandion haliaetus": {
+  "alto": 333,
+  "ancho": 500,
+  "archivo": "fotos/pandion-haliaetus.jpg",
+  "atribucion": "(c) Greg Lasley, some rights reserved (CC BY-NC), uploaded by Greg Lasley",
+  "autor": "Greg Lasley",
+  "busqueda": 3,
+  "color": "#5f6063",
+  "fuente": "https://www.inaturalist.org/photos/6903515",
+  "licencia": "CC BY-NC",
+  "lqip": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAAQABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwCn9aZcyx24+Y9uPepNpFRFFkl+ZdwHrTYEcF0sxwuQaKsbFU/KoX6UUWA//9k=",
+  "nombre_inat": "Águila pescadora",
+  "taxon": "https://www.inaturalist.org/taxa/116999",
+  "taxon_id": 116999
  },
  "Penelope purpurascens": {
   "alto": 375,

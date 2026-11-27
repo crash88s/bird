@@ -139,6 +139,15 @@
   "licencia": "CC BY-NC",
   "lugar": "Burbank, WA 99323, USA"
  },
+ "Hydroprogne caspia": {
+  "archivo": "sonidos/hydroprogne-caspia.mp3",
+  "autor": "Trent Massey",
+  "duracion": 20.0,
+  "fuente": "https://www.inaturalist.org/observations/157101690",
+  "licencia": "CC BY-NC",
+  "lugar": "Maskinonge Bay",
+  "taxon_id": 144537
+ },
  "Icterus pectoralis": {
   "archivo": "sonidos/icterus-pectoralis.mp3",
   "autor": "no rights reserved",
@@ -251,6 +260,15 @@
   "fuente": "https://www.inaturalist.org/observations/414456475",
   "licencia": "CC BY-NC",
   "lugar": "Chiriquí, PA"
+ },
+ "Pandion haliaetus": {
+  "archivo": "sonidos/pandion-haliaetus.mp3",
+  "autor": "Daniel Cardoza",
+  "duracion": 20.0,
+  "fuente": "https://www.inaturalist.org/observations/63327508",
+  "licencia": "CC BY-NC",
+  "lugar": "San Miguel, El Salvador",
+  "taxon_id": 116999
  },
  "Penelope purpurascens": {
   "archivo": "sonidos/penelope-purpurascens.mp3",
