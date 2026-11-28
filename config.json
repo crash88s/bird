@@ -18,7 +18,8 @@
   "telefono": {
     "bitrate": "96k",
     "bloque_s": 600,
-    "max_cola_mb": 3000
+    "max_cola_mb": 3000,
+    "audio_solo": true
   },
   "confianza_minima": 0.6,
   "confianza_sola": 0.8,

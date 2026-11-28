@@ -799,14 +799,24 @@
         r ? `${r} ${r === 1 ? L("reinicio", "restart") : L("reinicios", "restarts")}` : "",
       ].filter(Boolean).join(" · ");
       const ra = t.reaperturas_1h ?? 0;
+      // cuántas veces se cerró IP Webcam en la semana y cuándo fue la última (estacion.sh desde el 27 nov 2026)
+      const nc = t.caidas_7d ?? 0;
+      const ultimaCaida = t.ultima_caida_ts
+        ? new Date(t.ultima_caida_ts * 1000).toLocaleString(LOCAL, { weekday: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: "America/Guatemala" })
+        : null;
+      const caidas = nc
+        ? L(`IP Webcam se cerró ${nc} ${nc === 1 ? "vez" : "veces"} en 7 días`, `IP Webcam closed ${nc} ${nc === 1 ? "time" : "times"} in 7 days`)
+          + (ultimaCaida && t.ultima_caida_s != null ? L(` (la última: ${ultimaCaida}, ${dur(t.ultima_caida_s)} sin audio)`, ` (last: ${ultimaCaida}, ${dur(t.ultima_caida_s)} without audio)`) : "")
+        : "";
+      const soloAudio = t.audio_solo === "on" ? L("IP Webcam en solo audio (sin cámara)", "IP Webcam in audio-only mode (no camera)") : "";
       if (t.sin_fuente_s != null) pintar("estabilidad", L("Esperando a IP Webcam", "Waiting for IP Webcam"),
         [L(`sin audio desde hace ${dur(t.sin_fuente_s)}`, `no audio for ${dur(t.sin_fuente_s)}`),
           ra ? L(`intentó abrirla ${ra} ${ra === 1 ? "vez" : "veces"} en la última hora`, `tried to reopen it ${ra} ${ra === 1 ? "time" : "times"} in the last hour`) : "",
-          sinParar].filter(Boolean).join(" · "), "critico", null, L("Estable", "Stable"));
+          caidas, sinParar].filter(Boolean).join(" · "), "critico", null, L("Estable", "Stable"));
       else pintar("estabilidad", problemas || L("Sin problemas", "No problems"),
         [problemas ? L("en la última hora", "in the last hour") : L("ni fallos ni reinicios en la última hora", "no failures or restarts in the last hour"),
           ra ? L(`IP Webcam se cerró y se volvió a abrir sola (${ra} ${ra === 1 ? "vez" : "veces"})`, `IP Webcam closed and reopened by itself (${ra}×)`) : "",
-          sinParar, encendido].filter(Boolean).join(" · "),
+          caidas, soloAudio, sinParar, encendido].filter(Boolean).join(" · "),
         f > 2 || r > 3 ? "alerta" : "ok", null, L("Estable", "Stable"));
       const hora = new Date(t.ts).toLocaleTimeString(LOCAL, { hour: "numeric", minute: "2-digit", timeZone: "America/Guatemala" });
       const horario = (t.horario || "").replace(/(\d\d)(\d\d)/g, "$1:$2").replace(/^0/, "").replace("-0", "–").replace("-", "–");

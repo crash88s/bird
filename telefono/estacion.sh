@@ -17,7 +17,7 @@
 # para gastar menos (~470 MB por día de 16 h, contra ~700 MB a 96k).
 #
 #   ./estacion.sh            arranca (lo hace solo al encender, vía Termux:Boot)
-#   ./estacion.sh estado     cómo va: cola, ajustes, últimas líneas del registro
+#   ./estacion.sh estado     cómo va: cola, ajustes, IP Webcam, sus últimas caídas y el registro
 #   ./estacion.sh prueba     graba 5 s, mide el volumen y verifica el token
 #   ./estacion.sh clave      usuario y contraseña de IP Webcam
 #   ./estacion.sh abrir      intenta abrir IP Webcam desde Termux (hoy Android no lo permite; queda para probar)
@@ -25,7 +25,7 @@
 #   ./estacion.sh reiniciar  detiene y vuelve a arrancar
 #   ./estacion.sh detener    detiene todo
 
-VERSION="2026-11-24.1"
+VERSION="2026-11-27.1"
 set -u
 umask 077
 DIR="$(cd "$(dirname "$0")" && pwd)"
@@ -35,7 +35,7 @@ REMOTO="$DIR/remoto.env"
 
 cargar_config() {
   # se lee desde cero cada vez: si no, un ajuste viejo (p. ej. la calidad para datos) se quedaría pegado
-  unset FUENTE INICIO FIN BITRATE BITRATE_DATOS BLOQUE_S MAX_COLA_MB VIGIA_S
+  unset FUENTE INICIO FIN BITRATE BITRATE_DATOS BLOQUE_S MAX_COLA_MB VIGIA_S AUDIO_SOLO
   # shellcheck disable=SC1090
   source "$CONFIG"
   # ajustes publicados en el sitio (ganan sobre los locales); ya vienen validados
@@ -49,6 +49,7 @@ cargar_config() {
   BLOQUE_S="${BLOQUE_S:-600}"
   MAX_COLA_MB="${MAX_COLA_MB:-3000}"
   VIGIA_S="${VIGIA_S:-120}"         # sin audio nuevo este tiempo con ffmpeg "corriendo": la grabación se reinicia
+  AUDIO_SOLO="${AUDIO_SOLO:-1}"     # 1: IP Webcam en modo "solo audio" (sin cámara: menos memoria, CPU y calor)
   if [[ "$(cat "$DIR/.conexion" 2>/dev/null)" == datos ]]; then BITRATE="$BITRATE_DATOS"; fi
 }
 cargar_config
@@ -78,6 +79,9 @@ recortar_log() {
   fi
   if [[ -f "$DIR/.reaperturas" ]] && (( $(wc -l < "$DIR/.reaperturas") > 200 )); then
     tail -n 50 "$DIR/.reaperturas" > "$DIR/.reaperturas.tmp" && mv "$DIR/.reaperturas.tmp" "$DIR/.reaperturas"
+  fi
+  if [[ -f "$DIR/.caidas" ]] && (( $(wc -l < "$DIR/.caidas") > 200 )); then
+    tail -n 100 "$DIR/.caidas" > "$DIR/.caidas.tmp" && mv "$DIR/.caidas.tmp" "$DIR/.caidas"
   fi
 }
 
@@ -124,10 +128,110 @@ sondear_fuente() {  # formato que entrega IP Webcam (frecuencia de muestreo): se
   fi
 }
 
+url_ipwebcam() { printf '%s' "$FUENTE" | sed -E 's#^(https?://[^/]+).*#\1#'; }  # http://[usuario:clave@]host:puerto
+
 fuente_responde() {  # ¿IP Webcam está abierta y con el servidor encendido? (sin leer el audio: da un cliente a la vez)
   case "$FUENTE" in http*) ;; *) return 0 ;; esac
-  # cualquier respuesta (también 401 si tiene contraseña) sirve; "conexión rechazada" = la app está cerrada
-  curl -s -o /dev/null -m 8 "$(printf '%s' "$FUENTE" | sed -E 's#^(https?://[^/]+).*#\1#')/"
+  # cualquier respuesta (también 401 si tiene contraseña) sirve. Si no, FUENTE_CODIGO dice por qué (código de curl):
+  # 7 = nadie escucha en el puerto (la app se cerró), 28 = no contesta a tiempo (la app sigue, pero congelada)
+  curl -s -o /dev/null -m 8 "$(url_ipwebcam)/"
+  FUENTE_CODIGO=$?
+  return "$FUENTE_CODIGO"
+}
+
+# ------------------------------------------------------------------ IP Webcam: ajustes y caídas
+
+ipwebcam_status() {  # los ajustes actuales de IP Webcam (status.json); falla si no responde
+  case "$FUENTE" in http*) ;; *) return 1 ;; esac
+  curl -fsS -m 8 "$(url_ipwebcam)/status.json?show_avail=1" 2>/dev/null
+}
+
+valor_ipwebcam() {  # valor_ipwebcam <json> <clave> → su valor actual ("on", "off", "640x480"…); vacío si no existe
+  printf '%s' "$1" | grep -o "\"$2\": *\"[^\"]*\"" | head -n 1 | sed -E 's/.*: *"([^"]*)"/\1/'
+}
+
+ajuste_ipwebcam() {  # ajuste_ipwebcam <clave> <valor>: lo cambia por la API de IP Webcam (/settings/…)
+  curl -fsS -m 8 -o /dev/null "$(url_ipwebcam)/settings/$1?set=$2" 2>/dev/null
+}
+
+aligerar_ipwebcam() {
+  # Con la lente tapada solo se usa el micrófono: en modo "solo audio" IP Webcam no enciende la cámara, gasta mucho
+  # menos memoria, CPU y batería, y se calienta menos; son justo las cosas por las que Android cierra una app que
+  # trabaja en segundo plano. Se activa sola (AUDIO_SOLO=1); si con eso el audio no llega, se regresa (ver grabar).
+  local s v k
+  s="$(ipwebcam_status)" || return 0
+  printf '%s' "$s" > "$DIR/.ipwebcam.json"
+  v="$(valor_ipwebcam "$s" audio_only)"
+  [[ -z "$v" ]] && return 0  # esta versión de IP Webcam no tiene el ajuste
+  if [[ "$AUDIO_SOLO" != 1 ]]; then
+    # desactivado desde config o desde el sitio: si fue la estación la que lo encendió, lo apaga
+    if [[ "$v" == on && -f "$DIR/.audio_solo_desde" ]] && ajuste_ipwebcam audio_only off; then
+      rm -f "$DIR/.audio_solo_desde"
+      log "IP Webcam: apagué el modo solo audio (AUDIO_SOLO=0)"
+    fi
+    return 0
+  fi
+  [[ -f "$DIR/.audio_solo_fallo" ]] && return 0  # ya se probó y así no llegaba el audio: no insistir
+  # lo de la cámara que no se usa y la mantiene trabajando: grabar video, detectar movimiento, visión nocturna
+  for k in video_recording motion_detect night_vision; do
+    if [[ "$(valor_ipwebcam "$s" "$k")" == on ]] && ajuste_ipwebcam "$k" off; then log "IP Webcam: apagué $k (no se usa)"; fi
+  done
+  [[ "$v" == on ]] && return 0
+  ajuste_ipwebcam audio_only on || return 0
+  # .audio_solo_desde: lo encendió la estación (para apagarlo si AUDIO_SOLO=0); .audio_solo_probando: hasta que se
+  # grabe un rato bien así (si no, grabar() lo regresa). Se marcan ya, por si IP Webcam tarda en contestar después.
+  date +%s > "$DIR/.audio_solo_desde"
+  date +%s > "$DIR/.audio_solo_probando"
+  for k in 1 2 3 4 5; do
+    sleep 3
+    s="$(ipwebcam_status)" || continue
+    printf '%s' "$s" > "$DIR/.ipwebcam.json"
+    if [[ "$(valor_ipwebcam "$s" audio_only)" == on ]]; then
+      log "IP Webcam: activé el modo solo audio (la cámara queda apagada)"
+      return 0
+    fi
+  done
+  log "IP Webcam: pedí el modo solo audio y no lo confirma; se verá al grabar"
+}
+
+regresar_audio_solo() {  # el audio no llega en modo solo audio: se vuelve como estaba y no se insiste
+  [[ -f "$DIR/.audio_solo_probando" ]] || return 1
+  ajuste_ipwebcam audio_only off
+  rm -f "$DIR/.audio_solo_desde" "$DIR/.audio_solo_probando"
+  touch "$DIR/.audio_solo_fallo"
+  log "IP Webcam: en modo solo audio no llegaba el audio; lo regresé como estaba (para volver a probar: rm ~/aves/.audio_solo_fallo)"
+  return 0
+}
+
+contexto_caida() {  # cuando IP Webcam deja de responder: cómo estaba el teléfono, para encontrar la causa si se repite
+  local mem tot swap b bat="" est="" temp="" edad="" cpu partes=()
+  mem=$(awk '/^MemAvailable:/ {printf "%d", $2 / 1024}' /proc/meminfo 2>/dev/null)
+  tot=$(awk '/^MemTotal:/ {printf "%d", $2 / 1024}' /proc/meminfo 2>/dev/null)
+  swap=$(awk '/^SwapFree:/ {printf "%d", $2 / 1024}' /proc/meminfo 2>/dev/null)
+  if hay_api termux-battery-status; then
+    b="$(api 15 termux-battery-status || true)"
+    bat=$(printf '%s' "$b" | grep -o '"percentage": *[0-9]*' | grep -o '[0-9]*$' || true)
+    est=$(printf '%s' "$b" | grep -o '"status": *"[A-Z_]*"' | grep -o '[A-Z_]*"$' | tr -d '"' || true)
+    temp=$(printf '%s' "$b" | grep -o '"temperature": *[0-9.]*' | grep -o '[0-9.]*$' || true)
+  fi
+  cpu="$(temperatura_cpu)"
+  partes+=("memoria disponible ${mem:-?} de ${tot:-?} MB${swap:+ (swap libre $swap MB)}")
+  [[ -n "$cpu" ]] && partes+=("CPU a ${cpu}°C")
+  [[ -n "$bat" ]] && partes+=("batería ${bat}%${est:+ ($est)}${temp:+ a ${temp}°C}")
+  partes+=("conexión $(cat "$DIR/.conexion" 2>/dev/null || echo '?')")
+  if [[ -f "$DIR/.ipwebcam.json" ]]; then
+    edad="$(( ($(date +%s) - $(stat -c %Y "$DIR/.ipwebcam.json")) / 60 ))"
+    partes+=("solo audio: $(valor_ipwebcam "$(cat "$DIR/.ipwebcam.json")" audio_only) (visto hace $edad min)")
+  fi
+  log "  así estaba el teléfono: $(printf ' %s ·' "${partes[@]}" | sed 's/ ·$//; s/^ //')"
+}
+
+caidas_7d() {  # cuántas veces se cerró IP Webcam en los últimos 7 días (contando la de ahora, si sigue cerrada)
+  local desde n
+  desde=$(( $(date +%s) - 7 * 86400 ))
+  n=$(awk -v d="$desde" '$2 >= d' "$DIR/.caidas" 2>/dev/null | wc -l | tr -d ' ')
+  [[ -f "$DIR/.sin_fuente" ]] && n=$(( n + 1 ))
+  echo "$n"
 }
 
 abrir_ipwebcam() {  # Android (HyperOS) a veces cierra IP Webcam: se vuelve a abrir con el servidor encendido
@@ -179,8 +283,9 @@ abrir_ipwebcam() {  # Android (HyperOS) a veces cierra IP Webcam: se vuelve a ab
 }
 
 vigilar_ffmpeg() {  # mientras ffmpeg corre: si el bloque que graba deja de crecer VIGIA_S segundos, se reinicia
-  local pid=$1 firma="" nueva ultimo actual
+  local pid=$1 firma="" nueva ultimo actual arranque
   ultimo=$(date +%s)
+  arranque=$ultimo
   while kill -0 "$pid" 2>/dev/null; do
     sleep 10
     actual="$(ls -1t "$COLA"/*.opus 2>/dev/null | head -n 1)"
@@ -188,6 +293,8 @@ vigilar_ffmpeg() {  # mientras ffmpeg corre: si el bloque que graba deja de crec
     if [[ "$nueva" != "$firma" ]]; then
       firma="$nueva"
       ultimo=$(date +%s)
+      # ya lleva un minuto grabando: si se acababa de poner en solo audio, así funciona y se queda
+      (( ultimo - arranque >= 60 )) && rm -f "$DIR/.audio_solo_probando"
     elif (( $(date +%s) - ultimo >= VIGIA_S )); then
       log "ffmpeg sigue abierto pero sin audio nuevo hace $VIGIA_S s: se reinicia la grabación"
       kill "$pid" 2>/dev/null
@@ -209,8 +316,15 @@ grabar() {
     if ! fuente_responde; then
       fallas=$((fallas + 1))
       if (( fallas == 1 )); then
-        log "IP Webcam no responde (¿Android cerró la app?)"
+        case "${FUENTE_CODIGO:-}" in
+          7) causa="nadie escucha en su puerto: Android cerró la app o se detuvo el servidor" ;;
+          28) causa="no contesta: la app sigue abierta pero congelada" ;;
+          52|56) causa="cortó la conexión" ;;
+          *) causa="curl respondió ${FUENTE_CODIGO:-?}" ;;
+        esac
+        log "IP Webcam no responde ($causa)"
         [[ -f "$DIR/.sin_fuente" ]] || date +%s > "$DIR/.sin_fuente"
+        ( contexto_caida ) &
       fi
       # Volver a abrirla sola no funciona con la versión actual de IP Webcam: su pantalla com.pas.webcam.Rolling ya no
       # se deja abrir desde otras apps ("not exported", probado el 21 nov 2026). Queda apagado salvo ABRIR_IPWEBCAM=1
@@ -224,10 +338,12 @@ grabar() {
     fi
     if [[ -f "$DIR/.sin_fuente" ]]; then
       log "IP Webcam volvió a responder (estuvo sin audio $(( ($(date +%s) - $(cat "$DIR/.sin_fuente")) / 60 )) min)"
+      echo "$(cat "$DIR/.sin_fuente") $(date +%s)" >> "$DIR/.caidas"  # inicio y fin, para contarlas (estado y sitio)
       rm -f "$DIR/.sin_fuente"
     fi
     fallas=0
     local segs
+    aligerar_ipwebcam
     sondear_fuente
     segs=$(segundos_hasta_fin)
     log "grabando: $(fuente_visible), $BITRATE, bloques de $BLOQUE_S s, hasta las $FIN"
@@ -245,6 +361,10 @@ grabar() {
     rm -f "$PID_FFMPEG"
     # si ffmpeg se cae enseguida una y otra vez (p. ej. IP Webcam abierta pero sin audio), esperar más entre intentos
     if (( $(date +%s) - inicio < 30 )); then rapidas=$((rapidas + 1)); else rapidas=0; fi
+    # recién puesta en solo audio y el audio no llega (ffmpeg se cae enseguida 3 veces): se regresa como estaba
+    if (( rapidas >= 3 )) && [[ -f "$DIR/.audio_solo_probando" ]]; then
+      regresar_audio_solo && rapidas=0
+    fi
     sleep $(( rapidas < 3 ? 5 : (rapidas < 10 ? 20 : 60) ))
   done
 }
@@ -362,7 +482,7 @@ reiniciar_ffmpeg() { ffmpeg_corriendo && kill "$(cat "$PID_FFMPEG")" 2>/dev/null
 actualizar_ajustes() {
   local nuevo
   nuevo="$(curl -fsS -m 20 "$AVES_URL/telefono/estacion.env" 2>/dev/null |
-    grep -E '^(INICIO|FIN)=[0-9]{4}$|^(BITRATE|BITRATE_DATOS)=[0-9]{2,3}k$|^(BLOQUE_S|MAX_COLA_MB)=[0-9]{2,5}$' || true)"
+    grep -E '^(INICIO|FIN)=[0-9]{4}$|^(BITRATE|BITRATE_DATOS)=[0-9]{2,3}k$|^(BLOQUE_S|MAX_COLA_MB)=[0-9]{2,5}$|^AUDIO_SOLO=[01]$' || true)"
   [[ -z "$nuevo" ]] && return 0
   if [[ "$nuevo" != "$(cat "$REMOTO" 2>/dev/null)" ]]; then
     printf '%s\n' "$nuevo" > "$REMOTO"
@@ -465,6 +585,11 @@ reportar() {
   j+="\"estacion_s\":$(num "$(( $(date +%s) - $(cat "$DIR/.inicio" 2>/dev/null || date +%s) ))"),"
   j+="\"nivel_db\":$(num "$(cat "$DIR/.nivel" 2>/dev/null)"),\"fallos_1h\":$(num "$fallos"),\"reinicios_1h\":$(num "$reinicios"),"
   j+="\"sin_fuente_s\":$(num "$sin_fuente"),\"reaperturas_1h\":$(num "$reaperturas"),"
+  local ult
+  ult="$(tail -n 1 "$DIR/.caidas" 2>/dev/null)"
+  j+="\"caidas_7d\":$(num "$(caidas_7d)"),"
+  [[ -n "$ult" ]] && j+="\"ultima_caida_ts\":$(num "${ult%% *}"),\"ultima_caida_s\":$(num "$(( ${ult##* } - ${ult%% *} ))"),"
+  j+="\"audio_solo\":$(txt "$(valor_ipwebcam "$(cat "$DIR/.ipwebcam.json" 2>/dev/null)" audio_only)"),"
   j+="\"horario\":$(txt "$INICIO-$FIN"),\"bitrate\":$(txt "$BITRATE"),\"bloque_s\":$(num "$BLOQUE_S"),"
   j+="\"conexion\":$(txt "$(cat "$DIR/.conexion" 2>/dev/null)"),\"operador\":$(txt "$operador"),\"red_movil\":$(txt "$red"),"
   j+="\"senal_dbm\":$(num "$senal"),\"senal_nivel\":$(num "$nivel_red"),"
@@ -528,7 +653,22 @@ case "${1:-}" in
     [[ -f "$REMOTO" ]] && echo "Ajustes del sitio: $(tr '\n' ' ' < "$REMOTO")"
     { [[ -f "$PID_ESTACION" ]] && kill -0 "$(cat "$PID_ESTACION")" 2>/dev/null; } && echo "Estación: corriendo (PID $(cat "$PID_ESTACION"))" || echo "Estación: detenida"
     ffmpeg_corriendo && echo "ffmpeg: grabando" || echo "ffmpeg: detenido"
-    fuente_responde && echo "IP Webcam: responde" || echo "IP Webcam: NO responde (ábrela y toca Iniciar servidor)"
+    if S_IPW="$(ipwebcam_status)"; then
+      echo "IP Webcam: responde · solo audio: $(valor_ipwebcam "$S_IPW" audio_only | sed 's/^on$/sí/; s/^off$/no/; s/^$/(no lo dice)/')" \
+        "· video $(valor_ipwebcam "$S_IPW" video_size) · detección de movimiento: $(valor_ipwebcam "$S_IPW" motion_detect)"
+      [[ -f "$DIR/.audio_solo_fallo" ]] && echo "   (el modo solo audio se probó y el audio no llegaba: se dejó apagado)"
+    else
+      fuente_responde && echo "IP Webcam: responde" || echo "IP Webcam: NO responde (ábrela y toca Iniciar servidor)"
+    fi
+    if [[ -s "$DIR/.caidas" || -f "$DIR/.sin_fuente" ]]; then
+      N_CAIDAS="$(caidas_7d)"
+      echo "--- IP Webcam se cerró $N_CAIDAS $( (( N_CAIDAS == 1 )) && echo vez || echo veces) en 7 días; las últimas:"
+      tail -n 6 "$DIR/.caidas" 2>/dev/null | while read -r a b; do
+        echo "   $(date -d "@$a" '+%d/%m %H:%M') → $(date -d "@$b" '+%H:%M') ($(( (b - a) / 60 )) min sin audio)"
+      done
+      [[ -f "$DIR/.sin_fuente" ]] && echo "   $(date -d "@$(cat "$DIR/.sin_fuente")" '+%d/%m %H:%M') → sigue cerrada"
+      grep -E 'así estaba el teléfono' "$LOG" 2>/dev/null | tail -n 2 | sed 's/^/   /'
+    fi
     echo "--- registro"
     tail -n 15 "$LOG" 2>/dev/null | sed -E 's#//[^@/ ]*@#//***@#g'
     exit 0 ;;

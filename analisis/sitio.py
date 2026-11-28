@@ -2706,6 +2706,7 @@ class Sitio:
             ("BITRATE", tel.get("bitrate", "96k")),
             ("BLOQUE_S", int(tel.get("bloque_s", 600))),
             ("MAX_COLA_MB", int(tel.get("max_cola_mb", 3000))),
+            ("AUDIO_SOLO", 1 if tel.get("audio_solo", True) else 0),  # IP Webcam sin cámara (ver estacion.sh)
         ]))
 
     def generar_paginas(self, titulo_sitio: str):

@@ -74,10 +74,19 @@ Ya tienes Termux y Termux:Boot (de F-Droid). Falta:
    Otros comandos: `prueba`, `clave` (usuario/contraseña de IP Webcam), `abrir` (intenta abrir IP Webcam; hoy Android no lo deja), `token`, `reiniciar`, `detener`.
 4. HyperOS: Ajustes → Aplicaciones → **IP Webcam**, **Termux**, **Termux:API** y **Termux:Boot** → *Inicio automático* activado y
    *Ahorro de batería: Sin restricciones*. En recientes, mantén presionado IP Webcam y Termux y toca el candado.
-5. **Si Android cierra IP Webcam** (pasó la noche del 20 nov 2026, mientras cargaba), la estación lo detecta, deja de
-   reintentar cada 5 s y la página Sonda dice «IP Webcam está cerrada»; el correo de vigilancia llega
+5. **Si Android cierra IP Webcam** (20 nov 2026 de noche, 24 nov a media mañana y 27 nov a mediodía), la estación lo
+   detecta, deja de reintentar cada 5 s y la página Sonda dice «IP Webcam está cerrada»; el correo de vigilancia llega
    en 1 a 1.5 horas. Hay que abrirla a mano y tocar *Iniciar servidor*. Abrirla sola desde Termux no se puede con la
    versión actual de IP Webcam (Android responde *not exported*); `~/aves/estacion.sh abrir` queda para probarlo.
+   - Para que pase menos, la estación pone IP Webcam en **solo audio** por su API (sin cámara: menos memoria, CPU y
+     calor) y apaga detección de movimiento, grabación de video y visión nocturna. Si en solo audio no llegara el audio,
+     lo regresa como estaba y no insiste. Se apaga con `"audio_solo": false` en `config.json` (`telefono`).
+   - Cada caída queda anotada (`~/aves/.caidas`) con cómo estaba el teléfono en ese momento (memoria, temperatura,
+     batería, conexión) y si la app se cerró (nadie en el puerto) o se congeló (no contesta). `estado` las lista y
+     la tarjeta Estabilidad de la página Sonda dice cuántas hubo en 7 días.
+   - **Por qué la cerró Android** lo sabe solo Android: desde la Mac, con `adb` y la depuración inalámbrica del teléfono,
+     `adb shell dumpsys activity exit-info com.pas.webcam` da el motivo de cada cierre (memoria, ahorro de batería,
+     actualización, error de la app…).
 6. **Si la grabación se traba** (IP Webcam abierta pero sin entregar audio, como el 24 nov 2026: ffmpeg se quedó 23 min
    «reconectando» sin grabar), la estación lo nota sola: si el bloque que se graba no crece en 2 minutos
    (`VIGIA_S=120` en config), reinicia ffmpeg con una conexión nueva. ffmpeg ya no intenta reconectar a media transmisión.
