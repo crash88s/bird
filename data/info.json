@@ -755,6 +755,55 @@
    }
   }
  },
+ "Columbina inca": {
+  "actualizado": "2026-11-28",
+  "familia": {
+   "comun_en": "Pigeons and Doves",
+   "comun_es": "Palomas, tortolitas y coquitas",
+   "nombre": "Columbidae"
+  },
+  "gbif": {
+   "clave": 2495863,
+   "paises": {
+    "BM": 1,
+    "BR": 3,
+    "BZ": 173,
+    "CA": 17,
+    "CO": 1,
+    "CR": 97176,
+    "GD": 1,
+    "GT": 19954,
+    "HN": 30417,
+    "MX": 232633,
+    "NI": 14163,
+    "PA": 311,
+    "SV": 10545,
+    "US": 431257,
+    "ZA": 1,
+    "ZZ": 5
+   },
+   "total": 836911
+  },
+  "observaciones": 53487,
+  "orden": {
+   "comun_en": "Pigeons and Doves",
+   "comun_es": "Palomas, tortolitas y coquitas",
+   "nombre": "Columbiformes"
+  },
+  "uicn": "LC",
+  "wiki": {
+   "en": {
+    "texto": "The Inca dove or Mexican dove is a small New World dove. The species was first described by French surgeon and naturalist René Lesson in 1847. It reaches a length of 16.5–23 cm (6.5–9.1 in) and weighs 30–58 g (1.1–2.0 oz). The Inca dove has an average wingspan of 28.5 cm and a max wingspan of 32 cm. It is a slender species, with a gray-brown body covered in feathers that resemble a scaled pattern.",
+    "titulo": "Inca dove",
+    "url": "https://en.wikipedia.org/wiki/Inca_dove"
+   },
+   "es": {
+    "texto": "La tórtola inca, también conocida como tortolita mexicana, palomita inca, tórtola inca, turquita inca, tórtola cola larga, tortolita cola larga, tórtola colalarga, tortolita colilarga, conguita o coquita es una especie de ave columbiforme de la familia Columbidae. Es nativa de",
+    "titulo": "Columbina inca",
+    "url": "https://es.wikipedia.org/wiki/Columbina_inca"
+   }
+  }
+ },
  "Contopus cinereus": {
   "actualizado": "2026-11-25",
   "familia": {
@@ -1179,6 +1228,111 @@
     "texto": "El halcón peregrino es una especie de ave falconiforme de la familia Falconidae de distribución cosmopolita. Es un halcón grande, del tamaño de un cuervo, con la espalda de color gris azulado y la parte inferior blanquecina con manchas oscuras; la cabeza es negra y cuenta con una amplia y característica bigotera también de color negro.",
     "titulo": "Falco peregrinus",
     "url": "https://es.wikipedia.org/wiki/Falco_peregrinus"
+   }
+  }
+ },
+ "Falco sparverius": {
+  "actualizado": "2026-11-28",
+  "familia": {
+   "comun_en": "Falcons and Caracaras",
+   "comun_es": "Halcones y parientes",
+   "nombre": "Falconidae"
+  },
+  "gbif": {
+   "clave": 9685907,
+   "paises": {
+    "AG": 685,
+    "AI": 530,
+    "AQ": 1,
+    "AR": 74190,
+    "AT": 1,
+    "AW": 2675,
+    "BB": 1,
+    "BE": 39,
+    "BL": 232,
+    "BM": 858,
+    "BO": 5787,
+    "BQ": 845,
+    "BR": 26343,
+    "BS": 12293,
+    "BZ": 5097,
+    "CA": 450638,
+    "CD": 3,
+    "CH": 1,
+    "CL": 43890,
+    "CO": 32775,
+    "CR": 4861,
+    "CU": 20518,
+    "CW": 4679,
+    "DE": 8,
+    "DK": 161,
+    "DM": 170,
+    "DO": 10991,
+    "EC": 18715,
+    "EE": 9,
+    "ES": 9,
+    "FK": 15,
+    "FR": 2,
+    "GB": 18,
+    "GD": 13,
+    "GF": 5,
+    "GP": 3797,
+    "GR": 2,
+    "GT": 4560,
+    "GY": 703,
+    "HN": 5557,
+    "HT": 1912,
+    "JM": 7174,
+    "KM": 1,
+    "KN": 577,
+    "KY": 680,
+    "LC": 1463,
+    "MF": 517,
+    "MQ": 282,
+    "MS": 1498,
+    "MX": 87229,
+    "NI": 1868,
+    "NL": 73,
+    "PA": 5819,
+    "PE": 33801,
+    "PM": 111,
+    "PR": 20709,
+    "PT": 2,
+    "PY": 3266,
+    "RE": 1,
+    "RU": 1,
+    "SR": 28,
+    "SV": 1197,
+    "SX": 544,
+    "TC": 1683,
+    "TT": 5,
+    "US": 4385982,
+    "UY": 10261,
+    "VC": 29,
+    "VE": 5846,
+    "VG": 752,
+    "VI": 3250,
+    "ZZ": 118
+   },
+   "total": 5309442
+  },
+  "observaciones": 134939,
+  "orden": {
+   "comun_en": "Falcons and Caracaras",
+   "comun_es": "Halcones",
+   "nombre": "Falconiformes"
+  },
+  "uicn": "LC",
+  "wiki": {
+   "en": {
+    "texto": "The American kestrel is the smallest and most common falcon in the Americas. Though it has been called the American \"sparrow hawk\", this now obsolete vernacular name is a misnomer; the American kestrel is a true falcon, while neither the Eurasian sparrowhawk nor the other species called sparrowhawks are in the family Falconidae, hence only very distantly related to the American kestrel.",
+    "titulo": "American kestrel",
+    "url": "https://en.wikipedia.org/wiki/American_kestrel"
+   },
+   "es": {
+    "texto": "El cernícalo americano, es una especie de ave falconiforme de la familia Falconidae. La UICN considera a la especie como de preocupación menor. Es un ave muy utilizada en la cetrería.",
+    "titulo": "Falco sparverius",
+    "url": "https://es.wikipedia.org/wiki/Falco_sparverius"
    }
   }
  },

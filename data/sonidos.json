@@ -81,6 +81,15 @@
   "licencia": "CC BY-NC",
   "lugar": "New York, US"
  },
+ "Columbina inca": {
+  "archivo": "sonidos/columbina-inca.mp3",
+  "autor": "Bodo Nuñez Oberg",
+  "duracion": 9.1,
+  "fuente": "https://www.inaturalist.org/observations/23538559",
+  "licencia": "CC BY-NC",
+  "lugar": "Puebla, Pue., México",
+  "taxon_id": 3544
+ },
  "Contopus cinereus": {
   "archivo": "sonidos/contopus-cinereus.mp3",
   "autor": "Rodríguez Viky",
@@ -113,6 +122,15 @@
   "fuente": "https://www.inaturalist.org/observations/392737168",
   "licencia": "CC BY-NC",
   "lugar": "United States"
+ },
+ "Falco sparverius": {
+  "archivo": "sonidos/falco-sparverius.mp3",
+  "autor": "Shannon Carnevale",
+  "duracion": 12.8,
+  "fuente": "https://www.inaturalist.org/observations/268240376",
+  "licencia": "CC BY-NC",
+  "lugar": "US-17 S, Bartow, FL, US",
+  "taxon_id": 4665
  },
  "Geothlypis tolmiei": {
   "archivo": "sonidos/geothlypis-tolmiei.mp3",

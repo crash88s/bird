@@ -149,6 +149,21 @@
   "taxon": "https://www.inaturalist.org/taxa/3017",
   "taxon_id": 3017
  },
+ "Columbina inca": {
+  "alto": 500,
+  "ancho": 333,
+  "archivo": "fotos/columbina-inca.jpg",
+  "atribucion": "(c) Greg Lasley, some rights reserved (CC BY-NC), uploaded by Greg Lasley",
+  "autor": "Greg Lasley",
+  "busqueda": 3,
+  "color": "#7a7f48",
+  "fuente": "https://www.inaturalist.org/photos/1442236",
+  "licencia": "CC BY-NC",
+  "lqip": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAAkABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwClvLNV5bc+SGYYB71W8plOGUg1rlS9iIycYHWuOm1ezGo3My3VRPhulFUnmaOcqexorojKKRFjVS/LcTIrD1qaa6VYsL1I4FZQyWqxcKW2Y7CuZXRqp6alMxhnJPWipDEc8UVPLJ7EXJ1UZp7UUV1LYQidaKKKmIj/2Q==",
+  "nombre_inat": "Tortolita Cola Larga",
+  "taxon": "https://www.inaturalist.org/taxa/3544",
+  "taxon_id": 3544
+ },
  "Contopus cinereus": {
   "alto": 500,
   "ancho": 500,
@@ -208,6 +223,21 @@
   "nombre_inat": "Halcón Peregrino",
   "taxon": "https://www.inaturalist.org/taxa/4647",
   "taxon_id": 4647
+ },
+ "Falco sparverius": {
+  "alto": 281,
+  "ancho": 500,
+  "archivo": "fotos/falco-sparverius.jpg",
+  "atribucion": "(c) SINEAD, some rights reserved (CC BY-NC), uploaded by SINEAD",
+  "autor": "SINEAD",
+  "busqueda": 3,
+  "color": "#ada8a7",
+  "fuente": "https://www.inaturalist.org/photos/222349765",
+  "licencia": "CC BY-NC",
+  "lqip": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAANABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDY1G8ltgrRjPPNVV1aeNjuHHWnys0owzVXa33KQXPPtSbdyklY2LW7W5XcD+FFY1kptZDsYkehooEf/9k=",
+  "nombre_inat": "Cernícalo americano",
+  "taxon": "https://www.inaturalist.org/taxa/4665",
+  "taxon_id": 4665
  },
  "Geothlypis tolmiei": {
   "alto": 365,
