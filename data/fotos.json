@@ -524,6 +524,21 @@
   "taxon": "https://www.inaturalist.org/taxa/116999",
   "taxon_id": 116999
  },
+ "Parkesia motacilla": {
+  "alto": 332,
+  "ancho": 470,
+  "archivo": "fotos/parkesia-motacilla.jpg",
+  "atribucion": "(c) William H. Majoros, some rights reserved (CC BY-SA)",
+  "autor": "William H. Majoros",
+  "busqueda": 3,
+  "color": "#545757",
+  "fuente": "https://www.inaturalist.org/photos/275643110",
+  "licencia": "CC BY-SA",
+  "lqip": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAARABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDl4hJPOSK2oDIoXcOntTQsMZ+RealErlCoPFEk0gTRVukeSYFQSvrRVkSsg4WimooV2Vo+tWf4KKKcxREH3TRRRRHYbP/Z",
+  "nombre_inat": "Chipe arroyero",
+  "taxon": "https://www.inaturalist.org/taxa/73148",
+  "taxon_id": 73148
+ },
  "Penelope purpurascens": {
   "alto": 375,
   "ancho": 500,
@@ -748,6 +763,21 @@
   "nombre_inat": "Chipe Amarillo Norteño",
   "taxon": "https://www.inaturalist.org/taxa/1188207",
   "taxon_id": 1188207
+ },
+ "Setophaga townsendi": {
+  "alto": 333,
+  "ancho": 500,
+  "archivo": "fotos/setophaga-townsendi.jpg",
+  "atribucion": "(c) Braxton L., some rights reserved (CC BY-NC), uploaded by Braxton L.",
+  "autor": "Braxton L.",
+  "busqueda": 3,
+  "color": "#97a3b3",
+  "fuente": "https://www.inaturalist.org/photos/627894034",
+  "licencia": "CC BY-NC",
+  "lqip": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAAQABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwC3FMNPka3l+71Q0+3vnuZ9qLhR3pNZsZLgearcx8gVJpYRrVXUfN3rT3uZJbEaWI9SyIZMemaKsXKhiFboeKKU1qOL0P/Z",
+  "nombre_inat": "Chipe de Townsend",
+  "taxon": "https://www.inaturalist.org/taxa/145255",
+  "taxon_id": 145255
  },
  "Spinus psaltria": {
   "alto": 333,

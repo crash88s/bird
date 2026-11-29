@@ -288,6 +288,15 @@
   "lugar": "San Miguel, El Salvador",
   "taxon_id": 116999
  },
+ "Parkesia motacilla": {
+  "archivo": "sonidos/parkesia-motacilla.mp3",
+  "autor": "Jim Dugan",
+  "duracion": 4.4,
+  "fuente": "https://www.inaturalist.org/observations/45354029",
+  "licencia": "CC BY-NC",
+  "lugar": "Kent, CT, USA",
+  "taxon_id": 73148
+ },
  "Penelope purpurascens": {
   "archivo": "sonidos/penelope-purpurascens.mp3",
   "autor": "Pancho Sornoza",
@@ -412,6 +421,15 @@
   "licencia": "CC BY-NC",
   "lugar": "67 Riverview Dr SE, Calgary, AB T2C 4H8, Canada",
   "taxon_id": 1188207
+ },
+ "Setophaga townsendi": {
+  "archivo": "sonidos/setophaga-townsendi.mp3",
+  "autor": "Quirien Mulder ten Kate",
+  "duracion": 19.9,
+  "fuente": "https://www.inaturalist.org/observations/286708351",
+  "licencia": "CC BY-NC",
+  "lugar": "Upper Prairie Rd, Chilliwack, BC, CA",
+  "taxon_id": 145255
  },
  "Spinus psaltria": {
   "archivo": "sonidos/spinus-psaltria.mp3",

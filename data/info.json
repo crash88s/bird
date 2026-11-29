@@ -3121,6 +3121,79 @@
    }
   }
  },
+ "Parkesia motacilla": {
+  "actualizado": "2026-11-29",
+  "familia": {
+   "comun_en": "New World Warblers",
+   "comun_es": "Chipes, mascaritas, parulas y pavitos",
+   "nombre": "Parulidae"
+  },
+  "gbif": {
+   "clave": 6093862,
+   "paises": {
+    "AG": 10,
+    "AW": 10,
+    "BL": 3,
+    "BM": 180,
+    "BQ": 8,
+    "BS": 344,
+    "BZ": 9569,
+    "CA": 4306,
+    "CO": 856,
+    "CR": 10663,
+    "CU": 4821,
+    "CW": 11,
+    "DM": 13,
+    "DO": 1102,
+    "GL": 1,
+    "GP": 19,
+    "GT": 5121,
+    "HN": 2530,
+    "HT": 164,
+    "JM": 553,
+    "KN": 5,
+    "KY": 64,
+    "LC": 1,
+    "MF": 5,
+    "MQ": 3,
+    "MS": 1,
+    "MX": 12381,
+    "NI": 1482,
+    "PA": 2182,
+    "PR": 922,
+    "SV": 305,
+    "SX": 1,
+    "TC": 5,
+    "TT": 2,
+    "US": 519983,
+    "VC": 2,
+    "VE": 35,
+    "VG": 2,
+    "VI": 40,
+    "ZZ": 2
+   },
+   "total": 577809
+  },
+  "observaciones": 11213,
+  "orden": {
+   "comun_en": "Perching Birds",
+   "comun_es": "Aves de percha",
+   "nombre": "Passeriformes"
+  },
+  "uicn": "LC",
+  "wiki": {
+   "en": {
+    "texto": "The Louisiana waterthrush is a New World warbler, that breeds in eastern North America and winters in the West Indies and Central America. Plain brown above, it is white below, with black streaks and with buff flanks and undertail, distinguishing it from the closely related northern waterthrush. The habitats it prefers are streams and their surroundings, and other wet areas.",
+    "titulo": "Louisiana waterthrush",
+    "url": "https://en.wikipedia.org/wiki/Louisiana_waterthrush"
+   },
+   "es": {
+    "texto": "La reinita charquera de Luisiana es una especie de ave paseriforme de la familia Parulidae, una de las dos pertenecientes al género Parkesia. Es un ave migratoria que anida en el este de América del Norte y que inverna en México, América Central, islas del Caribe y norte de América del Sur.",
+    "titulo": "Parkesia motacilla",
+    "url": "https://es.wikipedia.org/wiki/Parkesia_motacilla"
+   }
+  }
+ },
  "Penelope purpurascens": {
   "actualizado": "2026-11-25",
   "familia": {
@@ -4062,6 +4135,59 @@
     "texto": "La reinita amarilla o chipe amarillo es una especie de ave paseriforme de la familia Parulidae perteneciente al numeroso género Setophaga. Es un ave migratoria que anida en la mayor parte de América del Norte y pasa el invierno en México, América Central y noroeste de América del Sur.",
     "titulo": "Setophaga aestiva",
     "url": "https://es.wikipedia.org/wiki/Setophaga_aestiva"
+   }
+  }
+ },
+ "Setophaga townsendi": {
+  "actualizado": "2026-11-29",
+  "familia": {
+   "comun_en": "New World Warblers",
+   "comun_es": "Chipes, mascaritas, parulas y pavitos",
+   "nombre": "Parulidae"
+  },
+  "gbif": {
+   "clave": 6092651,
+   "paises": {
+    "BM": 65,
+    "BS": 3,
+    "BZ": 3,
+    "CA": 78218,
+    "CO": 15,
+    "CR": 3397,
+    "CU": 4,
+    "DO": 1,
+    "GT": 18236,
+    "HN": 2510,
+    "KY": 11,
+    "MX": 41341,
+    "NI": 811,
+    "PA": 80,
+    "PM": 1,
+    "PR": 20,
+    "SV": 2331,
+    "TC": 1,
+    "US": 696743,
+    "ZZ": 6
+   },
+   "total": 843968
+  },
+  "observaciones": 27032,
+  "orden": {
+   "comun_en": "Perching Birds",
+   "comun_es": "Aves de percha",
+   "nombre": "Passeriformes"
+  },
+  "uicn": "LC",
+  "wiki": {
+   "en": {
+    "texto": "Townsend's warbler is a small songbird of the New World warbler family.",
+    "titulo": "Townsend's warbler",
+    "url": "https://en.wikipedia.org/wiki/Townsend's_warbler"
+   },
+   "es": {
+    "texto": "La reinita de Townsend, también denominada chipe negriamarillo cachetioscuro, chipe de Townsend, chipe negriamarillo o negroamarillo o reinita bicolor, es una especie de ave paseriforme de la familia Parulidae perteneciente al numeroso género Setophaga. Es un ave migratoria que anida en el noroeste de América del Norte y pasa el invierno en la costa oeste de los Estados Unidos, México y América Central.",
+    "titulo": "Setophaga townsendi",
+    "url": "https://es.wikipedia.org/wiki/Setophaga_townsendi"
    }
   }
  },
