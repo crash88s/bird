@@ -246,6 +246,15 @@
   "licencia": "CC BY-NC",
   "lugar": "São Pedro de Alcântara, Santo Antônio de Pádua - RJ, 28470-000, Brazil"
  },
+ "Numenius phaeopus": {
+  "archivo": "sonidos/numenius-phaeopus.mp3",
+  "autor": "Sam Darmstadt",
+  "duracion": 2.3,
+  "fuente": "https://www.inaturalist.org/observations/187282751",
+  "licencia": "CC BY-NC",
+  "lugar": "San Francisco, CA, USA",
+  "taxon_id": 1188213
+ },
  "Nycticorax nycticorax": {
   "archivo": "sonidos/nycticorax-nycticorax.mp3",
   "autor": "Nelson Conceição",
