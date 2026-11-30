@@ -134,6 +134,21 @@
   "taxon": "https://www.inaturalist.org/taxa/5329",
   "taxon_id": 5329
  },
+ "Chordeiles acutipennis": {
+  "alto": 333,
+  "ancho": 500,
+  "archivo": "fotos/chordeiles-acutipennis.jpg",
+  "atribucion": "(c) Roberto González, some rights reserved (CC BY-NC), uploaded by Roberto González",
+  "autor": "Roberto González",
+  "busqueda": 3,
+  "color": "#a8b5cd",
+  "fuente": "https://www.inaturalist.org/photos/501164205",
+  "licencia": "CC BY-NC",
+  "lqip": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAAQABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDSvppYAroMrnmpLW6W5j3L+IolfMZBQkHtUFlGImPBUHtWrk1Ii2heopaKu5Nj/9k=",
+  "nombre_inat": "Chotacabras Menor",
+  "taxon": "https://www.inaturalist.org/taxa/19587",
+  "taxon_id": 19587
+ },
  "Colaptes auratus": {
   "alto": 375,
   "ancho": 500,
@@ -673,6 +688,21 @@
   "nombre_inat": "Sastrecillo",
   "taxon": "https://www.inaturalist.org/taxa/7266",
   "taxon_id": 7266
+ },
+ "Psarocolius wagleri": {
+  "alto": 334,
+  "ancho": 500,
+  "archivo": "fotos/psarocolius-wagleri.jpg",
+  "atribucion": "(c) Francesco Veronesi, some rights reserved (CC BY-NC-SA)",
+  "autor": "Francesco Veronesi",
+  "busqueda": 3,
+  "color": "#97b148",
+  "fuente": "https://www.inaturalist.org/photos/52435",
+  "licencia": "CC BY-NC-SA",
+  "lqip": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAAQABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwCV7iWP97/yzH3quWN9aXQA3gEdjT5BGkDAgFSK5uCw/wBILAsPm4xXmxtytT3Jvc6ma5VSI7Zdx9aKS0UJDkrhqKxs2I//2Q==",
+  "nombre_inat": "Oropéndola cabeza castaña",
+  "taxon": "https://www.inaturalist.org/taxa/10125",
+  "taxon_id": 10125
  },
  "Quiscalus mexicanus": {
   "alto": 317,

@@ -539,6 +539,68 @@
    }
   }
  },
+ "Chordeiles acutipennis": {
+  "actualizado": "2026-11-30",
+  "familia": {
+   "comun_en": "Nightjars and Allies",
+   "comun_es": "Chotacabras, añaperos y parientes",
+   "nombre": "Caprimulgidae"
+  },
+  "gbif": {
+   "clave": 2497052,
+   "paises": {
+    "AR": 3,
+    "BM": 5,
+    "BO": 33,
+    "BQ": 2,
+    "BR": 1370,
+    "BZ": 3081,
+    "CA": 15,
+    "CL": 8,
+    "CO": 3023,
+    "CR": 7895,
+    "CW": 16,
+    "EC": 1145,
+    "FR": 4,
+    "GF": 249,
+    "GT": 1836,
+    "GY": 958,
+    "HN": 1351,
+    "HT": 1,
+    "MX": 17392,
+    "NI": 1045,
+    "PA": 1739,
+    "PE": 2526,
+    "PY": 5,
+    "SR": 298,
+    "SV": 1039,
+    "TT": 80,
+    "US": 91256,
+    "VE": 1042,
+    "ZZ": 9
+   },
+   "total": 137573
+  },
+  "observaciones": 6843,
+  "orden": {
+   "comun_en": "Nightjars and Allies",
+   "comun_es": "Tapacaminos",
+   "nombre": "Caprimulgiformes"
+  },
+  "uicn": "LC",
+  "wiki": {
+   "en": {
+    "texto": "The lesser nighthawk is a nightjar found throughout a large part of the Americas. This bird looks similar to the common nighthawk but is slightly smaller, has a slightly less deeply forked tail, and is more buffy in coloration. Their distinctive mouths are very well adapted for capturing insects mid-flight.",
+    "titulo": "Lesser nighthawk",
+    "url": "https://en.wikipedia.org/wiki/Lesser_nighthawk"
+   },
+   "es": {
+    "texto": "El añapero garrapena, añapero chico, añapero menor, añapero enano, añapero mediano, añapero ala corta, añapero alas cortas, añapero ala fina, atajacaminos ala fina, pucuyo menor, aguaitacamino chiquito, chotacabras menor, chotacabras chico o gallina ciega peruana, es una especie de ave Caprimulgiforme de la familia Caprimulgidae propia de América.",
+    "titulo": "Chordeiles acutipennis",
+    "url": "https://es.wikipedia.org/wiki/Chordeiles_acutipennis"
+   }
+  }
+ },
  "Colaptes auratus": {
   "actualizado": "2026-11-25",
   "familia": {
@@ -3824,6 +3886,53 @@
     "texto": "El mito sastrecillo, o simplemente sastrecillo, es una especie de ave paseriforme de la familia Aegithalidae que vive principalmente del oeste de América del Norte. Es la única especie del género Psaltriparus, y la única de la familia que se encuentra en América.",
     "titulo": "Psaltriparus minimus",
     "url": "https://es.wikipedia.org/wiki/Psaltriparus_minimus"
+   }
+  }
+ },
+ "Psarocolius wagleri": {
+  "actualizado": "2026-11-30",
+  "familia": {
+   "comun_en": "New World Blackbirds and Orioles",
+   "comun_es": "Calandrias, tordos, caciques, oropéndolas, zanates, praderos y parientes",
+   "nombre": "Icteridae"
+  },
+  "gbif": {
+   "clave": 2484237,
+   "paises": {
+    "BZ": 1202,
+    "CO": 9821,
+    "CR": 33933,
+    "DE": 2,
+    "EC": 823,
+    "ES": 1,
+    "GT": 9339,
+    "GY": 1,
+    "HN": 5874,
+    "MX": 2384,
+    "NI": 1112,
+    "PA": 21452,
+    "SV": 98,
+    "ZZ": 3
+   },
+   "total": 86089
+  },
+  "observaciones": 2123,
+  "orden": {
+   "comun_en": "Perching Birds",
+   "comun_es": "Aves de percha",
+   "nombre": "Passeriformes"
+  },
+  "uicn": "LC",
+  "wiki": {
+   "en": {
+    "texto": "The chestnut-headed oropendola is a species of bird in the family Icteridae, the oropendolas, New World orioles, and New World blackbirds. It is found in Mexico, in every Central American country except El Salvador, and in Colombia and Ecuador.",
+    "titulo": "Chestnut-headed oropendola",
+    "url": "https://en.wikipedia.org/wiki/Chestnut-headed_oropendola"
+   },
+   "es": {
+    "texto": "La oropéndola cabecicastaña o cacique cabecicastaño, también denominada urupa cabecicastaña, oropéndola alinegra u oropéndola cabeza castaña, es una especie de ave paseriforme de la familia Icteridae, perteneciente al género Psarocolius. Es nativa de México, América Central y noroeste de América del Sur.",
+    "titulo": "Psarocolius wagleri",
+    "url": "https://es.wikipedia.org/wiki/Psarocolius_wagleri"
    }
   }
  },

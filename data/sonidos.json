@@ -73,6 +73,15 @@
   "licencia": "CC BY-NC",
   "lugar": "Taboga, Provincia de Panamá, Panamá"
  },
+ "Chordeiles acutipennis": {
+  "archivo": "sonidos/chordeiles-acutipennis.mp3",
+  "autor": "Gabriel Sanchez",
+  "duracion": 11.2,
+  "fuente": "https://www.inaturalist.org/observations/82951946",
+  "licencia": "CC BY-NC",
+  "lugar": "La Romana, 95, 77534 Cancún, Q.R., México",
+  "taxon_id": 19587
+ },
  "Colaptes auratus": {
   "archivo": "sonidos/colaptes-auratus.mp3",
   "autor": "Diego Manzano Méndez",
@@ -371,6 +380,15 @@
   "licencia": "CC BY",
   "lugar": "West Point Grey, Vancouver, BC, Canada",
   "taxon_id": 7266
+ },
+ "Psarocolius wagleri": {
+  "archivo": "sonidos/psarocolius-wagleri.mp3",
+  "autor": "Eric Schmidt",
+  "duracion": 17.8,
+  "fuente": "https://www.inaturalist.org/observations/342896861",
+  "licencia": "CC BY",
+  "lugar": "Goethals Boulevard, Gamboa, Provincia de Colón, Panama",
+  "taxon_id": 10125
  },
  "Quiscalus mexicanus": {
   "archivo": "sonidos/quiscalus-mexicanus.mp3",
