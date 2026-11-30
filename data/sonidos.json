@@ -15,6 +15,15 @@
   "licencia": "CC BY-NC",
   "lugar": "Pecan Bend private Park, near Damon, Fort Bend County, TX, USA"
  },
+ "Ardea herodias": {
+  "archivo": "sonidos/ardea-herodias.mp3",
+  "autor": "no rights reserved",
+  "duracion": 20.0,
+  "fuente": "https://www.inaturalist.org/observations/270383700",
+  "licencia": "CC0",
+  "lugar": "Jefferson County, US-AL, US",
+  "taxon_id": 4956
+ },
  "Buteo platypterus": {
   "archivo": "sonidos/buteo-platypterus.mp3",
   "autor": "karlyd",

@@ -29,6 +29,21 @@
   "taxon": "https://www.inaturalist.org/taxa/7",
   "taxon_id": 7
  },
+ "Ardea herodias": {
+  "alto": 357,
+  "ancho": 500,
+  "archivo": "fotos/ardea-herodias.jpg",
+  "atribucion": "(c) Dan Roach, some rights reserved (CC BY-NC), uploaded by Dan Roach",
+  "autor": "Dan Roach",
+  "busqueda": 3,
+  "color": "#86745f",
+  "fuente": "https://www.inaturalist.org/photos/65060931",
+  "licencia": "CC BY-NC",
+  "lqip": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAARABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDEiA3DcDirT2pcbkIHoK3Bp9sP4BmllsIXwQMY9Ky9sjTkZzkFo7yFW4oroIrKOJ85Jope1Q+Rlh/9bTx940UVgWRn79FFFMD/2Q==",
+  "nombre_inat": "Garza morena",
+  "taxon": "https://www.inaturalist.org/taxa/4956",
+  "taxon_id": 4956
+ },
  "Buteo platypterus": {
   "alto": 375,
   "ancho": 500,

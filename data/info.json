@@ -116,6 +116,102 @@
    }
   }
  },
+ "Ardea herodias": {
+  "actualizado": "2026-11-30",
+  "familia": {
+   "comun_en": "Herons, Egrets, and Bitterns",
+   "comun_es": "Garzas",
+   "nombre": "Ardeidae"
+  },
+  "gbif": {
+   "clave": 9630752,
+   "paises": {
+    "AG": 456,
+    "AI": 171,
+    "AW": 2592,
+    "BB": 763,
+    "BL": 55,
+    "BM": 8057,
+    "BQ": 1542,
+    "BR": 2,
+    "BS": 6972,
+    "BZ": 20050,
+    "CA": 1536238,
+    "CL": 1,
+    "CO": 4820,
+    "CR": 36383,
+    "CU": 9639,
+    "CV": 2,
+    "CW": 1861,
+    "DM": 88,
+    "DO": 2227,
+    "EC": 9677,
+    "EG": 1,
+    "FR": 4,
+    "GB": 43,
+    "GD": 335,
+    "GF": 40,
+    "GL": 5,
+    "GP": 1029,
+    "GR": 1,
+    "GT": 7147,
+    "HN": 5760,
+    "HT": 282,
+    "IS": 8,
+    "JM": 1790,
+    "KM": 1,
+    "KN": 225,
+    "KR": 1,
+    "KY": 2453,
+    "LC": 157,
+    "MF": 489,
+    "MQ": 130,
+    "MS": 56,
+    "MX": 113205,
+    "NA": 2,
+    "NG": 1,
+    "NI": 4051,
+    "NL": 2,
+    "PA": 10834,
+    "PE": 2,
+    "PM": 131,
+    "PR": 7305,
+    "PT": 699,
+    "SV": 2166,
+    "SX": 495,
+    "TC": 763,
+    "TT": 1388,
+    "TZ": 1,
+    "US": 11376484,
+    "UY": 1,
+    "VC": 116,
+    "VE": 1538,
+    "VG": 160,
+    "VI": 1351,
+    "ZZ": 55
+   },
+   "total": 13183319
+  },
+  "observaciones": 482475,
+  "orden": {
+   "comun_en": "Pelicans, Herons, Ibises, and Allies",
+   "comun_es": "Pelícanos, garzas, ibis y parientes",
+   "nombre": "Pelecaniformes"
+  },
+  "uicn": "LC",
+  "wiki": {
+   "en": {
+    "texto": "The great blue heron is a large wading bird in the heron family (Ardeidae), common near shores of open water and wetlands over most of North and Central America, as well as Northwestern South America, the Caribbean, and the Galápagos Islands. It is occasionally found in the Azores and is a rare vagrant to Europe. An all-white population found in South Florida, the Florida Keys, and the Caribbean islands, is known as the great white heron.",
+    "titulo": "Great blue heron",
+    "url": "https://en.wikipedia.org/wiki/Great_blue_heron"
+   },
+   "es": {
+    "texto": "La garza morena, también conocida como garza azul, garzón azulado, garzón cenizo,garza azulada o garza ceniza, es una especie de ave pelecaniforme de la familia Ardeidae. Garza americana bastante común y de las de mayor tamaño, su altura puede superar los 110 cm de longitud.",
+    "titulo": "Ardea herodias",
+    "url": "https://es.wikipedia.org/wiki/Ardea_herodias"
+   }
+  }
+ },
  "Buteo platypterus": {
   "actualizado": "2026-11-25",
   "familia": {
