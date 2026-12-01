@@ -74,6 +74,21 @@
   "taxon": "https://www.inaturalist.org/taxa/1584283",
   "taxon_id": 1584283
  },
+ "Campylorhynchus zonatus": {
+  "alto": 281,
+  "ancho": 500,
+  "archivo": "fotos/campylorhynchus-zonatus.jpg",
+  "atribucion": "(c) Aurelio Molina Hernández., some rights reserved (CC BY-NC), uploaded by Aurelio Molina Hernández.",
+  "autor": "Aurelio Molina Hernández.",
+  "busqueda": 3,
+  "color": "#60753d",
+  "fuente": "https://www.inaturalist.org/photos/3042140",
+  "licencia": "CC BY-NC",
+  "lqip": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAANABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwBLEQtYu8pOccCmRGIZc8HtUFnKfJdccYqvNL86rtABrlUOYS1HXM5kfGciimLGFcd6KbXQzP/Z",
+  "nombre_inat": "Matraca tropical",
+  "taxon": "https://www.inaturalist.org/taxa/7478",
+  "taxon_id": 7478
+ },
  "Cantorchilus modestus": {
   "alto": 333,
   "ancho": 500,
@@ -148,6 +163,21 @@
   "nombre_inat": "Chotacabras Menor",
   "taxon": "https://www.inaturalist.org/taxa/19587",
   "taxon_id": 19587
+ },
+ "Cochlearius cochlearius": {
+  "alto": 500,
+  "ancho": 400,
+  "archivo": "fotos/cochlearius-cochlearius.jpg",
+  "atribucion": "(c) Karl Kroeker, some rights reserved (CC BY-NC), uploaded by Karl Kroeker",
+  "autor": "Karl Kroeker",
+  "busqueda": 3,
+  "color": "#b0b09d",
+  "fuente": "https://www.inaturalist.org/photos/356996157",
+  "licencia": "CC BY-NC",
+  "lqip": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAAeABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDYkOWDk4xUb6tE8oRVPHGccU3zszqhTKnvUV7cxK+xUAHTisox01GayZ2DBBBoqraiSC2VmGVPrRUSppu4DZIGiVmTkVmwRD7S1xOQQnRfetgymKIqOhrNNsssxdTtyeRWt7aATC/Lrho229qKsQ23mqctgiiqSuiT/9k=",
+  "nombre_inat": "Garza cucharón",
+  "taxon": "https://www.inaturalist.org/taxa/5036",
+  "taxon_id": 5036
  },
  "Colaptes auratus": {
   "alto": 375,
@@ -238,6 +268,36 @@
   "nombre_inat": "Tordo cantor",
   "taxon": "https://www.inaturalist.org/taxa/10001",
   "taxon_id": 10001
+ },
+ "Dumetella carolinensis": {
+  "alto": 333,
+  "ancho": 500,
+  "archivo": "fotos/dumetella-carolinensis.jpg",
+  "atribucion": "(c) Braxton L., some rights reserved (CC BY-NC), uploaded by Braxton L.",
+  "autor": "Braxton L.",
+  "busqueda": 3,
+  "color": "#95a681",
+  "fuente": "https://www.inaturalist.org/photos/699810100",
+  "licencia": "CC BY-NC",
+  "lqip": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAAQABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDZRkVSoFVluWtCQDgbs1DbTydGHNPuY/PHzcEVipa6kpj7zUVuFXDYorKtbfDyIx3c5FFZ1JWkJ7n/2Q==",
+  "nombre_inat": "Maullador gris",
+  "taxon": "https://www.inaturalist.org/taxa/14995",
+  "taxon_id": 14995
+ },
+ "Euphonia affinis": {
+  "alto": 375,
+  "ancho": 500,
+  "archivo": "fotos/euphonia-affinis.jpg",
+  "atribucion": "(c) Diego Manzano Méndez, some rights reserved (CC BY-NC), uploaded by Diego Manzano Méndez",
+  "autor": "Diego Manzano Méndez",
+  "busqueda": 3,
+  "color": "#8d805f",
+  "fuente": "https://www.inaturalist.org/photos/56182804",
+  "licencia": "CC BY-NC",
+  "lqip": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAASABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwA2Ajeeal/d79yH0NVtxUBUOQPWhJCdwxiudzVtjTld7ly7uPNK7Og7UVU3KsZJPJopuSY1EdAB5g47Ux+GbHrRRWctgjuQP9+iiiqKP//Z",
+  "nombre_inat": "Eufonia garganta negra mesoamericana",
+  "taxon": "https://www.inaturalist.org/taxa/9291",
+  "taxon_id": 9291
  },
  "Falco peregrinus": {
   "alto": 333,
@@ -598,6 +658,21 @@
   "nombre_inat": "Pava cojolita",
   "taxon": "https://www.inaturalist.org/taxa/2062",
   "taxon_id": 2062
+ },
+ "Petrochelidon pyrrhonota": {
+  "alto": 338,
+  "ancho": 500,
+  "archivo": "fotos/petrochelidon-pyrrhonota.jpg",
+  "atribucion": "(c) Dean Hester, some rights reserved (CC BY), uploaded by Dean Hester",
+  "autor": "Dean Hester",
+  "busqueda": 3,
+  "color": "#cbcbcd",
+  "fuente": "https://www.inaturalist.org/photos/27372454",
+  "licencia": "CC BY",
+  "lqip": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAAQABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDpmcIpZjgCqdreie7ljByF6VPcR+dEUzjNQWlhHauXUksetAF3NFNzRTA//9k=",
+  "nombre_inat": "Golondrina risquera",
+  "taxon": "https://www.inaturalist.org/taxa/11858",
+  "taxon_id": 11858
  },
  "Pharomachrus mocinno": {
   "alto": 500,

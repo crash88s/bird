@@ -330,6 +330,51 @@
    }
   }
  },
+ "Campylorhynchus zonatus": {
+  "actualizado": "2026-12-01",
+  "familia": {
+   "comun_en": "Wrens",
+   "comun_es": "Matracas y saltaparedes",
+   "nombre": "Troglodytidae"
+  },
+  "gbif": {
+   "clave": 5231469,
+   "paises": {
+    "BZ": 4455,
+    "CO": 9925,
+    "CR": 9896,
+    "EC": 2146,
+    "GT": 31549,
+    "HN": 3112,
+    "MX": 28054,
+    "NI": 3174,
+    "PA": 262,
+    "SV": 162,
+    "US": 1,
+    "ZZ": 2
+   },
+   "total": 92861
+  },
+  "observaciones": 2540,
+  "orden": {
+   "comun_en": "Perching Birds",
+   "comun_es": "Aves de percha",
+   "nombre": "Passeriformes"
+  },
+  "uicn": "LC",
+  "wiki": {
+   "en": {
+    "texto": "The band-backed wren is a small songbird of the wren family.",
+    "titulo": "Band-backed wren",
+    "url": "https://en.wikipedia.org/wiki/Band-backed_wren"
+   },
+   "es": {
+    "texto": "El cucarachero barrado es una especie de ave paseriforme de la familia Troglodytidae perteneciente al numeroso género Campylorhynchus. Es nativa de México, América Central y noroeste de América del Sur.",
+    "titulo": "Campylorhynchus zonatus",
+    "url": "https://es.wikipedia.org/wiki/Campylorhynchus_zonatus"
+   }
+  }
+ },
  "Cantorchilus modestus": {
   "actualizado": "2026-11-25",
   "familia": {
@@ -598,6 +643,71 @@
     "texto": "El añapero garrapena, añapero chico, añapero menor, añapero enano, añapero mediano, añapero ala corta, añapero alas cortas, añapero ala fina, atajacaminos ala fina, pucuyo menor, aguaitacamino chiquito, chotacabras menor, chotacabras chico o gallina ciega peruana, es una especie de ave Caprimulgiforme de la familia Caprimulgidae propia de América.",
     "titulo": "Chordeiles acutipennis",
     "url": "https://es.wikipedia.org/wiki/Chordeiles_acutipennis"
+   }
+  }
+ },
+ "Cochlearius cochlearius": {
+  "actualizado": "2026-12-01",
+  "familia": {
+   "comun_en": "Herons, Egrets, and Bitterns",
+   "comun_es": "Garzas",
+   "nombre": "Ardeidae"
+  },
+  "gbif": {
+   "clave": 2480833,
+   "paises": {
+    "AR": 81,
+    "BO": 369,
+    "BQ": 1,
+    "BR": 4967,
+    "BZ": 5714,
+    "CA": 1,
+    "CO": 2144,
+    "CR": 25864,
+    "CW": 1,
+    "DE": 2,
+    "DK": 3,
+    "EC": 2239,
+    "FR": 1,
+    "GF": 76,
+    "GR": 1,
+    "GT": 1681,
+    "GY": 328,
+    "HN": 1082,
+    "JP": 1,
+    "MX": 8883,
+    "NG": 1,
+    "NI": 691,
+    "PA": 4143,
+    "PE": 1465,
+    "PL": 2,
+    "PY": 26,
+    "SR": 175,
+    "SV": 363,
+    "TT": 327,
+    "US": 19,
+    "VE": 618,
+    "ZZ": 29
+   },
+   "total": 61546
+  },
+  "observaciones": 5754,
+  "orden": {
+   "comun_en": "Pelicans, Herons, Ibises, and Allies",
+   "comun_es": "Pelícanos, garzas, ibis y parientes",
+   "nombre": "Pelecaniformes"
+  },
+  "uicn": "LC",
+  "wiki": {
+   "en": {
+    "texto": "The boat-billed heron, colloquially known as the boatbill, is an atypical member of the heron family. It is the only member of the genus Cochlearius and was formerly placed in a monotypic family, the Cochleariidae. It lives in mangrove swamps from Mexico south to Peru and Brazil. It is a nocturnal bird, and breeds semi-colonially in mangrove trees, laying two to four bluish-white eggs in a twig nest.",
+    "titulo": "Boat-billed heron",
+    "url": "https://en.wikipedia.org/wiki/Boat-billed_heron"
+   },
+   "es": {
+    "texto": "El martinete cucharón, también denominada garza cucharona, garza cucharón, pico cuchara, chocuaco o bujaja, es una especie de ave pelecaniforme de la familia Ardeidae; antes se clasificaba en una familia monotípica, denominada Cochleariidae, que hoy es considerada como una subfamilia de los ardeidos, Cochleariinae. Es propia de América.",
+    "titulo": "Cochlearius cochlearius",
+    "url": "https://es.wikipedia.org/wiki/Cochlearius_cochlearius"
    }
   }
  },
@@ -1123,6 +1233,121 @@
     "texto": "El zanate cantor, también denominado tordo cantor, cacique piquinegro, mirlo melódico, negro melódico o tordo melódico o turpial cantor, es una especie de ave paseriforme de la familia Icteridae, una de las dos pertenecientes al género Dives. Es nativo de México y América Central.",
     "titulo": "Dives dives",
     "url": "https://es.wikipedia.org/wiki/Dives_dives"
+   }
+  }
+ },
+ "Dumetella carolinensis": {
+  "actualizado": "2026-12-01",
+  "familia": {
+   "comun_en": "Mockingbirds and Thrashers",
+   "comun_es": "Centzontles, cuicacoches y mulatos",
+   "nombre": "Mimidae"
+  },
+  "gbif": {
+   "clave": 2494936,
+   "paises": {
+    "AI": 1,
+    "AW": 1,
+    "BE": 56,
+    "BL": 5,
+    "BM": 10554,
+    "BQ": 1,
+    "BR": 4,
+    "BS": 9522,
+    "BZ": 53376,
+    "CA": 852098,
+    "CO": 183,
+    "CR": 2249,
+    "CU": 9150,
+    "DE": 1,
+    "DO": 90,
+    "ES": 8,
+    "GB": 110,
+    "GP": 7,
+    "GR": 1,
+    "GT": 14601,
+    "HN": 8127,
+    "HT": 13,
+    "JM": 111,
+    "KY": 1517,
+    "MX": 40203,
+    "NI": 312,
+    "PA": 1175,
+    "PM": 221,
+    "PR": 129,
+    "PT": 1,
+    "SV": 40,
+    "TC": 221,
+    "US": 8158726,
+    "VI": 2,
+    "ZZ": 30
+   },
+   "total": 9163367
+  },
+  "observaciones": 114049,
+  "orden": {
+   "comun_en": "Perching Birds",
+   "comun_es": "Aves de percha",
+   "nombre": "Passeriformes"
+  },
+  "uicn": "LC",
+  "wiki": {
+   "en": {
+    "texto": "The gray catbird, also spelled grey catbird, is a medium-sized North American and Central American perching bird of the mimid family. It is the only member of the \"catbird\" genus Dumetella. Like the black catbird, it is among the basal lineages of the Mimidae, probably a closer relative of the Caribbean thrasher and trembler assemblage than of the mockingbirds and Toxostoma thrashers. In some areas it is known as the slate-colored mockingbird.",
+    "titulo": "Gray catbird",
+    "url": "https://en.wikipedia.org/wiki/Gray_catbird"
+   },
+   "es": {
+    "texto": "El pájaro gato gris es una especie de ave paseriforme de la familia Mimidae propia de América del Norte y el Caribe. Es el único miembro del género Dumetella. Debe su nombre común a su llamada similar al maullido de un gato.",
+    "titulo": "Dumetella carolinensis",
+    "url": "https://es.wikipedia.org/wiki/Dumetella_carolinensis"
+   }
+  }
+ },
+ "Euphonia affinis": {
+  "actualizado": "2026-12-01",
+  "familia": {
+   "comun_en": "Finches, Euphonias, and Allies",
+   "comun_es": "Pinzones, jilgueritos, eufonias y parientes",
+   "nombre": "Fringillidae"
+  },
+  "gbif": {
+   "clave": 2487985,
+   "paises": {
+    "BO": 1,
+    "BR": 1,
+    "BZ": 9674,
+    "CR": 15706,
+    "EC": 1,
+    "GT": 5882,
+    "HN": 8144,
+    "MX": 27009,
+    "NI": 9299,
+    "PE": 1,
+    "SV": 9877,
+    "US": 1,
+    "VE": 1,
+    "ZZ": 6
+   },
+   "total": 85671
+  },
+  "observaciones": 3791,
+  "orden": {
+   "comun_en": "Perching Birds",
+   "comun_es": "Aves de percha",
+   "nombre": "Passeriformes"
+  },
+  "uicn": "LC",
+  "wiki": {
+   "en": {
+    "texto": "The scrub euphonia is a species of bird in the family Fringillidae, the finches and euphonias. It is found from Mexico to Costa Rica.",
+    "titulo": "Scrub euphonia",
+    "url": "https://en.wikipedia.org/wiki/Scrub_euphonia"
+   },
+   "es": {
+    "texto": "El fruterito de garganta negra, eufonia gorjinegra o eufonia garganta negra es una especie de ave paseriforme que vive en México y América Central. Está clasificada dentro de la familia Fringillidae, pero tradicionalmente se le había clasificado dentro de la familia Thraupidae.",
+    "titulo": "Euphonia affinis",
+    "url": "https://es.wikipedia.org/wiki/Euphonia_affinis"
    }
   }
  },
@@ -3511,6 +3736,108 @@
     "texto": "Penelope purpurascens, conocida como guan crestado, pava moñuda, guan, pava cojolita, pava crestada, catita serrana, cojolite, congona, ajolite y chonche, es una especie de la familia Cracidae.",
     "titulo": "Penelope purpurascens",
     "url": "https://es.wikipedia.org/wiki/Penelope_purpurascens"
+   }
+  }
+ },
+ "Petrochelidon pyrrhonota": {
+  "actualizado": "2026-12-01",
+  "familia": {
+   "comun_en": "Swallows and Martins",
+   "comun_es": "Golondrinas",
+   "nombre": "Hirundinidae"
+  },
+  "gbif": {
+   "clave": 2489169,
+   "paises": {
+    "AG": 18,
+    "AI": 5,
+    "AR": 2957,
+    "AU": 1,
+    "AW": 696,
+    "BB": 126,
+    "BL": 4,
+    "BM": 504,
+    "BO": 280,
+    "BQ": 190,
+    "BR": 1743,
+    "BS": 30,
+    "BW": 1,
+    "BZ": 2002,
+    "CA": 203713,
+    "CL": 558,
+    "CO": 2910,
+    "CR": 10417,
+    "CU": 77,
+    "CW": 300,
+    "DM": 7,
+    "DO": 7,
+    "EC": 320,
+    "ES": 8,
+    "FK": 12,
+    "FR": 34,
+    "GB": 226,
+    "GD": 68,
+    "GF": 4,
+    "GL": 1,
+    "GP": 354,
+    "GR": 1,
+    "GS": 2,
+    "GT": 640,
+    "GY": 1,
+    "HN": 2503,
+    "HT": 1,
+    "ID": 1,
+    "IE": 4,
+    "IS": 49,
+    "KN": 5,
+    "KY": 733,
+    "LC": 18,
+    "MF": 11,
+    "MQ": 14,
+    "MS": 2,
+    "MX": 17051,
+    "NI": 807,
+    "PA": 4730,
+    "PE": 384,
+    "PM": 40,
+    "PR": 66,
+    "PT": 98,
+    "PY": 428,
+    "RU": 7,
+    "SE": 397,
+    "SH": 2,
+    "SR": 1,
+    "SV": 361,
+    "SX": 18,
+    "TC": 25,
+    "TT": 28,
+    "TZ": 1,
+    "US": 1846476,
+    "UY": 206,
+    "VC": 2,
+    "VE": 145,
+    "VI": 24,
+    "ZZ": 30
+   },
+   "total": 2103094
+  },
+  "observaciones": 37885,
+  "orden": {
+   "comun_en": "Perching Birds",
+   "comun_es": "Aves de percha",
+   "nombre": "Passeriformes"
+  },
+  "uicn": "LC",
+  "wiki": {
+   "en": {
+    "texto": "The cliff swallow or American cliff swallow is a member of the passerine bird family Hirundinidae, the swallows and martins. The generic name Petrochelidon is derived from the Ancient Greek petros meaning \"stone\" and khelidon (χελιδών) \"swallow\", and the specific name pyrrhonota comes from purrhos meaning \"flame-coloured\" and -notos \"-backed\".",
+    "titulo": "Cliff swallow",
+    "url": "https://en.wikipedia.org/wiki/Cliff_swallow"
+   },
+   "es": {
+    "texto": "La golondrina risquera, también denominada golondrina alfarera, golondrina de farallón, golondrina grande, golondrina de rabadilla canela y golondrina gorginegra, es una especie de ave de la familia Hirundinidae que se distribuye por casi toda América.",
+    "titulo": "Petrochelidon pyrrhonota",
+    "url": "https://es.wikipedia.org/wiki/Petrochelidon_pyrrhonota"
    }
   }
  },

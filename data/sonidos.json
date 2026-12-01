@@ -40,6 +40,15 @@
   "licencia": "CC BY-NC",
   "lugar": "Amozoc, Pue., México"
  },
+ "Campylorhynchus zonatus": {
+  "archivo": "sonidos/campylorhynchus-zonatus.mp3",
+  "autor": "Jesús Manuel Rivera Hernández",
+  "duracion": 7.3,
+  "fuente": "https://www.inaturalist.org/observations/230168408",
+  "licencia": "CC BY-NC",
+  "lugar": "Diana Baja, 93960 Vega de Alatorre, Ver., México",
+  "taxon_id": 7478
+ },
  "Cantorchilus modestus": {
   "archivo": "sonidos/cantorchilus-modestus.mp3",
   "autor": "Melisa Ojeda",
@@ -81,6 +90,15 @@
   "licencia": "CC BY-NC",
   "lugar": "La Romana, 95, 77534 Cancún, Q.R., México",
   "taxon_id": 19587
+ },
+ "Cochlearius cochlearius": {
+  "archivo": "sonidos/cochlearius-cochlearius.mp3",
+  "autor": "Randy Chinchilla",
+  "duracion": 16.5,
+  "fuente": "https://www.inaturalist.org/observations/309555198",
+  "licencia": "CC BY-NC",
+  "lugar": "Heredia Province, Cantón de Santo Domingo, Costa Rica",
+  "taxon_id": 5036
  },
  "Colaptes auratus": {
   "archivo": "sonidos/colaptes-auratus.mp3",
@@ -132,6 +150,24 @@
   "fuente": "https://www.inaturalist.org/observations/73048177",
   "licencia": "CC BY-NC",
   "lugar": "Calotmul, Yuc., México"
+ },
+ "Dumetella carolinensis": {
+  "archivo": "sonidos/dumetella-carolinensis.mp3",
+  "autor": "Misha Zitser",
+  "duracion": 15.4,
+  "fuente": "https://www.inaturalist.org/observations/295514247",
+  "licencia": "CC BY-NC",
+  "lugar": "New York, US",
+  "taxon_id": 14995
+ },
+ "Euphonia affinis": {
+  "archivo": "sonidos/euphonia-affinis.mp3",
+  "autor": "Rodríguez Viky",
+  "duracion": 20.0,
+  "fuente": "https://www.inaturalist.org/observations/177739396",
+  "licencia": "CC BY-NC",
+  "lugar": "",
+  "taxon_id": 9291
  },
  "Falco peregrinus": {
   "archivo": "sonidos/falco-peregrinus.mp3",
@@ -331,6 +367,15 @@
   "fuente": "https://www.inaturalist.org/observations/187013252",
   "licencia": "CC BY-NC",
   "lugar": "San Miguel de los Bancos, EC-PI, EC"
+ },
+ "Petrochelidon pyrrhonota": {
+  "archivo": "sonidos/petrochelidon-pyrrhonota.mp3",
+  "autor": "no rights reserved",
+  "duracion": 13.6,
+  "fuente": "https://www.inaturalist.org/observations/111242320",
+  "licencia": "CC0",
+  "lugar": "Warrior, AL 35180, USA",
+  "taxon_id": 11858
  },
  "Pharomachrus mocinno": {
   "archivo": "sonidos/pharomachrus-mocinno.mp3",
