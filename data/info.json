@@ -212,6 +212,86 @@
    }
   }
  },
+ "Buteo jamaicensis": {
+  "actualizado": "2026-12-01",
+  "familia": {
+   "comun_en": "Hawks, Eagles, and Kites",
+   "comun_es": "Milanos, aguilillas, gavilanes y águilas",
+   "nombre": "Accipitridae"
+  },
+  "gbif": {
+   "clave": 2480542,
+   "paises": {
+    "AG": 3,
+    "AT": 1,
+    "BB": 2,
+    "BE": 16,
+    "BL": 6,
+    "BM": 76,
+    "BQ": 281,
+    "BS": 1651,
+    "BZ": 384,
+    "CA": 988441,
+    "CN": 1,
+    "CO": 22,
+    "CR": 15164,
+    "CU": 4917,
+    "DE": 2,
+    "DK": 1,
+    "DO": 2528,
+    "ES": 3,
+    "FR": 1,
+    "GB": 33,
+    "GF": 1,
+    "GP": 4,
+    "GR": 2,
+    "GT": 5875,
+    "HN": 2149,
+    "HT": 824,
+    "IT": 2,
+    "JM": 3280,
+    "KN": 271,
+    "KY": 3,
+    "LC": 2,
+    "MF": 9,
+    "MX": 69949,
+    "NA": 1,
+    "NG": 1,
+    "NI": 1031,
+    "NL": 40,
+    "PA": 1953,
+    "PM": 1,
+    "PR": 29146,
+    "SV": 671,
+    "SX": 1,
+    "US": 10189811,
+    "VE": 1,
+    "VG": 276,
+    "VI": 2004,
+    "ZZ": 37
+   },
+   "total": 11321968
+  },
+  "observaciones": 376042,
+  "orden": {
+   "comun_en": "Hawks, Eagles, Kites, and Allies",
+   "comun_es": "Águilas, aguiluchos y milanos",
+   "nombre": "Accipitriformes"
+  },
+  "uicn": "LC",
+  "wiki": {
+   "en": {
+    "texto": "The red-tailed hawk is a bird of prey and one of the most common hawks in North America. In the United States, it is one of three species colloquially known as the \"chickenhawk\". The red-tailed hawk breeds throughout most of the continent, from western Alaska and northern Canada to as far south as Panama and the West Indies.",
+    "titulo": "Red-tailed hawk",
+    "url": "https://en.wikipedia.org/wiki/Red-tailed_hawk"
+   },
+   "es": {
+    "texto": "El busardo colirrojo, también conocido como gavilán de monte, ratonero de cola roja, gavilán colirrojo o aguililla cola roja, es una especie de ave rapaz de la familia Accipitridae, ampliamente distribuida desde Alaska hasta las Antillas. Es una de los halcones del género Buteo más grandes alcanzando de 45 a 65 cm y hasta 1,6 kg de peso. De color variable según la subespecie.",
+    "titulo": "Buteo jamaicensis",
+    "url": "https://es.wikipedia.org/wiki/Buteo_jamaicensis"
+   }
+  }
+ },
  "Buteo platypterus": {
   "actualizado": "2026-11-25",
   "familia": {

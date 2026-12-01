@@ -24,6 +24,15 @@
   "lugar": "Jefferson County, US-AL, US",
   "taxon_id": 4956
  },
+ "Buteo jamaicensis": {
+  "archivo": "sonidos/buteo-jamaicensis.mp3",
+  "autor": "Hugo Flores Hernández",
+  "duracion": 16.8,
+  "fuente": "https://www.inaturalist.org/observations/69621795",
+  "licencia": "CC BY-NC",
+  "lugar": "Chimalhuacán, Méx., México",
+  "taxon_id": 5212
+ },
  "Buteo platypterus": {
   "archivo": "sonidos/buteo-platypterus.mp3",
   "autor": "karlyd",
