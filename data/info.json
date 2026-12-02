@@ -1270,6 +1270,52 @@
    }
   }
  },
+ "Cyanocitta stelleri": {
+  "actualizado": "2026-12-02",
+  "familia": {
+   "comun_en": "Crows, Jays, and Magpies",
+   "comun_es": "Cuervos, urracas, charas, arrendajos y cascanueces",
+   "nombre": "Corvidae"
+  },
+  "gbif": {
+   "clave": 2482598,
+   "paises": {
+    "BR": 1,
+    "CA": 305977,
+    "DE": 2,
+    "GR": 1,
+    "GT": 14937,
+    "HN": 1904,
+    "MX": 18316,
+    "NA": 1,
+    "NI": 94,
+    "RU": 1,
+    "SV": 138,
+    "US": 2293118,
+    "ZZ": 11
+   },
+   "total": 2634947
+  },
+  "observaciones": 66726,
+  "orden": {
+   "comun_en": "Perching Birds",
+   "comun_es": "Aves de percha",
+   "nombre": "Passeriformes"
+  },
+  "uicn": "LC",
+  "wiki": {
+   "en": {
+    "texto": "Steller's jay is a bird native to western North America and the mountains of Central America, closely related to the blue jay found in eastern North America. It is the only crested jay west of the Rocky Mountains. It is also sometimes colloquially called a \"blue jay\" in the Pacific Northwest, but is distinct from the blue jay of eastern North America. The species inhabits pine-oak and coniferous forests.",
+    "titulo": "Steller's jay",
+    "url": "https://en.wikipedia.org/wiki/Steller's_jay"
+   },
+   "es": {
+    "texto": "El arrendajo de Steller o chara crestada es una especie de ave paseriforme de la familia de los córvidos de vivo color azulado ampliamente distribuido por Norteamérica y Centroamérica.",
+    "titulo": "Cyanocitta stelleri",
+    "url": "https://es.wikipedia.org/wiki/Cyanocitta_stelleri"
+   }
+  }
+ },
  "Dives dives": {
   "actualizado": "2026-11-25",
   "familia": {

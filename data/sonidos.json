@@ -152,6 +152,15 @@
   "licencia": "CC BY-NC",
   "lugar": "Circle Ridge Rd, Green Bay, WI, US"
  },
+ "Cyanocitta stelleri": {
+  "archivo": "sonidos/cyanocitta-stelleri.mp3",
+  "autor": "no rights reserved",
+  "duracion": 4.7,
+  "fuente": "https://www.inaturalist.org/observations/379738283",
+  "licencia": "CC0",
+  "lugar": "King County, US-WA, US",
+  "taxon_id": 8234
+ },
  "Dives dives": {
   "archivo": "sonidos/dives-dives.mp3",
   "autor": "Martha B. González González",
