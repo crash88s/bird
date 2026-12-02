@@ -435,6 +435,15 @@
   "licencia": "CC BY-NC",
   "lugar": "North Carolina, US"
  },
+ "Pluvialis squatarola": {
+  "archivo": "sonidos/pluvialis-squatarola.mp3",
+  "autor": "Sara Alcalá Jiménez",
+  "duracion": 15.9,
+  "fuente": "https://www.inaturalist.org/observations/333547168",
+  "licencia": "CC BY-NC",
+  "lugar": "Refugio de Aves Guerrero Negro, B.C.S., México",
+  "taxon_id": 4892
+ },
  "Psaltriparus minimus": {
   "archivo": "sonidos/psaltriparus-minimus.mp3",
   "autor": "Kalvin Chan",
