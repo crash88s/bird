@@ -925,7 +925,7 @@ def creditos(esp: dict) -> str:
     """Créditos cortos: autor (enlazado a la observación original en iNaturalist) y licencia."""
     partes = []
     if esp.get("foto"):
-        partes.append(credito(esp["foto"]))
+        partes.append(f'<span class="cred-foto">{credito(esp["foto"])}</span>')
     s = esp.get("sonido")
     if s:
         partes.append(f'{t("Canto", "Song")}: <a href="{e(s["fuente"])}" rel="noopener">{e(s["autor"])}</a> '
@@ -934,7 +934,7 @@ def creditos(esp: dict) -> str:
 
 
 def reproductor(mejor: dict | None, nombre: str, etiqueta: str | None = None,
-                hay_referencia: bool = False) -> str:
+                hay_referencia: bool = False, descargar: bool = False) -> str:
     etiqueta = etiqueta or t("Mejor grabación del día", "Best recording of the day")
     if not mejor:
         if hay_referencia:
@@ -945,8 +945,11 @@ def reproductor(mejor: dict | None, nombre: str, etiqueta: str | None = None,
         return t('<p class="sin-clip">Sin clip (había voces cerca o el canto era muy débil).</p>',
                  '<p class="sin-clip">No clip (there were voices nearby or the song was very faint).</p>')
     # solo la ficha de la grabación: se escucha con el botón de arriba (el espectrograma era redundante)
+    # descargar el mp3: solo en la ficha de la especie (en Hoy y en Especies, la lista queda más limpia)
+    baja = (f' · <a class="descargar" href="{e(mejor["clip"])}" download>{t("descargar mp3", "download mp3")}</a>'
+            if descargar else "")
     return (f'<p class="grabacion">{etiqueta} · {hora(mejor["seg"])} · {round(mejor["confianza"] * 100)}% '
-            f'{t("de confianza", "confidence")} · <a class="descargar" href="{e(mejor["clip"])}" download>{t("descargar mp3", "download mp3")}</a></p>')
+            f'{t("de confianza", "confidence")}{baja}</p>')
 
 
 def credito(foto: dict) -> str:
@@ -1041,19 +1044,42 @@ def foto_grande(esp: dict, enlace: str | None = None) -> str:
     return f'<div class="{clase}"{fondo}>{img}</div>'
 
 
+def galeria_especie(esp: dict) -> str:
+    """La foto grande de la ficha y, abajo, las miniaturas de la galería (la principal y hasta 4 más de iNaturalist,
+    ver fotos.py): tocar una la pone en grande, con su crédito (app.js). Sin galería, solo la foto."""
+    foto = esp.get("foto")
+    fotos = [foto] + list((foto or {}).get("galeria") or []) if foto else []
+    if len(fotos) < 2:
+        return foto_grande(esp)
+    # con galería, la foto grande va en un marco fijo (4:3) sobre la misma foto difuminada: al cambiar de foto
+    # (verticales, apaisadas) la página no brinca
+    fondo = (f'background-color:{e(foto["color"])};' if foto.get("color") else "") + f'background-image:url(/{e(foto["archivo"])})'
+    grande = (f'<div class="ave-foto-grande eg-grande" style="{fondo}"><img src="/{e(foto["archivo"])}" '
+              f'alt="{t("Foto", "Photo")}: {e(esp["nombre"])}" decoding="async" width="{foto["ancho"]}" height="{foto["alto"]}"></div>')
+    minis = []
+    for i, f in enumerate(fotos):
+        datos = (f'data-src="/{e(f["archivo"])}" data-ancho="{f["ancho"]}" data-alto="{f["alto"]}" '
+                 f'data-color="{e(f.get("color", ""))}" data-credito="{e(credito(f))}"')
+        clase = ' class="vertical"' if es_vertical(f) else ""
+        minis.append(f'<button type="button" class="eg-mini" aria-pressed="{"true" if i == 0 else "false"}" {datos} '
+                     f'aria-label="{t("Foto", "Photo")} {i + 1} {t("de", "of")} {len(fotos)}">'
+                     f'<img src="/{e(f["archivo"])}" alt=""{clase} loading="lazy" decoding="async"></button>')
+    return (f'<div class="esp-fotos">{grande}<div class="esp-galeria" role="group" '
+            f'aria-label="{t("Más fotos de", "More photos of")} {e(esp["nombre"])}">{"".join(minis)}</div></div>')
+
+
 def tarjeta(esp: dict, nueva: bool) -> str:
     sello = f'<span class="sello">{t("Primera vez", "First time")}</span>' if nueva else ""
     oficial = "" if esp["oficial"] == esp["nombre"] else f'{e(esp["oficial"])} · '
     rango = (t(f'de {hora(esp["primera"])} a {hora(esp["ultima"])}', f'from {hora(esp["primera"])} to {hora(esp["ultima"])}')
              if hora(esp["ultima"]) != hora(esp["primera"]) else t(f'a las {hora(esp["primera"])}', f'at {hora(esp["primera"])}'))
-    wiki = t("https://es.wikipedia.org/wiki/", "https://en.wikipedia.org/wiki/") + esp["cientifico"].replace(" ", "_")
     return f'''<li class="ave" id="{esp["slug"]}">
   <time class="ave-hora">{hora(esp["primera"])}</time>
   <div class="ave-ficha">
     {foto_grande(esp, u("/especie/" + esp["slug"] + "/"))}
     <div class="ave-cuerpo">
       <h3><a href="{u("/especie/" + esp["slug"] + "/")}">{e(esp["nombre"])}</a>{sello}{rareza(esp)}</h3>
-      <p class="ave-sub">{oficial}<i>{e(esp["cientifico"])}</i> · <a href="{wiki}" rel="noopener">Wikipedia</a></p>
+      <p class="ave-sub">{oficial}<i>{e(esp["cientifico"])}</i></p>
       <p class="ave-datos">{miles(esp["n"])} {plural(esp["n"], "detección", "detecciones", "detection", "detections")} · {rango} ·
         {t("confianza máx.", "max. confidence")} {round(esp["conf_max"] * 100)}%</p>
       {tira_horas(esp["horas"])}
@@ -1538,12 +1564,7 @@ class Sitio:
                                                 "Heard just once, without enough certainty to make the diary. "
                                                 "Were they around? Maybe.")
                         + f'</p><ul class="tarjetas-mini">{items}</ul></details>')
-        nav = '<nav class="dias">'
-        nav += (f'<a href="{u("/dia/" + anterior["fecha"] + "/")}" rel="prev">← {fecha_corta(anterior["d"])}</a>'
-                if anterior else "<span></span>")
-        nav += (f'<a href="{u("/dia/" + siguiente["fecha"] + "/")}" rel="next">{fecha_corta(siguiente["d"])} →</a>'
-                if siguiente else "<span></span>")
-        nav += "</nav>"
+        nav = self.nav_dias(dia, anterior, siguiente)
         bloque_grafica = ""
         if dia["detecciones"]:
             pico = max(range(24), key=lambda h: dia["por_hora"][h])
@@ -1625,6 +1646,57 @@ class Sitio:
                        "first entry of this diary appears then, or sooner if someone taps “Listen to today now”.")}</p>
   <p class="relato"><a href="{u("/acerca/")}">{t("Cómo funciona", "How it works")} →</a></p>
 </article>'''
+
+    # ------------------------------------------------------------------ ir a otro día / otra especie
+    # Tarjetas al pie: a la izquierda el anterior, a la derecha el siguiente (con fecha, cuántas especies y las caras
+    # de las más escuchadas), y al centro el archivo. Con ← y → del teclado también se cambia (app.js).
+
+    @staticmethod
+    def _tarjeta_nav(href: str, sentido: str, etiqueta: str, titulo: str, detalle: str, caras: list[dict]) -> str:
+        flecha = ('<path d="M15 5l-7 7 7 7"/>' if sentido == "prev" else '<path d="M9 5l7 7-7 7"/>')
+        fotos = "".join(miniatura(x, "dn-cara") for x in caras)
+        return (f'<a class="dn dn-{sentido}" href="{href}" rel="{sentido}">'
+                f'<span class="dn-flecha" aria-hidden="true"><svg viewBox="0 0 24 24">{flecha}</svg></span>'
+                f'<span class="dn-txt"><small>{etiqueta}</small><strong>{titulo}</strong>'
+                + (f'<span>{detalle}</span>' if detalle else "") + '</span>'
+                + (f'<span class="dn-caras" aria-hidden="true">{fotos}</span>' if fotos else "") + '</a>')
+
+    def nav_dias(self, dia: dict, anterior: dict | None, siguiente: dict | None) -> str:
+        def fecha_nav(d: date) -> str:
+            return t(f"{DIAS_SEMANA[d.weekday()].capitalize()} {d.day} de {MESES[d.month - 1]}",
+                     f"{WEEKDAYS[d.weekday()]}, {MONTHS[d.month - 1]} {d.day}")
+
+        def tarjeta_dia(d: dict, sentido: str) -> str:
+            conf = sorted(d["confirmadas"], key=lambda x: -x["n"])
+            n, nn = len(conf), len(d["nuevas"])
+            detalle = (f'{n} {plural(n, "especie", "especies", "species", "species")}'
+                       + (f' · {nn} {plural(nn, "nueva", "nuevas", "new", "new")}' if nn else "")) if n else \
+                t("sin aves confirmadas", "no confirmed birds")
+            return self._tarjeta_nav(u("/dia/" + d["fecha"] + "/"), sentido,
+                                     t("Día anterior", "Previous day") if sentido == "prev" else t("Día siguiente", "Next day"),
+                                     fecha_nav(d["d"]), detalle, [x for x in conf if x.get("foto")][:3])
+
+        izq = (tarjeta_dia(anterior, "prev") if anterior else
+               f'<span class="dn dn-vacio dn-prev">{t("Aquí empezó el diario", "The diary started here")}</span>')
+        der = (tarjeta_dia(siguiente, "next") if siguiente else
+               f'<span class="dn dn-vacio dn-next">{t("Mañana, más cantos", "More songs tomorrow")}</span>')
+        archivo = (f'<a class="dn-centro" href="{u(self.ruta_anio(dia["d"].year))}">'
+                   f'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/>'
+                   f'<path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>{t("Archivo", "Archive")}</span></a>')
+        return f'<nav class="dias-nav" aria-label="{t("Otros días", "Other days")}">{izq}{archivo}{der}</nav>'
+
+    def nav_especies(self, anterior: dict | None, siguiente: dict | None) -> str:
+        def tarjeta_esp(v: dict, sentido: str) -> str:
+            return self._tarjeta_nav(u("/especie/" + v["slug"] + "/"), sentido,
+                                     t("Especie anterior", "Previous species") if sentido == "prev" else t("Siguiente especie", "Next species"),
+                                     e(v["nombre"]), f'<i>{e(v["cientifico"])}</i>', [v] if v.get("foto") else [])
+        izq = tarjeta_esp(anterior, "prev") if anterior else '<span class="dn dn-vacio dn-prev"></span>'
+        der = tarjeta_esp(siguiente, "next") if siguiente else '<span class="dn dn-vacio dn-next"></span>'
+        todas = (f'<a class="dn-centro" href="{u("/especies/")}"><svg viewBox="0 0 24 24" aria-hidden="true">'
+                 f'<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/>'
+                 f'<rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>'
+                 f'<span>{t("Todas", "All")}</span></a>')
+        return f'<nav class="dias-nav" aria-label="{t("Otras especies", "Other species")}">{izq}{todas}{der}</nav>'
 
     def ruta_anio(self, anio: int) -> str:
         """El año más reciente vive en /archivo/; los anteriores en /archivo/AAAA/."""
@@ -1907,7 +1979,7 @@ class Sitio:
                 if v["slug"] in self.slugs_mapa else "")
         cabeza = f'''<p class="volver"><a href="{u("/especies/")}">← {t("Todas las especies", "All species")}</a></p>
 <div class="esp-cabeza">
-  {foto_grande(v)}
+  {galeria_especie(v)}
   <div class="esp-texto">
     <p class="esp-num">{t("Especie", "Species")} {t("n.º", "no.")} {v["num"]}</p>
     <h1 class="titulo">{e(v["nombre"])}{rareza(v)}</h1>
@@ -1915,7 +1987,7 @@ class Sitio:
       <a href="{inat}" rel="noopener">iNaturalist</a></p>
     {"".join(f'<p class="relato">{f}</p>' for f in frases)}
     {botones_escuchar(v, v["mejor"], t("Escuchar la mejor grabación", "Play the best recording"))}
-    {reproductor(v["mejor"], v["nombre"], t("Mejor grabación", "Best recording") + ": " + fecha_corta(date.fromisoformat(v["mejor_fecha"]))) if v["mejor"] else ""}
+    {reproductor(v["mejor"], v["nombre"], t("Mejor grabación", "Best recording") + ": " + fecha_corta(date.fromisoformat(v["mejor_fecha"])), descargar=True) if v["mejor"] else ""}
     {creditos(v)}
     <p class="compartir-fila">{boton_compartir(t(f'{v["nombre"]}, escuchada por una estación de aves en {self.cfg["lugar"]}.', f'{v["nombre"]}, heard by a bird-listening station in {self.cfg.get("lugar_en", self.cfg["lugar"])}.'))}</p>
   </div>
@@ -1955,12 +2027,7 @@ class Sitio:
         dias_panel = (f'<section><h2>{t("Cuándo se ha escuchado", "When it has been heard")}{ultimos}</h2>'
                       f'<div class="cal-grid">{"".join(cals)}</div>{leyenda}'
                       f'<p class="nota">{t("Toca un día para ver su entrada en el diario.", "Tap a day to see its diary entry.")}{mapa}</p></section>')
-        nav = '<nav class="dias">'
-        nav += (f'<a href="{u("/especie/" + anterior["slug"] + "/")}" rel="prev">← {e(anterior["nombre"])}</a>'
-                if anterior else "<span></span>")
-        nav += (f'<a href="{u("/especie/" + siguiente["slug"] + "/")}" rel="next">{e(siguiente["nombre"])} →</a>'
-                if siguiente else "<span></span>")
-        nav += "</nav>"
+        nav = self.nav_especies(anterior, siguiente)
         sobre, mundo = self.sobre_especie(v)
         return f'<article class="especie-pag">{cabeza}{sobre}{datos}{mundo}{horas_panel}{dias_panel}{nav}</article>'
 
@@ -1971,8 +2038,9 @@ class Sitio:
         en = IDIOMA[0] == "en"
         partes = []
         w = (info.get("wiki") or {}).get("en" if en else "es")
+        texto_wiki = ""
         if w and w.get("texto"):
-            partes.append(f'<div class="sobre-texto"><p>{e(w["texto"])}</p>'
+            texto_wiki = (f'<div class="sobre-texto"><p>{e(w["texto"])}</p>'
                           f'<p class="nota">{t("Texto", "Text")}: <a href="{e(w["url"])}" rel="noopener">Wikipedia</a> '
                           f'(<a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noopener">CC BY-SA 4.0</a>)</p></div>')
         # datos curiosos: solo lo que se puede decir con datos
@@ -2022,9 +2090,11 @@ class Sitio:
         if info.get("observaciones"):
             curiosos.append(("inat", t(f'En iNaturalist la han observado {miles(info["observaciones"])} veces.',
                                        f'It has been observed {miles(info["observaciones"])} times on iNaturalist.')))
-        if curiosos:
+        if curiosos:  # los datos curiosos primero (a la izquierda) y la descripción después
             partes.append(f'<div class="curiosos"><h3>{t("Datos curiosos", "Fun facts")}</h3><ul>'
                           + "".join(f'<li class="c-{k}">{txt}</li>' for k, txt in curiosos) + '</ul></div>')
+        if texto_wiki:
+            partes.append(texto_wiki)
         sobre = (f'<section class="sobre-ave"><h2>{t("Sobre esta ave", "About this bird")}</h2>'
                  f'<div class="sobre-cols">{"".join(partes)}</div></section>') if partes else ""
         mundo = ""

@@ -1,7 +1,7 @@
 #!/bin/bash
 # Publica la estación de aves desde la Terminal de tu Mac:
 #
-#   bash ~/Proyectos/bird/publicar.sh
+#   bash ~/Documents/Proyectos_SGMC/aves/publicar.sh
 #
 # Usa tu sesión de Cloudflare en wrangler (la misma de amigo-secreto) y gh para GitHub.
 #   1. Genera los tokens de la estación (quedan en .tokens, fuera de git).
@@ -12,7 +12,7 @@
 #
 # Se puede volver a correr cuando cambie el Worker: lo que ya existe se respeta.
 #
-#   bash ~/Proyectos/bird/publicar.sh --rotar   genera tokens nuevos (luego en el teléfono:
+#   bash ~/Documents/Proyectos_SGMC/aves/publicar.sh --rotar   genera tokens nuevos (luego en el teléfono:
 #                                               ~/aves/estacion.sh token)
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -37,7 +37,11 @@ if [[ ! -f .tokens || "$ROTAR" == 1 ]]; then
   umask 077
   printf 'SUBIDA_TOKEN=%s\nADMIN_TOKEN=%s\n' "$(openssl rand -hex 24)" "$(openssl rand -hex 24)" > .tokens
   umask 022
-  if [[ "$ROTAR" == 1 ]]; then ok "tokens NUEVOS en .tokens (los anteriores dejan de servir)"; else ok "generados en .tokens"; fi
+  # Bitácora automática de selvinmejia.com (no detiene nada si falla)
+AVISAR="$HOME/Documents/Proyectos_SGMC/selvinmejia/avisar.sh"
+[[ -f "$AVISAR" ]] && bash "$AVISAR" aves "${MENSAJE_USUARIO:-}"
+
+if [[ "$ROTAR" == 1 ]]; then ok "tokens NUEVOS en .tokens (los anteriores dejan de servir)"; else ok "generados en .tokens"; fi
 else
   ok "ya existían (.tokens)"
 fi
@@ -172,7 +176,9 @@ ok "sesión: $USUARIO"
 git config user.name >/dev/null || git config user.name "$("$GH" api user --jq '.name // .login')"
 git config user.email >/dev/null || git config user.email "$("$GH" api user --jq '"\(.id)+\(.login)@users.noreply.github.com"')"
 git add -A
-if git rev-parse -q --verify HEAD >/dev/null; then MENSAJE="Actualización de la estación ($(date +%F))"
+MENSAJE_USUARIO="${MENSAJE:-}"
+if [[ -n "$MENSAJE_USUARIO" ]]; then MENSAJE="$MENSAJE_USUARIO"
+elif git rev-parse -q --verify HEAD >/dev/null; then MENSAJE="Actualización de la estación ($(date +%F))"
 else MENSAJE="Estación de aves: teléfono, Worker, BirdNET, fotos y sitio"; fi
 git diff --cached --quiet || git commit -qm "$MENSAJE"
 ok "commit $(git log -1 --format='%h')"
@@ -236,5 +242,5 @@ Cuando pida el token de subida, pega este:
 
   $SUBIDA_TOKEN
 
-(Está en ~/Proyectos/bird/.tokens; no se sube a GitHub.)
+(Está en ~/Documents/Proyectos_SGMC/aves/.tokens; no se sube a GitHub.)
 TXT

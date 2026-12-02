@@ -442,6 +442,52 @@
     });
   }
 
+  // ---------- ficha: la galería de fotos (tocar una miniatura la pone en grande, con su crédito)
+  const galeria = document.querySelector(".esp-galeria");
+  const grande = document.querySelector(".eg-grande");
+  if (galeria && grande) {
+    const img = grande.querySelector("img");
+    const cred = document.querySelector(".esp-texto .cred-foto");
+    galeria.addEventListener("click", (ev) => {
+      const b = ev.target.closest(".eg-mini");
+      if (!b || b.getAttribute("aria-pressed") === "true") return;
+      galeria.querySelectorAll(".eg-mini").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+      evento("galeria", location.pathname.replace(/^\/en(\/|$)/, "/"));
+      const poner = () => {
+        img.src = b.dataset.src;
+        img.width = Number(b.dataset.ancho) || img.width;
+        img.height = Number(b.dataset.alto) || img.height;
+        grande.style.backgroundImage = `url(${b.dataset.src})`;
+        if (b.dataset.color) grande.style.backgroundColor = b.dataset.color;
+        if (cred && b.dataset.credito) cred.innerHTML = b.dataset.credito;  // lo arma sitio.py (ya escapado)
+      };
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) { poner(); return; }
+      img.classList.add("cambiando");
+      const nueva = new Image();
+      nueva.onload = nueva.onerror = () => { poner(); requestAnimationFrame(() => img.classList.remove("cambiando")); };
+      nueva.src = b.dataset.src;
+    });
+  }
+
+  // ---------- al pie de un día o de una especie: con ← y → del teclado se va al anterior o al siguiente
+  const navPie = document.querySelector(".dias-nav");
+  if (navPie) {
+    addEventListener("keydown", (ev) => {
+      if (ev.altKey || ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.defaultPrevented) return;
+      if (ev.target.closest("input, textarea, select, [contenteditable], dialog, .leaflet-container, audio")) return;
+      // en la galería de la ficha, las flechas pasan de foto en foto
+      const mini = ev.target.closest(".eg-mini");
+      if (mini && (ev.key === "ArrowLeft" || ev.key === "ArrowRight")) {
+        const otra = ev.key === "ArrowLeft" ? mini.previousElementSibling : mini.nextElementSibling;
+        if (otra) { otra.focus(); otra.click(); }
+        ev.preventDefault();
+        return;
+      }
+      const a = ev.key === "ArrowLeft" ? navPie.querySelector('a[rel="prev"]') : ev.key === "ArrowRight" ? navPie.querySelector('a[rel="next"]') : null;
+      if (a) location.href = a.href;
+    });
+  }
+
   // ---------- apoyar la estación (PayPal): una ventana con montos sugeridos
   const apoyo = document.getElementById("apoyo");
   if (apoyo && apoyo.showModal) {

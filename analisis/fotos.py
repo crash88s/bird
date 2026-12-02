@@ -13,6 +13,8 @@ Para cada especie del diario que todavía no tenga foto en data/fotos.json:
   3. la baja, la reduce a 720 px y la guarda en data/fotos/<especie>.jpg con su crédito.
   4. busca también una grabación de su canto en observaciones de iNaturalist (grado de investigación,
      licencia CC), la recorta a 20 s y la guarda en data/sonidos/<especie>.mp3 con su crédito.
+  5. junta hasta 4 fotos más para la galería de su ficha (data/fotos/<especie>-2.jpg … -5.jpg), con la misma
+     regla de licencias: las que la comunidad eligió para el taxón y, si faltan, de observaciones votadas.
 Una especie que se quede sin foto se vuelve a buscar cada noche (y GitHub Actions lo avisa).
 
 Uso:  python analisis/fotos.py            (lo corre GitHub Actions cada noche)
@@ -54,6 +56,9 @@ REHACER_POR_NOCHE = 20
 REVISAR_POR_NOCHE = 15
 CERCA_KM = 300  # "vive cerca de la estación": observaciones de grado de investigación a menos de esto
 ANCHO_MINIMO = 400  # fotos de observaciones más chicas que esto no sirven para la ficha
+GALERIA = 4  # fotos de más en la ficha de cada especie (con la principal, 5)
+GALERIA_POR_NOCHE = 25  # especies cuya galería se busca en cada corrida (la primera vez son muchas)
+GALERIA_RENOVAR_DIAS = 180
 
 
 def estacion_latlon() -> tuple[float, float] | None:
@@ -297,6 +302,100 @@ def sonidos(especies: list[str], fotos: dict, reintentar: bool, taxon_cambiado: 
     log(f"Cantos nuevos: {nuevos} · total con canto: {sum(1 for v in indice.values() if v.get('archivo'))}")
 
 
+def fotos_galeria(taxon_id: int, excluir: set) -> list[dict]:
+    """Hasta GALERIA fotos más del ave, con licencia abierta: primero las que la comunidad de iNaturalist eligió para
+    el taxón (suelen mostrar macho, hembra, juvenil o en vuelo) y, si faltan, de observaciones de grado de
+    investigación, de las más votadas y una por observación (otros individuos), primero cerca de la estación."""
+    elegidas, vistas = [], set(excluir)
+
+    def agregar(foto: dict, observacion=None) -> bool:
+        fid = foto.get("id")
+        if len(elegidas) >= GALERIA or not fid or fid in vistas:
+            return False
+        if (foto.get("license_code") or "").lower() not in LICENCIAS or foto.get("flags") or not url_tamano(foto):
+            return False
+        dim = foto.get("original_dimensions") or {}
+        if dim and min(dim.get("width") or 0, dim.get("height") or 0) < ANCHO_MINIMO:
+            return False
+        vistas.add(fid)
+        elegidas.append({**foto, **({"observacion": observacion} if observacion else {})})
+        return True
+
+    time.sleep(1.1)  # iNaturalist pide no más de ~1 consulta por segundo
+    detalle = (json.loads(obtener(f"{API}/taxa/{taxon_id}?locale=es")).get("results") or [{}])[0]
+    for tp in detalle.get("taxon_photos") or []:
+        agregar(tp.get("photo") or {})
+    latlon = estacion_latlon()
+    zonas = ([{"lat": latlon[0], "lng": latlon[1], "radius": 1500}] if latlon else []) + [{}]
+    for zona in zonas:
+        if len(elegidas) >= GALERIA:
+            break
+        q = urllib.parse.urlencode({"taxon_id": taxon_id, "photos": "true", "photo_license": ",".join(LICENCIAS),
+                                    "quality_grade": "research", "order_by": "votes", "per_page": 30, **zona})
+        time.sleep(1.1)
+        for obs in json.loads(obtener(f"{API}/observations?{q}")).get("results", []):
+            for foto in obs.get("photos") or []:
+                if agregar(foto, obs.get("id")):
+                    break  # una por observación
+    return elegidas
+
+
+def galerias(especies: list[str], indice: dict, rehacer: set = frozenset()) -> int:
+    """La galería de la ficha de cada especie: GALERIA fotos más (fotos/<slug>-2.jpg … -5.jpg), con su crédito, en
+    fotos.json → "galeria". Pocas especies por corrida; se renueva cada GALERIA_RENOVAR_DIAS días."""
+    hechas = 0
+    for cientifico in especies:
+        v = indice.get(cientifico) or {}
+        if not v.get("archivo") or not v.get("taxon_id"):
+            continue
+        fecha = v.get("galeria_fecha")
+        # si la vez pasada no alcanzaron las fotos con licencia abierta, se vuelve a ver en un mes (la gente sube más)
+        renovar = GALERIA_RENOVAR_DIAS if len(v.get("galeria") or []) >= GALERIA else 30
+        if fecha and cientifico not in rehacer and (date.today() - date.fromisoformat(fecha)).days < renovar:
+            continue
+        if hechas >= GALERIA_POR_NOCHE:
+            break
+        hechas += 1
+        m = re.search(r"/photos/(\d+)$", v.get("fuente") or "")
+        try:
+            elegidas = fotos_galeria(v["taxon_id"], {int(m.group(1))} if m else set())
+        except Exception as e:  # sin internet o API caída: se intenta otra noche
+            log(f"  ! no pude buscar la galería de {cientifico}: {e}")
+            continue
+        s = slug(cientifico)
+        nueva = []
+        for foto in elegidas:
+            n = len(nueva) + 2
+            destino = FOTOS / f"{s}-{n}.jpg"
+            try:
+                ancho, alto = guardar_jpg(obtener(url_tamano(foto, "medium")), destino)
+            except Exception as e:
+                log(f"  ! no pude bajar una foto de la galería de {cientifico}: {e}")
+                continue
+            nueva.append({
+                "archivo": f"fotos/{s}-{n}.jpg", "ancho": ancho, "alto": alto,
+                "autor": autor_de(foto), "licencia": LICENCIAS[foto["license_code"].lower()],
+                "fuente": f"https://www.inaturalist.org/photos/{foto['id']}",
+                **({"observacion": f"https://www.inaturalist.org/observations/{foto['observacion']}"}
+                   if foto.get("observacion") else {}),
+                "color": vista_previa(destino)["color"],
+            })
+            time.sleep(0.3)
+        # si la galería anterior tenía más fotos, las que sobran se borran
+        usados = {x["archivo"] for x in nueva}
+        for viejo in FOTOS.glob(f"{s}-[2-9].jpg"):
+            if f"fotos/{viejo.name}" not in usados:
+                viejo.unlink()
+        v["galeria"] = nueva
+        v["galeria_fecha"] = date.today().isoformat()
+        log(f"  galería: {cientifico} ({len(nueva)} {'foto' if len(nueva) == 1 else 'fotos'} más)")
+    if hechas:
+        INDICE.write_text(json.dumps(indice, ensure_ascii=False, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+        con = sum(1 for v in indice.values() if v.get("galeria"))
+        log(f"Galerías buscadas: {hechas} · especies con galería: {con}")
+    return hechas
+
+
 def especies_del_diario() -> list[str]:
     vistas = []
     for p in sorted(DIAS.glob("*.json")):
@@ -401,6 +500,8 @@ def main(argv=None):
         if not (indice.get(cientifico) or {}).get("archivo"):
             print(f"::warning title=Especie sin foto::{cientifico} sigue sin foto con licencia abierta; se vuelve a buscar cada noche.")
     sonidos(especies, indice, args.reintentar, taxon_cambiado)
+    # más fotos para la ficha de cada especie (la galería)
+    galerias(especies, indice, set(args.rehacer))
     # la ficha ampliada de cada especie (descripción, países y datos curiosos): ver info.py
     try:
         import info

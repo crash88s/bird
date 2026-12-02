@@ -35,7 +35,7 @@ Teléfono (IP Webcam + Termux)        Cloudflare (Worker + R2)              GitH
 | `telefono/` | `instalar.sh` y `estacion.sh` para Termux: graba, corta en bloques Opus de 96 kbps y sube con reintentos |
 | `worker/` | Worker de Cloudflare: recibe el audio, lo guarda en R2, sirve el sitio, los clips y las fotos, y guarda el conteo anónimo del panel (D1) |
 | `analisis/diario.py` | Baja el audio pendiente, corre BirdNET, junta detecciones, corta clips, pide el clima y escribe `data/dias/AAAA-MM-DD.json` |
-| `analisis/fotos.py` | Una foto y un canto por especie desde iNaturalist, solo con licencias CC que permiten reutilizarlos con crédito. Usa el taxón actual aunque haya cambiado de nombre o se haya dividido (se queda con el que vive cerca de la estación); si ninguna foto del taxón tiene licencia abierta, toma la de una observación. Una especie sin foto se vuelve a buscar en cada corrida |
+| `analisis/fotos.py` | Una foto y un canto por especie desde iNaturalist, solo con licencias CC que permiten reutilizarlos con crédito. Usa el taxón actual aunque haya cambiado de nombre o se haya dividido (se queda con el que vive cerca de la estación); si ninguna foto del taxón tiene licencia abierta, toma la de una observación. Una especie sin foto se vuelve a buscar en cada corrida. También junta la **galería** de cada ficha: hasta 4 fotos más (`data/fotos/<especie>-2.jpg` … `-5.jpg`, con su crédito), 25 especies por corrida, renovadas cada 6 meses |
 | `analisis/info.py` | La ficha de cada especie (`data/info.json`): descripción corta de Wikipedia (CC BY-SA 4.0), países con registros en GBIF (el mapa del mundo) y datos curiosos de iNaturalist (familia, orden, estado UICN, observaciones). Lo llama `fotos.py` al final: hasta 40 especies por corrida y renueva cada 90 días |
 | `analisis/sitio.py` | Genera el sitio estático desde los JSON: día, archivo, especies (y una página por especie), resumen anual y el panel privado |
 | `analisis/publicar_sitio.py` | Sube a R2 solo los archivos del sitio que cambiaron |
@@ -45,7 +45,7 @@ Teléfono (IP Webcam + Termux)        Cloudflare (Worker + R2)              GitH
 ## 1. Publicar (Mac, una vez)
 
 ```sh
-bash ~/Proyectos/bird/publicar.sh
+bash ~/Documents/Proyectos_SGMC/aves/publicar.sh
 ```
 
 Usa tu sesión de wrangler (la de amigo-secreto; si expiró, abre el navegador para entrar) y `gh`
