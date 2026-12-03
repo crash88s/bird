@@ -43,6 +43,18 @@
   ];
   const BOTONES = { cabecera: "Corazón de arriba", pie: "Botón del pie", acerca: "Cómo funciona", resumen: "Resumen anual", otro: "Otro" };
   const NIVELES = { "muy-rara": "Muy rara", rara: "Rara", "poco-comun": "Poco común", comun: "Común", "muy-comun": "Muy común" };
+  // de dónde llegó cada visita (app.js: el ?ref= del enlace o el sitio anterior)
+  const ORIGENES = { directo: "Directo", interno: "Mismo sitio", otro: "Otros sitios", facebook: "Facebook",
+    instagram: "Instagram", whatsapp: "WhatsApp", x: "X (Twitter)", linkedin: "LinkedIn", google: "Google", bing: "Bing",
+    duckduckgo: "DuckDuckGo", tiktok: "TikTok", youtube: "YouTube", reddit: "Reddit sin código", inaturalist: "iNaturalist",
+    ebird: "eBird", selvinmejia: "selvinmejia.com" };
+  const SUBS = { guatemala: "Guatemala", dataisbeautiful: "dataisbeautiful", sideproject: "SideProject", iib: "InternetIsBeautiful",
+    birdnet: "BirdNET_Analyzer" };
+  const origen = (k) => {
+    if (!k) return ORIGENES.directo;
+    const rd = /^rd-(.+)$/.exec(k);
+    return rd ? `r/${SUBS[rd[1]] || rd[1]}` : ORIGENES[k] || k;
+  };
 
   // ---------- piezas de dibujo
   // lista de barras horizontales con su número (cada barra lleva su etiqueta y su valor: no depende del color)
@@ -243,9 +255,13 @@
     const c = caja("publico");
     const lista = (r.paises || []).filter((x) => x.k);
     const top = lista.slice(0, 10);
-    const otros = (r.dispositivos || []).length || (r.idiomas || []).length ? `<div class="pn-dos">
-        <div><h3>Dispositivo</h3>${barras((r.dispositivos || []).map((x) => ({ k: x.k === "movil" ? "Celular" : "Computadora", n: x.n })), { total: visitas })}</div>
-        <div><h3>Idioma del sitio</h3>${barras((r.idiomas || []).map((x) => ({ k: x.k === "en" ? "Inglés" : "Español", n: x.n })), { total: visitas })}</div></div>` : "";
+    const ori = r.origenes || [];
+    const deReddit = ori.filter((x) => /^(reddit|rd-)/.test(x.k || "")).reduce((a, x) => a + x.n, 0);
+    const otros = `<div class="pn-dos">
+        <div><h3>De dónde llegan</h3>${barras(ori.map((x) => ({ k: origen(x.k), n: x.n })), { total: visitas, vacio: "Todavía no hay visitas en este periodo." })}
+          ${deReddit ? `<p class="pn-nota">Reddit en total: ${plural(deReddit, "visita", "visitas")} (${pct(deReddit, visitas)} %).</p>` : ""}</div>
+        <div><h3>Dispositivo</h3>${barras((r.dispositivos || []).map((x) => ({ k: x.k === "movil" ? "Celular" : "Computadora", n: x.n })), { total: visitas })}
+          <h3>Idioma del sitio</h3>${barras((r.idiomas || []).map((x) => ({ k: x.k === "en" ? "Inglés" : "Español", n: x.n })), { total: visitas })}</div></div>`;
     c.innerHTML = `<div class="pn-mundo-fila"><div class="pn-mundo"><div class="pn-mundo-cargando">Cargando el mapa…</div></div>
       <div class="pn-top"><h3>Top 10 países</h3>${top.length ? `<ol class="pn-barras pn-paises">${top.map((x, i) => `<li title="${esc(pais(x.k))}: ${n(x.n)}">
         <span class="pn-et"><span class="pn-rank">${i + 1}</span><span class="pn-flag">${bandera(x.k)}</span>${esc(pais(x.k))}</span>
@@ -264,26 +280,7 @@
     const por = Object.fromEntries(lista.map((x) => [x.k, x.n]));
     const max = Math.max(1, ...lista.map((x) => x.n));
     const nivel = (v) => (v ? Math.max(1, Math.ceil((Math.log(1 + v) / Math.log(1 + max)) * 5)) : 0);  // 5 tonos de un solo verde
-    const centros = {};
-    for (const p of $$("path", svg)) {
-      const k = p.dataset.p, v = por[k] || 0;
-      p.setAttribute("class", `pn-m${nivel(v)}`);
-      if (v && p.dataset.c) centros[k] = p.dataset.c.split(",").map(Number);
-    }
-    // un punto por país con visitas, del tamaño de sus visitas: así se ven también los países chicos (Guatemala
-    // apenas se nota en un mapa del mundo). Las banderas van solo en el top 10.
-    const ns = "http://www.w3.org/2000/svg";
-    const capa = document.createElementNS(ns, "g");
-    capa.setAttribute("class", "pn-burbujas");
-    lista.filter((x) => centros[x.k]).forEach((x) => {  // de más a menos visitas: las chicas quedan encima
-      const [cx, cy] = centros[x.k];
-      const c = document.createElementNS(ns, "circle");
-      c.setAttribute("cx", cx); c.setAttribute("cy", cy);
-      c.setAttribute("r", (3 + 9 * Math.sqrt(x.n / max)).toFixed(1));
-      c.dataset.p = x.k;
-      capa.append(c);
-    });
-    svg.append(capa);
+    for (const p of $$("path", svg)) p.setAttribute("class", `pn-m${nivel(por[p.dataset.p] || 0)}`);
     $(".pn-leyenda", marco).innerHTML = `<span>1</span>${[1, 2, 3, 4, 5].map((i) => `<i class="pn-m${i}"></i>`).join("")}<span>${n(max)}</span>`;
     const tip = $(".pn-tip", marco);
     const mostrar = (ev) => {

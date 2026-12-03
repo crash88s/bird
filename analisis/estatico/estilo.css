@@ -1173,11 +1173,6 @@ a.pn-dest:hover { border-color: var(--tenue); }
 .pn-m3 { fill: color-mix(in srgb, var(--verde) 62%, var(--superficie)); }
 .pn-m4 { fill: color-mix(in srgb, var(--verde) 80%, var(--superficie)); }
 .pn-m5 { fill: var(--verde); }
-.pn-burbujas circle { fill: color-mix(in srgb, var(--q-pecho) 70%, transparent); stroke: var(--superficie); stroke-width: 1.5;
-  animation: pn-aparece-b .5s ease-out both; transform-box: fill-box; transform-origin: center; }
-.pn-burbujas circle:hover { fill: var(--q-pecho); }
-@keyframes pn-aparece-b { from { transform: scale(0); } to { transform: scale(1); } }
-@media (prefers-reduced-motion: reduce) { .pn-burbujas circle { animation: none; } }
 .pn-leyenda { position: absolute; left: 10px; bottom: 8px; display: flex; align-items: center; gap: 3px; padding: 4px 8px; border-radius: 999px;
   background: color-mix(in srgb, var(--superficie) 88%, transparent); font: 400 .7rem var(--sans); color: var(--tenue); }
 .pn-leyenda i { display: block; width: 14px; height: 8px; border-radius: 2px; }
