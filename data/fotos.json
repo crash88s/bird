@@ -8,6 +8,45 @@
   "busqueda": 3,
   "color": "#7f8d8b",
   "fuente": "https://www.inaturalist.org/photos/6012624",
+  "galeria": [
+   {
+    "alto": 375,
+    "ancho": 500,
+    "archivo": "fotos/amazona-auropalliata-2.jpg",
+    "autor": "JeffreyGammon",
+    "color": "#72924d",
+    "fuente": "https://www.inaturalist.org/photos/290369906",
+    "licencia": "CC BY-NC"
+   },
+   {
+    "alto": 375,
+    "ancho": 500,
+    "archivo": "fotos/amazona-auropalliata-3.jpg",
+    "autor": "Eric van den Berghe",
+    "color": "#577743",
+    "fuente": "https://www.inaturalist.org/photos/110660889",
+    "licencia": "CC BY-NC"
+   },
+   {
+    "alto": 375,
+    "ancho": 500,
+    "archivo": "fotos/amazona-auropalliata-4.jpg",
+    "autor": "Lester Fonseca",
+    "color": "#96a090",
+    "fuente": "https://www.inaturalist.org/photos/137832677",
+    "licencia": "CC BY-NC"
+   },
+   {
+    "alto": 364,
+    "ancho": 500,
+    "archivo": "fotos/amazona-auropalliata-5.jpg",
+    "autor": "Pål A. Olsvik",
+    "color": "#6197d3",
+    "fuente": "https://www.inaturalist.org/photos/339203531",
+    "licencia": "CC BY"
+   }
+  ],
+  "galeria_fecha": "2026-12-03",
   "licencia": "CC BY-NC",
   "lqip": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAAkABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwC+IxjijZk5qC3uCchwVPvUU0zvLhTgClOXLuIfdOYXRlGSeKKjvpNluGzkrzRQUWJyJU9x3qiWKLg81YBOKhQ7yaVaF5RRkpCTYkgK9eKKZIfKOf4aK2cV1GpPoWk5FG0KeBiiitrGRBMAwINFFFJgj//Z",
   "nombre_inat": "Loro nuca amarilla",
@@ -107,6 +146,45 @@
   "busqueda": 3,
   "color": "#8a928c",
   "fuente": "https://www.inaturalist.org/photos/112152791",
+  "galeria": [
+   {
+    "alto": 400,
+    "ancho": 500,
+    "archivo": "fotos/buteo-platypterus-2.jpg",
+    "autor": "Tom Murray",
+    "color": "#b0ccea",
+    "fuente": "https://www.inaturalist.org/photos/486932626",
+    "licencia": "CC BY-NC"
+   },
+   {
+    "alto": 500,
+    "ancho": 400,
+    "archivo": "fotos/buteo-platypterus-3.jpg",
+    "autor": "Denis Doucet",
+    "color": "#8c9bb7",
+    "fuente": "https://www.inaturalist.org/photos/75933724",
+    "licencia": "CC BY-NC"
+   },
+   {
+    "alto": 375,
+    "ancho": 500,
+    "archivo": "fotos/buteo-platypterus-4.jpg",
+    "autor": "cdenning",
+    "color": "#70a5ed",
+    "fuente": "https://www.inaturalist.org/photos/161906883",
+    "licencia": "CC BY-NC"
+   },
+   {
+    "alto": 333,
+    "ancho": 500,
+    "archivo": "fotos/buteo-platypterus-5.jpg",
+    "autor": "Oldplate",
+    "color": "#61634b",
+    "fuente": "https://www.inaturalist.org/photos/154934150",
+    "licencia": "CC BY-NC"
+   }
+  ],
+  "galeria_fecha": "2026-12-03",
   "licencia": "CC BY-NC",
   "lqip": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAASABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwC5BI0RPPUU17p5JwqEFe9MnIEZbuBVSzkC/NIcUr2EldXL8iFqKj+1BshFJNFV7pOo2f8A1BrPh5ulB6UUVkzRGpKABwMcUUUVqQf/2Q==",
   "nombre_inat": "Aguililla Alas Anchas",
@@ -192,6 +270,49 @@
   "busqueda": 3,
   "color": "#535e5c",
   "fuente": "https://www.inaturalist.org/photos/305887728",
+  "galeria": [
+   {
+    "alto": 357,
+    "ancho": 500,
+    "archivo": "fotos/cantorchilus-modestus-2.jpg",
+    "autor": "cassiia",
+    "color": "#586632",
+    "fuente": "https://www.inaturalist.org/photos/366669554",
+    "licencia": "CC BY-NC",
+    "observacion": "https://www.inaturalist.org/observations/207304245"
+   },
+   {
+    "alto": 333,
+    "ancho": 500,
+    "archivo": "fotos/cantorchilus-modestus-3.jpg",
+    "autor": "Katharina Miller",
+    "color": "#606143",
+    "fuente": "https://www.inaturalist.org/photos/177290104",
+    "licencia": "CC BY-NC",
+    "observacion": "https://www.inaturalist.org/observations/105639224"
+   },
+   {
+    "alto": 389,
+    "ancho": 500,
+    "archivo": "fotos/cantorchilus-modestus-4.jpg",
+    "autor": "Carlos Bernal",
+    "color": "#616948",
+    "fuente": "https://www.inaturalist.org/photos/86996726",
+    "licencia": "CC BY-NC",
+    "observacion": "https://www.inaturalist.org/observations/54666022"
+   },
+   {
+    "alto": 279,
+    "ancho": 500,
+    "archivo": "fotos/cantorchilus-modestus-5.jpg",
+    "autor": "Carlos Alvarez N.",
+    "color": "#799c31",
+    "fuente": "https://www.inaturalist.org/photos/287765121",
+    "licencia": "CC BY-NC",
+    "observacion": "https://www.inaturalist.org/observations/166189852"
+   }
+  ],
+  "galeria_fecha": "2026-12-03",
   "licencia": "CC BY",
   "lqip": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAAQABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDHaYygBelLbQOZVV/4jjNW9KhQJzjNT38SRYZTg0+XS5CetinqFn9mlVVAcN1IoqM73bczE+lFSXY//9k=",
   "nombre_inat": "Saltapared Chinchibul",
@@ -207,6 +328,45 @@
   "busqueda": 3,
   "color": "#625548",
   "fuente": "https://www.inaturalist.org/photos/189434971",
+  "galeria": [
+   {
+    "alto": 500,
+    "ancho": 500,
+    "archivo": "fotos/cardinalis-cardinalis-2.jpg",
+    "autor": "Paul Danese",
+    "color": "#56504b",
+    "fuente": "https://www.inaturalist.org/photos/452211474",
+    "licencia": "CC BY-SA"
+   },
+   {
+    "alto": 333,
+    "ancho": 500,
+    "archivo": "fotos/cardinalis-cardinalis-3.jpg",
+    "autor": "Paul Danese",
+    "color": "#746959",
+    "fuente": "https://www.inaturalist.org/photos/452211470",
+    "licencia": "CC BY-SA"
+   },
+   {
+    "alto": 363,
+    "ancho": 500,
+    "archivo": "fotos/cardinalis-cardinalis-4.jpg",
+    "autor": "Mykola Swarnyk",
+    "color": "#999892",
+    "fuente": "https://www.inaturalist.org/photos/452211478",
+    "licencia": "CC BY-SA"
+   },
+   {
+    "alto": 500,
+    "ancho": 333,
+    "archivo": "fotos/cardinalis-cardinalis-5.jpg",
+    "autor": "Lisa Appelbaum",
+    "color": "#786e6a",
+    "fuente": "https://www.inaturalist.org/photos/187112415",
+    "licencia": "CC BY-NC"
+   }
+  ],
+  "galeria_fecha": "2026-12-03",
   "licencia": "CC BY-NC",
   "lqip": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAARABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwCrHEqKxkGcCmRhp42IGMUh1GCQFWyMioba8hhEi+Z16GsrO5ouXl13GE7XwwooedHPUH3oqyTOHSopOtFFMRJFRRRQB//Z",
   "nombre_inat": "Cardenal rojo",
@@ -222,6 +382,45 @@
   "busqueda": 3,
   "color": "#7496c3",
   "fuente": "https://www.inaturalist.org/photos/438477143",
+  "galeria": [
+   {
+    "alto": 500,
+    "ancho": 400,
+    "archivo": "fotos/chaetura-vauxi-2.jpg",
+    "autor": "Rafael Rodríguez Brito",
+    "color": "#6589ba",
+    "fuente": "https://www.inaturalist.org/photos/111765351",
+    "licencia": "CC BY-NC"
+   },
+   {
+    "alto": 333,
+    "ancho": 500,
+    "archivo": "fotos/chaetura-vauxi-3.jpg",
+    "autor": "Davis Provan",
+    "color": "#497bc5",
+    "fuente": "https://www.inaturalist.org/photos/432905522",
+    "licencia": "CC BY-NC"
+   },
+   {
+    "alto": 335,
+    "ancho": 500,
+    "archivo": "fotos/chaetura-vauxi-4.jpg",
+    "autor": "BJ Stacey",
+    "color": "#98b7e1",
+    "fuente": "https://www.inaturalist.org/photos/230869",
+    "licencia": "CC BY-NC"
+   },
+   {
+    "alto": 500,
+    "ancho": 332,
+    "archivo": "fotos/chaetura-vauxi-5.jpg",
+    "autor": "Kat+Sam",
+    "color": "#98a5b1",
+    "fuente": "https://www.inaturalist.org/photos/30275407",
+    "licencia": "CC BY"
+   }
+  ],
+  "galeria_fecha": "2026-12-03",
   "licencia": "CC BY-NC",
   "lqip": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAAQABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwC3Vee6WJ1QDLt0FT1XNsGujIwzxxXY79DnVupOpJUFhg0UtFAj/9k=",
   "nombre_inat": "Vencejo de Vaux",
@@ -237,6 +436,45 @@
   "busqueda": 3,
   "color": "#708c4e",
   "fuente": "https://www.inaturalist.org/photos/104819639",
+  "galeria": [
+   {
+    "alto": 333,
+    "ancho": 500,
+    "archivo": "fotos/chondrohierax-uncinatus-2.jpg",
+    "autor": "Juan Bou Riquer",
+    "color": "#80acd8",
+    "fuente": "https://www.inaturalist.org/photos/7230370",
+    "licencia": "CC BY-NC-SA"
+   },
+   {
+    "alto": 337,
+    "ancho": 500,
+    "archivo": "fotos/chondrohierax-uncinatus-3.jpg",
+    "autor": "Ad Konings",
+    "color": "#cac6c3",
+    "fuente": "https://www.inaturalist.org/photos/248366186",
+    "licencia": "CC BY-NC"
+   },
+   {
+    "alto": 321,
+    "ancho": 500,
+    "archivo": "fotos/chondrohierax-uncinatus-4.jpg",
+    "autor": "duberbermudez",
+    "color": "#63652f",
+    "fuente": "https://www.inaturalist.org/photos/614757854",
+    "licencia": "CC BY-NC"
+   },
+   {
+    "alto": 440,
+    "ancho": 500,
+    "archivo": "fotos/chondrohierax-uncinatus-5.jpg",
+    "autor": "Julia Gastaudo",
+    "color": "#707655",
+    "fuente": "https://www.inaturalist.org/photos/65809977",
+    "licencia": "CC BY-NC"
+   }
+  ],
+  "galeria_fecha": "2026-12-03",
   "licencia": "CC BY",
   "lqip": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAAPABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwBqKBHkmkV952g1EpI4JJxSwnDE4rl2TM7F1CE5bkiiowRK2Og70VCi+g7M/9k=",
   "nombre_inat": "Gavilán Pico de Gancho",
@@ -282,6 +520,46 @@
   "busqueda": 3,
   "color": "#646550",
   "fuente": "https://www.inaturalist.org/photos/126295796",
+  "galeria": [
+   {
+    "alto": 500,
+    "ancho": 400,
+    "archivo": "fotos/colaptes-auratus-2.jpg",
+    "autor": "Pedro D. Yuit Mex",
+    "color": "#9f9287",
+    "fuente": "https://www.inaturalist.org/photos/392523588",
+    "licencia": "CC BY-NC"
+   },
+   {
+    "alto": 500,
+    "ancho": 298,
+    "archivo": "fotos/colaptes-auratus-3.jpg",
+    "autor": "Don Marsille",
+    "color": "#92877f",
+    "fuente": "https://www.inaturalist.org/photos/258453905",
+    "licencia": "CC BY-NC"
+   },
+   {
+    "alto": 375,
+    "ancho": 500,
+    "archivo": "fotos/colaptes-auratus-4.jpg",
+    "autor": "Andrea M",
+    "color": "#779b4c",
+    "fuente": "https://www.inaturalist.org/photos/121609973",
+    "licencia": "CC BY-NC"
+   },
+   {
+    "alto": 400,
+    "ancho": 500,
+    "archivo": "fotos/colaptes-auratus-5.jpg",
+    "autor": "Grete Pasch",
+    "color": "#e1e0de",
+    "fuente": "https://www.inaturalist.org/photos/90349073",
+    "licencia": "CC BY",
+    "observacion": "https://www.inaturalist.org/observations/56686728"
+   }
+  ],
+  "galeria_fecha": "2026-12-03",
   "licencia": "CC BY-NC",
   "lqip": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAASABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDEibackZFbFhBBdQucbWxxzWKinH3TWzp0KNCpYOCD2rLlT3BaGNeo8crK4wQaK1taj89QY0O4d8UVasgsXI0XP3R+VaUCjZ0FFFYlkd0q+g/KiiiqEf/Z",
   "nombre_inat": "Carpintero de Pechera Mesoamericano",
@@ -366,6 +644,47 @@
   "busqueda": 3,
   "color": "#a4a698",
   "fuente": "https://www.inaturalist.org/photos/49208611",
+  "galeria": [
+   {
+    "alto": 375,
+    "ancho": 500,
+    "archivo": "fotos/contopus-cinereus-2.jpg",
+    "autor": "Oswaldo Hernández",
+    "color": "#b1b5b5",
+    "fuente": "https://www.inaturalist.org/photos/100023358",
+    "licencia": "CC BY-NC"
+   },
+   {
+    "alto": 387,
+    "ancho": 500,
+    "archivo": "fotos/contopus-cinereus-3.jpg",
+    "autor": "Rosabel Miro",
+    "color": "#6d6c6c",
+    "fuente": "https://www.inaturalist.org/photos/217570068",
+    "licencia": "CC BY-NC"
+   },
+   {
+    "alto": 500,
+    "ancho": 400,
+    "archivo": "fotos/contopus-cinereus-4.jpg",
+    "autor": "Luis Trinchan",
+    "color": "#a5b083",
+    "fuente": "https://www.inaturalist.org/photos/679926433",
+    "licencia": "CC BY-NC",
+    "observacion": "https://www.inaturalist.org/observations/372105789"
+   },
+   {
+    "alto": 333,
+    "ancho": 500,
+    "archivo": "fotos/contopus-cinereus-5.jpg",
+    "autor": "Luis Guillermo",
+    "color": "#759bf0",
+    "fuente": "https://www.inaturalist.org/photos/52128885",
+    "licencia": "CC BY-NC",
+    "observacion": "https://www.inaturalist.org/observations/33203769"
+   }
+  ],
+  "galeria_fecha": "2026-12-03",
   "licencia": "CC BY-NC",
   "lqip": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAAYABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDdWIgZrKvALh5I2cccAVurg8VharCsF2GwcHmokrDWpSbSiozRVi41VNuAp4opWFY3Y2Iaq+qQmdYyqg7WyfpRRVgZd7bCSbCqAPaiiiixNz//2Q==",
   "nombre_inat": "Papamoscas Tropical Norteño",
@@ -381,6 +700,45 @@
   "busqueda": 3,
   "color": "#7e8151",
   "fuente": "https://www.inaturalist.org/photos/10889773",
+  "galeria": [
+   {
+    "alto": 500,
+    "ancho": 476,
+    "archivo": "fotos/contopus-virens-2.jpg",
+    "autor": "Juan Carlos Caicedo Hernández",
+    "color": "#818464",
+    "fuente": "https://www.inaturalist.org/photos/67966814",
+    "licencia": "CC BY"
+   },
+   {
+    "alto": 500,
+    "ancho": 340,
+    "archivo": "fotos/contopus-virens-3.jpg",
+    "autor": "Félix Uribe",
+    "color": "#73756b",
+    "fuente": "https://www.inaturalist.org/photos/56031822",
+    "licencia": "CC BY-SA"
+   },
+   {
+    "alto": 400,
+    "ancho": 500,
+    "archivo": "fotos/contopus-virens-4.jpg",
+    "autor": "Syd Phillips",
+    "color": "#909976",
+    "fuente": "https://www.inaturalist.org/photos/483737",
+    "licencia": "CC BY-NC"
+   },
+   {
+    "alto": 400,
+    "ancho": 500,
+    "archivo": "fotos/contopus-virens-5.jpg",
+    "autor": "Syd Phillips",
+    "color": "#5f511c",
+    "fuente": "https://www.inaturalist.org/photos/56960",
+    "licencia": "CC BY-NC"
+   }
+  ],
+  "galeria_fecha": "2026-12-03",
   "licencia": "CC BY-NC",
   "lqip": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAASABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwCyZw8m1VyD6UW8wLsjfKemM1m27yIQ0cm72NJNdJLNu3CN1/WuPl6DGavYNbv58Y+Q/pRWmsjXlqYWkj2kck0VvFO2orlCD/kG571VQAyDIB5oorNbjLGpjZt2/Lx24ooorYR//9k=",
   "nombre_inat": "Papamoscas del Este",
@@ -702,6 +1060,45 @@
   "busqueda": 3,
   "color": "#595c4d",
   "fuente": "https://www.inaturalist.org/photos/362427473",
+  "galeria": [
+   {
+    "alto": 375,
+    "ancho": 500,
+    "archivo": "fotos/icterus-pectoralis-2.jpg",
+    "autor": "Alexis López Hernández",
+    "color": "#726752",
+    "fuente": "https://www.inaturalist.org/photos/611336",
+    "licencia": "CC BY"
+   },
+   {
+    "alto": 500,
+    "ancho": 500,
+    "archivo": "fotos/icterus-pectoralis-3.jpg",
+    "autor": "Roger Shaw",
+    "color": "#ccc5bd",
+    "fuente": "https://www.inaturalist.org/photos/2871905",
+    "licencia": "CC BY-NC-SA"
+   },
+   {
+    "alto": 454,
+    "ancho": 500,
+    "archivo": "fotos/icterus-pectoralis-4.jpg",
+    "autor": "Chuck Martin",
+    "color": "#698289",
+    "fuente": "https://www.inaturalist.org/photos/3459431",
+    "licencia": "CC BY-SA"
+   },
+   {
+    "alto": 500,
+    "ancho": 363,
+    "archivo": "fotos/icterus-pectoralis-5.jpg",
+    "autor": "Rodolfo Juliani",
+    "color": "#737c83",
+    "fuente": "https://www.inaturalist.org/photos/1784338",
+    "licencia": "CC BY-NC"
+   }
+  ],
+  "galeria_fecha": "2026-12-03",
   "licencia": "CC BY-NC",
   "lqip": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAATABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwCu0uYGCcnrWTJbT3DO4UketWEhvYmDtCwU8citCUXElusUKCMH7xrF8yeiDlVjmHBAwe1FbU+h/udyPufuKK2JszXeaRzh2JFN3MdvNFFV0H1IrJ2a6ZSSRnpRRRUstH//2Q==",
   "nombre_inat": "Calandria Pecho Moteado",
@@ -717,6 +1114,46 @@
   "busqueda": 3,
   "color": "#b7aca2",
   "fuente": "https://www.inaturalist.org/photos/268175748",
+  "galeria": [
+   {
+    "alto": 333,
+    "ancho": 500,
+    "archivo": "fotos/leptotila-verreauxi-2.jpg",
+    "autor": "Greg Lasley",
+    "color": "#70685d",
+    "fuente": "https://www.inaturalist.org/photos/225498",
+    "licencia": "CC BY-NC"
+   },
+   {
+    "alto": 311,
+    "ancho": 500,
+    "archivo": "fotos/leptotila-verreauxi-3.jpg",
+    "autor": "Greg Lasley",
+    "color": "#8e7e6f",
+    "fuente": "https://www.inaturalist.org/photos/208577",
+    "licencia": "CC BY-NC"
+   },
+   {
+    "alto": 333,
+    "ancho": 500,
+    "archivo": "fotos/leptotila-verreauxi-4.jpg",
+    "autor": "Greg Lasley",
+    "color": "#738286",
+    "fuente": "https://www.inaturalist.org/photos/208583",
+    "licencia": "CC BY-NC"
+   },
+   {
+    "alto": 375,
+    "ancho": 500,
+    "archivo": "fotos/leptotila-verreauxi-5.jpg",
+    "autor": "David Marroquin Perez",
+    "color": "#8b9241",
+    "fuente": "https://www.inaturalist.org/photos/8996392",
+    "licencia": "CC BY-NC",
+    "observacion": "https://www.inaturalist.org/observations/7017509"
+   }
+  ],
+  "galeria_fecha": "2026-12-03",
   "licencia": "CC BY",
   "lqip": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAAPABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDYSQ0yS68mVQ5wDTEJps8PnYDDOO9QWW924ZB4oqoI2UbVJ2/WigD/2Q==",
   "nombre_inat": "Paloma arroyera",
@@ -840,6 +1277,45 @@
   "busqueda": 3,
   "color": "#414431",
   "fuente": "https://www.inaturalist.org/photos/248378790",
+  "galeria": [
+   {
+    "alto": 469,
+    "ancho": 500,
+    "archivo": "fotos/melanerpes-aurifrons-2.jpg",
+    "autor": "paulsn",
+    "color": "#6d7756",
+    "fuente": "https://www.inaturalist.org/photos/5694939",
+    "licencia": "CC BY-NC"
+   },
+   {
+    "alto": 333,
+    "ancho": 500,
+    "archivo": "fotos/melanerpes-aurifrons-3.jpg",
+    "autor": "Greg Lasley",
+    "color": "#807844",
+    "fuente": "https://www.inaturalist.org/photos/5820924",
+    "licencia": "CC BY-NC"
+   },
+   {
+    "alto": 400,
+    "ancho": 500,
+    "archivo": "fotos/melanerpes-aurifrons-4.jpg",
+    "autor": "Lenora Gutierrez-Zamora M.",
+    "color": "#c6cbb8",
+    "fuente": "https://www.inaturalist.org/photos/139217890",
+    "licencia": "CC BY-NC"
+   },
+   {
+    "alto": 375,
+    "ancho": 500,
+    "archivo": "fotos/melanerpes-aurifrons-5.jpg",
+    "autor": "Gerson Herrera",
+    "color": "#8d9b9f",
+    "fuente": "https://www.inaturalist.org/photos/2849522",
+    "licencia": "CC BY-NC"
+   }
+  ],
+  "galeria_fecha": "2026-12-03",
   "licencia": "CC BY-NC",
   "lqip": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAAQABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDliOeavJZxXEIMZ2uOo9abBaDzP3x69qsbBCR5WDWaBJlIWrI5B4orRDI7l3XB9KKGh8p//9k=",
   "nombre_inat": "Carpintero cheje",
@@ -855,6 +1331,45 @@
   "busqueda": 3,
   "color": "#919b58",
   "fuente": "https://www.inaturalist.org/photos/394112373",
+  "galeria": [
+   {
+    "alto": 320,
+    "ancho": 500,
+    "archivo": "fotos/micrastur-semitorquatus-2.jpg",
+    "autor": "Luciano Massa",
+    "color": "#8d9077",
+    "fuente": "https://www.inaturalist.org/photos/140928851",
+    "licencia": "CC BY"
+   },
+   {
+    "alto": 500,
+    "ancho": 333,
+    "archivo": "fotos/micrastur-semitorquatus-3.jpg",
+    "autor": "Pedro D. Yuit Mex",
+    "color": "#77694a",
+    "fuente": "https://www.inaturalist.org/photos/200994802",
+    "licencia": "CC BY-NC"
+   },
+   {
+    "alto": 500,
+    "ancho": 333,
+    "archivo": "fotos/micrastur-semitorquatus-4.jpg",
+    "autor": "Luis Guillermo",
+    "color": "#848659",
+    "fuente": "https://www.inaturalist.org/photos/30162883",
+    "licencia": "CC BY-NC"
+   },
+   {
+    "alto": 500,
+    "ancho": 500,
+    "archivo": "fotos/micrastur-semitorquatus-5.jpg",
+    "autor": "José Antonio Linage Espinosa",
+    "color": "#938976",
+    "fuente": "https://www.inaturalist.org/photos/34477923",
+    "licencia": "CC BY-NC"
+   }
+  ],
+  "galeria_fecha": "2026-12-03",
   "licencia": "CC BY-NC",
   "lqip": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAAiABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwB5gAAXFTxTGFAmetQsWD4HWrFvMn2gIVBwMkmvNjFynuK12WJcIqlSAW4NFR3arPLEFJAJorsu46IoqyS7nVwvHeohcJHO2PvEdKnkQLho2yvcVnpHIbsMy4AOawhaIJ2epoxs0si4PSimBhtLpw1FNqPcGQoTtFT/APLM/SiiuddBPcYf9SKKKK6Vuxn/2Q==",
   "nombre_inat": "Halcón Selvático de Collar",
@@ -924,6 +1439,45 @@
   "busqueda": 3,
   "color": "#231e19",
   "fuente": "https://www.inaturalist.org/photos/752862921",
+  "galeria": [
+   {
+    "alto": 375,
+    "ancho": 500,
+    "archivo": "fotos/myadestes-occidentalis-2.jpg",
+    "autor": "Carlos G Velazco-Macias",
+    "color": "#777770",
+    "fuente": "https://www.inaturalist.org/photos/2985929",
+    "licencia": "CC BY-NC"
+   },
+   {
+    "alto": 333,
+    "ancho": 500,
+    "archivo": "fotos/myadestes-occidentalis-3.jpg",
+    "autor": "LUNAMUNY",
+    "color": "#66665e",
+    "fuente": "https://www.inaturalist.org/photos/237007976",
+    "licencia": "CC BY-NC"
+   },
+   {
+    "alto": 362,
+    "ancho": 500,
+    "archivo": "fotos/myadestes-occidentalis-4.jpg",
+    "autor": "Juan Carlos Pérez Magaña",
+    "color": "#3d433c",
+    "fuente": "https://www.inaturalist.org/photos/790733",
+    "licencia": "CC BY-NC"
+   },
+   {
+    "alto": 375,
+    "ancho": 500,
+    "archivo": "fotos/myadestes-occidentalis-5.jpg",
+    "autor": "Humberto Rocha Sánchez",
+    "color": "#878782",
+    "fuente": "https://www.inaturalist.org/photos/626529021",
+    "licencia": "CC BY-NC"
+   }
+  ],
+  "galeria_fecha": "2026-12-03",
   "licencia": "CC BY-NC",
   "lqip": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAASABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDiYonlYKgJJrQOlrFFulYg4q/CkNmmFAz61Xv7vfAw9elSpXY3GxjuAGIU5FFNoqhG3cdqy7kndRRWdM0mQUUUVoZn/9k=",
   "nombre_inat": "Clarín jilguero",
@@ -1131,6 +1685,45 @@
   "busqueda": 3,
   "color": "#72974e",
   "fuente": "https://www.inaturalist.org/photos/61287530",
+  "galeria": [
+   {
+    "alto": 375,
+    "ancho": 500,
+    "archivo": "fotos/ortalis-vetula-2.jpg",
+    "autor": "Dwight Bohlmeyer",
+    "color": "#6d8460",
+    "fuente": "https://www.inaturalist.org/photos/95907519",
+    "licencia": "CC BY-NC"
+   },
+   {
+    "alto": 333,
+    "ancho": 500,
+    "archivo": "fotos/ortalis-vetula-3.jpg",
+    "autor": "ola10birder",
+    "color": "#a89278",
+    "fuente": "https://www.inaturalist.org/photos/61518929",
+    "licencia": "CC BY-NC"
+   },
+   {
+    "alto": 338,
+    "ancho": 500,
+    "archivo": "fotos/ortalis-vetula-4.jpg",
+    "autor": "stinely",
+    "color": "#767b64",
+    "fuente": "https://www.inaturalist.org/photos/45401296",
+    "licencia": "CC BY-NC"
+   },
+   {
+    "alto": 392,
+    "ancho": 500,
+    "archivo": "fotos/ortalis-vetula-5.jpg",
+    "autor": "Laura Gooch",
+    "color": "#6c6759",
+    "fuente": "https://www.inaturalist.org/photos/120775643",
+    "licencia": "CC BY-NC-SA"
+   }
+  ],
+  "galeria_fecha": "2026-12-03",
   "licencia": "CC BY-NC",
   "lqip": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAAXABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwC7FMEbG0gVFeSliip1JqG6lKjzIjk+lQ2nmSN5smcjoK4lTSXMzGMPtMszRkgFhmipCwIPrRWCRNjOd5GKuuBjtSedKuWzxRRXa5uxrcdFPJtwcHNFFFYSm0yG2f/Z",
   "nombre_inat": "Chachalaca Oriental",
@@ -1146,6 +1739,45 @@
   "busqueda": 3,
   "color": "#6d8b48",
   "fuente": "https://www.inaturalist.org/photos/27726994",
+  "galeria": [
+   {
+    "alto": 500,
+    "ancho": 333,
+    "archivo": "fotos/pachyramphus-aglaiae-2.jpg",
+    "autor": "Greg Lasley",
+    "color": "#8e8e5e",
+    "fuente": "https://www.inaturalist.org/photos/225359",
+    "licencia": "CC BY-NC"
+   },
+   {
+    "alto": 341,
+    "ancho": 500,
+    "archivo": "fotos/pachyramphus-aglaiae-3.jpg",
+    "autor": "Oliver Komar",
+    "color": "#99a577",
+    "fuente": "https://www.inaturalist.org/photos/207394301",
+    "licencia": "CC BY-NC"
+   },
+   {
+    "alto": 281,
+    "ancho": 500,
+    "archivo": "fotos/pachyramphus-aglaiae-4.jpg",
+    "autor": "Roberto González",
+    "color": "#afbcc7",
+    "fuente": "https://www.inaturalist.org/photos/110040561",
+    "licencia": "CC BY-NC"
+   },
+   {
+    "alto": 500,
+    "ancho": 357,
+    "archivo": "fotos/pachyramphus-aglaiae-5.jpg",
+    "autor": "Francisco Caloca",
+    "color": "#86888a",
+    "fuente": "https://www.inaturalist.org/photos/13303184",
+    "licencia": "CC BY-NC"
+   }
+  ],
+  "galeria_fecha": "2026-12-03",
   "licencia": "CC BY-NC",
   "lqip": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAARABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwCBMqMA9aktH8qVt3pTvsjMd/3fQVHNbSxqWP51x+7JWM7aDzcbWYjOaKI9qoG6k0UWj1Fc0m6Co7z/AI9qKK5Y/EikZx/1YooorqYH/9k=",
   "nombre_inat": "Cabezón Degollado",
@@ -1260,6 +1892,45 @@
   "busqueda": 3,
   "color": "#acb882",
   "fuente": "https://www.inaturalist.org/photos/177163816",
+  "galeria": [
+   {
+    "alto": 333,
+    "ancho": 500,
+    "archivo": "fotos/pharomachrus-mocinno-2.jpg",
+    "autor": "er-birds",
+    "color": "#687a47",
+    "fuente": "https://www.inaturalist.org/photos/269755032",
+    "licencia": "CC BY"
+   },
+   {
+    "alto": 333,
+    "ancho": 500,
+    "archivo": "fotos/pharomachrus-mocinno-3.jpg",
+    "autor": "Dario Taraborelli",
+    "color": "#6b7448",
+    "fuente": "https://www.inaturalist.org/photos/173404933",
+    "licencia": "CC0"
+   },
+   {
+    "alto": 375,
+    "ancho": 500,
+    "archivo": "fotos/pharomachrus-mocinno-4.jpg",
+    "autor": "Paul Hoekman",
+    "color": "#797e71",
+    "fuente": "https://www.inaturalist.org/photos/175739925",
+    "licencia": "CC BY"
+   },
+   {
+    "alto": 500,
+    "ancho": 375,
+    "archivo": "fotos/pharomachrus-mocinno-5.jpg",
+    "autor": "Andros Huff",
+    "color": "#7c945d",
+    "fuente": "https://www.inaturalist.org/photos/531764928",
+    "licencia": "CC BY-NC"
+   }
+  ],
+  "galeria_fecha": "2026-12-03",
   "licencia": "CC BY-NC",
   "lqip": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAAZABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwCTa1vdLNHlo89R2rVm1FY7USjkdxUFzbrDCWiJB9KpowmhKE/N/dxXM2mrieppPLFcweYpGCOlFZkCOEKyAjnAornlG70HY3buz86PYnHvVeHTRbne2PrWsOlRXX+oNdFPawtykbRZIiR0oq1B/wAetFWox7DZ/9k=",
   "nombre_inat": "Quetzal mesoamericano",
@@ -1329,6 +2000,45 @@
   "busqueda": 3,
   "color": "#9b8779",
   "fuente": "https://www.inaturalist.org/photos/396726768",
+  "galeria": [
+   {
+    "alto": 334,
+    "ancho": 500,
+    "archivo": "fotos/piranga-flava-2.jpg",
+    "autor": "Christoph Moning",
+    "color": "#6580a8",
+    "fuente": "https://www.inaturalist.org/photos/436938679",
+    "licencia": "CC BY"
+   },
+   {
+    "alto": 485,
+    "ancho": 500,
+    "archivo": "fotos/piranga-flava-3.jpg",
+    "autor": "Carmelo López Abad",
+    "color": "#747065",
+    "fuente": "https://www.inaturalist.org/photos/1434490",
+    "licencia": "CC BY-NC"
+   },
+   {
+    "alto": 333,
+    "ancho": 500,
+    "archivo": "fotos/piranga-flava-4.jpg",
+    "autor": "Greg Lasley",
+    "color": "#65664c",
+    "fuente": "https://www.inaturalist.org/photos/223255",
+    "licencia": "CC BY-NC"
+   },
+   {
+    "alto": 281,
+    "ancho": 500,
+    "archivo": "fotos/piranga-flava-5.jpg",
+    "autor": "Monserrat Cervantes",
+    "color": "#897764",
+    "fuente": "https://www.inaturalist.org/photos/4296713",
+    "licencia": "CC BY-NC"
+   }
+  ],
+  "galeria_fecha": "2026-12-03",
   "licencia": "CC BY-NC",
   "lqip": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAAQABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwCvpsbGXKjJFbl1qMluFjAGGX8qzbYx2qFFbc57iklBn56kd6zlrsawsn7wtzvVAM5J5Ioq1BZKbcM78nqaKLks/9k=",
   "nombre_inat": "Piranga Encinera",
@@ -1344,6 +2054,45 @@
   "busqueda": 3,
   "color": "#646e53",
   "fuente": "https://www.inaturalist.org/photos/289912656",
+  "galeria": [
+   {
+    "alto": 333,
+    "ancho": 500,
+    "archivo": "fotos/piranga-ludoviciana-2.jpg",
+    "autor": "BJ Stacey",
+    "color": "#7f843b",
+    "fuente": "https://www.inaturalist.org/photos/300416",
+    "licencia": "CC BY-NC"
+   },
+   {
+    "alto": 333,
+    "ancho": 500,
+    "archivo": "fotos/piranga-ludoviciana-3.jpg",
+    "autor": "Andrej Chudý",
+    "color": "#3c3d2a",
+    "fuente": "https://www.inaturalist.org/photos/139350607",
+    "licencia": "CC BY-NC-SA"
+   },
+   {
+    "alto": 500,
+    "ancho": 500,
+    "archivo": "fotos/piranga-ludoviciana-4.jpg",
+    "autor": "Scott E Severs",
+    "color": "#7e7861",
+    "fuente": "https://www.inaturalist.org/photos/82668070",
+    "licencia": "CC BY-NC"
+   },
+   {
+    "alto": 333,
+    "ancho": 500,
+    "archivo": "fotos/piranga-ludoviciana-5.jpg",
+    "autor": "Brian Long",
+    "color": "#94a371",
+    "fuente": "https://www.inaturalist.org/photos/132021212",
+    "licencia": "CC BY-NC"
+   }
+  ],
+  "galeria_fecha": "2026-12-03",
   "licencia": "CC BY-NC",
   "lqip": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAANABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwCiqrvVfQZpJFUhdinnrVmNAGY98UgQBeKwlvoShNisgIPSim9BkUVre5aP/9k=",
   "nombre_inat": "Piranga capucha roja",
@@ -1512,6 +2261,46 @@
   "busqueda": 3,
   "color": "#93a67f",
   "fuente": "https://www.inaturalist.org/photos/118210423",
+  "galeria": [
+   {
+    "alto": 375,
+    "ancho": 500,
+    "archivo": "fotos/saltator-atriceps-2.jpg",
+    "autor": "angel_castillo_birdingtours",
+    "color": "#787b63",
+    "fuente": "https://www.inaturalist.org/photos/6290431",
+    "licencia": "CC BY-NC"
+   },
+   {
+    "alto": 321,
+    "ancho": 500,
+    "archivo": "fotos/saltator-atriceps-3.jpg",
+    "autor": "raymejianovelo",
+    "color": "#817e5f",
+    "fuente": "https://www.inaturalist.org/photos/64521401",
+    "licencia": "CC BY-NC"
+   },
+   {
+    "alto": 466,
+    "ancho": 500,
+    "archivo": "fotos/saltator-atriceps-4.jpg",
+    "autor": "victorayrtonphotography",
+    "color": "#75694b",
+    "fuente": "https://www.inaturalist.org/photos/32474621",
+    "licencia": "CC BY-NC"
+   },
+   {
+    "alto": 413,
+    "ancho": 500,
+    "archivo": "fotos/saltator-atriceps-5.jpg",
+    "autor": "José Humberto Castañón González",
+    "color": "#7b7b6e",
+    "fuente": "https://www.inaturalist.org/photos/119408371",
+    "licencia": "CC BY-NC",
+    "observacion": "https://www.inaturalist.org/observations/73160904"
+   }
+  ],
+  "galeria_fecha": "2026-12-03",
   "licencia": "CC BY-NC",
   "lqip": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAASABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwCzbRhhjHSpVKRsM8nOMVHbyBRk9asW6rLcGRyBt6CuanL3jOO5S1m048zOM9jRV/Uis0eGG4Cit9WaGYnapiSD1oorCG5Edx12T5fXtRRRXSWf/9k=",
   "nombre_inat": "Saltador Cabeza Negra",
@@ -1803,6 +2592,47 @@
   "busqueda": 3,
   "color": "#89a87e",
   "fuente": "https://www.inaturalist.org/photos/206149012",
+  "galeria": [
+   {
+    "alto": 500,
+    "ancho": 500,
+    "archivo": "fotos/stelgidopteryx-serripennis-2.jpg",
+    "autor": "Tommy Farquhar",
+    "color": "#979b9b",
+    "fuente": "https://www.inaturalist.org/photos/64276113",
+    "licencia": "CC BY-NC"
+   },
+   {
+    "alto": 333,
+    "ancho": 500,
+    "archivo": "fotos/stelgidopteryx-serripennis-3.jpg",
+    "autor": "Jeremy Graves",
+    "color": "#80803e",
+    "fuente": "https://www.inaturalist.org/photos/108246099",
+    "licencia": "CC BY-NC"
+   },
+   {
+    "alto": 333,
+    "ancho": 500,
+    "archivo": "fotos/stelgidopteryx-serripennis-4.jpg",
+    "autor": "Lucas Scott de Marcos",
+    "color": "#398ed4",
+    "fuente": "https://www.inaturalist.org/photos/595388153",
+    "licencia": "CC BY-NC",
+    "observacion": "https://www.inaturalist.org/observations/328553794"
+   },
+   {
+    "alto": 375,
+    "ancho": 500,
+    "archivo": "fotos/stelgidopteryx-serripennis-5.jpg",
+    "autor": "Brian Vigorito",
+    "color": "#bfb1ab",
+    "fuente": "https://www.inaturalist.org/photos/376744853",
+    "licencia": "CC BY-NC",
+    "observacion": "https://www.inaturalist.org/observations/213184251"
+   }
+  ],
+  "galeria_fecha": "2026-12-03",
   "licencia": "CC BY-NC",
   "lqip": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAAQABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwC4QBTYj5kjKv8ACOTROHKYiHJp9rAYY8E5J61hFaamSsNPBop0vFFUo6CP/9k=",
   "nombre_inat": "Golondrina Alas Aserradas",
@@ -1981,6 +2811,45 @@
   "busqueda": 3,
   "color": "#4a5a35",
   "fuente": "https://www.inaturalist.org/photos/256276977",
+  "galeria": [
+   {
+    "alto": 419,
+    "ancho": 500,
+    "archivo": "fotos/tigrisoma-mexicanum-2.jpg",
+    "autor": "Will Richardson",
+    "color": "#646942",
+    "fuente": "https://www.inaturalist.org/photos/57849313",
+    "licencia": "CC BY-NC"
+   },
+   {
+    "alto": 281,
+    "ancho": 500,
+    "archivo": "fotos/tigrisoma-mexicanum-3.jpg",
+    "autor": "Marco Zozaya",
+    "color": "#767c40",
+    "fuente": "https://www.inaturalist.org/photos/140514906",
+    "licencia": "CC BY-NC"
+   },
+   {
+    "alto": 333,
+    "ancho": 500,
+    "archivo": "fotos/tigrisoma-mexicanum-4.jpg",
+    "autor": "Antonio Robles",
+    "color": "#535d2a",
+    "fuente": "https://www.inaturalist.org/photos/85953439",
+    "licencia": "CC BY-NC-SA"
+   },
+   {
+    "alto": 375,
+    "ancho": 500,
+    "archivo": "fotos/tigrisoma-mexicanum-5.jpg",
+    "autor": "Sean Blaney",
+    "color": "#76674a",
+    "fuente": "https://www.inaturalist.org/photos/11885390",
+    "licencia": "CC BY-NC"
+   }
+  ],
+  "galeria_fecha": "2026-12-03",
   "licencia": "CC BY",
   "lqip": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAAQABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwClHGmwtnJFNjkSM8DntVaPUFeLYQdwpiOzSbm4HpXOodyEizfusmOnSiqku5wcfhRV8rK5T//Z",
   "nombre_inat": "Garza tigre mexicana",
@@ -2011,6 +2880,47 @@
   "busqueda": 3,
   "color": "#858679",
   "fuente": "https://www.inaturalist.org/photos/2029458",
+  "galeria": [
+   {
+    "alto": 375,
+    "ancho": 500,
+    "archivo": "fotos/trogon-caligatus-2.jpg",
+    "autor": "sierra_madre_chiapas",
+    "color": "#808686",
+    "fuente": "https://www.inaturalist.org/photos/4026855",
+    "licencia": "CC BY-NC"
+   },
+   {
+    "alto": 500,
+    "ancho": 365,
+    "archivo": "fotos/trogon-caligatus-3.jpg",
+    "autor": "Silvano LG",
+    "color": "#6d6b24",
+    "fuente": "https://www.inaturalist.org/photos/27822190",
+    "licencia": "CC BY-NC"
+   },
+   {
+    "alto": 380,
+    "ancho": 500,
+    "archivo": "fotos/trogon-caligatus-4.jpg",
+    "autor": "Siyaj Chan SC de RL de CV",
+    "color": "#6b7067",
+    "fuente": "https://www.inaturalist.org/photos/201234378",
+    "licencia": "CC BY-NC",
+    "observacion": "https://www.inaturalist.org/observations/119063452"
+   },
+   {
+    "alto": 375,
+    "ancho": 500,
+    "archivo": "fotos/trogon-caligatus-5.jpg",
+    "autor": "Biól. Carlos Alberto Jaramillo Jacobo",
+    "color": "#657140",
+    "fuente": "https://www.inaturalist.org/photos/2732848",
+    "licencia": "CC BY-NC",
+    "observacion": "https://www.inaturalist.org/observations/2447686"
+   }
+  ],
+  "galeria_fecha": "2026-12-03",
   "licencia": "CC BY",
   "lqip": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAAkABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDevClwIliYHJ5x6VmahcxWrmHI5HSqcd1JaM6ueQODWfcq1y3ml/m9DU8y6hZ9C9HL8/PAoqjDK5bBHSis02ib2NzU/LOnyPsG7HWsW0iadC4/hFbOoIY9NcN3qrpUTR2w+XKtya0cb6milZWM4u0Z+7lqK1bi3jB3bNufWilZk6GzeW8c0G1xkVBHGsduUUYA6UUVqBUnQOpDZOKKKKhiP//Z",
   "nombre_inat": "Coa Violácea Norteña",
@@ -2080,6 +2990,46 @@
   "busqueda": 3,
   "color": "#c3c0ac",
   "fuente": "https://www.inaturalist.org/photos/123007",
+  "galeria": [
+   {
+    "alto": 333,
+    "ancho": 500,
+    "archivo": "fotos/tyrannus-verticalis-2.jpg",
+    "autor": "Maggie.Smith",
+    "color": "#71838d",
+    "fuente": "https://www.inaturalist.org/photos/123006",
+    "licencia": "CC BY-NC"
+   },
+   {
+    "alto": 500,
+    "ancho": 500,
+    "archivo": "fotos/tyrannus-verticalis-3.jpg",
+    "autor": "Jonathan Eisen",
+    "color": "#949695",
+    "fuente": "https://www.inaturalist.org/photos/285541717",
+    "licencia": "CC BY"
+   },
+   {
+    "alto": 500,
+    "ancho": 484,
+    "archivo": "fotos/tyrannus-verticalis-4.jpg",
+    "autor": "Jonathan Eisen",
+    "color": "#3177ae",
+    "fuente": "https://www.inaturalist.org/photos/139859732",
+    "licencia": "CC BY"
+   },
+   {
+    "alto": 313,
+    "ancho": 500,
+    "archivo": "fotos/tyrannus-verticalis-5.jpg",
+    "autor": "Luis Trinchan",
+    "color": "#697359",
+    "fuente": "https://www.inaturalist.org/photos/479148726",
+    "licencia": "CC BY-NC",
+    "observacion": "https://www.inaturalist.org/observations/266677452"
+   }
+  ],
+  "galeria_fecha": "2026-12-03",
   "licencia": "CC BY-SA",
   "lqip": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAASABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDeUU3zwJdg5pk7yRQs3U+1RQQvtDn7x5rMZbJyelFMO/HWikA8807tRRTABRRRQB//2Q==",
   "nombre_inat": "Tirano pálido",
@@ -2095,6 +3045,45 @@
   "busqueda": 3,
   "color": "#957c65",
   "fuente": "https://www.inaturalist.org/photos/163849435",
+  "galeria": [
+   {
+    "alto": 281,
+    "ancho": 500,
+    "archivo": "fotos/zenaida-asiatica-2.jpg",
+    "autor": "Andy Bridges",
+    "color": "#6f6c70",
+    "fuente": "https://www.inaturalist.org/photos/43175135",
+    "licencia": "CC BY-NC"
+   },
+   {
+    "alto": 413,
+    "ancho": 500,
+    "archivo": "fotos/zenaida-asiatica-3.jpg",
+    "autor": "Roberto R. Calderón",
+    "color": "#978b65",
+    "fuente": "https://www.inaturalist.org/photos/8173539",
+    "licencia": "CC BY-NC"
+   },
+   {
+    "alto": 375,
+    "ancho": 500,
+    "archivo": "fotos/zenaida-asiatica-4.jpg",
+    "autor": "Jorge A. Pérez Torres",
+    "color": "#a39f98",
+    "fuente": "https://www.inaturalist.org/photos/112842312",
+    "licencia": "CC BY-NC"
+   },
+   {
+    "alto": 500,
+    "ancho": 333,
+    "archivo": "fotos/zenaida-asiatica-5.jpg",
+    "autor": "MarvalPhotography19",
+    "color": "#979d8e",
+    "fuente": "https://www.inaturalist.org/photos/236130081",
+    "licencia": "CC BY"
+   }
+  ],
+  "galeria_fecha": "2026-12-03",
   "licencia": "CC BY-NC",
   "lqip": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAAQABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwCxnmo3cpIoA4NV/taFirNggdKgg1dI5DHIm4djWFza5oOd1FQ+eH5VcZ7UVQH/2Q==",
   "nombre_inat": "Paloma Alas Blancas",
