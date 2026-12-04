@@ -539,6 +539,15 @@
   "lugar": "Upper Prairie Rd, Chilliwack, BC, CA",
   "taxon_id": 145255
  },
+ "Sphyrapicus varius": {
+  "archivo": "sonidos/sphyrapicus-varius.mp3",
+  "autor": "roy pilcher",
+  "duracion": 20.0,
+  "fuente": "https://www.inaturalist.org/observations/124821018",
+  "licencia": "CC BY-NC",
+  "lugar": "Wheelerville Road, Mendon, VT, USA",
+  "taxon_id": 18463
+ },
  "Spinus psaltria": {
   "archivo": "sonidos/spinus-psaltria.mp3",
   "autor": "no rights reserved",

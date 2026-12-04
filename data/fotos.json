@@ -3469,6 +3469,60 @@
   "taxon": "https://www.inaturalist.org/taxa/145255",
   "taxon_id": 145255
  },
+ "Sphyrapicus varius": {
+  "alto": 333,
+  "ancho": 500,
+  "archivo": "fotos/sphyrapicus-varius.jpg",
+  "atribucion": "(c) scaup, some rights reserved (CC BY)",
+  "autor": "scaup",
+  "busqueda": 3,
+  "color": "#7c7c78",
+  "fuente": "https://www.inaturalist.org/photos/294094189",
+  "galeria": [
+   {
+    "alto": 333,
+    "ancho": 500,
+    "archivo": "fotos/sphyrapicus-varius-2.jpg",
+    "autor": "bwood708",
+    "color": "#7c7165",
+    "fuente": "https://www.inaturalist.org/photos/60408661",
+    "licencia": "CC BY-NC"
+   },
+   {
+    "alto": 500,
+    "ancho": 333,
+    "archivo": "fotos/sphyrapicus-varius-3.jpg",
+    "autor": "bwood708",
+    "color": "#6d6555",
+    "fuente": "https://www.inaturalist.org/photos/254906465",
+    "licencia": "CC BY-NC"
+   },
+   {
+    "alto": 333,
+    "ancho": 500,
+    "archivo": "fotos/sphyrapicus-varius-4.jpg",
+    "autor": "bwood708",
+    "color": "#8e7a67",
+    "fuente": "https://www.inaturalist.org/photos/254906446",
+    "licencia": "CC BY-NC"
+   },
+   {
+    "alto": 500,
+    "ancho": 400,
+    "archivo": "fotos/sphyrapicus-varius-5.jpg",
+    "autor": "Larry Snyder",
+    "color": "#8d8c77",
+    "fuente": "https://www.inaturalist.org/photos/3192435",
+    "licencia": "CC BY-NC"
+   }
+  ],
+  "galeria_fecha": "2026-12-04",
+  "licencia": "CC BY",
+  "lqip": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAAQABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwA2k5AOKrFEjuF2gFz6VcIwrH2qvp0W8ySuPm6ClYabQs43W7j2oqXG4FTRRYln/9k=",
+  "nombre_inat": "Carpintero Moteado",
+  "taxon": "https://www.inaturalist.org/taxa/18463",
+  "taxon_id": 18463
+ },
  "Spinus psaltria": {
   "alto": 333,
   "ancho": 500,

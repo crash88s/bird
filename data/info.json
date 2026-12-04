@@ -5217,6 +5217,79 @@
    }
   }
  },
+ "Sphyrapicus varius": {
+  "actualizado": "2026-12-04",
+  "familia": {
+   "comun_en": "Woodpeckers",
+   "comun_es": "Carpinteros y parientes",
+   "nombre": "Picidae"
+  },
+  "gbif": {
+   "clave": 2478605,
+   "paises": {
+    "AW": 2,
+    "BL": 3,
+    "BM": 478,
+    "BQ": 7,
+    "BS": 2583,
+    "BZ": 2364,
+    "CA": 475307,
+    "CO": 52,
+    "CR": 1432,
+    "CU": 3486,
+    "CW": 4,
+    "DK": 3,
+    "DM": 2,
+    "DO": 95,
+    "FR": 2,
+    "GB": 3,
+    "GE": 1,
+    "GP": 5,
+    "GR": 2,
+    "GT": 932,
+    "HN": 828,
+    "HT": 75,
+    "IE": 10,
+    "IS": 15,
+    "JM": 174,
+    "KY": 496,
+    "MF": 5,
+    "MX": 13928,
+    "NI": 88,
+    "PA": 365,
+    "PM": 83,
+    "PR": 82,
+    "PT": 2,
+    "SV": 181,
+    "SX": 2,
+    "TC": 47,
+    "US": 2080354,
+    "VG": 2,
+    "VI": 8,
+    "ZZ": 17
+   },
+   "total": 2583964
+  },
+  "observaciones": 64459,
+  "orden": {
+   "comun_en": "Woodpeckers and Allies",
+   "comun_es": "Tucanes y carpinteros",
+   "nombre": "Piciformes"
+  },
+  "uicn": "LC",
+  "wiki": {
+   "en": {
+    "texto": "The yellow-bellied sapsucker is a medium-sized woodpecker that breeds in Canada and the northeastern United States.",
+    "titulo": "Yellow-bellied sapsucker",
+    "url": "https://en.wikipedia.org/wiki/Yellow-bellied_sapsucker"
+   },
+   "es": {
+    "texto": "El chupasavia norteño es una especie de ave piciforme de la familia Picidae que habita en América del Norte, América Central y el Caribe.",
+    "titulo": "Sphyrapicus varius",
+    "url": "https://es.wikipedia.org/wiki/Sphyrapicus_varius"
+   }
+  }
+ },
  "Spinus psaltria": {
   "actualizado": "2026-11-25",
   "familia": {
