@@ -2819,6 +2819,61 @@
   "taxon": "https://www.inaturalist.org/taxa/9915",
   "taxon_id": 9915
  },
+ "Pitangus sulphuratus": {
+  "alto": 500,
+  "ancho": 473,
+  "archivo": "fotos/pitangus-sulphuratus.jpg",
+  "atribucion": "(c) Dario Sanches, some rights reserved (CC BY-SA)",
+  "autor": "Dario Sanches",
+  "busqueda": 3,
+  "color": "#b79361",
+  "fuente": "https://www.inaturalist.org/photos/1766279",
+  "galeria": [
+   {
+    "alto": 500,
+    "ancho": 357,
+    "archivo": "fotos/pitangus-sulphuratus-2.jpg",
+    "autor": "Dirk Feldhaus Marquard",
+    "color": "#c0a69c",
+    "fuente": "https://www.inaturalist.org/photos/254053451",
+    "licencia": "CC BY-NC"
+   },
+   {
+    "alto": 369,
+    "ancho": 500,
+    "archivo": "fotos/pitangus-sulphuratus-3.jpg",
+    "autor": "Gregory \"Slobirdr\" Smith",
+    "color": "#60644f",
+    "fuente": "https://www.inaturalist.org/photos/1766283",
+    "licencia": "CC BY-SA"
+   },
+   {
+    "alto": 350,
+    "ancho": 500,
+    "archivo": "fotos/pitangus-sulphuratus-4.jpg",
+    "autor": "Joanne Muis Redwood",
+    "color": "#766f55",
+    "fuente": "https://www.inaturalist.org/photos/24986508",
+    "licencia": "CC BY-NC"
+   },
+   {
+    "alto": 375,
+    "ancho": 500,
+    "archivo": "fotos/pitangus-sulphuratus-5.jpg",
+    "autor": "Luis Mora",
+    "color": "#999490",
+    "fuente": "https://www.inaturalist.org/photos/138182686",
+    "licencia": "CC BY",
+    "observacion": "https://www.inaturalist.org/observations/84098084"
+   }
+  ],
+  "galeria_fecha": "2026-12-05",
+  "licencia": "CC BY-SA",
+  "lqip": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAAZABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwBzkNchgM4OKsS3CwnDA/gKp2oZcdTxk1rWkkLE7gCT61xzko6vY6NehArB0DDoaKUECaRVGADxRUcyeqLSGIoE2AKkeAfeThqjX/j6/CrXamxFS3Egdlk5PrRU/wDGaKLAj//Z",
+  "nombre_inat": "Bienteveo Común",
+  "taxon": "https://www.inaturalist.org/taxa/16956",
+  "taxon_id": 16956
+ },
  "Pluvialis squatarola": {
   "alto": 333,
   "ancho": 500,

@@ -4302,6 +4302,73 @@
    }
   }
  },
+ "Pitangus sulphuratus": {
+  "actualizado": "2026-12-05",
+  "familia": {
+   "comun_en": "Tyrant Flycatchers",
+   "comun_es": "tiranos, papamoscas y parientes",
+   "nombre": "Tyrannidae"
+  },
+  "gbif": {
+   "clave": 2482755,
+   "paises": {
+    "AE": 1,
+    "AR": 278608,
+    "BB": 7,
+    "BM": 23554,
+    "BO": 11090,
+    "BR": 530881,
+    "BZ": 94651,
+    "CA": 332,
+    "CL": 177,
+    "CO": 240752,
+    "CR": 362461,
+    "CW": 5,
+    "DE": 2,
+    "DK": 1,
+    "EC": 17087,
+    "FR": 1,
+    "GF": 5089,
+    "GT": 25180,
+    "GY": 7298,
+    "HN": 35297,
+    "KE": 2,
+    "MX": 242592,
+    "NI": 27994,
+    "NL": 1,
+    "PA": 61582,
+    "PE": 24739,
+    "PY": 24252,
+    "SR": 5162,
+    "SV": 19819,
+    "TT": 17244,
+    "US": 266884,
+    "UY": 46660,
+    "VE": 73270,
+    "ZZ": 22
+   },
+   "total": 2443165
+  },
+  "observaciones": 87730,
+  "orden": {
+   "comun_en": "Perching Birds",
+   "comun_es": "Aves de percha",
+   "nombre": "Passeriformes"
+  },
+  "uicn": "LC",
+  "wiki": {
+   "en": {
+    "texto": "The great kiskadee is a passerine bird in the tyrant flycatcher family Tyrannidae. It is the only member of the genus Pitangus. It breeds in open woodland with some tall trees, including cultivation and around human habitation. It is found from the extreme southern United States south to Argentina. It was introduced to Bermuda in 1957, and to Tobago in about 1970.",
+    "titulo": "Great kiskadee",
+    "url": "https://en.wikipedia.org/wiki/Great_kiskadee"
+   },
+   "es": {
+    "texto": "El benteveo es una especie de ave paseriforme perteneciente a la familia Tyrannidae, la única del género monotípico Pitangus. Mide entre 21 y 26 cm de longitud. La cabeza es grande, las alas largas y las patas cortas. El pico es tan largo como la cabeza, terminado en gancho. El lomo y la cola son de color pardo verdoso. La cabeza es negra con dos franjas blancas a modo de cejas; la garganta blanca.",
+    "titulo": "Pitangus sulphuratus",
+    "url": "https://es.wikipedia.org/wiki/Pitangus_sulphuratus"
+   }
+  }
+ },
  "Pluvialis squatarola": {
   "actualizado": "2026-12-02",
   "familia": {

@@ -435,6 +435,15 @@
   "licencia": "CC BY-NC",
   "lugar": "North Carolina, US"
  },
+ "Pitangus sulphuratus": {
+  "archivo": "sonidos/pitangus-sulphuratus.mp3",
+  "autor": "José Gabriel Sodré",
+  "duracion": 14.0,
+  "fuente": "https://www.inaturalist.org/observations/371777085",
+  "licencia": "CC BY-NC",
+  "lugar": "São Pedro de Alcântara, Santo Antônio de Pádua - RJ, 28470-000, Brazil",
+  "taxon_id": 16956
+ },
  "Pluvialis squatarola": {
   "archivo": "sonidos/pluvialis-squatarola.mp3",
   "autor": "Sara Alcalá Jiménez",
