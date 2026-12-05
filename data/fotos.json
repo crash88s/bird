@@ -1520,6 +1520,60 @@
   "taxon": "https://www.inaturalist.org/taxa/144537",
   "taxon_id": 144537
  },
+ "Hylocichla mustelina": {
+  "alto": 375,
+  "ancho": 500,
+  "archivo": "fotos/hylocichla-mustelina.jpg",
+  "atribucion": "(c) Anna Hess, some rights reserved (CC BY), uploaded by Anna Hess",
+  "autor": "Anna Hess",
+  "busqueda": 3,
+  "color": "#9c8674",
+  "fuente": "https://www.inaturalist.org/photos/67458827",
+  "galeria": [
+   {
+    "alto": 333,
+    "ancho": 500,
+    "archivo": "fotos/hylocichla-mustelina-2.jpg",
+    "autor": "Braxton L.",
+    "color": "#8fa14f",
+    "fuente": "https://www.inaturalist.org/photos/699810126",
+    "licencia": "CC BY-NC"
+   },
+   {
+    "alto": 450,
+    "ancho": 500,
+    "archivo": "fotos/hylocichla-mustelina-3.jpg",
+    "autor": "Jerry Oldenettel",
+    "color": "#686260",
+    "fuente": "https://www.inaturalist.org/photos/131003",
+    "licencia": "CC BY-NC-SA"
+   },
+   {
+    "alto": 334,
+    "ancho": 500,
+    "archivo": "fotos/hylocichla-mustelina-4.jpg",
+    "autor": "allenwoodliffe",
+    "color": "#989a85",
+    "fuente": "https://www.inaturalist.org/photos/47539361",
+    "licencia": "CC BY-NC"
+   },
+   {
+    "alto": 400,
+    "ancho": 500,
+    "archivo": "fotos/hylocichla-mustelina-5.jpg",
+    "autor": "Jerry Cannon",
+    "color": "#564c42",
+    "fuente": "https://www.inaturalist.org/photos/6687775",
+    "licencia": "CC BY-NC"
+   }
+  ],
+  "galeria_fecha": "2026-12-05",
+  "licencia": "CC BY",
+  "lqip": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAASABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwC5KQG+Y4qvdjzFKl+vaovIlunWSZiqg5AHerF0pleNVAVjwKxkn0NotFEW3kwsMBielFXpIfJhKynJ7GiqJJpuBx6VVcn7bFzRRQCH6+SFTBxRRRTA/9k=",
+  "nombre_inat": "Zorzal Moteado",
+  "taxon": "https://www.inaturalist.org/taxa/13270",
+  "taxon_id": 13270
+ },
  "Icterus pectoralis": {
   "alto": 398,
   "ancho": 500,

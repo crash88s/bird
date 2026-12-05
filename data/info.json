@@ -2435,6 +2435,67 @@
    }
   }
  },
+ "Hylocichla mustelina": {
+  "actualizado": "2026-12-05",
+  "familia": {
+   "comun_en": "Thrushes",
+   "comun_es": "Zorzales, azulejos, mirlos y primaveras",
+   "nombre": "Turdidae"
+  },
+  "gbif": {
+   "clave": 2490872,
+   "paises": {
+    "AG": 1,
+    "AW": 1,
+    "BM": 43,
+    "BS": 32,
+    "BZ": 27209,
+    "CA": 149177,
+    "CO": 30,
+    "CR": 23285,
+    "CU": 134,
+    "CW": 2,
+    "GB": 11,
+    "GR": 1,
+    "GT": 13852,
+    "HN": 5260,
+    "IS": 1,
+    "JM": 1,
+    "KY": 15,
+    "MX": 12378,
+    "NI": 3079,
+    "PA": 477,
+    "PM": 11,
+    "PR": 29,
+    "PT": 17,
+    "SE": 3,
+    "SV": 152,
+    "US": 1943376,
+    "VE": 5,
+    "ZZ": 17
+   },
+   "total": 2178873
+  },
+  "observaciones": 20919,
+  "orden": {
+   "comun_en": "Perching Birds",
+   "comun_es": "Aves de percha",
+   "nombre": "Passeriformes"
+  },
+  "uicn": "LC",
+  "wiki": {
+   "en": {
+    "texto": "The wood thrush is a North American passerine bird in the family Turdidae and is the only species placed in the genus Hylocichla. It is closely related to other thrushes such as the American robin and is widely distributed across North America, wintering in Central America and southern Mexico. The wood thrush is the official bird of the District of Columbia.",
+    "titulo": "Wood thrush",
+    "url": "https://en.wikipedia.org/wiki/Wood_thrush"
+   },
+   "es": {
+    "texto": "El zorzal maculado, también conocido como zorzal manchado (Chile), zorzal de bosque (Colombia), zorzal del bosque, tordo pecoso (Cuba), zorzal migratorio pecoso, zorzalito maculado (México) o zorzal grande (Nicaragua), es una especie de ave paseriforme de la familia Turdidae nativa de Norteamérica. Está estrechamente vinculado a otros tordos tales como el petirrojo americano y se distribuye extensamente a través de Norteamérica, inverna en América Central y el sur de México.",
+    "titulo": "Hylocichla mustelina",
+    "url": "https://es.wikipedia.org/wiki/Hylocichla_mustelina"
+   }
+  }
+ },
  "Icterus pectoralis": {
   "actualizado": "2026-11-25",
   "familia": {

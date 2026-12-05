@@ -238,6 +238,15 @@
   "lugar": "Maskinonge Bay",
   "taxon_id": 144537
  },
+ "Hylocichla mustelina": {
+  "archivo": "sonidos/hylocichla-mustelina.mp3",
+  "autor": "Misha Zitser",
+  "duracion": 20.0,
+  "fuente": "https://www.inaturalist.org/observations/281473160",
+  "licencia": "CC BY-NC",
+  "lugar": "New York, US",
+  "taxon_id": 13270
+ },
  "Icterus pectoralis": {
   "archivo": "sonidos/icterus-pectoralis.mp3",
   "autor": "no rights reserved",
