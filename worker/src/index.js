@@ -19,6 +19,8 @@
 // El sitio vive en R2 (no como assets del Worker) para que GitHub Actions lo publique cada
 // noche solo con ADMIN_TOKEN, sin necesitar un token de Cloudflare.
 
+import { WorkerEntrypoint } from "cloudflare:workers";
+
 const BLOQUE = /^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})Z\.(opus|ogg|wav|flac|mp3|m4a)$/;
 const CLAVE_CRUDO = /^crudo\/\d{4}-\d{2}-\d{2}\/\d{8}T\d{6}Z\.(opus|ogg|wav|flac|mp3|m4a)$/;
 const CLIP = /^\d{4}-\d{2}-\d{2}\/[a-z0-9-]+\.(mp3|webp)$/;
@@ -42,7 +44,7 @@ const TIPOS = {
   txt: "text/plain; charset=utf-8",
 };
 
-export default {
+const worker = {
   async fetch(req, env) {
     const p = new URL(req.url).pathname;
     try {
@@ -81,6 +83,20 @@ export default {
     ctx.waitUntil(Promise.all(tareas));
   },
 };
+export default worker;
+
+// Canal privado para el panel de selvinmejia.com (service binding con entrypoint "NocPanel").
+// No tiene URL pública: solo otro Worker de la cuenta lo puede llamar, y ese Worker ya exige su propio
+// inicio de sesión. Deja ver el sitio y el panel (/api/panel) sin la clave, y el estado público; nada más de /api.
+export class NocPanel extends WorkerEntrypoint {
+  async fetch(req) {
+    const p = new URL(req.url).pathname;
+    const lectura = req.method === "GET" || req.method === "HEAD";
+    const permitido = (lectura && (!p.startsWith("/api/") || p === "/api/estado" || p === "/api/actualizar")) || (req.method === "POST" && p === "/api/panel");
+    if (!permitido) return json({ error: "no permitido desde el panel central" }, 403);
+    return worker.fetch(req, { ...this.env, NOC_PANEL: "1" }, this.ctx);
+  }
+}
 
 // ------------------------------------------------------------------ teléfono
 
@@ -462,20 +478,23 @@ async function evento(req, env) {
 
 async function panel(req, env) {
   if (req.method !== "POST") return json({ error: "usa POST" }, 405);
-  if (!env.ACTUALIZAR_CLAVE) return json({ error: "falta la clave del panel" }, 503);
-  // mismos intentos que el botón: 10 claves malas bloquean una hora
-  const intentosObj = await env.BUCKET.get("estado/intentos.json");
-  const intentos = intentosObj ? await intentosObj.json() : { n: 0, desde: Date.now() };
-  if (Date.now() - intentos.desde > 36e5) Object.assign(intentos, { n: 0, desde: Date.now() });
-  if (intentos.n >= 10) return json({ error: "demasiados intentos; prueba en una hora" }, 429);
   let pedido = {};
   try {
     pedido = await req.json();
   } catch {}
-  if (!(await iguales(String(pedido.clave || ""), env.ACTUALIZAR_CLAVE))) {
-    intentos.n += 1;
-    await env.BUCKET.put("estado/intentos.json", JSON.stringify(intentos));
-    return json({ error: "clave incorrecta" }, 401);
+  // Desde el panel de selvinmejia.com (NocPanel) ya se inició sesión allá: no pide la clave
+  if (env.NOC_PANEL !== "1") {
+    if (!env.ACTUALIZAR_CLAVE) return json({ error: "falta la clave del panel" }, 503);
+    // mismos intentos que el botón: 10 claves malas bloquean una hora
+    const intentosObj = await env.BUCKET.get("estado/intentos.json");
+    const intentos = intentosObj ? await intentosObj.json() : { n: 0, desde: Date.now() };
+    if (Date.now() - intentos.desde > 36e5) Object.assign(intentos, { n: 0, desde: Date.now() });
+    if (intentos.n >= 10) return json({ error: "demasiados intentos; prueba en una hora" }, 429);
+    if (!(await iguales(String(pedido.clave || ""), env.ACTUALIZAR_CLAVE))) {
+      intentos.n += 1;
+      await env.BUCKET.put("estado/intentos.json", JSON.stringify(intentos));
+      return json({ error: "clave incorrecta" }, 401);
+    }
   }
   if (!env.DB) return json({ error: "sin base de datos: corre publicar.sh para crearla" }, 503);
   await prepararDB(env);
