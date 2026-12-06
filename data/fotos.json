@@ -870,6 +870,60 @@
   "taxon": "https://www.inaturalist.org/taxa/3544",
   "taxon_id": 3544
  },
+ "Columbina passerina": {
+  "alto": 426,
+  "ancho": 500,
+  "archivo": "fotos/columbina-passerina.jpg",
+  "atribucion": "(c) Cheryl Rosenfeld, some rights reserved (CC BY-NC), uploaded by Cheryl Rosenfeld",
+  "autor": "Cheryl Rosenfeld",
+  "busqueda": 3,
+  "color": "#ae845d",
+  "fuente": "https://www.inaturalist.org/photos/205041251",
+  "galeria": [
+   {
+    "alto": 333,
+    "ancho": 500,
+    "archivo": "fotos/columbina-passerina-2.jpg",
+    "autor": "Juan Sangiovanni",
+    "color": "#5f6434",
+    "fuente": "https://www.inaturalist.org/photos/381628971",
+    "licencia": "CC BY-NC"
+   },
+   {
+    "alto": 337,
+    "ancho": 500,
+    "archivo": "fotos/columbina-passerina-3.jpg",
+    "autor": "Laura Keene",
+    "color": "#8e8b8c",
+    "fuente": "https://www.inaturalist.org/photos/105182830",
+    "licencia": "CC BY-NC"
+   },
+   {
+    "alto": 330,
+    "ancho": 500,
+    "archivo": "fotos/columbina-passerina-4.jpg",
+    "autor": "Greg Lasley",
+    "color": "#79796c",
+    "fuente": "https://www.inaturalist.org/photos/208587",
+    "licencia": "CC BY-NC"
+   },
+   {
+    "alto": 334,
+    "ancho": 500,
+    "archivo": "fotos/columbina-passerina-5.jpg",
+    "autor": "John D Reynolds",
+    "color": "#857461",
+    "fuente": "https://www.inaturalist.org/photos/253320332",
+    "licencia": "CC BY-NC"
+   }
+  ],
+  "galeria_fecha": "2026-12-06",
+  "licencia": "CC BY-NC",
+  "lqip": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAAUABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDQXyl7YqQNH61lyTllwM59arCabzAu7ArkUTrbN0MnQUVRjmCgZPNFTYLmfKx8wDPFSiJWwSOaKKtE9SC6+QkKTRRRTIZ//9k=",
+  "nombre_inat": "Tortolita Pico Rojo",
+  "taxon": "https://www.inaturalist.org/taxa/3545",
+  "taxon_id": 3545
+ },
  "Contopus cinereus": {
   "alto": 500,
   "ancho": 500,
@@ -4068,6 +4122,60 @@
   "nombre_inat": "Coa Violácea Norteña",
   "taxon": "https://www.inaturalist.org/taxa/73523",
   "taxon_id": 73523
+ },
+ "Trogon massena": {
+  "alto": 360,
+  "ancho": 500,
+  "archivo": "fotos/trogon-massena.jpg",
+  "atribucion": "(c) Ad Konings, some rights reserved (CC BY-NC), uploaded by Ad Konings",
+  "autor": "Ad Konings",
+  "busqueda": 3,
+  "color": "#737f52",
+  "fuente": "https://www.inaturalist.org/photos/468749046",
+  "galeria": [
+   {
+    "alto": 500,
+    "ancho": 500,
+    "archivo": "fotos/trogon-massena-2.jpg",
+    "autor": "Aitor",
+    "color": "#676150",
+    "fuente": "https://www.inaturalist.org/photos/60587988",
+    "licencia": "CC BY"
+   },
+   {
+    "alto": 500,
+    "ancho": 500,
+    "archivo": "fotos/trogon-massena-3.jpg",
+    "autor": "Mark Nofsinger",
+    "color": "#4a5054",
+    "fuente": "https://www.inaturalist.org/photos/13426051",
+    "licencia": "CC BY-NC"
+   },
+   {
+    "alto": 500,
+    "ancho": 375,
+    "archivo": "fotos/trogon-massena-4.jpg",
+    "autor": "Darren and Claudia",
+    "color": "#637f4c",
+    "fuente": "https://www.inaturalist.org/photos/244542769",
+    "licencia": "CC BY-NC"
+   },
+   {
+    "alto": 500,
+    "ancho": 291,
+    "archivo": "fotos/trogon-massena-5.jpg",
+    "autor": "Giff Beaton",
+    "color": "#878548",
+    "fuente": "https://www.inaturalist.org/photos/349324508",
+    "licencia": "CC BY-NC"
+   }
+  ],
+  "galeria_fecha": "2026-12-06",
+  "licencia": "CC BY-NC",
+  "lqip": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAARABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwBiPtbac80+8mEMY2tznmoWJWUEdu1R3hWdPRq5kle4tLlmK53DO3giiooYsx4bgDvRSklfUBJf9ZUD9Pxooql0Ety2P9VRRRWctxS3P//Z",
+  "nombre_inat": "Coa Cola Oscura",
+  "taxon": "https://www.inaturalist.org/taxa/20733",
+  "taxon_id": 20733
  },
  "Tyrannus melancholicus": {
   "alto": 478,

@@ -1152,6 +1152,95 @@
    }
   }
  },
+ "Columbina passerina": {
+  "actualizado": "2026-12-06",
+  "familia": {
+   "comun_en": "Pigeons and Doves",
+   "comun_es": "Palomas, tortolitas y coquitas",
+   "nombre": "Columbidae"
+  },
+  "gbif": {
+   "clave": 2495869,
+   "paises": {
+    "AG": 2283,
+    "AI": 713,
+    "AW": 7947,
+    "BB": 6107,
+    "BE": 1,
+    "BL": 59,
+    "BM": 7224,
+    "BO": 52,
+    "BQ": 7337,
+    "BR": 8399,
+    "BS": 19618,
+    "BZ": 4880,
+    "CA": 36,
+    "CD": 1,
+    "CO": 19336,
+    "CR": 24861,
+    "CU": 26064,
+    "CW": 8875,
+    "DM": 733,
+    "DO": 10206,
+    "EC": 2973,
+    "FR": 1,
+    "GB": 7,
+    "GD": 4651,
+    "GF": 1265,
+    "GP": 11653,
+    "GT": 5247,
+    "GY": 2555,
+    "HN": 6882,
+    "HT": 1998,
+    "JM": 7608,
+    "KM": 1,
+    "KN": 1316,
+    "KY": 8608,
+    "LC": 2150,
+    "MF": 854,
+    "MQ": 563,
+    "MS": 721,
+    "MX": 61676,
+    "NI": 3445,
+    "NL": 4,
+    "PA": 315,
+    "PE": 18,
+    "PR": 40359,
+    "SR": 1343,
+    "SV": 860,
+    "SX": 954,
+    "TC": 2350,
+    "TT": 793,
+    "UM": 11,
+    "US": 535350,
+    "VC": 1438,
+    "VE": 9721,
+    "VG": 653,
+    "VI": 2960,
+    "ZZ": 161
+   },
+   "total": 876508
+  },
+  "observaciones": 17404,
+  "orden": {
+   "comun_en": "Pigeons and Doves",
+   "comun_es": "Palomas, tortolitas y coquitas",
+   "nombre": "Columbiformes"
+  },
+  "uicn": "LC",
+  "wiki": {
+   "en": {
+    "texto": "The common ground dove is a small bird that inhabits the southern United States, parts of Central America, the Caribbean and northern South America. It is considered to be the smallest dove that inhabits the United States. As its name suggests, the bird spends the majority of its time on the ground, but can still fly.",
+    "titulo": "Common ground dove",
+    "url": "https://en.wikipedia.org/wiki/Common_ground_dove"
+   },
+   "es": {
+    "texto": "La tortolita azul, coconita, cococha o columbita común, también conocida como rolita, tortolita pico rojo o tórtola coquita es una especie de ave columbiforme de la familia Columbidae. Es una pequeña paloma tropical del Nuevo Mundo que se encuentra en Bermudas, sur de Estados Unidos, México, el Caribe y Sudamérica, tan al sur como el nordeste de Brasil. En México vive en los 32 estados del país.",
+    "titulo": "Columbina passerina",
+    "url": "https://es.wikipedia.org/wiki/Columbina_passerina"
+   }
+  }
+ },
  "Contopus cinereus": {
   "actualizado": "2026-11-25",
   "familia": {
@@ -5968,6 +6057,54 @@
     "texto": "El trogón enligado es una especie de ave de la familia de los trogones (Trogonidae). Su área de distribución geográfica incluye México, América Central y el noroeste de Sudamérica, donde habita los bosques tropicales y subtropicales.",
     "titulo": "Trogon caligatus",
     "url": "https://es.wikipedia.org/wiki/Trogon_caligatus"
+   }
+  }
+ },
+ "Trogon massena": {
+  "actualizado": "2026-12-06",
+  "familia": {
+   "comun_en": "Trogons",
+   "comun_es": "Trogones y quetzales",
+   "nombre": "Trogonidae"
+  },
+  "gbif": {
+   "clave": 2496643,
+   "paises": {
+    "BO": 8,
+    "BR": 3,
+    "BZ": 16648,
+    "CO": 850,
+    "CR": 49476,
+    "EC": 134,
+    "GT": 4930,
+    "GY": 3,
+    "HN": 1275,
+    "MX": 2783,
+    "NI": 585,
+    "PA": 22349,
+    "PE": 12,
+    "US": 1,
+    "ZZ": 6
+   },
+   "total": 99112
+  },
+  "observaciones": 4700,
+  "orden": {
+   "comun_en": "Trogons and Quetzals",
+   "comun_es": "Trogones y quetzales",
+   "nombre": "Trogoniformes"
+  },
+  "uicn": "LC",
+  "wiki": {
+   "en": {
+    "texto": "The slaty-tailed trogon is a species of bird in the family Trogonidae, the quetzals and trogons. It is found in Mexico, throughout Central America, and in Colombia and Ecuador.",
+    "titulo": "Slaty-tailed trogon",
+    "url": "https://en.wikipedia.org/wiki/Slaty-tailed_trogon"
+   },
+   "es": {
+    "texto": "El surucuá grande azul, trogón grande, trogón colipizarra, trogón coliplomizo, trogón colipizarroso o coa cola oscura es una especie de ave de la familia Trogonidae. Se distribuye por las tierras bajas del sureste de México hasta el sur de América Central y Colombia abarcando una pequeña región al noroeste de Ecuador. Habita en los doseles arbóreos y en los niveles más altos de la selva tropical húmeda, pero también desciende a áreas adyacentes semiabiertas.",
+    "titulo": "Trogon massena",
+    "url": "https://es.wikipedia.org/wiki/Trogon_massena"
    }
   }
  },

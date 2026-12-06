@@ -135,6 +135,15 @@
   "lugar": "Puebla, Pue., México",
   "taxon_id": 3544
  },
+ "Columbina passerina": {
+  "archivo": "sonidos/columbina-passerina.mp3",
+  "autor": "Gerardo Marrón",
+  "duracion": 5.1,
+  "fuente": "https://www.inaturalist.org/observations/159041528",
+  "licencia": "CC BY-NC",
+  "lugar": "La Paz, MX-BS, MX",
+  "taxon_id": 3545
+ },
  "Contopus cinereus": {
   "archivo": "sonidos/contopus-cinereus.mp3",
   "autor": "Rodríguez Viky",
@@ -630,6 +639,15 @@
   "fuente": "https://www.inaturalist.org/observations/36143628",
   "licencia": "CC BY-NC",
   "lugar": "San Vicente de Chucurí, Santander, Colombia"
+ },
+ "Trogon massena": {
+  "archivo": "sonidos/trogon-massena.mp3",
+  "autor": "Ad Konings",
+  "duracion": 10.8,
+  "fuente": "https://www.inaturalist.org/observations/260965953",
+  "licencia": "CC BY-NC",
+  "lugar": "Colón District, Colón Province, Panama",
+  "taxon_id": 20733
  },
  "Tyrannus melancholicus": {
   "archivo": "sonidos/tyrannus-melancholicus.mp3",
