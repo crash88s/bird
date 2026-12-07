@@ -653,6 +653,60 @@
   "taxon": "https://www.inaturalist.org/taxa/19587",
   "taxon_id": 19587
  },
+ "Claravis pretiosa": {
+  "alto": 500,
+  "ancho": 468,
+  "archivo": "fotos/claravis-pretiosa.jpg",
+  "atribucion": "(c) Robin Gwen Agarwal, some rights reserved (CC BY-NC), uploaded by Robin Gwen Agarwal",
+  "autor": "Robin Gwen Agarwal",
+  "busqueda": 3,
+  "color": "#6e8eb9",
+  "fuente": "https://www.inaturalist.org/photos/14145804",
+  "galeria": [
+   {
+    "alto": 500,
+    "ancho": 500,
+    "archivo": "fotos/claravis-pretiosa-2.jpg",
+    "autor": "José Antonio Linage Espinosa",
+    "color": "#737d63",
+    "fuente": "https://www.inaturalist.org/photos/21246378",
+    "licencia": "CC BY-NC"
+   },
+   {
+    "alto": 375,
+    "ancho": 500,
+    "archivo": "fotos/claravis-pretiosa-3.jpg",
+    "autor": "Adrianh M. Orozco",
+    "color": "#737752",
+    "fuente": "https://www.inaturalist.org/photos/119773315",
+    "licencia": "CC BY"
+   },
+   {
+    "alto": 375,
+    "ancho": 500,
+    "archivo": "fotos/claravis-pretiosa-4.jpg",
+    "autor": "Dallas Levey",
+    "color": "#69775c",
+    "fuente": "https://www.inaturalist.org/photos/9048493",
+    "licencia": "CC BY-NC"
+   },
+   {
+    "alto": 375,
+    "ancho": 500,
+    "archivo": "fotos/claravis-pretiosa-5.jpg",
+    "autor": "angel_castillo_birdingtours",
+    "color": "#878772",
+    "fuente": "https://www.inaturalist.org/photos/7922465",
+    "licencia": "CC BY-NC"
+   }
+  ],
+  "galeria_fecha": "2026-12-07",
+  "licencia": "CC BY-NC",
+  "lqip": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAAaABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwCxL/qyfSliJkjDKMjvTZ3CQsx7CqVhK6ZMjbQ3Y12SlZnNGN0aNFFFWnfUlqxUmjLRlX5qsbUyESM2SOijsK0z0qnL8rccc9qxmkkaRdywn3QV9O9FMg/iopRldXG1qf/Z",
+  "nombre_inat": "Tórtola azul",
+  "taxon": "https://www.inaturalist.org/taxa/2998",
+  "taxon_id": 2998
+ },
  "Cochlearius cochlearius": {
   "alto": 500,
   "ancho": 400,
@@ -2277,6 +2331,60 @@
   "taxon": "https://www.inaturalist.org/taxa/4981",
   "taxon_id": 4981
  },
+ "Nyctidromus albicollis": {
+  "alto": 375,
+  "ancho": 500,
+  "archivo": "fotos/nyctidromus-albicollis.jpg",
+  "atribucion": "(c) David Ruíz Domínguez, some rights reserved (CC BY-NC), uploaded by David Ruíz Domínguez",
+  "autor": "David Ruíz Domínguez",
+  "busqueda": 3,
+  "color": "#5d5455",
+  "fuente": "https://www.inaturalist.org/photos/337951525",
+  "galeria": [
+   {
+    "alto": 375,
+    "ancho": 500,
+    "archivo": "fotos/nyctidromus-albicollis-2.jpg",
+    "autor": "Erick Alexander Pinilla",
+    "color": "#705941",
+    "fuente": "https://www.inaturalist.org/photos/4942847",
+    "licencia": "CC BY-NC-SA"
+   },
+   {
+    "alto": 358,
+    "ancho": 500,
+    "archivo": "fotos/nyctidromus-albicollis-3.jpg",
+    "autor": "Greg Lasley",
+    "color": "#74726f",
+    "fuente": "https://www.inaturalist.org/photos/209035",
+    "licencia": "CC BY-NC"
+   },
+   {
+    "alto": 301,
+    "ancho": 500,
+    "archivo": "fotos/nyctidromus-albicollis-4.jpg",
+    "autor": "David Monroy R",
+    "color": "#28281d",
+    "fuente": "https://www.inaturalist.org/photos/63238153",
+    "licencia": "CC BY-NC"
+   },
+   {
+    "alto": 374,
+    "ancho": 500,
+    "archivo": "fotos/nyctidromus-albicollis-5.jpg",
+    "autor": "Annika Lindqvist",
+    "color": "#7b6c4f",
+    "fuente": "https://www.inaturalist.org/photos/1007601",
+    "licencia": "CC BY"
+   }
+  ],
+  "galeria_fecha": "2026-12-07",
+  "licencia": "CC BY-NC",
+  "lqip": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAASABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDOkhdIwCcA9KRbOYRmQ42j1705rhsBHH0p5keSIKW47CkVYpEkvhV2/wBaKkZWBO1TkUUwvYH/ANYKnh++v1oooAdB/wAfL/WiiimiGf/Z",
+  "nombre_inat": "Chotacabras pauraque",
+  "taxon": "https://www.inaturalist.org/taxa/19627",
+  "taxon_id": 19627
+ },
  "Oreothlypis superciliosa": {
   "alto": 493,
   "ancho": 500,
@@ -3035,6 +3143,60 @@
   "nombre_inat": "Chorlo Gris",
   "taxon": "https://www.inaturalist.org/taxa/4892",
   "taxon_id": 4892
+ },
+ "Polioptila caerulea": {
+  "alto": 333,
+  "ancho": 500,
+  "archivo": "fotos/polioptila-caerulea.jpg",
+  "atribucion": "(c) Greg Lasley, some rights reserved (CC BY-NC), uploaded by Greg Lasley",
+  "autor": "Greg Lasley",
+  "busqueda": 3,
+  "color": "#9d9870",
+  "fuente": "https://www.inaturalist.org/photos/2649343",
+  "galeria": [
+   {
+    "alto": 380,
+    "ancho": 500,
+    "archivo": "fotos/polioptila-caerulea-2.jpg",
+    "autor": "Edward Perry IV",
+    "color": "#516541",
+    "fuente": "https://www.inaturalist.org/photos/30245884",
+    "licencia": "CC BY-NC"
+   },
+   {
+    "alto": 396,
+    "ancho": 500,
+    "archivo": "fotos/polioptila-caerulea-3.jpg",
+    "autor": "Jerry Oldenettel",
+    "color": "#6f7c5a",
+    "fuente": "https://www.inaturalist.org/photos/9903",
+    "licencia": "CC BY-NC-SA"
+   },
+   {
+    "alto": 500,
+    "ancho": 392,
+    "archivo": "fotos/polioptila-caerulea-4.jpg",
+    "autor": "Gonzalo Zepeda Martínez",
+    "color": "#78716f",
+    "fuente": "https://www.inaturalist.org/photos/1618036",
+    "licencia": "CC BY-SA"
+   },
+   {
+    "alto": 500,
+    "ancho": 375,
+    "archivo": "fotos/polioptila-caerulea-5.jpg",
+    "autor": "Kent Ross",
+    "color": "#998b79",
+    "fuente": "https://www.inaturalist.org/photos/198375934",
+    "licencia": "CC BY-NC"
+   }
+  ],
+  "galeria_fecha": "2026-12-07",
+  "licencia": "CC BY-NC",
+  "lqip": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAAQABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwC3KhC7lwR3qqrq4IVsMKtu20YNQLBvfco61zxtbUofbt8vI5oqwI9igsOKKm1yrM//2Q==",
+  "nombre_inat": "Perlita Azulgris",
+  "taxon": "https://www.inaturalist.org/taxa/7493",
+  "taxon_id": 7493
  },
  "Psaltriparus minimus": {
   "alto": 334,

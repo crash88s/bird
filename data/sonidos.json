@@ -100,6 +100,15 @@
   "lugar": "La Romana, 95, 77534 Cancún, Q.R., México",
   "taxon_id": 19587
  },
+ "Claravis pretiosa": {
+  "archivo": "sonidos/claravis-pretiosa.mp3",
+  "autor": "Breno Farias",
+  "duracion": 20.0,
+  "fuente": "https://www.inaturalist.org/observations/362550343",
+  "licencia": "CC BY-NC",
+  "lugar": "Cabaceiras - PB, Brasil",
+  "taxon_id": 2998
+ },
  "Cochlearius cochlearius": {
   "archivo": "sonidos/cochlearius-cochlearius.mp3",
   "autor": "Randy Chinchilla",
@@ -353,6 +362,15 @@
   "licencia": "CC BY-NC",
   "lugar": "Conceição, 8800, Portugal"
  },
+ "Nyctidromus albicollis": {
+  "archivo": "sonidos/nyctidromus-albicollis.mp3",
+  "autor": "elpatitojuan",
+  "duracion": 20.0,
+  "fuente": "https://www.inaturalist.org/observations/76797627",
+  "licencia": "CC BY-NC",
+  "lugar": "Zona Hotelera, Cancún, Q.R., México",
+  "taxon_id": 19627
+ },
  "Oreothlypis superciliosa": {
   "archivo": "sonidos/oreothlypis-superciliosa.mp3",
   "autor": "Abraham Alejandro Gómez Landero",
@@ -470,6 +488,15 @@
   "licencia": "CC BY-NC",
   "lugar": "Refugio de Aves Guerrero Negro, B.C.S., México",
   "taxon_id": 4892
+ },
+ "Polioptila caerulea": {
+  "archivo": "sonidos/polioptila-caerulea.mp3",
+  "autor": "no rights reserved",
+  "duracion": 20.0,
+  "fuente": "https://www.inaturalist.org/observations/352167700",
+  "licencia": "CC0",
+  "lugar": "Tall Pines WMA, Greenville County, SC, USA",
+  "taxon_id": 7493
  },
  "Psaltriparus minimus": {
   "archivo": "sonidos/psaltriparus-minimus.mp3",

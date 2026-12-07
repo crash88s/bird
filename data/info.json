@@ -726,6 +726,63 @@
    }
   }
  },
+ "Claravis pretiosa": {
+  "actualizado": "2026-12-07",
+  "familia": {
+   "comun_en": "Pigeons and Doves",
+   "comun_es": "Palomas, tortolitas y coquitas",
+   "nombre": "Columbidae"
+  },
+  "gbif": {
+   "clave": 2495922,
+   "paises": {
+    "AR": 427,
+    "AU": 1,
+    "BO": 673,
+    "BR": 6500,
+    "BZ": 10220,
+    "CO": 6495,
+    "CR": 10429,
+    "EC": 3773,
+    "GF": 9,
+    "GT": 2857,
+    "GY": 241,
+    "HN": 1162,
+    "JM": 1,
+    "MX": 4432,
+    "NI": 846,
+    "PA": 5118,
+    "PE": 3007,
+    "PY": 568,
+    "SR": 97,
+    "SV": 41,
+    "TT": 59,
+    "US": 2,
+    "VE": 2481,
+    "ZZ": 8
+   },
+   "total": 59560
+  },
+  "observaciones": 1035,
+  "orden": {
+   "comun_en": "Pigeons and Doves",
+   "comun_es": "Palomas, tortolitas y coquitas",
+   "nombre": "Columbiformes"
+  },
+  "uicn": "LC",
+  "wiki": {
+   "en": {
+    "texto": "The blue ground dove is a small New World tropical dove. It is a resident breeder from southeastern Mexico to northwestern Peru and northern Argentina, and on Trinidad in the Caribbean.",
+    "titulo": "Blue ground dove",
+    "url": "https://en.wikipedia.org/wiki/Blue_ground_dove"
+   },
+   "es": {
+    "texto": "La tortolita azulada es una especie de ave, la única del género columbiforme Claravis de la familia de los colúmbidos. Es nativa de América Central y del Sur. Su hábitat consiste en bosques y sabanas. No tiene subespecies reconocidas.",
+    "titulo": "Claravis pretiosa",
+    "url": "https://es.wikipedia.org/wiki/Claravis_pretiosa"
+   }
+  }
+ },
  "Cochlearius cochlearius": {
   "actualizado": "2026-12-01",
   "familia": {
@@ -3502,6 +3559,65 @@
    }
   }
  },
+ "Nyctidromus albicollis": {
+  "actualizado": "2026-12-07",
+  "familia": {
+   "comun_en": "Nightjars and Allies",
+   "comun_es": "Chotacabras, añaperos y parientes",
+   "nombre": "Caprimulgidae"
+  },
+  "gbif": {
+   "clave": 2496990,
+   "paises": {
+    "AO": 1,
+    "AR": 3886,
+    "BO": 2139,
+    "BR": 36721,
+    "BZ": 14966,
+    "CO": 33423,
+    "CR": 47974,
+    "EC": 9618,
+    "ES": 1,
+    "FR": 6,
+    "GF": 496,
+    "GT": 7324,
+    "GY": 944,
+    "HN": 2832,
+    "MX": 17471,
+    "NI": 3602,
+    "PA": 8940,
+    "PE": 8826,
+    "PY": 1562,
+    "SR": 616,
+    "SV": 1198,
+    "TT": 1025,
+    "US": 39966,
+    "UY": 74,
+    "VE": 4119,
+    "ZZ": 7
+   },
+   "total": 247987
+  },
+  "observaciones": 10067,
+  "orden": {
+   "comun_en": "Nightjars and Allies",
+   "comun_es": "Tapacaminos",
+   "nombre": "Caprimulgiformes"
+  },
+  "uicn": "LC",
+  "wiki": {
+   "en": {
+    "texto": "The pauraque – also called the common pauraque to distinguish it from similar species – is a nightjar species, one of two birds in the genus Nyctidromus. It breeds in the subtropical and tropical regions of the New World, and except for northernmost birds it is largely resident all year round.",
+    "titulo": "Pauraque",
+    "url": "https://en.wikipedia.org/wiki/Pauraque"
+   },
+   "es": {
+    "texto": "El chotacabras pauraque es una especie de ave caprimulgiforme, una de las dos únicas pertenecientes al género Nyctidromus que integra la familia Caprimulgidae conocidos como chotacabras. Es nativo de la América tropical (Neotrópico) y, con excepción de las aves en regiones más septentrionales, es en gran medida residente durante todo el año.",
+    "titulo": "Nyctidromus albicollis",
+    "url": "https://es.wikipedia.org/wiki/Nyctidromus_albicollis"
+   }
+  }
+ },
  "Oreothlypis superciliosa": {
   "actualizado": "2026-11-25",
   "familia": {
@@ -4775,6 +4891,58 @@
     "texto": "El chorlito gris o chorlo ártico es una especie de ave Charadriiforme de la familia Charadriidae propio de la tundra.",
     "titulo": "Pluvialis squatarola",
     "url": "https://es.wikipedia.org/wiki/Pluvialis_squatarola"
+   }
+  }
+ },
+ "Polioptila caerulea": {
+  "actualizado": "2026-12-07",
+  "familia": {
+   "comun_en": "Gnatcatchers and Gnatwrens",
+   "comun_es": "Perlitas y soterillos",
+   "nombre": "Polioptilidae"
+  },
+  "gbif": {
+   "clave": 2487596,
+   "paises": {
+    "BO": 2,
+    "BR": 1,
+    "BS": 3757,
+    "BZ": 13135,
+    "CA": 107084,
+    "CU": 6823,
+    "DO": 1,
+    "EC": 4,
+    "GT": 6625,
+    "HN": 501,
+    "HT": 1,
+    "KY": 111,
+    "MX": 186053,
+    "NI": 10,
+    "PM": 34,
+    "SV": 162,
+    "TC": 414,
+    "US": 4766570,
+    "ZZ": 9
+   },
+   "total": 5091584
+  },
+  "observaciones": 67116,
+  "orden": {
+   "comun_en": "Perching Birds",
+   "comun_es": "Aves de percha",
+   "nombre": "Passeriformes"
+  },
+  "uicn": "LC",
+  "wiki": {
+   "en": {
+    "texto": "The blue-gray gnatcatcher is a very small gnatcatcher native to North America.",
+    "titulo": "Blue-gray gnatcatcher",
+    "url": "https://en.wikipedia.org/wiki/Blue-gray_gnatcatcher"
+   },
+   "es": {
+    "texto": "La perlita grisilla también denominada perlita común o perlita azulgris, perlita grisácea, monjita gris azulado, es una especie de ave paseriforme de la familia Polioptilidae, perteneciente al numeroso género Polioptila. Es nativa de América del Norte, América Central y algunas islas de las Antillas.",
+    "titulo": "Polioptila caerulea",
+    "url": "https://es.wikipedia.org/wiki/Polioptila_caerulea"
    }
   }
  },
