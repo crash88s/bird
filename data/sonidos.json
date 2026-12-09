@@ -414,6 +414,15 @@
   "lugar": "Kent, CT, USA",
   "taxon_id": 73148
  },
+ "Parkesia noveboracensis": {
+  "archivo": "sonidos/parkesia-noveboracensis.mp3",
+  "autor": "gena of Jesus",
+  "duracion": 6.3,
+  "fuente": "https://www.inaturalist.org/observations/261053920",
+  "licencia": "CC BY-NC",
+  "lugar": "Cacao, Carolina 00987, Puerto Rico",
+  "taxon_id": 73149
+ },
  "Penelope purpurascens": {
   "archivo": "sonidos/penelope-purpurascens.mp3",
   "autor": "Pancho Sornoza",

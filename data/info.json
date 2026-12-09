@@ -4078,6 +4078,99 @@
    }
   }
  },
+ "Parkesia noveboracensis": {
+  "actualizado": "2026-12-09",
+  "familia": {
+   "comun_en": "New World Warblers",
+   "comun_es": "Chipes, mascaritas, parulas y pavitos",
+   "nombre": "Parulidae"
+  },
+  "gbif": {
+   "clave": 6093856,
+   "paises": {
+    "AG": 155,
+    "AI": 26,
+    "AW": 1435,
+    "BB": 147,
+    "BL": 13,
+    "BM": 8792,
+    "BO": 3,
+    "BQ": 1194,
+    "BR": 12,
+    "BS": 4017,
+    "BZ": 31148,
+    "CA": 270299,
+    "CL": 1,
+    "CO": 24490,
+    "CR": 45633,
+    "CU": 6293,
+    "CW": 1534,
+    "DM": 24,
+    "DO": 2125,
+    "EC": 424,
+    "FR": 6,
+    "GB": 354,
+    "GD": 158,
+    "GF": 65,
+    "GL": 1,
+    "GP": 1041,
+    "GR": 2,
+    "GT": 7214,
+    "GY": 186,
+    "HN": 6986,
+    "HT": 124,
+    "IE": 14,
+    "JM": 1496,
+    "KG": 1,
+    "KN": 46,
+    "KY": 2571,
+    "LC": 26,
+    "MF": 57,
+    "MQ": 25,
+    "MS": 14,
+    "MX": 36590,
+    "NI": 3064,
+    "NL": 266,
+    "PA": 17710,
+    "PE": 4,
+    "PM": 630,
+    "PR": 8224,
+    "PT": 47,
+    "RU": 1,
+    "SR": 30,
+    "SV": 1114,
+    "SX": 49,
+    "TC": 132,
+    "TT": 4980,
+    "US": 783305,
+    "VC": 27,
+    "VE": 7302,
+    "VG": 62,
+    "VI": 1156,
+    "ZZ": 25
+   },
+   "total": 1283056
+  },
+  "observaciones": 19639,
+  "orden": {
+   "comun_en": "Perching Birds",
+   "comun_es": "Aves de percha",
+   "nombre": "Passeriformes"
+  },
+  "uicn": "LC",
+  "wiki": {
+   "en": {
+    "texto": "The northern waterthrush is a species of ground-feeding migratory New World warbler of the genus Parkesia. It breeds in the northern part of North America, in Alaska, Canada, and the northern United States; it winters in Florida, Central America, the West Indies, Venezuela, Colombia, and Ecuador. It is a rare vagrant to other South American countries and to western Europe. Its closest relative is the Louisiana waterthrush.",
+    "titulo": "Northern waterthrush",
+    "url": "https://en.wikipedia.org/wiki/Northern_waterthrush"
+   },
+   "es": {
+    "texto": "La reinita charquera norteña es una especie de ave paseriforme de la familia Parulidae, una de las dos pertenecientes al género Parkesia. Es un ave migratoria que anida en el norte de América del Norte y que inverna en México, América Central, islas del Caribe y norte de América del Sur.",
+    "titulo": "Parkesia noveboracensis",
+    "url": "https://es.wikipedia.org/wiki/Parkesia_noveboracensis"
+   }
+  }
+ },
  "Penelope purpurascens": {
   "actualizado": "2026-11-25",
   "familia": {
