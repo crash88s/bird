@@ -6,6 +6,7 @@
 //   GET    /api/estado                          última subida, teléfono y actualización (público)
 //   POST   /api/actualizar                      botón del sitio: procesar el audio ya   (clave del botón)
 //   GET    /api/actualizar                      cómo va el último pedido del botón      (público)
+//   POST   /api/admin/probar-whatsapp           manda un WhatsApp de prueba            (ADMIN_TOKEN)
 //   GET    /api/admin/pendientes                audio por procesar, agrupado por fecha (ADMIN_TOKEN)
 //   GET    /api/admin/crudo/<clave>             baja un bloque                         (ADMIN_TOKEN)
 //   DELETE /api/admin/crudo/<clave>             borra un bloque ya procesado           (ADMIN_TOKEN)
@@ -305,7 +306,7 @@ async function estadoActualizacion(env) {
 // ------------------------------------------------------------------ vigilancia (antes: workflow cada 2 horas)
 // Cada 30 minutos el Worker revisa que llegue audio y que el diario se publique. Si algo falla en dos revisiones
 // seguidas, corre el workflow "vigilar" de GitHub con el motivo: el workflow falla a propósito y GitHub manda el
-// correo. Así no se gastan minutos de Actions mientras todo va bien, y el aviso llega en 1 a 1.5 horas.
+// correo (y, si está configurado, también llega por WhatsApp). Así no se gastan minutos de Actions mientras todo va bien, y el aviso llega en 1 a 1.5 horas.
 
 function enHorarioSonda(horario, zona) {  // "HHMM-HHMM" del teléfono; sin dato: siempre
   const m = /^(\d{4})-(\d{4})$/.exec(horario || "");
@@ -340,20 +341,49 @@ async function vigilarEstacion(env) {
   const guardar = (v) => env.BUCKET.put("estado/vigilancia.json", JSON.stringify(v));
   if (!problemas.length) {
     if (previo?.pendiente || previo?.avisado) await guardar({ resuelto: new Date(ahora).toISOString() });
+    if (previo?.avisado) await avisarWhatsApp(env, "✅ *Estación de aves*: todo volvió a la normalidad. https://aves.selvinmejia.com/sonda/");
     return;
   }
   const motivo = problemas.join(" ");
   // la primera vez solo se anota: puede ser pasajero (la sonda vaciando su cola, un corte de un minuto)
   if (!previo?.pendiente) return guardar({ pendiente: new Date(ahora).toISOString(), motivo });
   if (previo.avisado && ahora - Date.parse(previo.avisado) < 6 * 36e5) return;  // ya avisó: repite cada 6 h
-  if (!env.GITHUB_TOKEN) return console.error("vigilancia: falta GITHUB_TOKEN para avisar");
-  const r = await github(env, "/actions/workflows/vigilar.yml/dispatches", {
-    method: "POST",
-    body: JSON.stringify({ ref: "main", inputs: { motivo: motivo.slice(0, 300) } }),
-  });
-  if (!r.ok) return console.error("vigilancia: GitHub respondió", r.status, await r.text());
+  // dos canales independientes: WhatsApp (si está configurado) y el correo de GitHub; basta con que salga uno
+  const porWhatsApp = await avisarWhatsApp(env, `⚠️ *Estación de aves*: ${motivo} https://aves.selvinmejia.com/sonda/`);
+  let porCorreo = false;
+  if (!env.GITHUB_TOKEN) console.error("vigilancia: falta GITHUB_TOKEN para avisar por correo");
+  else {
+    const r = await github(env, "/actions/workflows/vigilar.yml/dispatches", {
+      method: "POST",
+      body: JSON.stringify({ ref: "main", inputs: { motivo: motivo.slice(0, 300) } }),
+    });
+    porCorreo = r.ok;
+    if (!r.ok) console.error("vigilancia: GitHub respondió", r.status, await r.text());
+  }
+  if (!porWhatsApp && !porCorreo) return;
   await guardar({ ...previo, avisado: new Date(ahora).toISOString(), motivo });
-  console.log("vigilancia: aviso enviado:", motivo);
+  console.log("vigilancia: aviso enviado", porWhatsApp ? "(WhatsApp)" : "", porCorreo ? "(correo)" : "", motivo);
+}
+
+// WhatsApp por CallMeBot (gratis, uso personal). Secretos del Worker: WHATSAPP_TELEFONO (con código de país,
+// p. ej. +502…) y WHATSAPP_CLAVE (la apikey que manda el bot). Sin ellos no hace nada y queda solo el correo.
+async function avisarWhatsApp(env, texto) {
+  if (!env.WHATSAPP_TELEFONO || !env.WHATSAPP_CLAVE) return false;
+  const url = new URL(env.CALLMEBOT_API || "https://api.callmebot.com/whatsapp.php");
+  url.searchParams.set("phone", env.WHATSAPP_TELEFONO);
+  url.searchParams.set("text", texto.slice(0, 900));
+  url.searchParams.set("apikey", env.WHATSAPP_CLAVE);
+  try {
+    const r = await fetch(url, { signal: AbortSignal.timeout(20000) });
+    const cuerpo = await r.text();
+    // CallMeBot a veces responde 200 con un error en el texto (clave inválida, número sin activar)
+    const ok = r.ok && !/error|invalid|not (been )?activated|apikey is not/i.test(cuerpo);
+    if (!ok) console.error("whatsapp: CallMeBot respondió", r.status, cuerpo.slice(0, 300));
+    return ok;
+  } catch (e) {
+    console.error("whatsapp: no se pudo enviar", e);
+    return false;
+  }
 }
 
 // ------------------------------------------------------------------ minutos de GitHub Actions (para el panel)
@@ -542,6 +572,12 @@ async function panel(req, env) {
 
 async function admin(req, env, ruta) {
   if (!(await autorizado(req, env.ADMIN_TOKEN))) return json({ error: "token inválido" }, 401);
+
+  if (ruta === "probar-whatsapp" && req.method === "POST") {
+    if (!env.WHATSAPP_TELEFONO || !env.WHATSAPP_CLAVE) return json({ error: "faltan WHATSAPP_TELEFONO y WHATSAPP_CLAVE" }, 503);
+    const ok = await avisarWhatsApp(env, "🐦 *Estación de aves*: mensaje de prueba. Así llegarán los avisos de la sonda.");
+    return json({ ok }, ok ? 200 : 502);
+  }
 
   if (ruta === "pendientes" && req.method === "GET") {
     const fechas = {};

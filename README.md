@@ -152,7 +152,12 @@ revisa solo el audio nuevo); lo que suma son los 3 a 5 minutos de preparación d
 - **Cada 30 min** — el Worker vigila: si no llega audio (35 min sin bloques, dos revisiones seguidas) o el diario
   lleva más de 13 horas sin publicarse, corre *Vigilar la estación* con el motivo; ese workflow falla a propósito y
   GitHub te manda el correo (repite cada 6 h mientras siga el problema). Mientras todo va bien no gasta minutos de
-  Actions. Además *Vigilar la estación* corre solo una vez al día (8:23 a. m.) por si el Worker dejara de vigilar.
+  Actions. **WhatsApp:** si el Worker tiene los secretos `WHATSAPP_TELEFONO` (con +502) y `WHATSAPP_CLAVE` (la apikey
+  de CallMeBot), el mismo aviso llega también por WhatsApp, y otro cuando todo vuelve a la normalidad. Para
+  activarlo: agrega el número de CallMeBot (https://www.callmebot.com/blog/free-api-whatsapp-messages/) y mándale
+  `I allow callmebot to send me messages`; luego, en `worker/`, `npx wrangler secret put WHATSAPP_TELEFONO` y
+  `npx wrangler secret put WHATSAPP_CLAVE`. Prueba: `curl -XPOST -H "authorization: Bearer <ADMIN_TOKEN>"
+  https://aves.selvinmejia.com/api/admin/probar-whatsapp`. Además *Vigilar la estación* corre solo una vez al día (8:23 a. m.) por si el Worker dejara de vigilar.
 - A mano: Actions → *Diario de Aves* → Run workflow (con *solo sitio* para republicar sin procesar audio).
 
 ## Ajustes
