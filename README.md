@@ -152,12 +152,12 @@ revisa solo el audio nuevo); lo que suma son los 3 a 5 minutos de preparación d
 - **Cada 30 min** — el Worker vigila: si no llega audio (35 min sin bloques, dos revisiones seguidas) o el diario
   lleva más de 13 horas sin publicarse, corre *Vigilar la estación* con el motivo; ese workflow falla a propósito y
   GitHub te manda el correo (repite cada 6 h mientras siga el problema). Mientras todo va bien no gasta minutos de
-  Actions. **WhatsApp:** si el Worker tiene los secretos `WHATSAPP_TELEFONO` (con +502) y `WHATSAPP_CLAVE` (la apikey
-  de CallMeBot), el mismo aviso llega también por WhatsApp, y otro cuando todo vuelve a la normalidad. Para
-  activarlo: agrega el número de CallMeBot (https://www.callmebot.com/blog/free-api-whatsapp-messages/) y mándale
-  `I allow callmebot to send me messages`; luego, en `worker/`, `npx wrangler secret put WHATSAPP_TELEFONO` y
-  `npx wrangler secret put WHATSAPP_CLAVE`. Prueba: `curl -XPOST -H "authorization: Bearer <ADMIN_TOKEN>"
-  https://aves.selvinmejia.com/api/admin/probar-whatsapp`. Además *Vigilar la estación* corre solo una vez al día (8:23 a. m.) por si el Worker dejara de vigilar.
+  Actions. **Al celular:** el mismo aviso llega también por **Telegram** (y por WhatsApp si se configura), y otro
+  cuando todo vuelve a la normalidad. Telegram: crea un bot con @BotFather, escríbele «hola» y, en `worker/`,
+  `npx wrangler secret put TELEGRAM_TOKEN`; tu chat sale en `GET /api/admin/telegram-chats` y va en
+  `npx wrangler secret put TELEGRAM_CHAT`. WhatsApp (CallMeBot, a veces sin cupo): `WHATSAPP_TELEFONO` (con +502) y
+  `WHATSAPP_CLAVE` (la apikey que manda el bot). Prueba de ambos: `curl -XPOST -H "authorization: Bearer <ADMIN_TOKEN>"
+  https://aves.selvinmejia.com/api/admin/probar-aviso`. Además *Vigilar la estación* corre solo una vez al día (8:23 a. m.) por si el Worker dejara de vigilar.
 - A mano: Actions → *Diario de Aves* → Run workflow (con *solo sitio* para republicar sin procesar audio).
 
 ## Ajustes

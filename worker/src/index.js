@@ -6,7 +6,8 @@
 //   GET    /api/estado                          última subida, teléfono y actualización (público)
 //   POST   /api/actualizar                      botón del sitio: procesar el audio ya   (clave del botón)
 //   GET    /api/actualizar                      cómo va el último pedido del botón      (público)
-//   POST   /api/admin/probar-whatsapp           manda un WhatsApp de prueba            (ADMIN_TOKEN)
+//   POST   /api/admin/probar-aviso              manda un aviso de prueba (Telegram/WhatsApp) (ADMIN_TOKEN)
+//   GET    /api/admin/telegram-chats            chats que le escribieron al bot de Telegram  (ADMIN_TOKEN)
 //   GET    /api/admin/pendientes                audio por procesar, agrupado por fecha (ADMIN_TOKEN)
 //   GET    /api/admin/crudo/<clave>             baja un bloque                         (ADMIN_TOKEN)
 //   DELETE /api/admin/crudo/<clave>             borra un bloque ya procesado           (ADMIN_TOKEN)
@@ -306,7 +307,7 @@ async function estadoActualizacion(env) {
 // ------------------------------------------------------------------ vigilancia (antes: workflow cada 2 horas)
 // Cada 30 minutos el Worker revisa que llegue audio y que el diario se publique. Si algo falla en dos revisiones
 // seguidas, corre el workflow "vigilar" de GitHub con el motivo: el workflow falla a propósito y GitHub manda el
-// correo (y, si está configurado, también llega por WhatsApp). Así no se gastan minutos de Actions mientras todo va bien, y el aviso llega en 1 a 1.5 horas.
+// correo (y, si están configurados, también llega por Telegram o WhatsApp). Así no se gastan minutos de Actions mientras todo va bien, y el aviso llega en 1 a 1.5 horas.
 
 function enHorarioSonda(horario, zona) {  // "HHMM-HHMM" del teléfono; sin dato: siempre
   const m = /^(\d{4})-(\d{4})$/.exec(horario || "");
@@ -341,15 +342,15 @@ async function vigilarEstacion(env) {
   const guardar = (v) => env.BUCKET.put("estado/vigilancia.json", JSON.stringify(v));
   if (!problemas.length) {
     if (previo?.pendiente || previo?.avisado) await guardar({ resuelto: new Date(ahora).toISOString() });
-    if (previo?.avisado) await avisarWhatsApp(env, "✅ *Estación de aves*: todo volvió a la normalidad. https://aves.selvinmejia.com/sonda/");
+    if (previo?.avisado) await avisarCelular(env, "✅ *Estación de aves*: todo volvió a la normalidad. https://aves.selvinmejia.com/sonda/");
     return;
   }
   const motivo = problemas.join(" ");
   // la primera vez solo se anota: puede ser pasajero (la sonda vaciando su cola, un corte de un minuto)
   if (!previo?.pendiente) return guardar({ pendiente: new Date(ahora).toISOString(), motivo });
   if (previo.avisado && ahora - Date.parse(previo.avisado) < 6 * 36e5) return;  // ya avisó: repite cada 6 h
-  // dos canales independientes: WhatsApp (si está configurado) y el correo de GitHub; basta con que salga uno
-  const porWhatsApp = await avisarWhatsApp(env, `⚠️ *Estación de aves*: ${motivo} https://aves.selvinmejia.com/sonda/`);
+  // canales independientes: Telegram y WhatsApp (si están configurados) y el correo de GitHub; basta con que salga uno
+  const porCelular = await avisarCelular(env, `⚠️ *Estación de aves*: ${motivo} https://aves.selvinmejia.com/sonda/`);
   let porCorreo = false;
   if (!env.GITHUB_TOKEN) console.error("vigilancia: falta GITHUB_TOKEN para avisar por correo");
   else {
@@ -360,9 +361,41 @@ async function vigilarEstacion(env) {
     porCorreo = r.ok;
     if (!r.ok) console.error("vigilancia: GitHub respondió", r.status, await r.text());
   }
-  if (!porWhatsApp && !porCorreo) return;
+  if (!porCelular && !porCorreo) return;
   await guardar({ ...previo, avisado: new Date(ahora).toISOString(), motivo });
-  console.log("vigilancia: aviso enviado", porWhatsApp ? "(WhatsApp)" : "", porCorreo ? "(correo)" : "", motivo);
+  console.log("vigilancia: aviso enviado", porCelular ? "(celular)" : "", porCorreo ? "(correo)" : "", motivo);
+}
+
+// Avisos al celular: manda por cada canal configurado; true si salió por alguno.
+async function avisarCelular(env, texto) {
+  const r = await Promise.all([avisarTelegram(env, texto), avisarWhatsApp(env, texto)]);
+  return r.some(Boolean);
+}
+
+// Telegram: un bot propio (de @BotFather). Secretos del Worker: TELEGRAM_TOKEN (el del bot) y TELEGRAM_CHAT
+// (tu chat con el bot; /api/admin/telegram-chats lo encuentra después de que le escribas al bot).
+async function avisarTelegram(env, texto) {
+  if (!env.TELEGRAM_TOKEN || !env.TELEGRAM_CHAT) return false;
+  try {
+    const r = await telegram(env, "sendMessage", {
+      chat_id: env.TELEGRAM_CHAT, text: texto.replace(/\*/g, "").slice(0, 4000), disable_web_page_preview: true,
+    });
+    if (!r.ok) console.error("telegram: respondió", r.status, JSON.stringify(r.datos).slice(0, 300));
+    return r.ok;
+  } catch (e) {
+    console.error("telegram: no se pudo enviar", e);
+    return false;
+  }
+}
+
+async function telegram(env, metodo, cuerpo) {
+  const api = env.TELEGRAM_API || "https://api.telegram.org";
+  const r = await fetch(`${api}/bot${env.TELEGRAM_TOKEN}/${metodo}`, {
+    method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(cuerpo || {}),
+    signal: AbortSignal.timeout(20000),
+  });
+  const datos = await r.json().catch(() => ({}));
+  return { ok: r.ok && datos.ok === true, status: r.status, datos };
 }
 
 // WhatsApp por CallMeBot (gratis, uso personal). Secretos del Worker: WHATSAPP_TELEFONO (con código de país,
@@ -573,10 +606,22 @@ async function panel(req, env) {
 async function admin(req, env, ruta) {
   if (!(await autorizado(req, env.ADMIN_TOKEN))) return json({ error: "token inválido" }, 401);
 
-  if (ruta === "probar-whatsapp" && req.method === "POST") {
-    if (!env.WHATSAPP_TELEFONO || !env.WHATSAPP_CLAVE) return json({ error: "faltan WHATSAPP_TELEFONO y WHATSAPP_CLAVE" }, 503);
-    const ok = await avisarWhatsApp(env, "🐦 *Estación de aves*: mensaje de prueba. Así llegarán los avisos de la sonda.");
-    return json({ ok }, ok ? 200 : 502);
+  if (ruta === "probar-aviso" && req.method === "POST") {
+    const texto = "🐦 *Estación de aves*: mensaje de prueba. Así llegarán los avisos de la sonda.";
+    const [telegramOk, whatsappOk] = await Promise.all([avisarTelegram(env, texto), avisarWhatsApp(env, texto)]);
+    return json({ telegram: telegramOk, whatsapp: whatsappOk }, telegramOk || whatsappOk ? 200 : 502);
+  }
+
+  if (ruta === "telegram-chats" && req.method === "GET") {  // quién le ha escrito al bot (para TELEGRAM_CHAT)
+    if (!env.TELEGRAM_TOKEN) return json({ error: "falta TELEGRAM_TOKEN" }, 503);
+    const r = await telegram(env, "getUpdates", { allowed_updates: ["message"] });
+    if (!r.ok) return json({ error: "Telegram respondió " + r.status }, 502);
+    const chats = {};
+    for (const u of r.datos.result || []) {
+      const c = u.message?.chat;
+      if (c) chats[c.id] = { id: String(c.id), nombre: [c.first_name, c.last_name].filter(Boolean).join(" ") || c.title || "" };
+    }
+    return json({ chats: Object.values(chats) });
   }
 
   if (ruta === "pendientes" && req.method === "GET") {
