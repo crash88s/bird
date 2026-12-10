@@ -607,7 +607,11 @@ async function admin(req, env, ruta) {
   if (!(await autorizado(req, env.ADMIN_TOKEN))) return json({ error: "token inválido" }, 401);
 
   if (ruta === "probar-aviso" && req.method === "POST") {
-    const texto = "🐦 *Estación de aves*: mensaje de prueba. Así llegarán los avisos de la sonda.";
+    // opcional: {"texto": "..."} para ver cómo se ve un aviso; si no, el mensaje de prueba de siempre
+    const pedido = await req.json().catch(() => ({}));
+    const texto = typeof pedido?.texto === "string" && pedido.texto.trim()
+      ? pedido.texto.slice(0, 1000)
+      : "🐦 *Estación de aves*: mensaje de prueba. Así llegarán los avisos de la sonda.";
     const [telegramOk, whatsappOk] = await Promise.all([avisarTelegram(env, texto), avisarWhatsApp(env, texto)]);
     return json({ telegram: telegramOk, whatsapp: whatsappOk }, telegramOk || whatsappOk ? 200 : 502);
   }
