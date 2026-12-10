@@ -621,7 +621,8 @@ async function admin(req, env, ruta) {
       const c = u.message?.chat;
       if (c) chats[c.id] = { id: String(c.id), nombre: [c.first_name, c.last_name].filter(Boolean).join(" ") || c.title || "" };
     }
-    return json({ chats: Object.values(chats) });
+    const yo = await telegram(env, "getMe");
+    return json({ bot: yo.ok ? "@" + yo.datos.result.username : null, chats: Object.values(chats) });
   }
 
   if (ruta === "pendientes" && req.method === "GET") {
