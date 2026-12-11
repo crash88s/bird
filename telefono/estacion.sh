@@ -25,7 +25,7 @@
 #   ./estacion.sh reiniciar  detiene y vuelve a arrancar
 #   ./estacion.sh detener    detiene todo
 
-VERSION="2026-12-10.2"
+VERSION="2026-12-10.3"
 set -u
 umask 077
 DIR="$(cd "$(dirname "$0")" && pwd)"
@@ -415,12 +415,12 @@ grabar() {
 
 # ------------------------------------------------------------------ subir
 
-ubicacion_de_bloque() {  # "lat,lon,precisión,epoch" más cercana a cuando se grabó el bloque (máx. 3 h)
+ubicacion_de_bloque() {  # "lat,lon,precisión,epoch" más cercana a cuando se grabó el bloque (máx. 12 h: se lee cada 3 h)
   local n="$1" t
   [[ -f "$DIR/.ubicaciones" ]] || return 0
   t=$(date -d "${n:0:4}-${n:4:2}-${n:6:2} ${n:9:2}:${n:11:2}:${n:13:2} UTC" +%s 2>/dev/null) || return 0
   awk -v t="$t" '{d = $1 - t; if (d < 0) d = -d; if (min == "" || d < min) {min = d; l = $2 "," $3 "," $4 "," $1}}
-    END {if (min != "" && min <= 10800) print l}' "$DIR/.ubicaciones"
+    END {if (min != "" && min <= 43200) print l}' "$DIR/.ubicaciones"
 }
 
 subir_bloque() {
