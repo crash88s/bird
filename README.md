@@ -74,10 +74,14 @@ Ya tienes Termux y Termux:Boot (de F-Droid). Falta:
    Otros comandos: `prueba`, `clave` (usuario/contraseña de IP Webcam), `abrir` (intenta abrir IP Webcam; hoy Android no lo deja), `token`, `reiniciar`, `detener`.
 4. HyperOS: Ajustes → Aplicaciones → **IP Webcam**, **Termux**, **Termux:API** y **Termux:Boot** → *Inicio automático* activado y
    *Ahorro de batería: Sin restricciones*. En recientes, mantén presionado IP Webcam y Termux y toca el candado.
-5. **Si Android cierra IP Webcam** (20 nov 2026 de noche, 24 nov a media mañana y 27 nov a mediodía), la estación lo
-   detecta, deja de reintentar cada 5 s y la página Sonda dice «IP Webcam está cerrada»; el correo de vigilancia llega
-   en 1 a 1.5 horas. Hay que abrirla a mano y tocar *Iniciar servidor*. Abrirla sola desde Termux no se puede con la
-   versión actual de IP Webcam (Android responde *not exported*); `~/aves/estacion.sh abrir` queda para probarlo.
+5. **Si Android cierra IP Webcam** (20, 24 y 27 nov, 4 dic a las 13:11 y 10 dic a las 13:09: casi siempre de día,
+   sospecha: calor + cámara), la estación lo detecta y al minuto, y luego cada 5 min, pide reabrirla: primero con el
+   aviso propio de IP Webcam (`com.pas.webcam.CONTROL`) y luego con el aviso `com.selvinmejia.aves.ABRIR_IPWEBCAM`,
+   que recibe una macro de **MacroDroid** (enciende la pantalla, abre IP Webcam, toca «Iniciar servidor» y vuelve al
+   inicio; Termux solo no puede: Android responde *not exported*). Probarlo: `~/aves/estacion.sh abrir`.
+   IP Webcam debe estar en **Modo de audio → Solo audio** (sin cámara: menos calor y batería).
+   La sonda reporta además la salud de la batería, la corriente, si está enchufada y cómo estaba el teléfono en la
+   última caída; el Worker guarda 7 días de eso (`GET /api/admin/historial` con ADMIN_TOKEN).
    - Para que pase menos, la estación pone IP Webcam en **solo audio** por su API (sin cámara: menos memoria, CPU y
      calor) y apaga detección de movimiento, grabación de video y visión nocturna. Si en solo audio no llegara el audio,
      lo regresa como estaba y no insiste. Se apaga con `"audio_solo": false` en `config.json` (`telefono`).

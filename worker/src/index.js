@@ -7,6 +7,7 @@
 //   POST   /api/actualizar                      botón del sitio: procesar el audio ya   (clave del botón)
 //   GET    /api/actualizar                      cómo va el último pedido del botón      (público)
 //   POST   /api/admin/probar-aviso              manda un aviso de prueba (Telegram/WhatsApp) (ADMIN_TOKEN)
+//   GET    /api/admin/historial                 7 días de batería, temperatura y grabación (ADMIN_TOKEN)
 //   GET    /api/admin/telegram-chats            chats que le escribieron al bot de Telegram  (ADMIN_TOKEN)
 //   GET    /api/admin/pendientes                audio por procesar, agrupado por fecha (ADMIN_TOKEN)
 //   GET    /api/admin/crudo/<clave>             baja un bloque                         (ADMIN_TOKEN)
@@ -203,18 +204,38 @@ async function telefono(req, env) {
   const NUMEROS = ["cola", "cola_mb", "libre_mb", "total_mb", "mem_total_mb", "mem_disp_mb", "carga", "nucleos",
     "cpu_audio", "temp_cpu", "bateria", "temperatura", "wifi_dbm", "uptime_s", "estacion_s", "nivel_db",
     "fallos_1h", "reinicios_1h", "bloque_s", "senal_dbm", "senal_nivel", "precision_m", "ubicacion_s",
-    "sin_fuente_s", "reaperturas_1h", "caidas_7d", "ultima_caida_ts", "ultima_caida_s"];
+    "sin_fuente_s", "reaperturas_1h", "caidas_7d", "ultima_caida_ts", "ultima_caida_s",
+    "corriente_ma", "capacidad_pct", "ciclos"];
   const TEXTOS = ["version", "estado_bateria", "horario", "bitrate", "fuente", "conexion", "operador", "red_movil",
-    "api_error", "audio_solo"];
+    "api_error", "audio_solo", "salud_bateria", "enchufe", "video_ipw"];
   const limpio = { ts: new Date().toISOString(), grabando: d.grabando === true, termux_api: d.termux_api === true };
   for (const k of NUMEROS) limpio[k] = num(d[k]);
   for (const k of TEXTOS) limpio[k] = txt(d[k]);
+  limpio.caida_contexto = typeof d.caida_contexto === "string" && d.caida_contexto ? d.caida_contexto.slice(0, 120) : null;
   // la ubicación pública va redondeada (~1 km): el sitio es público y la sonda puede estar en tu casa
   for (const k of ["lat", "lon"]) limpio[k] = num(d[k]) == null ? null : Math.round(d[k] * 100) / 100;
   await env.BUCKET.put("estado/telefono.json", JSON.stringify(limpio), {
     httpMetadata: { contentType: "application/json" },
   });
+  await guardarHistorial(env, limpio).catch((e) => console.error("historial", e));
   return json({ ok: true });
+}
+
+// Historial de la salud de la sonda (7 días, un punto cada 10 min): para ver a qué hora se calienta, si la batería
+// baja estando enchufada y cómo estaba el teléfono cuando se cerró IP Webcam. Lo lee /api/admin/historial.
+const HISTORIAL = ["bateria", "estado_bateria", "enchufe", "corriente_ma", "temperatura", "temp_cpu", "grabando",
+  "mem_disp_mb", "sin_fuente_s", "salud_bateria"];
+async function guardarHistorial(env, t) {
+  const o = await env.BUCKET.get("estado/historial.json");
+  const lista = o ? await o.json().catch(() => []) : [];
+  const punto = { ts: t.ts };
+  for (const k of HISTORIAL) if (t[k] != null) punto[k] = t[k];
+  lista.push(punto);
+  const desde = Date.now() - 7 * 864e5;
+  const recortada = lista.filter((p) => Date.parse(p.ts) >= desde).slice(-1200);
+  await env.BUCKET.put("estado/historial.json", JSON.stringify(recortada), {
+    httpMetadata: { contentType: "application/json" },
+  });
 }
 
 // ------------------------------------------------------------------ botón "escuchar ahora"
@@ -605,6 +626,11 @@ async function panel(req, env) {
 
 async function admin(req, env, ruta) {
   if (!(await autorizado(req, env.ADMIN_TOKEN))) return json({ error: "token inválido" }, 401);
+
+  if (ruta === "historial" && req.method === "GET") {
+    const o = await env.BUCKET.get("estado/historial.json");
+    return json(o ? await o.json().catch(() => []) : []);
+  }
 
   if (ruta === "probar-aviso" && req.method === "POST") {
     // opcional: {"texto": "..."} para ver cómo se ve un aviso; si no, el mensaje de prueba de siempre

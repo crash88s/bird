@@ -20,12 +20,12 @@
 #   ./estacion.sh estado     cómo va: cola, ajustes, IP Webcam, sus últimas caídas y el registro
 #   ./estacion.sh prueba     graba 5 s, mide el volumen y verifica el token
 #   ./estacion.sh clave      usuario y contraseña de IP Webcam
-#   ./estacion.sh abrir      intenta abrir IP Webcam desde Termux (hoy Android no lo permite; queda para probar)
+#   ./estacion.sh abrir      prueba la reapertura de IP Webcam (vía la app de automatización: ver abrir_ipwebcam)
 #   ./estacion.sh token      cambia el token de subida
 #   ./estacion.sh reiniciar  detiene y vuelve a arrancar
 #   ./estacion.sh detener    detiene todo
 
-VERSION="2026-11-27.1"
+VERSION="2026-12-10.1"
 set -u
 umask 077
 DIR="$(cd "$(dirname "$0")" && pwd)"
@@ -224,6 +224,9 @@ contexto_caida() {  # cuando IP Webcam deja de responder: cómo estaba el teléf
     partes+=("solo audio: $(valor_ipwebcam "$(cat "$DIR/.ipwebcam.json")" audio_only) (visto hace $edad min)")
   fi
   log "  así estaba el teléfono: $(printf ' %s ·' "${partes[@]}" | sed 's/ ·$//; s/^ //')"
+  # corta y sin acentos, para el sitio (la página Sonda y el historial): así se ve la causa sin entrar al teléfono
+  printf '%s' "$(date +%d-%m\ %H:%M) mem ${mem:-?} de ${tot:-?}MB, CPU ${cpu:-?}C, bat ${bat:-?} ${est:-?} ${temp:-?}C, $(cat "$DIR/.conexion" 2>/dev/null || echo '?')" \
+    > "$DIR/.caida_contexto"
 }
 
 caidas_7d() {  # cuántas veces se cerró IP Webcam en los últimos 7 días (contando la de ahora, si sigue cerrada)
@@ -234,7 +237,49 @@ caidas_7d() {  # cuántas veces se cerró IP Webcam en los últimos 7 días (con
   echo "$n"
 }
 
+AVISO_AUTOMATIZACION="com.selvinmejia.aves.ABRIR_IPWEBCAM"
+
+lanzador_am() {  # el comando am que sirve en este Termux (vacío si ninguno)
+  local sock="${PREFIX:-/data/data/com.termux/files/usr}/../apps/com.termux/termux-am/am.sock"
+  if command -v termux-am >/dev/null && [[ -S "$sock" ]]; then echo termux-am
+  elif command -v am >/dev/null; then echo am
+  elif [[ -x /system/bin/am ]]; then echo /system/bin/am
+  fi
+}
+
+esperar_ipwebcam() {  # esperar_ipwebcam <segundos>: true si IP Webcam responde antes
+  local i
+  for i in $(seq 1 $(( $1 / 3 ))); do
+    sleep 3
+    fuente_responde && return 0
+  done
+  return 1
+}
+
+abrir_por_automatizacion() {
+  # Android no deja que Termux encienda el servidor de IP Webcam (su pantalla com.pas.webcam.Rolling "not exported",
+  # 21 nov 2026). Lo hace una app de automatización con permiso de Accesibilidad (MacroDroid): Termux le manda este
+  # aviso (broadcast) y la macro enciende la pantalla, abre IP Webcam, toca «Iniciar servidor» y vuelve al inicio.
+  # Sin la macro el aviso no hace nada. Además se intenta el aviso propio de IP Webcam (com.pas.webcam.CONTROL).
+  local ver="${1:-0}" l
+  l="$(lanzador_am)"
+  [[ -z "$l" ]] && return 1
+  timeout 25 "$l" broadcast --user 0 -a com.pas.webcam.CONTROL --es action start > "$DIR/.am" 2>&1 < /dev/null
+  (( ver )) && echo "   aviso de IP Webcam (com.pas.webcam.CONTROL): $(head -n 1 "$DIR/.am" | cut -c1-120)"
+  if esperar_ipwebcam 9; then log "abrí IP Webcam de nuevo (com.pas.webcam.CONTROL)"; return 0; fi
+  timeout 25 "$l" broadcast --user 0 -a "$AVISO_AUTOMATIZACION" > "$DIR/.am" 2>&1 < /dev/null
+  (( ver )) && echo "   aviso a la app de automatización ($AVISO_AUTOMATIZACION): $(head -n 1 "$DIR/.am" | cut -c1-120)"
+  if esperar_ipwebcam 60; then
+    log "abrí IP Webcam de nuevo (app de automatización)"
+    (( ver )) && echo "   → IP Webcam respondió: la app de automatización funcionó"
+    return 0
+  fi
+  log "avisé a la app de automatización y IP Webcam no responde (¿está la macro de MacroDroid?)"
+  return 1
+}
+
 abrir_ipwebcam() {  # Android (HyperOS) a veces cierra IP Webcam: se vuelve a abrir con el servidor encendido
+  abrir_por_automatizacion "${1:-0}" && return 0
   # La forma oficial (ip-webcam.appspot.com/cheats.html) es abrir la clase com.pas.webcam.Rolling, que enciende el
   # servidor; sirve para IP Webcam y para IP Webcam Pro (paquete com.pas.webcam.pro). Se prueba con:
   #   - termux-am (termux-am-socket): se lo pide a la app de Termux; solo existe en Termux 0.119+, así que se usa
@@ -326,10 +371,9 @@ grabar() {
         [[ -f "$DIR/.sin_fuente" ]] || date +%s > "$DIR/.sin_fuente"
         ( contexto_caida ) &
       fi
-      # Volver a abrirla sola no funciona con la versión actual de IP Webcam: su pantalla com.pas.webcam.Rolling ya no
-      # se deja abrir desde otras apps ("not exported", probado el 21 nov 2026). Queda apagado salvo ABRIR_IPWEBCAM=1
-      # en config; mientras, la página Sonda y el correo de vigilar avisan para abrirla a mano.
-      if [[ "${ABRIR_IPWEBCAM:-0}" == 1 ]] && (( fallas >= 4 && $(date +%s) - ultimo_intento >= 600 )); then
+      # Termux no puede abrirla directo ("not exported", 21 nov 2026): se lo pide a la app de automatización
+      # (abrir_ipwebcam) al minuto y luego cada 5 min. Para apagarlo: ABRIR_IPWEBCAM=0 en config.
+      if [[ "${ABRIR_IPWEBCAM:-1}" == 1 ]] && (( fallas >= 4 && $(date +%s) - ultimo_intento >= 300 )); then
         ultimo_intento=$(date +%s)
         abrir_ipwebcam && echo "$ultimo_intento" >> "$DIR/.reaperturas"
       fi
@@ -536,7 +580,8 @@ temperatura_cpu() {  # la más alta de las zonas térmicas que Android deje leer
 
 reportar() {
   local n mb libre total grab=false bat="" est="" temp="" b="" wifi="" hace_1h fallos reinicios con_api=false
-  local operador="" red="" senal="" nivel_red="" ubi="" error_api="" dev cel
+  local operador="" red="" senal="" nivel_red="" ubi="" error_api="" dev cel salud="" corriente="" enchufe=""
+  local cap_pct="" ciclos="" ps=/sys/class/power_supply/battery
   n=$(ls -1 "$COLA"/*.opus 2>/dev/null | wc -l | tr -d ' ')
   mb=$(du -sm "$COLA" | cut -f1)
   libre=$(stat -f -c '%a %S' "$HOME" 2>/dev/null | awk '{printf "%d", $1 * $2 / 1048576}')
@@ -549,6 +594,10 @@ reportar() {
     bat=$(printf '%s' "$b" | grep -o '"percentage": *[0-9]*' | grep -o '[0-9]*$' || true)
     est=$(printf '%s' "$b" | grep -o '"status": *"[A-Z_]*"' | grep -o '[A-Z_]*"$' | tr -d '"' || true)
     temp=$(printf '%s' "$b" | grep -o '"temperature": *[0-9.]*' | grep -o '[0-9.]*$' || true)
+    salud=$(printf '%s' "$b" | grep -o '"health": *"[A-Z_]*"' | grep -o '[A-Z_]*"$' | tr -d '"' || true)
+    enchufe=$(printf '%s' "$b" | grep -o '"plugged": *"[A-Z_]*"' | grep -o '[A-Z_]*"$' | tr -d '"' || true)
+    corriente=$(printf '%s' "$b" | campo current)  # µA (+ entra / - sale, según el teléfono)
+    [[ -n "$corriente" ]] && corriente=$(awk -v c="$corriente" 'BEGIN {v = c; if (v > 20000 || v < -20000) v = v / 1000; printf "%d", v}')
     [[ -z "$bat" ]] && error_api="bateria: ${b:-sin respuesta}"
     wifi=$(api 15 termux-wifi-connectioninfo | grep -o '"rssi": *-\?[0-9]*' | grep -o -- '-\?[0-9]*$' || true)
     (( ${wifi:-0} <= -127 )) && wifi=""  # -127: sin Wi-Fi
@@ -561,6 +610,12 @@ reportar() {
     [[ -n "$bat$wifi$operador$senal" ]] && con_api=true
     [[ -z "$error_api" && "$con_api" == false ]] && error_api="sin respuesta de Termux:API"
   fi
+  # desgaste: capacidad real contra la de fábrica y ciclos (si Android deja leerlos; en muchos teléfonos no)
+  local cf cfd
+  cf=$(tr -dc '0-9' < "$ps/charge_full" 2>/dev/null); cfd=$(tr -dc '0-9' < "$ps/charge_full_design" 2>/dev/null)
+  [[ -n "$cf" && -n "$cfd" && "$cfd" != 0 ]] && cap_pct=$(( cf * 100 / cfd ))
+  ciclos=$(tr -dc '0-9' < "$ps/cycle_count" 2>/dev/null || true)
+  [[ -z "$ciclos" ]] && ciclos=$(printf '%s' "$b" | campo cycle)  # Termux:API nuevo lo trae (Android 14+)
   if [[ -z "$bat" && -r /sys/class/power_supply/battery/capacity ]]; then
     bat=$(tr -dc '0-9' < /sys/class/power_supply/battery/capacity)
   fi
@@ -580,6 +635,9 @@ reportar() {
   j+="\"carga\":$(num "$(cut -d' ' -f1 /proc/loadavg 2>/dev/null)"),\"nucleos\":$(num "$(nproc 2>/dev/null)"),"
   j+="\"cpu_audio\":$(num "$(cpu_audio)"),\"temp_cpu\":$(num "$(temperatura_cpu)"),"
   j+="\"bateria\":$(num "$bat"),\"estado_bateria\":$(txt "$est"),\"temperatura\":$(num "$temp"),"
+  j+="\"salud_bateria\":$(txt "$salud"),\"enchufe\":$(txt "$enchufe"),\"corriente_ma\":$(num "$corriente"),"
+  j+="\"capacidad_pct\":$(num "$cap_pct"),\"ciclos\":$(num "$ciclos"),"
+  j+="\"caida_contexto\":$(txt "$(cat "$DIR/.caida_contexto" 2>/dev/null)"),"
   j+="\"wifi_dbm\":$(num "$wifi"),\"termux_api\":$con_api,\"api_error\":$(txt "$error_api"),"
   j+="\"uptime_s\":$(num "$(cut -d' ' -f1 /proc/uptime 2>/dev/null | cut -d. -f1)"),"
   j+="\"estacion_s\":$(num "$(( $(date +%s) - $(cat "$DIR/.inicio" 2>/dev/null || date +%s) ))"),"
@@ -589,7 +647,9 @@ reportar() {
   ult="$(tail -n 1 "$DIR/.caidas" 2>/dev/null)"
   j+="\"caidas_7d\":$(num "$(caidas_7d)"),"
   [[ -n "$ult" ]] && j+="\"ultima_caida_ts\":$(num "${ult%% *}"),\"ultima_caida_s\":$(num "$(( ${ult##* } - ${ult%% *} ))"),"
-  j+="\"audio_solo\":$(txt "$(valor_ipwebcam "$(cat "$DIR/.ipwebcam.json" 2>/dev/null)" audio_only)"),"
+  local aso=""
+  if [[ -s "$DIR/.ipwebcam.json" ]]; then aso="$(valor_ipwebcam "$(cat "$DIR/.ipwebcam.json")" audio_only)"; aso="${aso:-no-expone}"; fi
+  j+="\"audio_solo\":$(txt "$aso"),\"video_ipw\":$(txt "$(valor_ipwebcam "$(cat "$DIR/.ipwebcam.json" 2>/dev/null)" video_size)"),"
   j+="\"horario\":$(txt "$INICIO-$FIN"),\"bitrate\":$(txt "$BITRATE"),\"bloque_s\":$(num "$BLOQUE_S"),"
   j+="\"conexion\":$(txt "$(cat "$DIR/.conexion" 2>/dev/null)"),\"operador\":$(txt "$operador"),\"red_movil\":$(txt "$red"),"
   j+="\"senal_dbm\":$(num "$senal"),\"senal_nivel\":$(num "$nivel_red"),"
@@ -726,8 +786,8 @@ case "${1:-}" in
     if abrir_ipwebcam 1; then
       echo "Listo: IP Webcam responde. Si Android la cierra, la estación la vuelve a abrir sola."
     else
-      echo "No respondió. ¿Se abrió IP Webcam en la pantalla aunque sea sin encender el servidor?"
-      echo "Mándale a Claude todo esto (las líneas con «código» y las de abajo)."
+      echo "No respondió. ¿Se abrió IP Webcam en la pantalla? ¿Corrió la macro en MacroDroid (su registro)?"
+      echo "Mándale a Claude todo esto (las líneas de arriba y las de abajo)."
     fi
     echo "--- lo último sobre IP Webcam en el registro"
     grep -E 'IP Webcam' "$LOG" 2>/dev/null | tail -n 8
