@@ -12,7 +12,7 @@
 # que se ve en aves.selvinmejia.com/sonda/.
 #
 # Con Termux:API (permiso de Ubicación "todo el tiempo" y de Teléfono) cada 3 horas
-# anota dónde está (por la red; GPS solo si no hay nada en 24 h); cada bloque viaja con la ubicación de cuando se grabó, para el mapa.
+# anota dónde está (por la red); si se movió más de 1 km, cada 15 min mientras viaja (modo viaje); cada bloque viaja con la ubicación de cuando se grabó, para el mapa.
 # Funciona con Wi-Fi o con datos móviles; con datos baja la calidad a BITRATE_DATOS (64k)
 # para gastar menos (~470 MB por día de 16 h, contra ~700 MB a 96k).
 #
@@ -25,7 +25,7 @@
 #   ./estacion.sh reiniciar  detiene y vuelve a arrancar
 #   ./estacion.sh detener    detiene todo
 
-VERSION="2026-12-10.3"
+VERSION="2026-12-10.4"
 set -u
 umask 077
 DIR="$(cd "$(dirname "$0")" && pwd)"
@@ -474,34 +474,67 @@ api() {  # api <segundos> <comando> [args…]
 
 campo() { grep -o "\"$1\": *-\?[0-9.]*" | head -n 1 | grep -o -- '-\?[0-9.]*$'; }
 
-actualizar_ubicacion() {  # en segundo plano: el GPS puede tardar
-  hay_api termux-location || return 0
-  local j="" lat="" lon acc edad intento intentos
-  # La sonda no se mueve: basta la red (Wi-Fi/antenas). El GPS (hasta 2 min encendido) solo si en 24 h no hubo
-  # ninguna ubicación; antes se pedía cada 15 min y gastaba batería sin necesidad (10 dic 2026).
-  intentos=("45 network once" "15 network last" "15 passive last")
-  [[ -n "$(find "$DIR/.ubicaciones" -mmin -1440 2>/dev/null)" ]] || intentos=("45 network once" "120 gps once" "15 network last" "15 passive last")
-  for intento in "${intentos[@]}"; do
+pedir_ubicacion() {  # pedir_ubicacion "seg proveedor modo"… → "lat lon precisión_m antigüedad_s" de la primera que sirva
+  local intento j lat lon acc edad
+  for intento in "$@"; do
     set -- $intento
     j="$(api "$1" termux-location -p "$2" -r "$3" || true)"
     lat=$(printf '%s' "$j" | campo latitude)
-    [[ -n "$lat" ]] && break
+    if [[ -z "$lat" ]]; then
+      printf '%s' "$j" | grep -qi permission && touch "$DIR/.ubicacion_sin_permiso"
+      continue
+    fi
+    lon=$(printf '%s' "$j" | campo longitude)
+    acc=$(printf '%s' "$j" | campo accuracy)
+    edad=$(printf '%s' "$j" | campo elapsedMs)
+    edad=${edad%.*}
+    edad=$(( ${edad:-0} / 1000 ))  # antigüedad de la lectura (s): una "última conocida" puede ser vieja
+    [[ -n "$lon" ]] && (( edad <= 21600 )) || continue  # más de 6 h: no sirve
+    echo "$lat $lon ${acc:-0} $edad"
+    return 0
   done
-  if [[ -z "$lat" ]]; then
-    if printf '%s' "$j" | grep -qi permission; then
+  return 1
+}
+
+mas_que() { awk -v a="$1" -v b="$2" 'BEGIN {exit !(a > b)}'; }  # mas_que <a> <b>: a > b (con decimales)
+
+en_viaje() { [[ -n "$(find "$DIR/.en_viaje" -mmin -360 2>/dev/null)" ]]; }  # se movió en las últimas 6 h
+
+actualizar_ubicacion() {  # en segundo plano: el GPS puede tardar
+  # Normalmente cada 3 h y por la red (Wi-Fi/antenas): en casa la sonda no se mueve y el GPS gasta batería.
+  # Modo viaje: si la lectura nueva está a más de 1 km de la anterior (y más que el margen de las dos), por 6 h se
+  # lee cada 15 min (ver subir); cada movimiento alarga esas 6 h. El GPS se usa si la red no da nada, si su margen
+  # pasa de 2 km (antenas lejanas: el diario descarta lo que pase de 5 km) o si en 24 h no hubo ninguna ubicación.
+  hay_api termux-location || return 0
+  local r g lat lon acc edad previa d intentos=("45 network once" "15 network last" "15 passive last")
+  [[ -n "$(find "$DIR/.ubicaciones" -mmin -1440 2>/dev/null)" ]] || intentos=("45 network once" "120 gps once" "15 network last" "15 passive last")
+  rm -f "$DIR/.ubicacion_sin_permiso"
+  r="$(pedir_ubicacion "${intentos[@]}")"
+  if [[ -z "$r" ]] || mas_que "$(cut -d' ' -f3 <<< "$r")" 2000; then
+    g="$(pedir_ubicacion "120 gps once")"
+    if [[ -n "$g" ]] && { [[ -z "$r" ]] || mas_que "$(cut -d' ' -f3 <<< "$r")" "$(cut -d' ' -f3 <<< "$g")"; }; then r="$g"; fi
+  fi
+  if [[ -z "$r" ]]; then
+    if [[ -f "$DIR/.ubicacion_sin_permiso" ]]; then
       # una vez por hora en el registro: falta el permiso "todo el tiempo"
       [[ -n "$(find "$DIR/.aviso_ubicacion" -mmin -60 2>/dev/null)" ]] ||
         { log "ubicación: Termux:API no tiene permiso de ubicación «todo el tiempo»"; touch "$DIR/.aviso_ubicacion"; }
     fi
     return 0
   fi
-  lon=$(printf '%s' "$j" | campo longitude)
-  acc=$(printf '%s' "$j" | campo accuracy)
-  edad=$(printf '%s' "$j" | campo elapsedMs)
-  edad=${edad%.*}
-  edad=$(( ${edad:-0} / 1000 ))  # antigüedad de la lectura (s): una "última conocida" puede ser vieja
-  (( edad > 21600 )) && return 0  # más de 6 h: no sirve
-  [[ -n "$lon" ]] || return 0
+  read -r lat lon acc edad <<< "$r"
+  previa="$(tail -n 1 "$DIR/.ubicaciones" 2>/dev/null)"
+  if [[ -n "$previa" ]]; then
+    # distancia aproximada en km y si cuenta como movimiento (más de 1 km y más que el margen de las dos lecturas)
+    d="$(awk -v p="$previa" -v la="$lat" -v lo="$lon" -v ac="$acc" 'BEGIN {
+      split(p, q, " "); dy = (la - q[2]) * 110.57; dx = (lo - q[3]) * 111.32 * cos(la * 3.14159265 / 180)
+      km = sqrt(dx * dx + dy * dy); m = (q[4] + ac) / 1000; if (m < 1) m = 1
+      printf "%.1f %d", km, (km > m) }')"
+    if [[ "${d##* }" == 1 ]]; then
+      en_viaje || log "ubicación: me moví ${d% *} km: modo viaje (ubicación cada 15 min mientras me mueva y 6 h más)"
+      touch "$DIR/.en_viaje"
+    fi
+  fi
   printf '%s %s %s %s\n' "$(( $(date +%s) - edad ))" "$lat" "$lon" "${acc:-0}" >> "$DIR/.ubicaciones"
   tail -n 300 "$DIR/.ubicaciones" > "$DIR/.ubicaciones.tmp" && mv "$DIR/.ubicaciones.tmp" "$DIR/.ubicaciones"
 }
@@ -667,7 +700,7 @@ reportar() {
 }
 
 subir() {
-  local ultimo_reporte ultima_revision=0 ultima_ubicacion=0 ahora
+  local ultimo_reporte ultima_revision=0 ultima_ubicacion=0 ahora intervalo viajando=0
   ultimo_reporte=$(( $(date +%s) - 540 ))  # primer reporte al minuto, cuando ya se sabe el formato del audio
   while true; do
     cargar_config
@@ -676,7 +709,13 @@ subir() {
       ultima_revision=$ahora
       actualizar_ajustes
       revisar_conexion
-      if (( ahora - ultima_ubicacion >= 10800 )); then  # cada 3 h: la sonda no se mueve
+      # cada 3 h (en casa no se mueve); en modo viaje cada 15 min (ver actualizar_ubicacion)
+      if en_viaje; then intervalo=900; viajando=1
+      else
+        (( viajando )) && log "ubicación: 6 h sin moverme: vuelvo a leerla cada 3 h"
+        intervalo=10800; viajando=0
+      fi
+      if (( ahora - ultima_ubicacion >= intervalo )); then
         ultima_ubicacion=$ahora
         ( actualizar_ubicacion ) &
       fi

@@ -80,6 +80,9 @@ Ya tienes Termux y Termux:Boot (de F-Droid). Falta:
    que recibe una macro de **MacroDroid** (enciende la pantalla, abre IP Webcam, toca «Iniciar servidor» y vuelve al
    inicio; Termux solo no puede: Android responde *not exported*). Probarlo: `~/aves/estacion.sh abrir`.
    IP Webcam debe estar en **Modo de audio → Solo audio** (sin cámara: menos calor y batería).
+   **Ubicación:** cada 3 h y por la red (sin GPS). **Modo viaje** automático: si se movió más de 1 km, la lee cada
+   15 min mientras se mueva y 6 h más; usa el GPS si la red no da nada o su margen pasa de 2 km. Al salir de casa
+   puede tardar hasta 3 h en notarlo (esas horas se analizan con la ubicación anterior).
    La sonda reporta además la salud de la batería, la corriente, si está enchufada y cómo estaba el teléfono en la
    última caída; el Worker guarda 7 días de eso (`GET /api/admin/historial` con ADMIN_TOKEN).
    - Para que pase menos, la estación pone IP Webcam en **solo audio** por su API (sin cámara: menos memoria, CPU y
