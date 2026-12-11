@@ -11,8 +11,8 @@
 # salud (memoria, CPU, almacenamiento, temperatura, red, micrófono…) en /api/estado,
 # que se ve en aves.selvinmejia.com/sonda/.
 #
-# Con Termux:API (permiso de Ubicación "todo el tiempo" y de Teléfono) cada 15 minutos
-# anota dónde está; cada bloque viaja con la ubicación de cuando se grabó, para el mapa.
+# Con Termux:API (permiso de Ubicación "todo el tiempo" y de Teléfono) cada 3 horas
+# anota dónde está (por la red; GPS solo si no hay nada en 24 h); cada bloque viaja con la ubicación de cuando se grabó, para el mapa.
 # Funciona con Wi-Fi o con datos móviles; con datos baja la calidad a BITRATE_DATOS (64k)
 # para gastar menos (~470 MB por día de 16 h, contra ~700 MB a 96k).
 #
@@ -25,7 +25,7 @@
 #   ./estacion.sh reiniciar  detiene y vuelve a arrancar
 #   ./estacion.sh detener    detiene todo
 
-VERSION="2026-12-10.1"
+VERSION="2026-12-10.2"
 set -u
 umask 077
 DIR="$(cd "$(dirname "$0")" && pwd)"
@@ -476,9 +476,12 @@ campo() { grep -o "\"$1\": *-\?[0-9.]*" | head -n 1 | grep -o -- '-\?[0-9.]*$'; 
 
 actualizar_ubicacion() {  # en segundo plano: el GPS puede tardar
   hay_api termux-location || return 0
-  local j="" lat="" lon acc edad intento
-  # primero una lectura nueva; si Android no la da con la pantalla apagada, la última conocida
-  for intento in "45 network once" "120 gps once" "15 network last" "15 passive last"; do
+  local j="" lat="" lon acc edad intento intentos
+  # La sonda no se mueve: basta la red (Wi-Fi/antenas). El GPS (hasta 2 min encendido) solo si en 24 h no hubo
+  # ninguna ubicación; antes se pedía cada 15 min y gastaba batería sin necesidad (10 dic 2026).
+  intentos=("45 network once" "15 network last" "15 passive last")
+  [[ -n "$(find "$DIR/.ubicaciones" -mmin -1440 2>/dev/null)" ]] || intentos=("45 network once" "120 gps once" "15 network last" "15 passive last")
+  for intento in "${intentos[@]}"; do
     set -- $intento
     j="$(api "$1" termux-location -p "$2" -r "$3" || true)"
     lat=$(printf '%s' "$j" | campo latitude)
@@ -664,7 +667,7 @@ reportar() {
 }
 
 subir() {
-  local ultimo_reporte ultima_revision=0 ahora
+  local ultimo_reporte ultima_revision=0 ultima_ubicacion=0 ahora
   ultimo_reporte=$(( $(date +%s) - 540 ))  # primer reporte al minuto, cuando ya se sabe el formato del audio
   while true; do
     cargar_config
@@ -673,7 +676,10 @@ subir() {
       ultima_revision=$ahora
       actualizar_ajustes
       revisar_conexion
-      ( actualizar_ubicacion ) &
+      if (( ahora - ultima_ubicacion >= 10800 )); then  # cada 3 h: la sonda no se mueve
+        ultima_ubicacion=$ahora
+        ( actualizar_ubicacion ) &
+      fi
       autoactualizar
     fi
     mapfile -t archivos < <(ls -1 "$COLA"/*.opus 2>/dev/null | sort)
