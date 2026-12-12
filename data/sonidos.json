@@ -83,6 +83,15 @@
   "licencia": "CC BY-NC",
   "lugar": "Ferry St SE, Salem, OR, US"
  },
+ "Charadrius vociferus": {
+  "archivo": "sonidos/charadrius-vociferus.mp3",
+  "autor": "zephyr014",
+  "duracion": 20.0,
+  "fuente": "https://www.inaturalist.org/observations/339347134",
+  "licencia": "CC BY-NC",
+  "lugar": "Emerson Ave & Sir Barton Way, Indianapolis, IN 46237, USA",
+  "taxon_id": 4793
+ },
  "Chondrohierax uncinatus": {
   "archivo": "sonidos/chondrohierax-uncinatus.mp3",
   "autor": "Mabelin",

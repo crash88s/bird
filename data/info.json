@@ -605,6 +605,103 @@
    }
   }
  },
+ "Charadrius vociferus": {
+  "actualizado": "2026-12-12",
+  "familia": {
+   "comun_en": "Plovers and Lapwings",
+   "comun_es": "Chorlos",
+   "nombre": "Charadriidae"
+  },
+  "gbif": {
+   "clave": 2480320,
+   "paises": {
+    "AG": 161,
+    "AI": 1160,
+    "AR": 2,
+    "AW": 3469,
+    "BB": 94,
+    "BL": 79,
+    "BM": 4534,
+    "BO": 1,
+    "BQ": 228,
+    "BR": 1,
+    "BS": 6434,
+    "BZ": 6391,
+    "CA": 1128391,
+    "CH": 2,
+    "CL": 1762,
+    "CO": 847,
+    "CR": 4979,
+    "CU": 16052,
+    "CW": 535,
+    "DE": 1,
+    "DM": 1,
+    "DO": 4834,
+    "EC": 1439,
+    "ES": 42,
+    "FR": 66,
+    "GB": 199,
+    "GD": 3,
+    "GF": 4,
+    "GL": 1,
+    "GP": 131,
+    "GR": 1,
+    "GT": 1306,
+    "HN": 1166,
+    "HT": 737,
+    "HU": 1,
+    "IE": 33,
+    "IS": 6,
+    "JM": 1427,
+    "KN": 196,
+    "KY": 438,
+    "MF": 818,
+    "MQ": 4,
+    "MS": 5,
+    "MV": 1,
+    "MX": 68857,
+    "NG": 1,
+    "NI": 909,
+    "NL": 163,
+    "NO": 10,
+    "PA": 442,
+    "PE": 10315,
+    "PM": 102,
+    "PR": 13400,
+    "PT": 136,
+    "SV": 389,
+    "SX": 226,
+    "TC": 916,
+    "TT": 13,
+    "US": 7999110,
+    "VC": 2,
+    "VE": 67,
+    "VG": 147,
+    "VI": 858,
+    "ZZ": 22
+   },
+   "total": 9284511
+  },
+  "observaciones": 159459,
+  "orden": {
+   "comun_en": "Shorebirds and Allies",
+   "comun_es": "Playeros, playeritos, ostreros, chorlitos, gaviotas y gallitos de mar",
+   "nombre": "Charadriiformes"
+  },
+  "uicn": "NT",
+  "wiki": {
+   "en": {
+    "texto": "The killdeer is a large plover found in the Americas. Its shrill, two-syllable call is often heard, sounding like \"kill deer\". It was described and given its current scientific name in 1758 by Carl Linnaeus in the 10th edition of his Systema Naturae. Three subspecies are described. Its upperparts are mostly brown with rufous fringes, the head has patches of white and black, and two black bands cross the breast. The belly and the rest of the breast are white.",
+    "titulo": "Killdeer",
+    "url": "https://en.wikipedia.org/wiki/Killdeer"
+   },
+   "es": {
+    "texto": "El chorlitejo colirrojo o chorlo gritón (Charadrius vociferus) en náhuatl (apanchane tototl) es una especie de ave Charadriiforme de la familia Charadriidae propia de América. Se considera una ave migratoria. Su tamaño es nediano de entre 24cm y 25 cm de envergadura.",
+    "titulo": "Charadrius vociferus",
+    "url": "https://es.wikipedia.org/wiki/Charadrius_vociferus"
+   }
+  }
+ },
  "Chondrohierax uncinatus": {
   "actualizado": "2026-11-25",
   "familia": {

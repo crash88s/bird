@@ -545,6 +545,60 @@
   "taxon": "https://www.inaturalist.org/taxa/6557",
   "taxon_id": 6557
  },
+ "Charadrius vociferus": {
+  "alto": 333,
+  "ancho": 500,
+  "archivo": "fotos/charadrius-vociferus.jpg",
+  "atribucion": "(c) world_lineage, some rights reserved (CC BY-NC), uploaded by world_lineage",
+  "autor": "world_lineage",
+  "busqueda": 3,
+  "color": "#a8a598",
+  "fuente": "https://www.inaturalist.org/photos/15053771",
+  "galeria": [
+   {
+    "alto": 375,
+    "ancho": 500,
+    "archivo": "fotos/charadrius-vociferus-2.jpg",
+    "autor": "Pete Romfh",
+    "color": "#877969",
+    "fuente": "https://www.inaturalist.org/photos/31320968",
+    "licencia": "CC BY-NC-SA"
+   },
+   {
+    "alto": 500,
+    "ancho": 460,
+    "archivo": "fotos/charadrius-vociferus-3.jpg",
+    "autor": "Steven Mlodinow",
+    "color": "#bcbdbf",
+    "fuente": "https://www.inaturalist.org/photos/5799515",
+    "licencia": "CC BY-NC"
+   },
+   {
+    "alto": 500,
+    "ancho": 500,
+    "archivo": "fotos/charadrius-vociferus-4.jpg",
+    "autor": "Eugene Zelenko",
+    "color": "#758670",
+    "fuente": "https://www.inaturalist.org/photos/275634261",
+    "licencia": "CC BY-SA"
+   },
+   {
+    "alto": 375,
+    "ancho": 500,
+    "archivo": "fotos/charadrius-vociferus-5.jpg",
+    "autor": "Eric Schmidt",
+    "color": "#736f61",
+    "fuente": "https://www.inaturalist.org/photos/197716158",
+    "licencia": "CC BY"
+   }
+  ],
+  "galeria_fecha": "2026-12-12",
+  "licencia": "CC BY-NC",
+  "lqip": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAAQABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDVyRUSz5chgQKb5jAU3exbB6GoGmWODzmioRxwKKLjuf/Z",
+  "nombre_inat": "Chorlo tildío",
+  "taxon": "https://www.inaturalist.org/taxa/4793",
+  "taxon_id": 4793
+ },
  "Chondrohierax uncinatus": {
   "alto": 313,
   "ancho": 500,
