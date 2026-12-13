@@ -162,6 +162,15 @@
   "lugar": "La Paz, MX-BS, MX",
   "taxon_id": 3545
  },
+ "Columbina talpacoti": {
+  "archivo": "sonidos/columbina-talpacoti.mp3",
+  "autor": "José Gabriel Sodré",
+  "duracion": 12.9,
+  "fuente": "https://www.inaturalist.org/observations/416714373",
+  "licencia": "CC BY-NC",
+  "lugar": "São Pedro de Alcântara, Santo Antônio de Pádua - RJ, 28470-000, Brazil",
+  "taxon_id": 3580
+ },
  "Contopus cinereus": {
   "archivo": "sonidos/contopus-cinereus.mp3",
   "autor": "Rodríguez Viky",

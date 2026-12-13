@@ -1395,6 +1395,68 @@
    }
   }
  },
+ "Columbina talpacoti": {
+  "actualizado": "2026-12-13",
+  "familia": {
+   "comun_en": "Pigeons and Doves",
+   "comun_es": "Palomas, tortolitas y coquitas",
+   "nombre": "Columbidae"
+  },
+  "gbif": {
+   "clave": 2495858,
+   "paises": {
+    "AR": 11415,
+    "BO": 6052,
+    "BQ": 1,
+    "BR": 308863,
+    "BZ": 54215,
+    "CL": 3,
+    "CO": 194124,
+    "CR": 96775,
+    "EC": 6255,
+    "GF": 2531,
+    "GR": 2,
+    "GT": 11794,
+    "GY": 3789,
+    "HN": 19542,
+    "MQ": 1,
+    "MX": 93753,
+    "NI": 17524,
+    "NL": 1,
+    "PA": 83194,
+    "PE": 11447,
+    "PT": 2,
+    "PY": 10542,
+    "SR": 2729,
+    "SV": 24710,
+    "TT": 14827,
+    "US": 6289,
+    "UY": 497,
+    "VE": 38388,
+    "ZZ": 6
+   },
+   "total": 1019447
+  },
+  "observaciones": 29448,
+  "orden": {
+   "comun_en": "Pigeons and Doves",
+   "comun_es": "Palomas, tortolitas y coquitas",
+   "nombre": "Columbiformes"
+  },
+  "uicn": "LC",
+  "wiki": {
+   "en": {
+    "texto": "The ruddy ground dove is a small New World tropical dove. It is a resident breeder from Mexico south to Brazil, Peru and Paraguay, and northern Argentina, and on Trinidad and Tobago. Individual birds can sometimes be seen in the southwestern USA, from southern Texas to southernmost California, primarily during winter.",
+    "titulo": "Ruddy ground dove",
+    "url": "https://en.wikipedia.org/wiki/Ruddy_ground_dove"
+   },
+   "es": {
+    "texto": "Columbina talpacoti es una pequeña especie de ave perteneciente al clado Columbinae y que habita en América.",
+    "titulo": "Columbina talpacoti",
+    "url": "https://es.wikipedia.org/wiki/Columbina_talpacoti"
+   }
+  }
+ },
  "Contopus cinereus": {
   "actualizado": "2026-11-25",
   "familia": {

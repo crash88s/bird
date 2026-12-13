@@ -1032,6 +1032,60 @@
   "taxon": "https://www.inaturalist.org/taxa/3545",
   "taxon_id": 3545
  },
+ "Columbina talpacoti": {
+  "alto": 320,
+  "ancho": 500,
+  "archivo": "fotos/columbina-talpacoti.jpg",
+  "atribucion": "(c) eduardovieira17, some rights reserved (CC BY-NC), uploaded by eduardovieira17",
+  "autor": "eduardovieira17",
+  "busqueda": 3,
+  "color": "#dfcaa2",
+  "fuente": "https://www.inaturalist.org/photos/402007805",
+  "galeria": [
+   {
+    "alto": 322,
+    "ancho": 500,
+    "archivo": "fotos/columbina-talpacoti-2.jpg",
+    "autor": "Ad Konings",
+    "color": "#485430",
+    "fuente": "https://www.inaturalist.org/photos/258857148",
+    "licencia": "CC BY-NC"
+   },
+   {
+    "alto": 375,
+    "ancho": 500,
+    "archivo": "fotos/columbina-talpacoti-3.jpg",
+    "autor": "nachovallarta",
+    "color": "#697b43",
+    "fuente": "https://www.inaturalist.org/photos/82798247",
+    "licencia": "CC BY-NC"
+   },
+   {
+    "alto": 445,
+    "ancho": 500,
+    "archivo": "fotos/columbina-talpacoti-4.jpg",
+    "autor": "Dario Sanches",
+    "color": "#646e5a",
+    "fuente": "https://www.inaturalist.org/photos/7250",
+    "licencia": "CC BY-SA"
+   },
+   {
+    "alto": 334,
+    "ancho": 500,
+    "archivo": "fotos/columbina-talpacoti-5.jpg",
+    "autor": "Cláudio Dias Timm",
+    "color": "#ab9660",
+    "fuente": "https://www.inaturalist.org/photos/4973786",
+    "licencia": "CC BY-NC-SA"
+   }
+  ],
+  "galeria_fecha": "2026-12-13",
+  "licencia": "CC BY-NC",
+  "lqip": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAAPABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDps7VzVcajBnDMAatlFKnismTSkkufMPTPSuW1jZamikqS/cINFSQQLHGAoAop8orn/9k=",
+  "nombre_inat": "Tortolita Canela",
+  "taxon": "https://www.inaturalist.org/taxa/3580",
+  "taxon_id": 3580
+ },
  "Contopus cinereus": {
   "alto": 500,
   "ancho": 500,
