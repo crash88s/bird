@@ -292,6 +292,50 @@
    }
   }
  },
+ "Buteo plagiatus": {
+  "actualizado": "2026-12-14",
+  "familia": {
+   "comun_en": "Hawks, Eagles, and Kites",
+   "comun_es": "Milanos, aguilillas, gavilanes y águilas",
+   "nombre": "Accipitridae"
+  },
+  "gbif": {
+   "clave": 6066240,
+   "paises": {
+    "BZ": 19942,
+    "CR": 62486,
+    "CU": 2,
+    "GT": 7480,
+    "HN": 8756,
+    "MX": 56294,
+    "NI": 3379,
+    "PA": 117,
+    "SV": 8213,
+    "US": 110271,
+    "ZZ": 1
+   },
+   "total": 277008
+  },
+  "observaciones": 15276,
+  "orden": {
+   "comun_en": "Hawks, Eagles, Kites, and Allies",
+   "comun_es": "Águilas, aguiluchos y milanos",
+   "nombre": "Accipitriformes"
+  },
+  "uicn": "LC",
+  "wiki": {
+   "en": {
+    "texto": "The gray hawk or Mexican goshawk is a smallish raptor found in open country and forest edges. It is sometimes placed in the genus Asturina as Asturina plagiata. The species was split by the American Ornithological Society (AOU) from the gray-lined hawk. The gray hawk is found from Costa Rica north into the southwestern United States.",
+    "titulo": "Gray hawk",
+    "url": "https://en.wikipedia.org/wiki/Gray_hawk"
+   },
+   "es": {
+    "texto": "La aguililla gris, halcón gris, gavilán gris o azor mexicano es una pequeña ave de presa perteneciente a la familia Accipitridae, a veces se le coloca en el género Asturina como Asturina plagiata. La especie fue separada por la Sociedad Americana de Ornitología del Buteo nitidus. El gavilán gris se distribuye desde el norte de Costa Rica hasta el suroeste de los Estados Unidos.",
+    "titulo": "Buteo plagiatus",
+    "url": "https://es.wikipedia.org/wiki/Buteo_plagiatus"
+   }
+  }
+ },
  "Buteo platypterus": {
   "actualizado": "2026-11-25",
   "familia": {

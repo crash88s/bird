@@ -215,6 +215,60 @@
   "taxon": "https://www.inaturalist.org/taxa/5212",
   "taxon_id": 5212
  },
+ "Buteo plagiatus": {
+  "alto": 333,
+  "ancho": 500,
+  "archivo": "fotos/buteo-plagiatus.jpg",
+  "atribucion": "(c) BJ Stacey, some rights reserved (CC BY-NC)",
+  "autor": "BJ Stacey",
+  "busqueda": 3,
+  "color": "#897b75",
+  "fuente": "https://www.inaturalist.org/photos/199370",
+  "galeria": [
+   {
+    "alto": 347,
+    "ancho": 500,
+    "archivo": "fotos/buteo-plagiatus-2.jpg",
+    "autor": "gabrielaglez",
+    "color": "#5e7eb0",
+    "fuente": "https://www.inaturalist.org/photos/2669399",
+    "licencia": "CC BY-NC"
+   },
+   {
+    "alto": 500,
+    "ancho": 500,
+    "archivo": "fotos/buteo-plagiatus-3.jpg",
+    "autor": "Mike Stewart",
+    "color": "#cac8c9",
+    "fuente": "https://www.inaturalist.org/photos/174493405",
+    "licencia": "CC BY-NC"
+   },
+   {
+    "alto": 347,
+    "ancho": 500,
+    "archivo": "fotos/buteo-plagiatus-4.jpg",
+    "autor": "Ad Konings",
+    "color": "#788eae",
+    "fuente": "https://www.inaturalist.org/photos/184117184",
+    "licencia": "CC BY-NC"
+   },
+   {
+    "alto": 333,
+    "ancho": 500,
+    "archivo": "fotos/buteo-plagiatus-5.jpg",
+    "autor": "Antonio Robles",
+    "color": "#889282",
+    "fuente": "https://www.inaturalist.org/photos/58771320",
+    "licencia": "CC BY-NC-SA"
+   }
+  ],
+  "galeria_fecha": "2026-12-14",
+  "licencia": "CC BY-NC",
+  "lqip": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAAQABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwCjaySJg44BzitlpwYAxPBrkre5eKYFicdCK3I5S8QPVKks14Ck8JoqWxEX2YFOneijcD//2Q==",
+  "nombre_inat": "Aguililla gris",
+  "taxon": "https://www.inaturalist.org/taxa/199913",
+  "taxon_id": 199913
+ },
  "Buteo platypterus": {
   "alto": 375,
   "ancho": 500,

@@ -33,6 +33,15 @@
   "lugar": "Chimalhuacán, Méx., México",
   "taxon_id": 5212
  },
+ "Buteo plagiatus": {
+  "archivo": "sonidos/buteo-plagiatus.mp3",
+  "autor": "Alexis Salazar",
+  "duracion": 20.0,
+  "fuente": "https://www.inaturalist.org/observations/170763759",
+  "licencia": "CC BY-NC",
+  "lugar": "Calle C. Juan Pablos col, centro Bosque, 27000 Torreón, Coah., México",
+  "taxon_id": 199913
+ },
  "Buteo platypterus": {
   "archivo": "sonidos/buteo-platypterus.mp3",
   "autor": "karlyd",
