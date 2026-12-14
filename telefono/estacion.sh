@@ -25,7 +25,7 @@
 #   ./estacion.sh reiniciar  detiene y vuelve a arrancar
 #   ./estacion.sh detener    detiene todo
 
-VERSION="2026-12-10.4"
+VERSION="2026-12-14.1"
 set -u
 umask 077
 DIR="$(cd "$(dirname "$0")" && pwd)"
@@ -203,6 +203,45 @@ regresar_audio_solo() {  # el audio no llega en modo solo audio: se vuelve como 
   return 0
 }
 
+# ------------------------------------------------------------------ cargador
+# El 13 dic 2026 IP Webcam se cayó 16 min después de conectar el cargador (carga rápida). Para ver si siempre pasa,
+# se anota cada vez que se conecta o desconecta (revisado cada minuto) y la caída dice cuánto hacía del último cambio.
+
+estado_cargador() {  # conectado | desconectado | (vacío si no se sabe)
+  local s="" b
+  for b in /sys/class/power_supply/usb/online /sys/class/power_supply/ac/online; do
+    [[ -r "$b" ]] || continue
+    [[ "$(cat "$b" 2>/dev/null)" == 1 ]] && { echo conectado; return; }
+    s=desconectado
+  done
+  if [[ -z "$s" && -r /sys/class/power_supply/battery/status ]]; then
+    case "$(cat /sys/class/power_supply/battery/status 2>/dev/null)" in
+      Charging|Full) s=conectado ;; Discharging|"Not charging") s=desconectado ;;
+    esac
+  fi
+  if [[ -z "$s" ]] && hay_api termux-battery-status; then
+    case "$(api 10 termux-battery-status | grep -o '"plugged": *"[A-Z_]*"')" in
+      *UNPLUGGED*) s=desconectado ;; *PLUGGED*) s=conectado ;;
+    esac
+  fi
+  echo "$s"
+}
+
+revisar_cargador() {
+  local c
+  c="$(estado_cargador)"
+  [[ -z "$c" || "$c" == "$(cut -d' ' -f2 "$DIR/.cargador" 2>/dev/null)" ]] && return 0
+  [[ -f "$DIR/.cargador" ]] && log "cargador: $c"
+  echo "$(date +%s) $c" > "$DIR/.cargador"
+}
+
+cargador_reciente() {  # ", cargador conectado hace 16 min" si cambió en la última hora (para el contexto de la caída)
+  local t c m
+  read -r t c < "$DIR/.cargador" 2>/dev/null || return 0
+  m=$(( ($(date +%s) - ${t:-0}) / 60 ))
+  (( m <= 60 )) && printf ', cargador %s hace %d min' "$c" "$m"
+}
+
 contexto_caida() {  # cuando IP Webcam deja de responder: cómo estaba el teléfono, para encontrar la causa si se repite
   local mem tot swap b bat="" est="" temp="" edad="" cpu partes=()
   mem=$(awk '/^MemAvailable:/ {printf "%d", $2 / 1024}' /proc/meminfo 2>/dev/null)
@@ -225,7 +264,7 @@ contexto_caida() {  # cuando IP Webcam deja de responder: cómo estaba el teléf
   fi
   log "  así estaba el teléfono: $(printf ' %s ·' "${partes[@]}" | sed 's/ ·$//; s/^ //')"
   # corta y sin acentos, para el sitio (la página Sonda y el historial): así se ve la causa sin entrar al teléfono
-  printf '%s' "$(date +%d-%m\ %H:%M) mem ${mem:-?} de ${tot:-?}MB, CPU ${cpu:-?}C, bat ${bat:-?} ${est:-?} ${temp:-?}C, $(cat "$DIR/.conexion" 2>/dev/null || echo '?')" \
+  printf '%s' "$(date +%d-%m\ %H:%M) curl ${FUENTE_CODIGO:-?}$(cargador_reciente), mem ${mem:-?} de ${tot:-?}MB, CPU ${cpu:-?}C, bat ${bat:-?} ${est:-?} ${temp:-?}C, $(cat "$DIR/.conexion" 2>/dev/null || echo '?')" \
     > "$DIR/.caida_contexto"
 }
 
@@ -679,6 +718,9 @@ reportar() {
   j+="\"estacion_s\":$(num "$(( $(date +%s) - $(cat "$DIR/.inicio" 2>/dev/null || date +%s) ))"),"
   j+="\"nivel_db\":$(num "$(cat "$DIR/.nivel" 2>/dev/null)"),\"fallos_1h\":$(num "$fallos"),\"reinicios_1h\":$(num "$reinicios"),"
   j+="\"sin_fuente_s\":$(num "$sin_fuente"),\"reaperturas_1h\":$(num "$reaperturas"),"
+  local cg_t cg_c
+  read -r cg_t cg_c < "$DIR/.cargador" 2>/dev/null
+  j+="\"cargador\":$(txt "${cg_c:-}"),\"cargador_ts\":$(num "${cg_t:-}"),"
   local ult
   ult="$(tail -n 1 "$DIR/.caidas" 2>/dev/null)"
   j+="\"caidas_7d\":$(num "$(caidas_7d)"),"
@@ -700,7 +742,7 @@ reportar() {
 }
 
 subir() {
-  local ultimo_reporte ultima_revision=0 ultima_ubicacion=0 ahora intervalo viajando=0
+  local ultimo_reporte ultima_revision=0 ultima_ubicacion=0 ultimo_cargador=0 ahora intervalo viajando=0
   ultimo_reporte=$(( $(date +%s) - 540 ))  # primer reporte al minuto, cuando ya se sabe el formato del audio
   while true; do
     cargar_config
@@ -736,6 +778,7 @@ subir() {
       ultimo_reporte=$ahora
       ( reportar ) &  # en paralelo: si Termux:API tarda, la subida de audio no espera
     fi
+    if (( ahora - ultimo_cargador >= 60 )); then ultimo_cargador=$ahora; revisar_cargador; fi
     recortar_log
     sleep 30
   done

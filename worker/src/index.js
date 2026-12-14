@@ -205,9 +205,9 @@ async function telefono(req, env) {
     "cpu_audio", "temp_cpu", "bateria", "temperatura", "wifi_dbm", "uptime_s", "estacion_s", "nivel_db",
     "fallos_1h", "reinicios_1h", "bloque_s", "senal_dbm", "senal_nivel", "precision_m", "ubicacion_s",
     "sin_fuente_s", "reaperturas_1h", "caidas_7d", "ultima_caida_ts", "ultima_caida_s",
-    "corriente_ma", "capacidad_pct", "ciclos"];
+    "corriente_ma", "capacidad_pct", "ciclos", "cargador_ts"];
   const TEXTOS = ["version", "estado_bateria", "horario", "bitrate", "fuente", "conexion", "operador", "red_movil",
-    "api_error", "audio_solo", "salud_bateria", "enchufe", "video_ipw"];
+    "api_error", "audio_solo", "salud_bateria", "enchufe", "video_ipw", "cargador"];
   const limpio = { ts: new Date().toISOString(), grabando: d.grabando === true, termux_api: d.termux_api === true };
   for (const k of NUMEROS) limpio[k] = num(d[k]);
   for (const k of TEXTOS) limpio[k] = txt(d[k]);
@@ -224,7 +224,7 @@ async function telefono(req, env) {
 // Historial de la salud de la sonda (7 días, un punto cada 10 min): para ver a qué hora se calienta, si la batería
 // baja estando enchufada y cómo estaba el teléfono cuando se cerró IP Webcam. Lo lee /api/admin/historial.
 const HISTORIAL = ["bateria", "estado_bateria", "enchufe", "corriente_ma", "temperatura", "temp_cpu", "grabando",
-  "mem_disp_mb", "sin_fuente_s", "salud_bateria"];
+  "mem_disp_mb", "sin_fuente_s", "salud_bateria", "cargador", "cargador_ts"];
 async function guardarHistorial(env, t) {
   const o = await env.BUCKET.get("estado/historial.json");
   const lista = o ? await o.json().catch(() => []) : [];
