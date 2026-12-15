@@ -1429,31 +1429,6 @@ body:has(.pn-panel) .cabecera, body:has(.pn-panel) .pie { max-width: 1060px; }
 }
 
 /* ---------- ficha de una especie: sobre esta ave, datos curiosos y dónde vive en el mundo */
-.sobre-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr); gap: 18px 30px; align-items: start; }
-.sobre-cols > :only-child { grid-column: 1 / -1; }
-.sobre-texto > p:first-child { margin: 0; font: 400 1.04rem/1.65 var(--serif); color: var(--tinta); }
-.sobre-texto > p:first-child::first-letter { float: left; margin: 4px 8px 0 0; font: 600 3.1rem/.85 var(--serif); color: var(--verde); }
-.sobre-texto .nota { margin: 10px 0 0; font-size: .78rem; }
-.curiosos { padding: 14px 16px 6px; border-radius: 16px; background: var(--superficie); border: 1px solid var(--linea); }
-.curiosos h3 { margin: 0 0 8px; font: 700 .7rem var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--tenue); }
-.curiosos ul { list-style: none; margin: 0; padding: 0; }
-.curiosos li { --c: var(--verde); position: relative; padding: 8px 0 10px 30px; border-top: 1px solid var(--linea);
-  font: 400 .9rem/1.5 var(--sans); color: var(--tinta-2); }
-.curiosos li:first-child { border-top: 0; padding-top: 2px; }
-.curiosos li::before { position: absolute; left: 0; top: 8px; display: grid; place-items: center; width: 22px; height: 22px;
-  border-radius: 50%; background: color-mix(in srgb, var(--c) 16%, var(--superficie)); color: var(--c); font: 700 .72rem/1 var(--sans); }
-.curiosos li:first-child::before { top: 2px; }
-.curiosos .c-familia { --c: var(--verde); }
-.curiosos .c-familia::before { content: "✦"; }
-.curiosos .c-parientes { --c: #3b82c4; }
-.curiosos .c-parientes::before { content: "∞"; font-size: .9rem; }
-.curiosos .c-uicn { --c: #c96a1f; }
-.curiosos .c-uicn::before { content: "!"; }
-.curiosos .c-gbif { --c: #8b5cf6; }
-.curiosos .c-gbif::before { content: "◎"; }
-.curiosos .c-inat { --c: #2f8a46; }
-.curiosos .c-inat::before { content: "◉"; }
-.curiosos li a { color: var(--tinta); }
 /* estado de conservación con los colores de la Lista Roja */
 .uicn { --u: #60c659; display: inline-block; padding: 1px 9px; border-radius: 999px; font: 700 .76rem/1.5 var(--sans); white-space: nowrap;
   color: var(--tinta); background: color-mix(in srgb, var(--u) 22%, var(--superficie)); border: 1px solid color-mix(in srgb, var(--u) 60%, transparent); }
@@ -1487,10 +1462,6 @@ body:has(.pn-panel) .cabecera, body:has(.pn-panel) .pie { max-width: 1060px; }
 .mundo-fuente { margin: 6px 0 0; font-size: .76rem; }
 :root[data-tema="oscuro"] .mw0 { fill: color-mix(in srgb, var(--linea) 75%, var(--papel)); }
 @media (prefers-color-scheme: dark) { :root:not([data-tema="claro"]) .mw0 { fill: color-mix(in srgb, var(--linea) 75%, var(--papel)); } }
-@media (max-width: 720px) {
-  .sobre-cols { grid-template-columns: 1fr; }
-  .sobre-texto > p:first-child { font-size: 1rem; }
-}
 .grafica.con-activa .valor { opacity: 0; }
 
 /* ---------- vistas del mapa (satélite, híbrido, calles, relieve): un control segmentado sobre el mapa */
@@ -1639,33 +1610,68 @@ a.dn-next:hover .dn-flecha { transform: translateX(3px); }
 .acerca-mas > section:first-of-type h2 { margin-top: 22px; }
 @media (max-width: 720px) { .acerca .garantias { grid-template-columns: 1fr; } }
 
-/* ---------- «Qué come» en la ficha de cada ave: el gremio y una barra con el porcentaje de cada alimento */
-.dieta { margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--linea); }
-.dieta-gremio { margin: 0 0 10px; font: 400 .92rem/1.45 var(--sans); color: var(--tinta-2); }
-.dieta-gremio strong { color: var(--tinta); }
-.dieta-barra { display: flex; height: 12px; border-radius: 6px; overflow: hidden; gap: 2px; margin-bottom: 10px; }
+/* ---------- «Sobre esta ave»: tarjetas en horizontal; «Qué come» es la más ancha y las demás la rodean */
+.sobre-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; align-items: stretch; }
+.sobre-grid > div { padding: 16px 16px 14px; border-radius: 16px; background: var(--superficie); border: 1px solid var(--linea); }
+.dieta { grid-column: span 2; grid-row: span 2; display: flex; flex-direction: column; }
+.dato { --c: var(--verde); position: relative; display: flex; flex-direction: column; min-height: 132px; }
+.dato-icono { position: absolute; top: 14px; right: 14px; display: grid; place-items: center; width: 28px; height: 28px;
+  border-radius: 50%; background: color-mix(in srgb, var(--c) 16%, var(--superficie)); color: var(--c); font: 700 .85rem/1 var(--sans); }
+.dato-et { margin: 0 0 8px; padding-right: 32px; font: 700 .68rem/1.3 var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--tenue); }
+.dato-valor { margin: 0 0 6px; font: 600 1.35rem/1.2 var(--serif); color: var(--tinta); overflow-wrap: anywhere; }
+.dato-valor .uicn { font-size: .82rem; vertical-align: middle; }
+.dato-det { margin: auto 0 0; font: 400 .84rem/1.45 var(--sans); color: var(--tinta-2); }
+.dato-det a { color: var(--tinta); }
+.d-familia { --c: var(--verde); } .d-parientes { --c: #3b82c4; } .d-peso { --c: #b7791f; } .d-estrato { --c: #2f8a7a; }
+.d-dia { --c: #d89a12; } .d-noche { --c: #6b5aa6; } .d-uicn { --c: #c96a1f; } .d-gbif { --c: #8b5cf6; } .d-inat { --c: #2f8a46; }
+.dieta-gremio { margin: 0 0 14px; font: 400 .92rem/1.45 var(--sans); color: var(--tinta-2); }
+.dieta-gremio strong { display: block; margin-bottom: 2px; font: 600 1.55rem/1.2 var(--serif); color: var(--tinta); }
+.dieta-barra { display: flex; height: 14px; border-radius: 7px; overflow: hidden; gap: 2px; margin-bottom: 14px; }
 .dieta-barra span { min-width: 4px; }
-.curiosos .dieta-leyenda { display: grid; gap: 4px; margin: 0 0 6px; }
-.curiosos .dieta-leyenda li { display: flex; align-items: center; gap: 8px; padding: 0; border: 0; font-size: .84rem; }
-.curiosos .dieta-leyenda li::before { content: none; }
-.dieta-leyenda i { flex: none; width: 10px; height: 10px; border-radius: 3px; }
-.dieta-leyenda b { margin-left: auto; font-variant-numeric: tabular-nums; color: var(--tinta); }
-.dieta .nota { margin: 4px 0 0; font-size: .76rem; }
+.dieta-leyenda { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.dieta-leyenda li { display: flex; align-items: baseline; gap: 8px; font: 400 .84rem/1.35 var(--sans); color: var(--tinta-2); }
+.dieta-leyenda i { flex: none; width: 10px; height: 10px; border-radius: 3px; transform: translateY(1px); }
+.dieta-leyenda b { margin-left: auto; padding-left: 6px; font-variant-numeric: tabular-nums; color: var(--tinta); }
+.sobre-fuentes { margin: 10px 0 0; font-size: .78rem; }
 .d-inv { background: #8a6a3b; } .d-fruta { background: #d0453a; } .d-semilla { background: #d9a43a; }
 .d-nectar { background: #c84f9b; } .d-planta { background: #5f9a4a; } .d-vert { background: #6b5aa6; }
 .d-pez { background: #3b82c4; } .d-carrona { background: #55524a; }
+@media (max-width: 900px) { .sobre-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .dieta { grid-row: auto; } }
+@media (max-width: 520px) { .sobre-grid { grid-template-columns: minmax(0, 1fr); } .dieta { grid-column: auto; }
+  .dato { min-height: 0; } }
 
-/* ---------- «Me gusta» de la ficha: hermano del botón Compartir, con corazón que se llena */
+/* ---------- «Me gusta» (pulgar arriba): ámbar, para no confundirse con Compartir (coral) ni con Escuchar (verde y azul) */
 .esp-texto .compartir-fila { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-.megusta { --c: #d0364f; display: inline-flex; align-items: center; gap: 8px; padding: 7px 16px 7px 7px; border-radius: 999px;
-  cursor: pointer; color: var(--c); font: 700 .86rem var(--sans); background: var(--superficie);
-  border: 1px solid color-mix(in srgb, var(--c) 35%, transparent); transition: transform .16s ease, background .16s, color .16s; }
-.megusta svg { width: 26px; height: 26px; padding: 5px; border-radius: 50%; flex: none; stroke-width: 2.2;
-  background: color-mix(in srgb, var(--c) 12%, var(--superficie)); transition: transform .2s ease, fill .2s; }
-.megusta:hover { transform: translateY(-2px); }
-.megusta[aria-pressed="true"] { color: #fff; border-color: transparent; background: linear-gradient(135deg, #e2475f, #b8294a); }
-.megusta[aria-pressed="true"] svg { fill: currentColor; background: rgb(255 255 255 / .22); animation: latido .45s ease; }
-.megusta-n { padding-left: 8px; border-left: 1px solid currentColor; font-variant-numeric: tabular-nums; opacity: .9; }
-.megusta:focus-visible { outline: 3px solid color-mix(in srgb, var(--c) 55%, transparent); outline-offset: 3px; }
-@keyframes latido { 0% { transform: scale(1); } 40% { transform: scale(1.3); } 100% { transform: scale(1); } }
+.megusta { --m1: #f2a81d; --m2: #d97a06; --m-txt: #9a5a00; display: inline-flex; align-items: center; gap: 8px;
+  padding: 7px 16px 7px 7px; border-radius: 999px; cursor: pointer; color: var(--m-txt); font: 700 .86rem var(--sans);
+  background: color-mix(in srgb, var(--m1) 12%, var(--superficie)); border: 1px solid color-mix(in srgb, var(--m2) 40%, transparent);
+  transition: transform .16s ease, background .16s, color .16s, box-shadow .16s; vertical-align: middle; }
+.megusta svg { width: 26px; height: 26px; padding: 5px; border-radius: 50%; flex: none; stroke-width: 2;
+  color: #fff; background: linear-gradient(135deg, var(--m1), var(--m2)); transition: transform .2s ease; }
+.megusta:hover { transform: translateY(-2px); box-shadow: 0 8px 18px -10px color-mix(in srgb, var(--m2) 80%, transparent); }
+.megusta:hover svg { transform: rotate(-10deg); }
+.megusta[aria-pressed="true"] { color: #fff; border-color: transparent; background: linear-gradient(135deg, var(--m1), var(--m2)); }
+.megusta[aria-pressed="true"] svg { fill: currentColor; background: rgb(255 255 255 / .25); animation: pulgar .45s ease; }
+.megusta-n { padding-left: 8px; border-left: 1px solid currentColor; font-variant-numeric: tabular-nums; }
+.megusta.mini { gap: 6px; padding: 6px; font-size: .84rem; }
+.megusta.mini:has(.megusta-n:not([hidden])) { padding-right: 12px; }
+.megusta.mini .megusta-n { padding-left: 0; border: 0; }
+.megusta:focus-visible { outline: 3px solid color-mix(in srgb, var(--m1) 60%, transparent); outline-offset: 3px; }
+:root[data-tema="oscuro"] .megusta { --m-txt: #ffc56b; }
+@media (prefers-color-scheme: dark) { :root:not([data-tema="claro"]) .megusta { --m-txt: #ffc56b; } }
+@keyframes pulgar { 0% { transform: scale(1) rotate(0); } 40% { transform: scale(1.3) rotate(-14deg); } 100% { transform: scale(1) rotate(0); } }
 @media (prefers-reduced-motion: reduce) { .megusta, .megusta svg { transition: none; animation: none !important; } }
+.portada-megusta { margin: 10px 0 0; }
+.w-nombre .megusta { margin-left: 6px; }
+.w-card .megusta { --m-txt: #ffd58a; background: rgb(255 255 255 / .08); border-color: rgb(255 255 255 / .22); }
+.w-favoritas .w-num { display: inline-flex; align-items: center; gap: 5px; }
+.w-favoritas .w-num svg { width: 16px; height: 16px; color: #ffc145; fill: currentColor; }
+/* panel: «Me gusta» con el mismo pulgar ámbar del sitio */
+.pn-pulgar { width: 14px; height: 14px; flex: none; color: #e8960f; vertical-align: -2px; margin-right: 5px; }
+.pn-gusta { display: inline-flex; align-items: center; font-weight: 700; color: #c47a00; }
+:root[data-tema="oscuro"] .pn-gusta { color: #ffc56b; }
+@media (prefers-color-scheme: dark) { :root:not([data-tema="claro"]) .pn-gusta { color: #ffc56b; } }
+[data-caja="megusta"] .pn-pista i { background: linear-gradient(90deg, #f2a81d, #d97a06); }
+[data-caja="megusta"] h2::before { content: ""; display: inline-block; width: 18px; height: 18px; margin-right: 8px; vertical-align: -3px;
+  background: #e8960f; -webkit-mask: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M7 10.5V20H4.5a1 1 0 0 1-1-1v-7.5a1 1 0 0 1 1-1z"/><path d="M7 10.5 10.6 3.6a2.2 2.2 0 0 1 3.4 2.2l-.7 3.9h5.3a2 2 0 0 1 2 2.4l-1.3 6.2A2.2 2.2 0 0 1 17.1 20H7z"/></svg>') center / contain no-repeat;
+  mask: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M7 10.5V20H4.5a1 1 0 0 1-1-1v-7.5a1 1 0 0 1 1-1z"/><path d="M7 10.5 10.6 3.6a2.2 2.2 0 0 1 3.4 2.2l-.7 3.9h5.3a2 2 0 0 1 2 2.4l-1.3 6.2A2.2 2.2 0 0 1 17.1 20H7z"/></svg>') center / contain no-repeat; }

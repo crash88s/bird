@@ -87,21 +87,24 @@ def boton_compartir(texto: str, url: str | None = None, titulo: str | None = Non
             f' aria-haspopup="menu">{ICONO_COMPARTIR}<span>{t("Compartir", "Share")}</span></button>')
 
 
-def boton_megusta(esp: dict) -> str:
-    """«Me gusta» de la ficha: lo maneja app.js (/api/megusta); el navegador recuerda a qué aves ya les diste."""
-    return (f'<button type="button" class="megusta" data-especie="{e(esp["slug"])}" aria-pressed="false" '
-            f'title="{t("Me gusta esta ave", "I like this bird")}">'
-            f'{ICONO_CORAZON}'
-            f'<span class="megusta-txt">{t("Me gusta", "Like")}</span><span class="megusta-n" hidden></span></button>')
+def boton_megusta(esp: dict, mini: bool = False) -> str:
+    """«Me gusta» (pulgar arriba) de un ave: en su ficha, en cada ave de Hoy y Especies, en la portada y en el resumen.
+    Lo maneja app.js (/api/megusta); el navegador recuerda a qué aves ya les diste. El chico muestra solo el número."""
+    texto = "" if mini else f'<span class="megusta-txt">{t("Me gusta", "Like")}</span>'
+    return (f'<button type="button" class="megusta{" mini" if mini else ""}" data-especie="{e(esp["slug"])}" '
+            f'aria-pressed="false" aria-label="{t("Me gusta", "Like")}: {e(esp["nombre"])}" '
+            f'title="{t("Me gusta esta ave", "I like this bird")}">{ICONO_PULGAR}{texto}<span class="megusta-n" hidden></span></button>')
 
 
 def compartir_ave(esp: dict) -> str:
-    """El botón Compartir de cada ave (en Hoy y en Especies): comparte su ficha, con su foto al pegar el enlace."""
-    return boton_compartir(t(f'{esp["nombre"]} ({esp["cientifico"]}), escuchada por la estación del Diario de Aves en Guatemala.',
+    """«Me gusta» y Compartir de cada ave (en Hoy y en Especies): comparte su ficha, con su foto al pegar el enlace."""
+    return boton_megusta(esp, mini=True) + boton_compartir(t(f'{esp["nombre"]} ({esp["cientifico"]}), escuchada por la estación del Diario de Aves en Guatemala.',
                              f'{esp["nombre"]} ({esp["cientifico"]}), heard by the Bird Diary station in Guatemala.'),
                            url=u("/especie/" + esp["slug"] + "/"), titulo=esp["nombre"], mini=True)
 
 
+ICONO_PULGAR = _icono('<path d="M7 10.5V20H4.5a1 1 0 0 1-1-1v-7.5a1 1 0 0 1 1-1z"/>'
+                      '<path d="M7 10.5 10.6 3.6a2.2 2.2 0 0 1 3.4 2.2l-.7 3.9h5.3a2 2 0 0 1 2 2.4l-1.3 6.2A2.2 2.2 0 0 1 17.1 20H7"/>')
 ICONO_CORAZON = _icono('<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>')
 PAYPAL = "https://www.paypal.com/paypalme/crash88s"  # mismo enlace que analizador.selvinmejia.com
 ICONO_GLOBO = _icono('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9'
@@ -1051,6 +1054,17 @@ DIETA = [
 ]
 
 
+# dónde busca la comida (columnas ForStrat de EltonTraits, en ese orden)
+ESTRATOS = [("Bajo el agua", "Under water"), ("En el agua", "On the water"), ("En el suelo", "On the ground"),
+            ("En arbustos", "In shrubs"), ("A media altura", "Mid-height"), ("En la copa de los árboles", "In the treetops"),
+            ("En el aire", "In the air")]
+# para imaginar el peso: (gramos, español, inglés)
+PESOS = [(5, "una hoja de papel", "a sheet of paper"), (23, "una pila AA", "an AA battery"),
+         (60, "un huevo de gallina", "a chicken egg"), (100, "un ratón de computadora", "a computer mouse"),
+         (180, "una manzana", "an apple"), (370, "una lata de gaseosa llena", "a full soda can"),
+         (1000, "un litro de agua", "a liter of water"), (1600, "una piña", "a pineapple"), (4000, "un gato", "a cat")]
+
+
 def dieta(valores: list[int] | None) -> str:
     """«Qué come»: el gremio (insectívora, frugívora, carroñera…) y una barra con el porcentaje de cada alimento."""
     if not valores or len(valores) != 10:
@@ -1073,11 +1087,9 @@ def dieta(valores: list[int] | None) -> str:
                     for k, v, es_, en_, *_ in partes)
     leyenda = "".join(f'<li><i class="d-{k}"></i>{e(t(es_, en_))} <b>{round(v / total * 100)}%</b></li>'
                       for k, v, es_, en_, *_ in partes)
-    return (f'<div class="dieta"><h3>{t("Qué come", "What it eats")}</h3>'
-            f'<p class="dieta-gremio"><strong>{e(gremio)}</strong> · {e(frase)}.</p>'
-            f'<div class="dieta-barra" aria-hidden="true">{barra}</div><ul class="dieta-leyenda">{leyenda}</ul>'
-            f'<p class="nota">{t("Dieta típica de la especie según", "Typical diet of the species according to")} '
-            f'<a href="https://doi.org/10.1890/13-1917.1" rel="noopener">EltonTraits</a>.</p></div>')
+    return (f'<div class="dieta"><p class="dato-et">{t("Qué come", "What it eats")}</p>'
+            f'<p class="dieta-gremio"><strong>{e(gremio)}</strong>{e(frase)}.</p>'
+            f'<div class="dieta-barra" aria-hidden="true">{barra}</div><ul class="dieta-leyenda">{leyenda}</ul></div>')
 
 
 def foto_grande(esp: dict, enlace: str | None = None) -> str:
@@ -1324,7 +1336,7 @@ class Sitio:
         self.dir_fotos = dir_fotos
         self.cfg = est.cfg
         self.salida = salida
-        # lo que la ficha cuenta además de la estación: descripción, países y datos curiosos (ver info.py)
+        # lo que la ficha cuenta además de la estación: países y datos curiosos (ver info.py)
         archivo_info = dir_fotos.parent / "info.json"
         self.info = json.loads(archivo_info.read_text(encoding="utf-8")) if archivo_info.is_file() else {}
         # qué come cada especie, en porcentajes (EltonTraits; ver alimento.py)
@@ -1585,7 +1597,8 @@ class Sitio:
                  f'tabindex="-1" aria-hidden="true">{imagen}</a>'
                  f'<figcaption class="portada-texto"><p class="portada-kicker">{kicker}</p>'
                  f'<h1 class="portada-titulo">{enlace(p)}</h1>'
-                 f'<p class="portada-linea">{linea}{"" if estrella else rareza(p, explicar=True)}</p></figcaption></figure>'
+                 f'<p class="portada-linea">{linea}{"" if estrella else rareza(p, explicar=True)}</p>'
+                 f'<p class="portada-megusta">{boton_megusta(p, mini=True)}</p></figcaption></figure>'
                  + (f'<p class="credito portada-credito">{credito(f_)}</p>' if f_ else ""))
         # marcador: cuatro cifras para entender el día de un vistazo
         n = len(conf)
@@ -2126,39 +2139,31 @@ class Sitio:
         sobre, mundo = self.sobre_especie(v)
         return f'<article class="especie-pag">{cabeza}{sobre}{datos}{mundo}{horas_panel}{dias_panel}{nav}</article>'
 
-    def dieta_de(self, cientifico: str) -> list[int] | None:
+    def vida_de(self, cientifico: str) -> list | None:
+        """Lo de EltonTraits para esa especie (dieta, dónde busca comida, si es nocturna y su peso; ver alimento.py)."""
         a = self.alimento
-        return a.get(cientifico) or a.get((a.get("_sinonimos") or {}).get(cientifico, ""))
+        x = a.get(cientifico) or a.get((a.get("_sinonimos") or {}).get(cientifico, ""))
+        return x if x and len(x) == 19 else None
 
     def sobre_especie(self, v: dict) -> tuple[str, str]:
-        """Lo que la ficha cuenta del ave más allá de la estación: una descripción (Wikipedia) con datos curiosos, y
-        en qué países vive (GBIF, con un mapa del mundo que pinta app.js). Si info.json todavía no la tiene, nada."""
+        """«Sobre esta ave»: qué come y una fila de tarjetas con datos curiosos (familia, peso, dónde busca comida,
+        de día o de noche, conservación, registros en el mundo), y en qué países vive (GBIF, con un mapa del mundo
+        que pinta app.js). Solo lo que se puede decir con datos: si falta una fuente, esa tarjeta no sale."""
         info = self.info.get(v["cientifico"]) or {}
         en = IDIOMA[0] == "en"
-        partes = []
-        w = (info.get("wiki") or {}).get("en" if en else "es")
-        texto_wiki = ""
-        if w and w.get("texto"):
-            texto_wiki = (f'<div class="sobre-texto"><p>{e(w["texto"])}</p>'
-                          f'<p class="nota">{t("Texto", "Text")}: <a href="{e(w["url"])}" rel="noopener">Wikipedia</a> '
-                          f'(<a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noopener">CC BY-SA 4.0</a>)</p></div>')
-        # datos curiosos: solo lo que se puede decir con datos
-        curiosos = []
+        vida = self.vida_de(v["cientifico"])
+        hechos = []  # (clave, icono, etiqueta, valor, detalle)
         fam, orden = info.get("familia") or {}, info.get("orden") or {}
         if fam.get("nombre"):
             comun = fam.get("comun_en" if en else "comun_es")
             comun = (comun[0].lower() + comun[1:]) if comun and not en else comun
-            de_orden = ""
-            if orden.get("nombre"):
-                oc = orden.get("comun_en" if en else "comun_es")
-                if oc and comun and oc.lower() == comun.lower():  # p. ej. palomas: familia y orden se llaman igual
-                    oc = None
-                de_orden = t(f', del orden <i>{e(orden["nombre"])}</i>' + (f' ({e(oc[0].lower() + oc[1:])})' if oc else ""),
-                             f', order <i>{e(orden["nombre"])}</i>' + (f' ({e(oc)})' if oc else ""))
-            curiosos.append(("familia", t(f'Pertenece a la familia <i>{e(fam["nombre"])}</i>' + (f' ({e(comun)})' if comun else "")
-                                          + de_orden + ".",
-                                          f'It belongs to the family <i>{e(fam["nombre"])}</i>' + (f' ({e(comun)})' if comun else "")
-                                          + de_orden + ".")))
+            oc = orden.get("comun_en" if en else "comun_es") if orden.get("nombre") else None
+            if oc and comun and oc.lower() == comun.lower():  # p. ej. palomas: familia y orden se llaman igual
+                oc = None
+            detalle = (e(comun) if comun else "") + (
+                (" · " if comun else "") + t(f'orden <i>{e(orden["nombre"])}</i>', f'order <i>{e(orden["nombre"])}</i>')
+                if orden.get("nombre") else "")
+            hechos.append(("familia", "✦", t("Familia", "Family"), f'<i>{e(fam["nombre"])}</i>', detalle))
             parientes = [x for x in self.est.vida.values() if x is not v and
                          ((self.info.get(x["cientifico"]) or {}).get("familia") or {}).get("nombre") == fam["nombre"]]
             if parientes:
@@ -2166,39 +2171,57 @@ class Sitio:
                            for x in sorted(parientes, key=lambda x: -x["detecciones"])[:3]]
                 if len(parientes) > 3:
                     nombres.append(t(f"{len(parientes) - 3} más", f"{len(parientes) - 3} more"))
-                curiosos.append(("parientes", t(f'De su misma familia, la estación también escuchó: {enumerar(nombres)}.',
-                                                f'From the same family, the station also heard: {enumerar(nombres)}.')))
+                hechos.append(("parientes", "∞", t("Parientes aquí", "Relatives here"), str(len(parientes)),
+                               t("La estación también oyó a ", "The station also heard ") + enumerar(nombres)))
+        if vida and vida[18]:
+            g = vida[18]
+            peso = (f'{miles(round(g))} g' if g < 1000 else f'{str(round(g / 1000, 1)).replace(".", t(",", "."))} kg') \
+                if g >= 10 else f'{str(g).replace(".", t(",", "."))} g'
+            obj = min(PESOS, key=lambda x: abs(math.log(g / x[0])))
+            hechos.append(("peso", "⚖", t("Peso", "Weight"), peso,
+                           t(f"Más o menos lo que pesa {obj[1]}.", f"About as much as {obj[2]}.")))
+        if vida and sum(vida[10:17]):
+            estratos = sorted(((vida[10 + i], i) for i in range(7) if vida[10 + i] > 0), reverse=True)
+            (p0, i0), resto = estratos[0], estratos[1:]
+            detalle = (t("También ", "Also ") + ESTRATOS[resto[0][1]][1 if en else 0].lower() + "."
+                       if resto and resto[0][0] >= 20 else t("Casi siempre ahí.", "Almost always there."))
+            hechos.append(("estrato", "⌂", t("Busca comida", "Feeds"), ESTRATOS[i0][1 if en else 0], detalle))
+        if vida:
+            hechos.append(("noche" if vida[17] else "dia", "☾" if vida[17] else "☀", t("Activa", "Active"),
+                           t("De noche", "At night") if vida[17] else t("De día", "By day"),
+                           t("Caza y canta en la oscuridad.", "It hunts and sings in the dark.") if vida[17]
+                           else t("Como la mayoría de las aves.", "Like most birds.")))
         uicn = info.get("uicn")
         if uicn:
             nombre_estado = UICN.get(uicn, (uicn, uicn))[1 if en else 0]
-            curiosos.append(("uicn", t(f'Estado de conservación: <span class="uicn uicn-{e(uicn.lower())}">{e(nombre_estado)}</span> '
-                                       f'según la Lista Roja de la UICN.',
-                                       f'Conservation status: <span class="uicn uicn-{e(uicn.lower())}">{e(nombre_estado)}</span> '
-                                       f'on the IUCN Red List.')))
+            hechos.append(("uicn", "!", t("Conservación", "Conservation"),
+                           f'<span class="uicn uicn-{e(uicn.lower())}">{e(nombre_estado)}</span>',
+                           t("Lista Roja de la UICN", "IUCN Red List")))
         g = info.get("gbif") or {}
         paises = g.get("paises") or {}
         if paises:
             top = max(paises, key=paises.get)
             np_ = len(paises)
-            curiosos.append(("gbif", t(f'Hay {miles(g.get("total") or sum(paises.values()))} registros suyos en GBIF, de '
-                                       f'{np_} {plural(np_, "país", "países", "", "")}; donde más se ha registrado es '
-                                       f'<span data-pais="{e(top)}">{e(top)}</span>.',
-                                       f'GBIF holds {miles(g.get("total") or sum(paises.values()))} records of it from '
-                                       f'{np_} {plural(np_, "", "", "country", "countries")}; the most come from '
-                                       f'<span data-pais="{e(top)}">{e(top)}</span>.')))
+            hechos.append(("gbif", "◎", t("Registros en el mundo", "Records worldwide"),
+                           miles(g.get("total") or sum(paises.values())),
+                           t(f'{np_} {plural(np_, "país", "países", "", "")}; más en ',
+                             f'{np_} {plural(np_, "", "", "country", "countries")}; most in ')
+                           + f'<span data-pais="{e(top)}">{e(top)}</span>'))
         if info.get("observaciones"):
-            curiosos.append(("inat", t(f'En iNaturalist la han observado {miles(info["observaciones"])} veces.',
-                                       f'It has been observed {miles(info["observaciones"])} times on iNaturalist.')))
-        bloque_dieta = dieta(self.dieta_de(v["cientifico"]))
-        if curiosos or bloque_dieta:  # qué come y los datos curiosos primero (a la izquierda), la descripción después
-            partes.append(f'<div class="curiosos">{bloque_dieta}'
-                          + (f'<h3>{t("Datos curiosos", "Fun facts")}</h3><ul>'
-                             + "".join(f'<li class="c-{k}">{txt}</li>' for k, txt in curiosos) + '</ul>' if curiosos else "")
-                          + '</div>')
-        if texto_wiki:
-            partes.append(texto_wiki)
+            hechos.append(("inat", "◉", t("En iNaturalist", "On iNaturalist"), miles(info["observaciones"]),
+                           t("observaciones de la comunidad", "community observations")))
+        bloque_dieta = dieta(vida[:10] if vida else None)
+        tarjetas = "".join(f'<div class="dato d-{k}"><span class="dato-icono" aria-hidden="true">{ic}</span>'
+                           f'<p class="dato-et">{et}</p><p class="dato-valor">{val}</p><p class="dato-det">{det}</p></div>'
+                           for k, ic, et, val, det in hechos)
+        fuentes = [x for x, si in [
+            ('<a href="https://doi.org/10.1890/13-1917.1" rel="noopener">EltonTraits</a>', bool(vida)),
+            ('<a href="https://www.inaturalist.org/" rel="noopener">iNaturalist</a>', bool(fam or uicn or info.get("observaciones"))),
+            ('<a href="https://www.gbif.org/" rel="noopener">GBIF</a>', bool(paises))] if si]
         sobre = (f'<section class="sobre-ave"><h2>{t("Sobre esta ave", "About this bird")}</h2>'
-                 f'<div class="sobre-cols">{"".join(partes)}</div></section>') if partes else ""
+                 f'<div class="sobre-grid">{bloque_dieta}{tarjetas}</div>'
+                 f'<p class="nota sobre-fuentes">{t("Datos típicos de la especie", "Typical data for the species")}: '
+                 f'{" · ".join(fuentes)}.</p></section>') if (bloque_dieta or tarjetas) else ""
         mundo = ""
         if paises:
             datos_paises = json.dumps(paises, separators=(",", ":"))
@@ -2285,7 +2308,7 @@ class Sitio:
         pct = round(top["dias"] / nd * 100)
         tarjetas.append(tarjeta_w("w-ave", t("El ave del año", "Bird of the year"),
             f'<div class="w-ave-caja">{foto_grande(top, u("/especie/" + top["slug"] + "/"))}<div>'
-            f'<p class="w-nombre">{enlace(top)}</p><p class="w-sub"><i>{e(top["cientifico"])}</i> {rareza(top)}</p>'
+            f'<p class="w-nombre">{enlace(top)} {boton_megusta(top, mini=True)}</p><p class="w-sub"><i>{e(top["cientifico"])}</i> {rareza(top)}</p>'
             f'<p class="w-grande w-grande-2">{miles(top["n"])} <span>{plural(top["n"], "detección", "detecciones", "detection", "detections")}</span></p>'
             f'<p class="w-texto">' + t(f'La escuchamos {top["dias"]} de {nd} días ({pct}%). Su hora favorita: de '
                                      f'{max(range(24), key=lambda h: top["horas"][h])}:00 a '
@@ -2309,7 +2332,7 @@ class Sitio:
         # tarjeta solo si alguien ya votó; aquí van listas (ocultas) todas las especies del año para que elija.
         filas_fav = "".join(
             f'<li data-s="{e(x["slug"])}" hidden><span class="w-pos"></span>{miniatura(x, "a-foto")}<span class="w-fila-txt">{enlace(x)}'
-            f'<span class="w-barra-fila"><span></span></span></span><span class="w-num"></span></li>' for x in ranking)
+            f'<span class="w-barra-fila"><span></span></span></span><span class="w-num">{ICONO_PULGAR}<b></b></span></li>' for x in ranking)
         tarjetas.append(f'<section class="w-card w-favoritas" data-anio="{anio}" hidden>'
                         f'<p class="w-kicker">{t("Las favoritas del público", "Visitors’ favorites")}</p>'
                         f'<ol class="w-ranking">{filas_fav}</ol>'
@@ -2323,7 +2346,7 @@ class Sitio:
                 f0 = date.fromisoformat(joya["fechas"][0])
                 tarjetas.append(tarjeta_w("w-joya", t("La joya del año", "Gem of the year"),
                     f'<div class="w-ave-caja">{foto_grande(joya, u("/especie/" + joya["slug"] + "/"))}<div>'
-                    f'<p class="w-nombre">{enlace(joya)}</p><p class="w-sub"><i>{e(joya["cientifico"])}</i> {rareza(joya)}</p>'
+                    f'<p class="w-nombre">{enlace(joya)} {boton_megusta(joya, mini=True)}</p><p class="w-sub"><i>{e(joya["cientifico"])}</i> {rareza(joya)}</p>'
                     f'<p class="w-texto">' + t(f'El modelo geográfico de BirdNET le daba apenas {round(joya["geo"] * 100)}% de '
                                              f'probabilidad aquí. La escuchamos el {fecha_corta(f0)}'
                                              + (f' y {joya["dias"] - 1} {plural(joya["dias"] - 1, "día más", "días más", "", "")}.' if joya["dias"] > 1 else '.'),
@@ -2729,11 +2752,6 @@ class Sitio:
                "lleva su autor y enlace al original.",
                "reference photos and recordings shared by its community under Creative Commons licenses; each one "
                "credits its author and links to the original.")),
-            ('<a href="https://www.wikipedia.org/">Wikipedia</a>',
-             t('la descripción de cada especie (el primer párrafo de su artículo), con licencia '
-               '<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>; cada ficha enlaza al original.',
-               'the description of each species (the first paragraph of its article), under '
-               '<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>; each page links to the original.')),
             ('<a href="https://www.gbif.org/">GBIF</a>',
              t("los países con registros de cada especie (el mapa del mundo de su ficha), de museos, eBird, "
                "iNaturalist y cientos de fuentes más.",

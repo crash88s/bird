@@ -137,6 +137,9 @@
     const flecha = d > 0 ? "▲" : d < 0 ? "▼" : "＝";
     return `<p class="pn-delta ${d > 0 ? "pn-sube" : d < 0 ? "pn-baja" : ""}"><span aria-hidden="true">${flecha}</span> ${d > 0 ? "+" : ""}${d} % <span>vs. periodo anterior</span></p>`;
   };
+  // el pulgar de «Me gusta», igual que en el sitio
+  const PULGAR = '<svg class="pn-pulgar" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round">'
+    + '<path d="M7 10.5V20H4.5a1 1 0 0 1-1-1v-7.5a1 1 0 0 1 1-1z"/><path d="M7 10.5 10.6 3.6a2.2 2.2 0 0 1 3.4 2.2l-.7 3.9h5.3a2 2 0 0 1 2 2.4l-1.3 6.2A2.2 2.2 0 0 1 17.1 20H7z"/></svg>';
   const caja = (clave) => $(`[data-caja="${clave}"] .pn-cuerpo`, raiz);
   // ¿sigue en el diario? (si no se pudo leer datos/panel.json, no se sabe: se muestra)
   const enDiario = (slug) => !estacion || Boolean(estacion.porSlug?.[slug]);
@@ -173,7 +176,7 @@
       tile("Cantos escuchados", n(cantos), visitas ? `${(cantos / visitas).toFixed(1)} por visita` : "", cambio(cantos, A.escuchar), col("cantos")),
       tile("Abrieron «Apoyar»", n(abrieron), visitas ? `${pct(abrieron, visitas)} % de las visitas` : "", cambio(abrieron, A.apoyo_ver), col("apoyos")),
       tile("Fueron a PayPal", n(paypal), abrieron ? `${pct(paypal, abrieron)} % de los que abrieron` : "", cambio(paypal, A.apoyo_clic), col("paypal")),
-      tile("«Me gusta»", n(megustaPeriodo), `${n(megustaSiempre)} desde siempre`, cambio(megustaPeriodo, r.megusta_antes), []),
+      tile(`${PULGAR}«Me gusta»`, n(megustaPeriodo), `${n(megustaSiempre)} desde siempre`, cambio(megustaPeriodo, r.megusta_antes), []),
     ].join("");
 
     // visitas por día (por semana si es un año)
@@ -223,7 +226,7 @@
     caja("aves").innerHTML = filas.length ? `<table class="pn-tabla pn-aves"><thead><tr><th>Ave</th><th>Fichas</th><th>Cantos de la sonda</th><th>Cantos de referencia</th><th>«Me gusta»</th><th>Días escuchada</th></tr></thead><tbody>${
       filas.map((x) => { const a = ave(x.s);
         return `<tr><td><a href="/especie/${esc(x.s)}/">${foto(a)}<span><b>${esc(a.n)}</b><small>${NIVELES[a.k] || ""}</small></span></a></td>
-        <td>${n(x.fichas)}</td><td>${n(x.propia)}</td><td>${n(x.ref)}</td><td>${x.gusta ? `♥ ${n(x.gusta)}` : "—"}</td><td>${a.d != null ? n(a.d) : "—"}</td></tr>`; }).join("")
+        <td>${n(x.fichas)}</td><td>${n(x.propia)}</td><td>${n(x.ref)}</td><td>${x.gusta ? `<span class="pn-gusta">${PULGAR}${n(x.gusta)}</span>` : "—"}</td><td>${a.d != null ? n(a.d) : "—"}</td></tr>`; }).join("")
     }</tbody></table>` : `<p class="pn-vacio">Cuando alguien abra una ficha o escuche un canto, aparecerá aquí.</p>`;
 
     // las aves con más «Me gusta»: del periodo y de siempre

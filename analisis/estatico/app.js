@@ -515,32 +515,49 @@
   const misGustos = () => { try { return new Set(JSON.parse(localStorage.getItem(MG) || "[]")); } catch { return new Set(); } };
   const guardarGustos = (s) => { try { localStorage.setItem(MG, JSON.stringify([...s])); } catch {} };
   const numero = (n) => n.toLocaleString(LOCAL);
-  const botonMG = document.querySelector(".megusta");
-  if (botonMG) {
-    const sl = botonMG.dataset.especie;
-    const cuenta = botonMG.querySelector(".megusta-n");
-    const pintar = (dado, n) => {
-      botonMG.setAttribute("aria-pressed", dado ? "true" : "false");
-      botonMG.querySelector(".megusta-txt").textContent = dado ? L("Te gusta", "Liked") : L("Me gusta", "Like");
-      if (n != null) { cuenta.hidden = n <= 0; cuenta.textContent = numero(n); }
-    };
-    pintar(misGustos().has(sl));
-    fetch("/api/megusta").then((r) => r.ok ? r.json() : null).then((d) => { if (d) pintar(misGustos().has(sl), d.totales?.[sl] || 0); }).catch(() => {});
-    let ocupado = false;
-    botonMG.addEventListener("click", async () => {
-      if (ocupado) return;
-      const gustos = misGustos();
-      const dado = !gustos.has(sl);
-      dado ? gustos.add(sl) : gustos.delete(sl);
-      guardarGustos(gustos);
-      const antes = Number((cuenta.textContent || "0").replace(/\D/g, "")) || 0;
-      pintar(dado, Math.max(0, antes + (dado ? 1 : -1)));  // se ve al instante; el número real llega después
-      ocupado = true;
-      try {
-        const r = await fetch("/api/megusta", { method: "POST", body: JSON.stringify({ e: sl, v: dado ? 1 : -1 }) });
-        if (r.ok) pintar(dado, (await r.json()).n);
-      } catch {} finally { ocupado = false; }
-    });
+  const botonesMG = [...document.querySelectorAll(".megusta[data-especie]")];
+  const totalesMG = {};
+  const pintarMG = (sl) => {
+    const dado = misGustos().has(sl);
+    for (const b of botonesMG) {
+      if (b.dataset.especie !== sl) continue;
+      b.setAttribute("aria-pressed", dado ? "true" : "false");
+      const txt = b.querySelector(".megusta-txt");
+      if (txt) txt.textContent = dado ? L("Te gusta", "Liked") : L("Me gusta", "Like");
+      const cuenta = b.querySelector(".megusta-n");
+      const n = totalesMG[sl] || 0;
+      cuenta.hidden = n <= 0;
+      cuenta.textContent = numero(n);
+    }
+  };
+  if (botonesMG.length) {
+    const especies = [...new Set(botonesMG.map((b) => b.dataset.especie))];
+    especies.forEach(pintarMG);
+    fetch("/api/megusta").then((r) => r.ok ? r.json() : null).then((d) => {
+      if (!d) return;
+      Object.assign(totalesMG, d.totales || {});
+      especies.forEach(pintarMG);
+    }).catch(() => {});
+    const ocupadas = new Set();
+    for (const b of botonesMG) {
+      b.addEventListener("click", async (ev) => {
+        ev.preventDefault();
+        ev.stopPropagation();
+        const sl = b.dataset.especie;
+        if (ocupadas.has(sl)) return;
+        const gustos = misGustos();
+        const dado = !gustos.has(sl);
+        dado ? gustos.add(sl) : gustos.delete(sl);
+        guardarGustos(gustos);
+        totalesMG[sl] = Math.max(0, (totalesMG[sl] || 0) + (dado ? 1 : -1));  // se ve al instante
+        pintarMG(sl);
+        ocupadas.add(sl);
+        try {
+          const r = await fetch("/api/megusta", { method: "POST", body: JSON.stringify({ e: sl, v: dado ? 1 : -1 }) });
+          if (r.ok) { totalesMG[sl] = (await r.json()).n; pintarMG(sl); }
+        } catch {} finally { ocupadas.delete(sl); }
+      });
+    }
   }
   const favoritas = document.querySelector(".w-favoritas");
   if (favoritas) {
@@ -554,7 +571,7 @@
       filas.forEach((li, i) => {
         const n = tot[li.dataset.s];
         li.querySelector(".w-pos").textContent = i + 1;
-        li.querySelector(".w-num").textContent = `♥ ${numero(n)}`;
+        li.querySelector(".w-num b").textContent = numero(n);
         li.querySelector(".w-barra-fila span").style.width = `${Math.max(2, n / tope * 100).toFixed(1)}%`;
         li.hidden = false;
         lista.append(li);  // al final, en orden: las demás siguen ocultas
