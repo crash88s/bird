@@ -211,7 +211,7 @@
     }
     caja("secciones").innerHTML = barras(Object.entries(secciones).map(([k, v]) => ({ k, n: v })).sort((a, b) => b.n - a.n), { total: paginas });
 
-    // las aves que más interesan: fichas + cantos (de la sonda y de referencia). Solo las que siguen en el diario: las
+    // las aves que más interesan: fichas + cantos (de la estación y de referencia). Solo las que siguen en el diario: las
     // que se retiraron (p. ej. una "muy rara" sin pruebas suficientes) ya no tienen ficha y no se muestran.
     const aves = {};
     const de = (s) => (aves[s] ||= { s, fichas: 0, propia: 0, ref: 0 });
@@ -223,7 +223,7 @@
     }
     const filas = Object.values(aves).filter((x) => enDiario(x.s)).map((x) => ({ ...x, gusta: gustos[x.s] || 0, total: x.fichas + x.propia + x.ref + (gustos[x.s] || 0) }))
       .sort((a, b) => b.total - a.total).slice(0, 12);
-    caja("aves").innerHTML = filas.length ? `<table class="pn-tabla pn-aves"><thead><tr><th>Ave</th><th>Fichas</th><th>Cantos de la sonda</th><th>Cantos de referencia</th><th>«Me gusta»</th><th>Días escuchada</th></tr></thead><tbody>${
+    caja("aves").innerHTML = filas.length ? `<table class="pn-tabla pn-aves"><thead><tr><th>Ave</th><th>Fichas</th><th>Cantos de la estación</th><th>Cantos de referencia</th><th>«Me gusta»</th><th>Días escuchada</th></tr></thead><tbody>${
       filas.map((x) => { const a = ave(x.s);
         return `<tr><td><a href="/especie/${esc(x.s)}/">${foto(a)}<span><b>${esc(a.n)}</b><small>${NIVELES[a.k] || ""}</small></span></a></td>
         <td>${n(x.fichas)}</td><td>${n(x.propia)}</td><td>${n(x.ref)}</td><td>${x.gusta ? `<span class="pn-gusta">${PULGAR}${n(x.gusta)}</span>` : "—"}</td><td>${a.d != null ? n(a.d) : "—"}</td></tr>`; }).join("")
@@ -365,12 +365,12 @@
     })), { alto: 140 });
   };
 
-  // lo que escuchó la sonda en esos mismos días (datos/panel.json)
+  // lo que escuchó la estación en esos mismos días (datos/panel.json)
   const pintarEstacion = (r) => {
     const c = caja("estacion");
     if (!estacion) { c.innerHTML = `<p class="pn-vacio">No pude leer los datos de la estación.</p>`; return; }
     const ds = estacion.dias.filter((d) => d.f >= r.desde && d.f <= r.hasta);
-    if (!ds.length) { c.innerHTML = `<p class="pn-vacio">La sonda no tiene días registrados en este periodo.</p>`; return; }
+    if (!ds.length) { c.innerHTML = `<p class="pn-vacio">La estación no tiene días registrados en este periodo.</p>`; return; }
     const distintas = new Set(ds.flatMap((d) => d.s));
     const nuevas = ds.flatMap((d) => d.n.map((i) => ({ a: estacion.especies[i], f: d.f })));
     const horas = ds.reduce((a, d) => a + d.h, 0), det = ds.reduce((a, d) => a + d.d, 0);

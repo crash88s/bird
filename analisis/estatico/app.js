@@ -682,7 +682,7 @@
     }
   }
 
-  // ---------- página de la sonda: salud del Android que escucha afuera
+  // ---------- página de la estación: salud del Android que escucha afuera
   const sonda = document.querySelector(".sonda");
   if (sonda) {
     const ini = sonda.dataset.inicio || "04:00";
@@ -737,7 +737,7 @@
 
       // estado general
       let clase, titulo, detalle;
-      if (rep == null) [clase, titulo, detalle] = ["pausa", L("Sin datos todavía", "No data yet"), L("La sonda aún no ha enviado su primer reporte.", "The probe hasn't sent its first report yet.")];
+      if (rep == null) [clase, titulo, detalle] = ["pausa", L("Sin datos todavía", "No data yet"), L("La estación aún no ha enviado su primer reporte.", "The station hasn't sent its first report yet.")];
       else if (rep > 25) [clase, titulo, detalle] = ["critico", L("Sin señal", "No signal"), L(`Último reporte ${hace(rep)}. Revisa que tenga corriente y Wi-Fi.`, `Last report ${hace(rep)}. Check its power and Wi-Fi.`)];
       // IP Webcam cerrada: la estación lo detecta (sin_fuente_s) e intenta abrirla sola; versiones viejas solo reintentaban
       // cada 5 s (cientos de reinicios por hora sin audio)
@@ -772,8 +772,15 @@
       } else pintar("memoria", "—", L("Android no deja leerla", "Android doesn't allow reading it"));
 
       // CPU y temperatura
-      const extra = [t.nucleos ? `${t.nucleos} ${L("núcleos", "cores")}` : "", t.carga != null ? `${L("carga", "load")} ${t.carga}` : ""].filter(Boolean).join(" · ");
-      pintar("cpu", t.cpu_audio != null ? `${t.cpu_audio}%` : "—", `${L("de un núcleo para grabar", "of one core for recording")}${extra ? " · " + extra : ""}`, nivel(t.cpu_audio, 80, 150));
+      // Android no deja leer el uso total del procesador; sí cuánto usa la grabación (en % de un núcleo). Se muestra
+      // contra el procesador completo (todos los núcleos), con su barra, como memoria y almacenamiento.
+      if (t.cpu_audio != null && t.nucleos) {
+        const pctCpu = t.cpu_audio / t.nucleos;
+        const txtCpu = pctCpu < 1 ? L("menos de 1%", "under 1%") : `${Math.round(pctCpu)}%`;
+        pintar("cpu", L(`${txtCpu} en uso`, `${txtCpu} in use`),
+          L(`para grabar · ${t.nucleos} núcleos, ${Math.round(100 - pctCpu)}% libre`, `for recording · ${t.nucleos} cores, ${Math.round(100 - pctCpu)}% free`),
+          nivel(pctCpu, 50, 80), Math.max(pctCpu, 1));
+      } else pintar("cpu", t.cpu_audio != null ? `${t.cpu_audio}%` : "—", L("de un núcleo para grabar", "of one core for recording"), nivel(t.cpu_audio, 80, 150));
       // temperatura de la batería (la del procesador que deja ver Android no es confiable)
       const temp = t.temperatura;
       const tt = sonda.querySelector('.tarjeta[data-k="temperatura"]');
@@ -822,64 +829,7 @@
         tc.querySelectorAll(".t-senal-eje span").forEach((b, n) => b.classList.toggle("actual", n === barras - 1));
       }
 
-      // datos usados hoy (importa con datos móviles)
-      const mb = d.mb_hoy || (d.subidos_hoy ? 0.01 : 0);  // ya subió algo, aunque redondee a 0
-      const tamano = (m) => m >= 1024 ? `${(m / 1024).toFixed(1)} GB` : m > 0 && m < 1 ? L("menos de 1 MB", "under 1 MB")
-        : m < 10 ? `${Math.round(m * 10) / 10} MB` : `${Math.round(m)} MB`;
-      const horasHoy = (d.subidos_hoy || 0) * (t.bloque_s || 600) / 3600;
-      const [hi, hf] = ((t.horario || "0400-2000").match(/\d{4}/g) || ["0400", "2000"]).map((x) => +x.slice(0, 2) + +x.slice(2) / 60);
-      const horasDia = hf > hi ? hf - hi : 16;
-      // es tráfico de internet de la sonda (Wi-Fi o plan de datos), no espacio en la nube: el audio se borra al procesarlo
-      const viaDatos = t.conexion === "datos";
-      pintar("datos", tamano(mb),
-        (horasHoy >= 0.5
-          ? L(`audio subido · a este ritmo ≈ ${tamano(mb / horasHoy * horasDia * 30)} al mes`, `audio uploaded · at this rate ≈ ${tamano(mb / horasHoy * horasDia * 30)} a month`)
-          : L("audio subido · la estimación mensual sale tras media hora", "audio uploaded · monthly estimate after half an hour"))
-        + (viaDatos ? L(" de tu plan de datos", " of your data plan") : L(" por Wi-Fi", " over Wi-Fi"))
-        + L(" · no se acumula: se borra al procesarlo", " · it doesn't pile up: deleted once processed"));
-
-      // micrófono y formato del audio
-      const [, hz, canales] = (t.fuente || "").split(",");
-      const formato = hz ? `${(hz / 1000).toFixed(1)} kHz ${canales === "1" ? "mono" : L("estéreo", "stereo")} → Opus ${t.bitrate || ""}` : "";
-      if (t.nivel_db != null) {
-        const n = t.nivel_db;
-        const estadoMic = n < -70 ? L("casi no entra sonido", "almost no sound coming in") : n > -15 ? L("muy fuerte: ¿viento o ruido?", "very loud: wind or noise?") : L("nivel del último bloque", "level of the last block");
-        pintar("microfono", `${Math.round(n)} dB`, [estadoMic, formato].filter(Boolean).join(" · "),
-          n < -70 || n > -15 || (hz && hz < 32000) ? "alerta" : "ok");
-      } else pintar("microfono", "—", formato || L("se mide al subir cada bloque", "measured as each block uploads"));
       const bloques = (n) => `${n} ${n === 1 ? L("bloque", "block") : L("bloques", "blocks")}`;
-      // subir es rápido (segundos por bloque); lo que espera es la revisión con BirdNET, a horas fijas
-      const cola = t.cola ?? 0;
-      if (cola <= 1 && !t.grabando) pintar("cola", L("Al día", "Up to date"),
-        L("no queda nada por subir (ahora no se está grabando); cada bloque sube en segundos al terminar",
-          "nothing left to upload (not recording right now); each block uploads in seconds when it ends"), "ok");
-      else if (cola <= 1) pintar("cola", L("Al día", "Up to date"),
-        L(`solo falta el bloque que se está grabando (${t.cola_mb ?? 0} MB); cada bloque sube en segundos al terminar`,
-          `only the block being recorded is left (${t.cola_mb ?? 0} MB); each block uploads in seconds when it ends`), "ok");
-      else pintar("cola", EN ? `${cola} blocks waiting` : `${cola} bloques en espera`,
-        L(`${t.cola_mb ?? 0} MB por subir: suben solos en cuanto haya internet`, `${t.cola_mb ?? 0} MB to upload: they go up by themselves when there's internet`),
-        nivel(cola, 4, 12));
-      const pr = d.por_revisar;
-      if (pr) {
-        const [hh, mm] = ahora.split(":").map(Number), m = hh * 60 + mm;
-        const prox = m < 9 * 60 + 7 ? L("9:07 a. m.", "9:07 a.m.") : m < 21 * 60 + 7 ? L("9:07 p. m.", "9:07 p.m.") : L("mañana 9:07 a. m.", "tomorrow 9:07 a.m.");
-        const act = d.actualizacion || {};
-        const revisando = act.pedida && act.atendida !== act.pedida && Date.now() - Date.parse(act.pedida) < 45 * 60e3;
-        const segs = pr.bloques * (t.bloque_s || 600);
-        let desdeTxt = "";
-        if (pr.desde) {
-          const z = pr.desde.match(/^(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)(\d\d)Z$/);
-          if (z) desdeTxt = new Date(Date.UTC(+z[1], z[2] - 1, +z[3], +z[4], +z[5], +z[6]))
-            .toLocaleTimeString(LOCAL, { hour: "numeric", minute: "2-digit", timeZone: "America/Guatemala" });
-        }
-        pintar("revisar", pr.bloques ? `${dur(segs)}${pr.mas ? "+" : ""} ${L("de audio", "of audio")}` : L("Nada pendiente", "Nothing pending"),
-          revisando ? L("BirdNET lo está revisando ahora; tarda de 10 a 30 minutos", "BirdNET is reviewing it now; it takes 10 to 30 minutes")
-            : pr.bloques ? L(`desde las ${desdeTxt} · próxima revisión: ${prox} (tarda de 10 a 30 min) o con el botón de abajo`,
-              `since ${desdeTxt} · next review: ${prox} (takes 10 to 30 min) or with the button below`)
-              : L(`todo revisado · próxima revisión: ${prox}`, `all reviewed · next review: ${prox}`),
-          revisando ? "ok" : segs > 14 * 3600 ? "alerta" : "");
-      }
-
       // audio de hoy, con una barra por hora del horario (verde completa, ámbar a medias, rojo sin audio)
       const bloque = t.bloque_s || 600;
       const subidos = d.subidos_hoy ?? 0;
@@ -956,7 +906,7 @@
   }
 
   // ---------- estado de la estación
-  // (el renglón de estado del pie se quitó: el estado completo está en Sonda; esto sigue sirviendo si vuelve)
+  // (el renglón de estado del pie se quitó: el estado completo está en Estación; esto sigue sirviendo si vuelve)
   const estado = document.querySelector(".estado");
   if (!estado && !barra) return;
   const texto = estado?.querySelector(".estado-texto");
@@ -994,13 +944,13 @@
         estado.classList.add("en-linea");
         texto.textContent = L(`Escuchando ahora · último audio hace ${hace(min)}`, `Listening now · last audio ${hace(min)} ago`) + bateria;
       } else if (enHorario && tel.minutos != null && tel.minutos <= 30) {
-        // la sonda reporta, pero no llega audio: casi siempre es IP Webcam cerrada
+        // la estación reporta, pero no llega audio: casi siempre es IP Webcam cerrada
         estado.classList.add("sin-senal");
-        texto.textContent = L(`Sin audio desde hace ${hace(min)}: la sonda está en línea, pero IP Webcam no transmite`,
-          `No audio for ${hace(min)}: the probe is online, but IP Webcam isn't streaming`);
+        texto.textContent = L(`Sin audio desde hace ${hace(min)}: la estación está en línea, pero IP Webcam no transmite`,
+          `No audio for ${hace(min)}: the station is online, but IP Webcam isn't streaming`);
       } else if (enHorario) {
         estado.classList.add("sin-senal");
-        texto.textContent = L(`Sin señal de la sonda desde hace ${hace(min)}`, `No signal from the probe for ${hace(min)}`);
+        texto.textContent = L(`Sin señal de la estación desde hace ${hace(min)}`, `No signal from the station for ${hace(min)}`);
       } else {
         texto.textContent = L(`En pausa · graba de ${corta(inicio)} a ${corta(fin)}`, `Paused · records from ${corta(inicio)} to ${corta(fin)}`);
       }
