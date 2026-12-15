@@ -509,6 +509,69 @@
       b.addEventListener("click", () => window.open(apoyo.querySelector(".apoyo-monto:last-child").href, "_blank", "noopener")));
   }
 
+  // ---------- «Me gusta» de cada ave (ficha) y las favoritas del público (resumen del año). Sin cookies ni IP:
+  // el navegador recuerda a qué aves ya les diste «Me gusta»; el sitio solo guarda el conteo.
+  const MG = "aves-megusta";
+  const misGustos = () => { try { return new Set(JSON.parse(localStorage.getItem(MG) || "[]")); } catch { return new Set(); } };
+  const guardarGustos = (s) => { try { localStorage.setItem(MG, JSON.stringify([...s])); } catch {} };
+  const numero = (n) => n.toLocaleString(LOCAL);
+  const botonMG = document.querySelector(".megusta");
+  if (botonMG) {
+    const sl = botonMG.dataset.especie;
+    const cuenta = botonMG.querySelector(".megusta-n");
+    const pintar = (dado, n) => {
+      botonMG.setAttribute("aria-pressed", dado ? "true" : "false");
+      botonMG.querySelector(".megusta-txt").textContent = dado ? L("Te gusta", "Liked") : L("Me gusta", "Like");
+      if (n != null) { cuenta.hidden = n <= 0; cuenta.textContent = numero(n); }
+    };
+    pintar(misGustos().has(sl));
+    fetch("/api/megusta").then((r) => r.ok ? r.json() : null).then((d) => { if (d) pintar(misGustos().has(sl), d.totales?.[sl] || 0); }).catch(() => {});
+    let ocupado = false;
+    botonMG.addEventListener("click", async () => {
+      if (ocupado) return;
+      const gustos = misGustos();
+      const dado = !gustos.has(sl);
+      dado ? gustos.add(sl) : gustos.delete(sl);
+      guardarGustos(gustos);
+      const antes = Number((cuenta.textContent || "0").replace(/\D/g, "")) || 0;
+      pintar(dado, Math.max(0, antes + (dado ? 1 : -1)));  // se ve al instante; el número real llega después
+      ocupado = true;
+      try {
+        const r = await fetch("/api/megusta", { method: "POST", body: JSON.stringify({ e: sl, v: dado ? 1 : -1 }) });
+        if (r.ok) pintar(dado, (await r.json()).n);
+      } catch {} finally { ocupado = false; }
+    });
+  }
+  const favoritas = document.querySelector(".w-favoritas");
+  if (favoritas) {
+    fetch(`/api/megusta?anio=${favoritas.dataset.anio}`).then((r) => r.ok ? r.json() : null).then((d) => {
+      const tot = d?.totales || {};
+      const filas = [...favoritas.querySelectorAll("li[data-s]")].filter((li) => tot[li.dataset.s] > 0)
+        .sort((a, b) => tot[b.dataset.s] - tot[a.dataset.s]).slice(0, 5);
+      if (!filas.length) return;
+      const tope = tot[filas[0].dataset.s];
+      const lista = favoritas.querySelector(".w-ranking");
+      filas.forEach((li, i) => {
+        const n = tot[li.dataset.s];
+        li.querySelector(".w-pos").textContent = i + 1;
+        li.querySelector(".w-num").textContent = `♥ ${numero(n)}`;
+        li.querySelector(".w-barra-fila span").style.width = `${Math.max(2, n / tope * 100).toFixed(1)}%`;
+        li.hidden = false;
+        lista.append(li);  // al final, en orden: las demás siguen ocultas
+      });
+      favoritas.hidden = false;
+    }).catch(() => {});
+  }
+
+  // ---------- «Cómo funciona»: los enlaces a una parte plegada (p. ej. Créditos, desde el pie) la abren
+  const abrirPlegado = () => {
+    const destino = location.hash.length > 1 ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+    const plegado = destino?.closest("details");
+    if (plegado && !plegado.open) { plegado.open = true; destino.scrollIntoView(); }
+  };
+  abrirPlegado();
+  addEventListener("hashchange", abrirPlegado);
+
   // ---------- resumen del año: las tarjetas aparecen al hacer scroll
   const tarjetasW = document.querySelectorAll(".w-card");
   if (tarjetasW.length && "IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches) {

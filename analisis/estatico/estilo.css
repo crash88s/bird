@@ -1629,3 +1629,43 @@ a.dn-next:hover .dn-flecha { transform: translateX(3px); }
 .eg-mini[aria-pressed="true"] { opacity: 1; box-shadow: 0 0 0 2px var(--papel), 0 0 0 4px var(--verde); }
 .eg-mini:focus-visible { outline: 2px solid var(--verde); outline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) { .eg-mini, .esp-cabeza .eg-grande img { transition: none; } }
+
+/* ---------- «Cómo funciona», versión corta: lo esencial a la vista y los detalles plegados */
+.acerca .garantias { grid-template-columns: repeat(3, 1fr); }
+.acerca .garantia:last-child:nth-child(odd) { grid-column: auto; }
+.acerca-mas { margin-top: 40px; border-top: 1px solid var(--linea); }
+.acerca-mas > summary { cursor: pointer; padding: 16px 0 4px; font: 700 .95rem var(--sans); color: var(--verde); }
+.acerca-mas > summary:hover { text-decoration: underline; }
+.acerca-mas > section:first-of-type h2 { margin-top: 22px; }
+@media (max-width: 720px) { .acerca .garantias { grid-template-columns: 1fr; } }
+
+/* ---------- «Qué come» en la ficha de cada ave: el gremio y una barra con el porcentaje de cada alimento */
+.dieta { margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--linea); }
+.dieta-gremio { margin: 0 0 10px; font: 400 .92rem/1.45 var(--sans); color: var(--tinta-2); }
+.dieta-gremio strong { color: var(--tinta); }
+.dieta-barra { display: flex; height: 12px; border-radius: 6px; overflow: hidden; gap: 2px; margin-bottom: 10px; }
+.dieta-barra span { min-width: 4px; }
+.curiosos .dieta-leyenda { display: grid; gap: 4px; margin: 0 0 6px; }
+.curiosos .dieta-leyenda li { display: flex; align-items: center; gap: 8px; padding: 0; border: 0; font-size: .84rem; }
+.curiosos .dieta-leyenda li::before { content: none; }
+.dieta-leyenda i { flex: none; width: 10px; height: 10px; border-radius: 3px; }
+.dieta-leyenda b { margin-left: auto; font-variant-numeric: tabular-nums; color: var(--tinta); }
+.dieta .nota { margin: 4px 0 0; font-size: .76rem; }
+.d-inv { background: #8a6a3b; } .d-fruta { background: #d0453a; } .d-semilla { background: #d9a43a; }
+.d-nectar { background: #c84f9b; } .d-planta { background: #5f9a4a; } .d-vert { background: #6b5aa6; }
+.d-pez { background: #3b82c4; } .d-carrona { background: #55524a; }
+
+/* ---------- «Me gusta» de la ficha: hermano del botón Compartir, con corazón que se llena */
+.esp-texto .compartir-fila { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.megusta { --c: #d0364f; display: inline-flex; align-items: center; gap: 8px; padding: 7px 16px 7px 7px; border-radius: 999px;
+  cursor: pointer; color: var(--c); font: 700 .86rem var(--sans); background: var(--superficie);
+  border: 1px solid color-mix(in srgb, var(--c) 35%, transparent); transition: transform .16s ease, background .16s, color .16s; }
+.megusta svg { width: 26px; height: 26px; padding: 5px; border-radius: 50%; flex: none; stroke-width: 2.2;
+  background: color-mix(in srgb, var(--c) 12%, var(--superficie)); transition: transform .2s ease, fill .2s; }
+.megusta:hover { transform: translateY(-2px); }
+.megusta[aria-pressed="true"] { color: #fff; border-color: transparent; background: linear-gradient(135deg, #e2475f, #b8294a); }
+.megusta[aria-pressed="true"] svg { fill: currentColor; background: rgb(255 255 255 / .22); animation: latido .45s ease; }
+.megusta-n { padding-left: 8px; border-left: 1px solid currentColor; font-variant-numeric: tabular-nums; opacity: .9; }
+.megusta:focus-visible { outline: 3px solid color-mix(in srgb, var(--c) 55%, transparent); outline-offset: 3px; }
+@keyframes latido { 0% { transform: scale(1); } 40% { transform: scale(1.3); } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .megusta, .megusta svg { transition: none; animation: none !important; } }

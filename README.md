@@ -37,6 +37,7 @@ Teléfono (IP Webcam + Termux)        Cloudflare (Worker + R2)              GitH
 | `analisis/diario.py` | Baja el audio pendiente, corre BirdNET, junta detecciones, corta clips, pide el clima y escribe `data/dias/AAAA-MM-DD.json` |
 | `analisis/fotos.py` | Una foto y un canto por especie desde iNaturalist, solo con licencias CC que permiten reutilizarlos con crédito. Usa el taxón actual aunque haya cambiado de nombre o se haya dividido (se queda con el que vive cerca de la estación); si ninguna foto del taxón tiene licencia abierta, toma la de una observación. Una especie sin foto se vuelve a buscar en cada corrida. También junta la **galería** de cada ficha: hasta 4 fotos más (`data/fotos/<especie>-2.jpg` … `-5.jpg`, con su crédito), 25 especies por corrida, renovadas cada 6 meses |
 | `analisis/info.py` | La ficha de cada especie (`data/info.json`): descripción corta de Wikipedia (CC BY-SA 4.0), países con registros en GBIF (el mapa del mundo) y datos curiosos de iNaturalist (familia, orden, estado UICN, observaciones). Lo llama `fotos.py` al final: hasta 40 especies por corrida y renueva cada 90 días |
+| `analisis/alimento.py` | Qué come cada especie (`data/alimento.json`, la sección «Qué come» de la ficha): los porcentajes de dieta de [EltonTraits 1.0](https://doi.org/10.1890/13-1917.1) (CC0) para las ~10 000 aves del mundo, con los nombres que cambiaron de taxonomía en `SINONIMOS`. Se corre una sola vez (la tabla no cambia); si BirdNET usa un nombre que no está, se agrega a `SINONIMOS` |
 | `analisis/sitio.py` | Genera el sitio estático desde los JSON: día, archivo, especies (y una página por especie), resumen anual y el panel privado |
 | `analisis/publicar_sitio.py` | Sube a R2 solo los archivos del sitio que cambiaron |
 | `config.json` | Ubicación, umbrales de confianza, horario |
@@ -180,6 +181,12 @@ revisa solo el audio nuevo); lo que suma son los 3 a 5 minutos de preparación d
   amarilla). Para volver a elegir la foto de una especie: `python analisis/fotos.py --rehacer "Piranga rubra"`.
 - Calidad del audio: **no bajar de 64 kbps**. Probado con BirdNET: a 32–48 kbps pierde especies y aparecen
   falsos positivos por la compresión.
+- Portada: la especie más rara del día, pero una que ya salió descansa 7 días (`PAUSA_PORTADA` en `sitio.py`) y las
+  «residentes» (oídas en la mitad o más de los últimos 14 días, como la Tórtola Turca) no cuentan como hallazgo
+  aunque BirdNET las marque como raras (`RESIDENTE`). Si no queda ninguna rara, sale la más escuchada.
+- «Me gusta»: botón en cada ficha (`/api/megusta`, tabla `megusta` de D1). Sin IP ni cookies: el navegador recuerda
+  a qué aves les diste; cada especie suma como mucho 40 por día. Se ven en el panel y en el resumen del año
+  («Las favoritas del público»).
 - Cambios al Worker (`worker/`): `bash publicar.sh` otra vez. Cambios al sitio o al análisis: solo `git push`.
 
 ## Privacidad y créditos

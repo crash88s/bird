@@ -56,6 +56,7 @@ const worker = {
       if (p === "/api/telefono") return await telefono(req, env);
       if (p === "/api/actualizar") return await actualizar(req, env);
       if (p === "/api/evento") return await evento(req, env);
+      if (p === "/api/megusta") return await meGusta(req, env);
       if (p === "/api/panel") return await panel(req, env);
       if (p === "/api/verificar") {
         return (await autorizado(req, env.SUBIDA_TOKEN)) ? json({ ok: true }) : json({ error: "token inválido" }, 401);
@@ -523,6 +524,9 @@ const ESQUEMA = [
   `CREATE TABLE IF NOT EXISTS eventos (ts INTEGER NOT NULL, dia TEXT NOT NULL, hora INTEGER NOT NULL, tipo TEXT NOT NULL,
      detalle TEXT, origen TEXT, pais TEXT, disp TEXT, idioma TEXT)`,
   `CREATE INDEX IF NOT EXISTS eventos_dia ON eventos (dia, tipo)`,
+  // «Me gusta» de cada especie: un +1 o −1 por clic (el navegador recuerda si ya le dio), sin IP ni cookies
+  `CREATE TABLE IF NOT EXISTS megusta (ts INTEGER NOT NULL, dia TEXT NOT NULL, especie TEXT NOT NULL, d INTEGER NOT NULL)`,
+  `CREATE INDEX IF NOT EXISTS megusta_especie ON megusta (especie, dia)`,
 ];
 let esquemaListo = false;
 async function prepararDB(env) {
@@ -558,6 +562,47 @@ async function evento(req, env) {
     console.error("evento", e);
   }
   return new Response(null, { status: 204 });
+}
+
+// ------------------------------------------------------------------ «Me gusta» de las especies
+// POST {e: "slug", v: 1 | -1} suma o quita uno; GET devuelve los totales ({slug: n}), de siempre o de un año (?anio=).
+// No guarda nada de quien vota: el navegador recuerda a qué aves les dio «Me gusta». Para que nadie infle los números
+// a mano, cada especie suma o resta como mucho MAX_MEGUSTA_DIA por día.
+const MAX_MEGUSTA_DIA = 40;
+const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+){1,6}$/;
+async function meGusta(req, env) {
+  if (!env.DB) return json({ error: "sin base de datos" }, 503);
+  await prepararDB(env);
+  if (req.method === "GET") {
+    const anio = new URL(req.url).searchParams.get("anio") || "";
+    const r = /^20\d\d$/.test(anio)
+      ? await env.DB.prepare("SELECT especie AS k, SUM(d) AS n FROM megusta WHERE dia >= ? AND dia <= ? GROUP BY especie")
+        .bind(`${anio}-01-01`, `${anio}-12-31`).all()
+      : await env.DB.prepare("SELECT especie AS k, SUM(d) AS n FROM megusta GROUP BY especie").all();
+    const totales = Object.fromEntries((r.results || []).filter((x) => x.n > 0).map((x) => [x.k, x.n]));
+    return json({ totales }, 200, { "cache-control": "public, max-age=30" });
+  }
+  if (req.method !== "POST") return json({ error: "usa GET o POST" }, 405);
+  const ua = req.headers.get("user-agent") || "";
+  if (!ua || /bot|crawl|spider|slurp|preview|headless|lighthouse/i.test(ua)) return json({ error: "no" }, 403);
+  let d = {};
+  try {
+    d = JSON.parse((await req.text()).slice(0, 300));
+  } catch {}
+  const especie = String(d.e || "");
+  const v = Number(d.v) === -1 ? -1 : 1;
+  if (!SLUG.test(especie) || !(await env.BUCKET.head(`sitio/especie/${especie}/index.html`))) {
+    return json({ error: "especie desconocida" }, 404);
+  }
+  const ahora = new Date();
+  const dia = fechaLocal(ahora, env.ZONA_HORARIA);
+  const hoy = await env.DB.prepare("SELECT COUNT(*) AS n FROM megusta WHERE especie = ? AND dia = ? AND d = ?")
+    .bind(especie, dia, v).first();
+  if ((hoy?.n || 0) < MAX_MEGUSTA_DIA) {
+    await env.DB.prepare("INSERT INTO megusta (ts, dia, especie, d) VALUES (?, ?, ?, ?)").bind(ahora.getTime(), dia, especie, v).run();
+  }
+  const total = await env.DB.prepare("SELECT SUM(d) AS n FROM megusta WHERE especie = ?").bind(especie).first();
+  return json({ n: Math.max(0, total?.n || 0) }, 200, { "cache-control": "no-store" });
 }
 
 async function panel(req, env) {
@@ -608,6 +653,9 @@ async function panel(req, env) {
     q("SELECT MIN(dia) AS primero, COUNT(*) AS n FROM eventos"),
     grupo("apoyo_ver", "detalle"),
     grupo("compartir", "detalle", 30),
+    q("SELECT especie AS k, SUM(d) AS n FROM megusta WHERE dia >= ? GROUP BY especie HAVING n > 0 ORDER BY n DESC", desde),
+    q("SELECT especie AS k, SUM(d) AS n FROM megusta GROUP BY especie HAVING n > 0 ORDER BY n DESC"),
+    q("SELECT SUM(d) AS n FROM megusta WHERE dia >= ? AND dia < ?", antes, desde),
   ]);
   const filas = (i) => r[i].results || [];
   const conteo = (i) => Object.fromEntries(filas(i).map((x) => [x.k, x.n]));
@@ -619,6 +667,7 @@ async function panel(req, env) {
     origenes: filas(3), paginas: filas(4), cantos: filas(5), paises: filas(6), dispositivos: filas(7), idiomas: filas(8),
     apoyo_montos: filas(9), horas: filas(10), zonas: filas(11), filtros: filas(12),
     desde_siempre: filas(13)[0] || null, apoyo_botones: filas(14), compartidos: filas(15),
+    megusta: filas(16), megusta_siempre: filas(17), megusta_antes: filas(18)[0]?.n || 0,
   }, 200, { "cache-control": "no-store" });
 }
 

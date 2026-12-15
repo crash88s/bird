@@ -150,6 +150,11 @@
     const T = r.totales || {}, A = r.anteriores || {};
     const visitas = T.visita || 0, paginas = T.pagina || 0, cantos = T.escuchar || 0, abrieron = T.apoyo_ver || 0, paypal = T.apoyo_clic || 0;
     const hayAntes = Object.values(A).some((v) => v > 0);
+    // «Me gusta» de las fichas: del periodo y de siempre, por especie (solo las que siguen en el diario)
+    const gustos = Object.fromEntries((r.megusta || []).map((x) => [x.k, x.n]));
+    const gustosSiempre = Object.fromEntries((r.megusta_siempre || []).map((x) => [x.k, x.n]));
+    const megustaPeriodo = Object.values(gustos).reduce((a, b) => a + b, 0);
+    const megustaSiempre = Object.values(gustosSiempre).reduce((a, b) => a + b, 0);
     $(".pn-periodo", raiz).textContent = `Del ${fecha(r.desde, { day: "numeric", month: "long" })} al ${fecha(r.hasta, { day: "numeric", month: "long", year: "numeric" })} · hora de Guatemala`
       + (hayAntes ? "" : " · aún no hay un periodo anterior para comparar");
     const aviso = $(".pn-aviso", raiz);
@@ -168,6 +173,7 @@
       tile("Cantos escuchados", n(cantos), visitas ? `${(cantos / visitas).toFixed(1)} por visita` : "", cambio(cantos, A.escuchar), col("cantos")),
       tile("Abrieron «Apoyar»", n(abrieron), visitas ? `${pct(abrieron, visitas)} % de las visitas` : "", cambio(abrieron, A.apoyo_ver), col("apoyos")),
       tile("Fueron a PayPal", n(paypal), abrieron ? `${pct(paypal, abrieron)} % de los que abrieron` : "", cambio(paypal, A.apoyo_clic), col("paypal")),
+      tile("«Me gusta»", n(megustaPeriodo), `${n(megustaSiempre)} desde siempre`, cambio(megustaPeriodo, r.megusta_antes), []),
     ].join("");
 
     // visitas por día (por semana si es un año)
@@ -207,17 +213,24 @@
     const aves = {};
     const de = (s) => (aves[s] ||= { s, fichas: 0, propia: 0, ref: 0 });
     Object.entries(fichas).forEach(([s, v]) => { de(s).fichas += v; });
+    Object.keys(gustos).forEach((s) => de(s));
     for (const c of r.cantos || []) {
       const [s, cual] = String(c.k || "").split("|");
       if (s) de(s)[cual === "ref" ? "ref" : "propia"] += c.n;
     }
-    const filas = Object.values(aves).filter((x) => enDiario(x.s)).map((x) => ({ ...x, total: x.fichas + x.propia + x.ref }))
+    const filas = Object.values(aves).filter((x) => enDiario(x.s)).map((x) => ({ ...x, gusta: gustos[x.s] || 0, total: x.fichas + x.propia + x.ref + (gustos[x.s] || 0) }))
       .sort((a, b) => b.total - a.total).slice(0, 12);
-    caja("aves").innerHTML = filas.length ? `<table class="pn-tabla pn-aves"><thead><tr><th>Ave</th><th>Fichas</th><th>Cantos de la sonda</th><th>Cantos de referencia</th><th>Días escuchada</th></tr></thead><tbody>${
+    caja("aves").innerHTML = filas.length ? `<table class="pn-tabla pn-aves"><thead><tr><th>Ave</th><th>Fichas</th><th>Cantos de la sonda</th><th>Cantos de referencia</th><th>«Me gusta»</th><th>Días escuchada</th></tr></thead><tbody>${
       filas.map((x) => { const a = ave(x.s);
         return `<tr><td><a href="/especie/${esc(x.s)}/">${foto(a)}<span><b>${esc(a.n)}</b><small>${NIVELES[a.k] || ""}</small></span></a></td>
-        <td>${n(x.fichas)}</td><td>${n(x.propia)}</td><td>${n(x.ref)}</td><td>${a.d != null ? n(a.d) : "—"}</td></tr>`; }).join("")
+        <td>${n(x.fichas)}</td><td>${n(x.propia)}</td><td>${n(x.ref)}</td><td>${x.gusta ? `♥ ${n(x.gusta)}` : "—"}</td><td>${a.d != null ? n(a.d) : "—"}</td></tr>`; }).join("")
     }</tbody></table>` : `<p class="pn-vacio">Cuando alguien abra una ficha o escuche un canto, aparecerá aquí.</p>`;
+
+    // las aves con más «Me gusta»: del periodo y de siempre
+    const rankingGustos = (m) => Object.entries(m).filter(([s]) => enDiario(s)).sort((a, b) => b[1] - a[1]).slice(0, 10)
+      .map(([s, v]) => ({ k: ave(s).n, n: v }));
+    caja("megusta").innerHTML = `<h3>En el periodo</h3>${barras(rankingGustos(gustos), { vacio: "Nadie ha dado «Me gusta» en este periodo." })}
+      <h3>Desde siempre</h3>${barras(rankingGustos(gustosSiempre), { vacio: "Todavía nadie ha dado «Me gusta»." })}`;
 
     // apoyo: embudo, qué botón y qué monto
     const embudo = [{ k: "Visitas", n: visitas }, { k: "Abrieron «Apoyar»", n: abrieron }, { k: "Fueron a PayPal", n: paypal }];

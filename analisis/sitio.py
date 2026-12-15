@@ -87,6 +87,14 @@ def boton_compartir(texto: str, url: str | None = None, titulo: str | None = Non
             f' aria-haspopup="menu">{ICONO_COMPARTIR}<span>{t("Compartir", "Share")}</span></button>')
 
 
+def boton_megusta(esp: dict) -> str:
+    """«Me gusta» de la ficha: lo maneja app.js (/api/megusta); el navegador recuerda a qué aves ya les diste."""
+    return (f'<button type="button" class="megusta" data-especie="{e(esp["slug"])}" aria-pressed="false" '
+            f'title="{t("Me gusta esta ave", "I like this bird")}">'
+            f'{ICONO_CORAZON}'
+            f'<span class="megusta-txt">{t("Me gusta", "Like")}</span><span class="megusta-n" hidden></span></button>')
+
+
 def compartir_ave(esp: dict) -> str:
     """El botón Compartir de cada ave (en Hoy y en Especies): comparte su ficha, con su foto al pegar el enlace."""
     return boton_compartir(t(f'{esp["nombre"]} ({esp["cientifico"]}), escuchada por la estación del Diario de Aves en Guatemala.',
@@ -995,6 +1003,8 @@ UICN = {"LC": ("Preocupación menor", "Least Concern"), "NT": ("Casi amenazada",
         "EX": ("Extinta", "Extinct"), "DD": ("Datos insuficientes", "Data Deficient")}
 
 RARA = 0.10  # probabilidad del modelo geográfico por debajo de la cual una especie es rara
+PAUSA_PORTADA = 7  # días que descansa una especie después de salir en la portada, para que haya variedad
+RESIDENTE = 0.5    # oída en esta fracción de los últimos 14 días (o más): es de aquí, no un hallazgo de portada
 # niveles de rareza, como cartas coleccionables: (tope de probabilidad, clave, español, inglés, gemas)
 NIVELES = [(0.06, "muy-rara", "muy rara", "very rare", 5), (0.10, "rara", "rara", "rare", 4),
            (0.25, "poco-comun", "poco común", "uncommon", 3), (0.60, "comun", "común", "common", 2),
@@ -1024,6 +1034,50 @@ def rareza(esp: dict, explicar: bool = True) -> str:
 def leyenda_rareza() -> str:
     return ('<p class="leyenda-rareza">' + "".join(rareza({"geo": tope - 0.001}, explicar=False)
                                                   for tope, *_ in reversed(NIVELES)) + '</p>')
+
+
+# qué come: las diez columnas de EltonTraits agrupadas en ocho, como se las contaría uno a alguien
+# (clave, columnas, español, inglés, gremio en español, gremio en inglés)
+DIETA = [
+    ("inv", (0,), "Insectos, gusanos y otros invertebrados", "Insects, worms and other invertebrates", "Insectívora", "Insectivore"),
+    ("fruta", (6,), "Frutas", "Fruit", "Frugívora", "Frugivore"),
+    ("semilla", (8,), "Semillas y granos", "Seeds and grains", "Granívora", "Seed eater"),
+    ("nectar", (7,), "Néctar de flores", "Flower nectar", "Nectarívora", "Nectar feeder"),
+    ("planta", (9,), "Hojas, brotes y otras partes de plantas", "Leaves, shoots and other plant parts", "Herbívora", "Herbivore"),
+    ("vert", (1, 2, 4), "Animales pequeños (ratones, aves, lagartijas, ranas)", "Small animals (mice, birds, lizards, frogs)",
+     "Cazadora", "Hunter"),
+    ("pez", (3,), "Peces", "Fish", "Pescadora", "Fish eater"),
+    ("carrona", (5,), "Carroña (animales muertos)", "Carrion (dead animals)", "Carroñera", "Scavenger"),
+]
+
+
+def dieta(valores: list[int] | None) -> str:
+    """«Qué come»: el gremio (insectívora, frugívora, carroñera…) y una barra con el porcentaje de cada alimento."""
+    if not valores or len(valores) != 10:
+        return ""
+    partes = [(clave, sum(valores[i] for i in cols), es, en, g_es, g_en) for clave, cols, es, en, g_es, g_en in DIETA]
+    partes = sorted((x for x in partes if x[1] > 0), key=lambda x: -x[1])
+    total = sum(x[1] for x in partes) or 1
+    principal = partes[0]
+    if principal[1] / total >= 0.5:
+        gremio = t(principal[4], principal[5])
+        frase = (t(f"Come sobre todo {principal[2].lower()}", f"It mostly eats {principal[3].lower()}")
+                 if principal[1] / total < 0.8 else t(f"Come casi solo {principal[2].lower()}",
+                                                      f"It eats almost only {principal[3].lower()}"))
+    else:
+        gremio = t("Omnívora", "Omnivore")
+        frase = t("Come de todo un poco", "It eats a bit of everything")
+    if principal[0] in ("vert", "pez", "carrona") and principal[1] / total >= 0.5:
+        frase = frase.split(" (")[0]
+    barra = "".join(f'<span class="d-{k}" style="flex:{v}" title="{e(t(es_, en_))}: {round(v / total * 100)}%"></span>'
+                    for k, v, es_, en_, *_ in partes)
+    leyenda = "".join(f'<li><i class="d-{k}"></i>{e(t(es_, en_))} <b>{round(v / total * 100)}%</b></li>'
+                      for k, v, es_, en_, *_ in partes)
+    return (f'<div class="dieta"><h3>{t("Qué come", "What it eats")}</h3>'
+            f'<p class="dieta-gremio"><strong>{e(gremio)}</strong> · {e(frase)}.</p>'
+            f'<div class="dieta-barra" aria-hidden="true">{barra}</div><ul class="dieta-leyenda">{leyenda}</ul>'
+            f'<p class="nota">{t("Dieta típica de la especie según", "Typical diet of the species according to")} '
+            f'<a href="https://doi.org/10.1890/13-1917.1" rel="noopener">EltonTraits</a>.</p></div>')
 
 
 def foto_grande(esp: dict, enlace: str | None = None) -> str:
@@ -1273,6 +1327,9 @@ class Sitio:
         # lo que la ficha cuenta además de la estación: descripción, países y datos curiosos (ver info.py)
         archivo_info = dir_fotos.parent / "info.json"
         self.info = json.loads(archivo_info.read_text(encoding="utf-8")) if archivo_info.is_file() else {}
+        # qué come cada especie, en porcentajes (EltonTraits; ver alimento.py)
+        archivo_alimento = dir_fotos.parent / "alimento.json"
+        self.alimento = json.loads(archivo_alimento.read_text(encoding="utf-8")) if archivo_alimento.is_file() else {}
 
     def escribir(self, ruta: str, contenido: str):
         destino = self.salida / ruta
@@ -1419,20 +1476,56 @@ class Sitio:
 
     # ------------------------------------------------------------------ la portada del día
 
-    def destacada(self, dia: dict) -> tuple[dict, tuple, bool, bool] | None:
-        """El premio del día: la especie confirmada menos esperable ahí en esa época (la más rara), con su nivel de
-        rareza y si además es nueva para la estación. Si la más rara de hoy es común (no hubo nada especial), la
-        portada es para la estrella del día: la más escuchada (con foto, si se puede). El último valor dice cuál."""
+    def portadas(self) -> dict:
+        """Qué especie lleva la portada cada día, decidido en orden de fechas para que haya variedad:
+          - una que ya salió en la portada descansa PAUSA_PORTADA días (no se repite la misma toda la semana);
+          - una "residente" (se oyó en la mitad o más de los últimos 14 días) no es un hallazgo, aunque el modelo de
+            BirdNET la marque como rara: aquí es de todos los días (p. ej. la Tórtola Turca).
+        Devuelve {fecha: (especie, nivel, es_nueva, estrella)} y, aparte, las residentes de cada día."""
+        if getattr(self, "_portadas", None) is None:
+            elegidas, residentes_de, ultima_vez = {}, {}, {}
+            dias = self.est.dias
+            for i, dia in enumerate(dias):
+                previos = [d for d in dias[max(0, i - 14):i] if (dia["d"] - d["d"]).days <= 14]
+                veces: dict[str, int] = {}
+                for d in previos:
+                    for c in d["confirmadas"]:
+                        veces[c["cientifico"]] = veces.get(c["cientifico"], 0) + 1
+                residentes = ({c for c, k in veces.items() if k >= len(previos) * RESIDENTE}
+                              if len(previos) >= 5 else set())
+                descansan = {c for c, f in ultima_vez.items() if (dia["d"] - f).days <= PAUSA_PORTADA}
+                residentes_de[dia["fecha"]] = residentes
+                r = self._elegir_portada(dia, residentes | descansan)
+                elegidas[dia["fecha"]] = r
+                if r and not r[3]:
+                    ultima_vez[r[0]["cientifico"]] = dia["d"]
+            self._portadas = (elegidas, residentes_de)
+        return self._portadas[0]
+
+    def residentes(self, dia: dict) -> set:
+        self.portadas()
+        return self._portadas[1].get(dia["fecha"], set())
+
+    @staticmethod
+    def _elegir_portada(dia: dict, excluir: set) -> tuple[dict, tuple, bool, bool] | None:
+        """El premio del día: la especie confirmada menos esperable ahí en esa época (la más rara) que no esté en
+        `excluir`, con su nivel de rareza y si además es nueva para la estación. Si no queda ninguna especial (la más
+        rara es común), la portada es para la estrella del día: la más escuchada (con foto, si se puede)."""
         conf = dia["confirmadas"]
         if not conf:
             return None
-        p = min(conf, key=lambda x: (x["geo"] if x.get("geo") is not None else 1.0, -x["n"]))
-        nv = nivel(p.get("geo")) or NIVELES[-1]
+        candidatas = [x for x in conf if x["cientifico"] not in excluir or x["cientifico"] in dia["nuevas"]]
+        p = min(candidatas, key=lambda x: (x["geo"] if x.get("geo") is not None else 1.0, -x["n"])) if candidatas else None
+        nv = (nivel(p.get("geo")) or NIVELES[-1]) if p else NIVELES[-1]
         estrella = nv[1] in ("comun", "muy-comun")
         if estrella:
             p = max(conf, key=lambda x: (bool(x.get("foto")), x["n"], x["conf_max"]))
             nv = nivel(p.get("geo")) or NIVELES[-1]
         return p, nv, p["cientifico"] in dia["nuevas"], estrella
+
+    def destacada(self, dia: dict) -> tuple[dict, tuple, bool, bool] | None:
+        """La especie de la portada de ese día (ver portadas)."""
+        return self.portadas().get(dia["fecha"]) or self._elegir_portada(dia, set())
 
     def descripcion_dia(self, dia: dict) -> str:
         """El texto corto que se ve al compartir el enlace (WhatsApp, redes), con el mismo estilo de la portada."""
@@ -1527,7 +1620,9 @@ class Sitio:
                                               if es_nueva else
                                               t(f'{"Nueva" if k == 1 else "Nuevas"} en la estación: {enumerar(nombres)}',
                                                 f'New for the station: {enumerar(nombres)}'))))
-        raras = [x for x in conf if x.get("geo") is not None and x["geo"] < RARA and x is not p]
+        residentes = self.residentes(dia)
+        raras = [x for x in conf if x.get("geo") is not None and x["geo"] < RARA and x is not p
+                 and x["cientifico"] not in residentes]
         if raras:
             r_ = min(raras, key=lambda x: x["geo"])
             momentos.append(("m-rara", "◆", t(f'Otra rareza: {enlace(r_)}', f'Another rarity: {enlace(r_)}') + rareza(r_)))
@@ -1989,7 +2084,7 @@ class Sitio:
     {botones_escuchar(v, v["mejor"], t("Escuchar la mejor grabación", "Play the best recording"))}
     {reproductor(v["mejor"], v["nombre"], t("Mejor grabación", "Best recording") + ": " + fecha_corta(date.fromisoformat(v["mejor_fecha"])), descargar=True) if v["mejor"] else ""}
     {creditos(v)}
-    <p class="compartir-fila">{boton_compartir(t(f'{v["nombre"]}, escuchada por una estación de aves en {self.cfg["lugar"]}.', f'{v["nombre"]}, heard by a bird-listening station in {self.cfg.get("lugar_en", self.cfg["lugar"])}.'))}</p>
+    <p class="compartir-fila">{boton_megusta(v)}{boton_compartir(t(f'{v["nombre"]}, escuchada por una estación de aves en {self.cfg["lugar"]}.', f'{v["nombre"]}, heard by a bird-listening station in {self.cfg.get("lugar_en", self.cfg["lugar"])}.'))}</p>
   </div>
 </div>'''
         datos = cifras([
@@ -2030,6 +2125,10 @@ class Sitio:
         nav = self.nav_especies(anterior, siguiente)
         sobre, mundo = self.sobre_especie(v)
         return f'<article class="especie-pag">{cabeza}{sobre}{datos}{mundo}{horas_panel}{dias_panel}{nav}</article>'
+
+    def dieta_de(self, cientifico: str) -> list[int] | None:
+        a = self.alimento
+        return a.get(cientifico) or a.get((a.get("_sinonimos") or {}).get(cientifico, ""))
 
     def sobre_especie(self, v: dict) -> tuple[str, str]:
         """Lo que la ficha cuenta del ave más allá de la estación: una descripción (Wikipedia) con datos curiosos, y
@@ -2090,9 +2189,12 @@ class Sitio:
         if info.get("observaciones"):
             curiosos.append(("inat", t(f'En iNaturalist la han observado {miles(info["observaciones"])} veces.',
                                        f'It has been observed {miles(info["observaciones"])} times on iNaturalist.')))
-        if curiosos:  # los datos curiosos primero (a la izquierda) y la descripción después
-            partes.append(f'<div class="curiosos"><h3>{t("Datos curiosos", "Fun facts")}</h3><ul>'
-                          + "".join(f'<li class="c-{k}">{txt}</li>' for k, txt in curiosos) + '</ul></div>')
+        bloque_dieta = dieta(self.dieta_de(v["cientifico"]))
+        if curiosos or bloque_dieta:  # qué come y los datos curiosos primero (a la izquierda), la descripción después
+            partes.append(f'<div class="curiosos">{bloque_dieta}'
+                          + (f'<h3>{t("Datos curiosos", "Fun facts")}</h3><ul>'
+                             + "".join(f'<li class="c-{k}">{txt}</li>' for k, txt in curiosos) + '</ul>' if curiosos else "")
+                          + '</div>')
         if texto_wiki:
             partes.append(texto_wiki)
         sobre = (f'<section class="sobre-ave"><h2>{t("Sobre esta ave", "About this bird")}</h2>'
@@ -2202,6 +2304,16 @@ class Sitio:
             tarjetas.append(tarjeta_w("w-top", t("Las más escuchadas", "Most heard"),
                                       f'<ol class="w-ranking">{filas}</ol>'
                                       f'<p class="w-nota">{t("Detecciones en el año.", "Detections this year.")}</p>'))
+
+        # 3b. las favoritas del público: los «Me gusta» del año. app.js las pide a /api/megusta?anio= y muestra la
+        # tarjeta solo si alguien ya votó; aquí van listas (ocultas) todas las especies del año para que elija.
+        filas_fav = "".join(
+            f'<li data-s="{e(x["slug"])}" hidden><span class="w-pos"></span>{miniatura(x, "a-foto")}<span class="w-fila-txt">{enlace(x)}'
+            f'<span class="w-barra-fila"><span></span></span></span><span class="w-num"></span></li>' for x in ranking)
+        tarjetas.append(f'<section class="w-card w-favoritas" data-anio="{anio}" hidden>'
+                        f'<p class="w-kicker">{t("Las favoritas del público", "Visitors’ favorites")}</p>'
+                        f'<ol class="w-ranking">{filas_fav}</ol>'
+                        f'<p class="w-nota">{t("«Me gusta» que dieron los visitantes en las fichas de cada ave este año.", "Likes visitors gave on each bird’s page this year.")}</p></section>')
 
         # 4. la joya: la menos esperable del año (si al menos es poco común)
         con_geo = [x for x in esp.values() if x["geo"] is not None]
@@ -2540,23 +2652,15 @@ class Sitio:
             return f'<div class="criterio"><span class="c-cifra">{cifra}</span><p>{texto}</p></div>'
 
         flujo = "".join([
-            paso(1, ICONOS["mic"], t("Escuchar", "Listen"),
-                 t(f"La sonda graba {'las 24 horas' if todo_el_dia else f'de {a} a {b}'} y corta el audio en "
-                   f"bloques de {bloque_min} minutos.",
-                   f"The probe records {'around the clock' if todo_el_dia else f'from {a} to {b}'} and cuts the "
-                   f"audio into {bloque_min}-minute blocks.")),
-            paso(2, ICONOS["nube"], t("Guardar", "Store"),
-                 t("Cada bloque sube a Cloudflare con la hora y el lugar donde se grabó. Sin internet, espera en la sonda.",
-                   "Each block is uploaded to Cloudflare with the time and place it was recorded. Offline, it waits "
-                   "on the probe.")),
-            paso(3, ICONOS["onda"], t("Identificar", "Identify"),
-                 t("A las 9 de la mañana (la noche y el amanecer), a las 9 de la noche (el día y el atardecer) o al "
-                   "pedirlo, BirdNET revisa el audio en ventanas de tres segundos.",
-                   "At 9 a.m. (the night and the dawn chorus), at 9 p.m. (the day and the sunset) or on request, "
-                   "BirdNET reviews the audio in three-second windows.")),
-            paso(4, ICONOS["libro"], t("Publicar", "Publish"),
-                 t("Se escribe el diario con fotos, cantos, gráficas y el mapa, y se publica aquí.",
-                   "The diary is written with photos, songs, charts and the map, and published here.")),
+            paso(1, ICONOS["mic"], t("Escucha", "Listen"),
+                 t(f"Un teléfono graba {'todo el día' if todo_el_dia else f'de {a} a {b}'}.",
+                   f"A phone records {'around the clock' if todo_el_dia else f'from {a} to {b}'}.")),
+            paso(2, ICONOS["nube"], t("Sube", "Upload"),
+                 t("Cada bloque va a la nube con su hora y lugar.", "Each block goes to the cloud with its time and place.")),
+            paso(3, ICONOS["onda"], t("Reconoce", "Identify"),
+                 t("BirdNET identifica las aves dos veces al día.", "BirdNET identifies the birds twice a day.")),
+            paso(4, ICONOS["libro"], t("Publica", "Publish"),
+                 t("El diario se escribe solo, con fotos y cantos.", "The diary writes itself, with photos and songs.")),
         ])
         ficha = "".join(f"<div><dt>{k}</dt><dd>{v}</dd></div>" for k, v in [
             (t("Equipo", "Hardware"), t("Teléfono Android con IP Webcam (micrófono) y Termux (grabación y envío)",
@@ -2604,23 +2708,15 @@ class Sitio:
                               "what plays in “Play today's recording”.")),
         ])
         privacidad = "".join([
-            garantia(ICONOS["papelera"], t("El audio no se guarda", "Audio isn't kept"),
-                     t("La grabación completa se borra apenas se procesa. Solo quedan clips de seis segundos con cantos.",
-                       "The full recording is deleted as soon as it's processed. Only six-second song clips remain.")),
-            garantia(ICONOS["voz"], t("Las voces se descartan", "Voices are discarded"),
-                     t("BirdNET también reconoce voces humanas: un clip donde se oiga a una persona nunca se publica.",
-                       "BirdNET also recognizes human voices: a clip where a person can be heard is never published.")),
-            garantia(ICONOS["pin"], t(f"Zonas de ~{km:g} km", f"~{km:g} km areas"),
-                     t("El mapa público agrupa los lugares en cuadros aproximados; el punto exacto no se publica.",
-                       "The public map groups places into approximate squares; the exact spot is never published.")),
-            garantia(ICONOS["candado"], t("Acceso con llave", "Locked access"),
-                     t("Solo la sonda puede subir audio, y solo con clave se puede pedir un procesamiento.",
-                       "Only the probe can upload audio, and a processing run can only be requested with a password.")),
+            garantia(ICONOS["papelera"], t("Sin audio guardado", "No audio kept"),
+                     t("Se borra al procesarlo; solo quedan clips de 6 s, nunca con voces.",
+                       "Deleted once processed; only 6-second clips remain, never with voices.")),
+            garantia(ICONOS["pin"], t(f"Lugar aproximado", "Approximate place"),
+                     t(f"El mapa muestra zonas de ~{km:g} km, no el punto exacto.",
+                       f"The map shows ~{km:g} km areas, not the exact spot.")),
             garantia(ICONOS["ojo"], t("Sin cookies ni rastreo", "No cookies or tracking"),
-                     t("El sitio solo cuenta visitas y clics de forma anónima (sin cookies, sin IP, sin anuncios). "
-                       "Si tu navegador pide no rastrear, no se cuenta nada.",
-                       "The site only counts visits and clicks anonymously (no cookies, no IP, no ads). "
-                       "If your browser asks not to be tracked, nothing is counted.")),
+                     t("Visitas y «Me gusta» se cuentan anónimos: sin IP ni anuncios.",
+                       "Visits and likes are counted anonymously: no IP, no ads.")),
         ])
         creditos = "".join(f"<li><strong>{x}</strong> · {y}</li>" for x, y in [
             ('<a href="https://birdnet.cornell.edu/">BirdNET</a>',
@@ -2643,6 +2739,9 @@ class Sitio:
                "iNaturalist y cientos de fuentes más.",
                "the countries with records of each species (the world map on its page), from museums, eBird, "
                "iNaturalist and hundreds of other sources.")),
+            ('<a href="https://doi.org/10.1890/13-1917.1">EltonTraits 1.0</a>',
+             t("qué come cada especie, en porcentajes (Wilman y colaboradores, 2014; dominio público).",
+               "what each species eats, in percentages (Wilman et al., 2014; public domain).")),
             ('<a href="https://www.esri.com/">Esri</a>',
              t('las vistas del mapa: satélite (Esri, Maxar, Earthstar Geographics), calles y relieve (Esri, HERE, Garmin, '
                'USGS y colaboradores de OpenStreetMap), dibujado con <a href="https://leafletjs.com/">Leaflet</a>.',
@@ -2674,33 +2773,17 @@ class Sitio:
          (t("Especies registradas", "Species recorded"), miles(n_esp))])}
 
 <section>
-  <h2>{t("El recorrido de un canto", "The journey of a song")}</h2>
+  <h2>{t("Cómo funciona", "How it works")}</h2>
   <ol class="flujo">{flujo}</ol>
 </section>
 
-<section class="dos-columnas">
-  <div>
-    <h2>{t("La sonda", "The probe")}</h2>
-    <p>{t("No hace falta ninguna computadora encendida: un teléfono Android graba, sube el "
-          "audio y se vigila a sí mismo. Puede viajar; si cambia de lugar, cada detección conserva dónde se escuchó.",
-          "No computer needs to be on: an Android phone plugged into power records, uploads the audio and monitors "
-          "itself. It can travel; if it moves, each detection keeps the place where it was heard.")}</p>
-  </div>
-  <dl class="ficha">{ficha}</dl>
-</section>
-
 <section>
-  <h2>{t("Cómo decide qué ave es", "How it decides which bird it is")}</h2>
-  <div class="criterios">{criterios}</div>
-  <p class="nota-pie">{t("Cada ave lleva además su rareza, según qué tan probable es encontrarla en ese lugar y esa semana del "
-                         "año (modelo geográfico de BirdNET, entrenado con millones de avistamientos de eBird):",
-                         "Each bird also carries its rarity, from how likely it is to be found in that place and week of "
-                         "the year (BirdNET's geographic model, trained on millions of eBird sightings):")}</p>
+  <h2>{t("Cómo sabe qué ave es", "How it knows which bird it is")}</h2>
+  <p>{t(f"Una especie entra al diario si BirdNET la oye dos veces con {minima}% de confianza o más (o una con {sola}%) "
+        f"y si es esperable en ese lugar y esa semana. La rareza dice qué tan probable era encontrarla ahí:",
+        f"A species enters the diary when BirdNET hears it twice at {minima}% confidence or more (or once at {sola}%) "
+        f"and it is expected at that place and week. Rarity tells how likely it was to be found there:")}</p>
   {leyenda_rareza()}
-  <p class="nota-pie">{t("Los nombres usan el nombre local cuando lo hay (cenzontle, zanate, cristofué…); si no, el "
-                         "de iNaturalist en español o el de BirdNET. El nombre científico siempre acompaña.",
-                         "Names are BirdNET's English common names; local Guatemalan names (cenzontle, zanate, "
-                         "cristofué…) are noted when there is one. The scientific name is always shown.")}</p>
 </section>
 
 <section>
@@ -2708,10 +2791,31 @@ class Sitio:
   <div class="garantias">{privacidad}</div>
 </section>
 
-<section id="creditos">
-  <h2>{t("Créditos", "Credits")}</h2>
-  <ul class="creditos-lista">{creditos}</ul>
-</section>
+<details class="acerca-mas">
+  <summary>{t("Todos los detalles técnicos y créditos", "All the technical details and credits")}</summary>
+  <section class="dos-columnas">
+    <div>
+      <h2>{t("La sonda", "The probe")}</h2>
+      <p>{t("No hace falta ninguna computadora encendida: un teléfono Android graba, sube el audio y se vigila a sí "
+            "mismo. Puede viajar; cada detección conserva dónde se escuchó.",
+            "No computer needs to be on: an Android phone records, uploads the audio and monitors itself. It can "
+            "travel; each detection keeps the place where it was heard.")}</p>
+    </div>
+    <dl class="ficha">{ficha}</dl>
+  </section>
+  <section>
+    <h2>{t("Los criterios, uno por uno", "The criteria, one by one")}</h2>
+    <div class="criterios">{criterios}</div>
+    <p class="nota-pie">{t("Los nombres usan el nombre local cuando lo hay (cenzontle, zanate, cristofué…); si no, el "
+                           "de iNaturalist en español o el de BirdNET. El nombre científico siempre acompaña.",
+                           "Names are BirdNET's English common names; local Guatemalan names (cenzontle, zanate, "
+                           "cristofué…) are noted when there is one. The scientific name is always shown.")}</p>
+  </section>
+  <section id="creditos">
+    <h2>{t("Créditos", "Credits")}</h2>
+    <ul class="creditos-lista">{creditos}</ul>
+  </section>
+</details>
 
 <section class="apoyo-seccion">
   <h2>{t("Apoya la estación", "Support the station")}</h2>
@@ -2723,11 +2827,10 @@ class Sitio:
 </section>
 
 <aside class="advertencia">
-  {t("<strong>Una advertencia honesta.</strong> Es una identificación automática hecha con el micrófono de un "
-     "teléfono: puede confundir especies o perder cantos lejanos. Úsalo como curiosidad y punto de partida, no como "
-     "registro científico.",
-     "<strong>An honest warning.</strong> This is automatic identification with a phone's microphone: it can confuse "
-     "species or miss distant songs. Use it as a curiosity and a starting point, not as a scientific record.")}
+  {t("<strong>Ojo:</strong> es identificación automática con el micrófono de un teléfono; puede equivocarse. "
+     "Tómalo como curiosidad, no como registro científico.",
+     "<strong>Note:</strong> this is automatic identification with a phone's microphone; it can be wrong. "
+     "Take it as a curiosity, not a scientific record.")}
 </aside>
 
 <p class="firma">{t("Un proyecto de", "A project by")} <strong>{autor}</strong> · {lugar}</p>
@@ -2968,6 +3071,8 @@ class Sitio:
     {seccion("horas", "A qué hora entran", "Hora de Guatemala.")}
     {seccion("aves", "Las aves que más interesan", "Fichas abiertas y cantos escuchados por especie: "
              "buenas candidatas para compartir.", True)}
+    {seccion("megusta", "Las aves con más «Me gusta»", "Corazones que dan los visitantes en la ficha de cada ave "
+             "(un voto por navegador; se puede quitar).")}
     {seccion("apoyo", "Apoyo", "PayPal no le avisa al sitio si la donación se completó; eso llega a tu correo.")}
     {seccion("uso", "Uso del sitio", "Zonas del mapa que más abren, filtros de rareza y qué comparten.")}
     {seccion("actions", "Minutos de GitHub Actions", "El repositorio es privado: GitHub regala 2,000 minutos al mes "
