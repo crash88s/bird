@@ -802,6 +802,26 @@
         const aviso = enBateria && t.bateria <= 20 ? L(" · conéctala pronto", " · plug it in soon") : enBateria && t.bateria <= 40 ? L(" · conviene cargarla", " · worth charging") : "";
         pintar("bateria", `${t.bateria}%`, est + aviso, enBateria ? nivel(t.bateria, 40, 20, true) : "ok", t.bateria);
       } else pintar("bateria", "—", SIN_API, "apagado");
+      // salud de la batería (Android: GOOD, OVERHEAT…), ciclos de carga y el cargador: si está conectado y desde cuándo
+      // (sirve para ver si conectarlo o desconectarlo coincide con las caídas de IP Webcam)
+      if (t.salud_bateria || t.ciclos != null || t.cargador) {
+        const SALUD = EN
+          ? { GOOD: "Good", OVERHEAT: "Overheating", DEAD: "Worn out", OVER_VOLTAGE: "Over voltage", COLD: "Too cold", UNSPECIFIED_FAILURE: "Failure" }
+          : { GOOD: "Buena", OVERHEAT: "Sobrecalentada", DEAD: "Agotada", OVER_VOLTAGE: "Sobrevoltaje", COLD: "Muy fría", UNSPECIFIED_FAILURE: "Con falla" };
+        const salud = SALUD[t.salud_bateria] || (t.salud_bateria ? t.salud_bateria.toLowerCase() : "—");
+        const claseSalud = !t.salud_bateria ? "" : t.salud_bateria === "GOOD" ? "ok" : /OVERHEAT|COLD/.test(t.salud_bateria) ? "alerta" : "critico";
+        const minCargador = t.cargador_ts ? Math.max(0, Math.round((Date.now() / 1000 - t.cargador_ts) / 60)) : null;
+        const via = { PLUGGED_AC: L("en la pared", "wall charger"), PLUGGED_USB: L("por USB", "via USB"), PLUGGED_WIRELESS: L("inalámbrico", "wireless") }[t.enchufe] || "";
+        const cargador = t.cargador === "conectado"
+          ? L(`cargador conectado${via ? " " + via : ""}${minCargador != null ? " " + hace(minCargador) : ""}`,
+              `charger plugged in${via ? " (" + via + ")" : ""}${minCargador != null ? " " + hace(minCargador) : ""}`)
+          : t.cargador === "desconectado"
+            ? L(`sin cargador${minCargador != null ? " desde " + hace(minCargador) : ""}`, `unplugged${minCargador != null ? " since " + hace(minCargador) : ""}`)
+            : "";
+        const ciclos = t.ciclos != null ? L(`${t.ciclos} ciclos de carga`, `${t.ciclos} charge cycles`) : "";
+        const capacidad = t.capacidad_pct != null ? L(`${t.capacidad_pct}% de su capacidad original`, `${t.capacidad_pct}% of its original capacity`) : "";
+        pintar("salud", salud, [capacidad, ciclos, cargador].filter(Boolean).join(" · "), claseSalud, t.capacidad_pct ?? null);
+      } else pintar("salud", "—", SIN_API, "apagado");
       // conexión: Wi-Fi o datos móviles, con barras de señal (0 a 4, como en el teléfono)
       const red = { lte: "4G", nr: "5G", nr_nsa: "5G", hspap: "3G", hspa: "3G", umts: "3G", edge: "2G", gprs: "2G" }[(t.red_movil || "").toLowerCase()] || (t.red_movil || "").toUpperCase();
       const CALIDAD = EN ? ["very weak", "weak", "fair", "good", "excellent"] : ["muy débil", "débil", "aceptable", "buena", "excelente"];

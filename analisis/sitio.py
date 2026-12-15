@@ -2606,7 +2606,7 @@ class Sitio:
         tarjetas = [
             ("almacenamiento", t("Almacenamiento", "Storage")), ("memoria", t("Memoria", "Memory")), ("cpu", "CPU"),
             ("temperatura", t("Temperatura", "Temperature")), ("bateria", t("Batería", "Battery")),
-            ("conexion", t("Conexión", "Connection")),
+            ("salud", t("Salud de la batería", "Battery health")), ("conexion", t("Conexión", "Connection")),
             ("hoy", t("Audio de hoy", "Audio today")),
             ("estabilidad", t("Estabilidad", "Stability")),
         ]
