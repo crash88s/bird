@@ -323,6 +323,60 @@
   "taxon": "https://www.inaturalist.org/taxa/5227",
   "taxon_id": 5227
  },
+ "Buteo swainsoni": {
+  "alto": 332,
+  "ancho": 500,
+  "archivo": "fotos/buteo-swainsoni.jpg",
+  "atribucion": "(c) Fred Hochstaedter, some rights reserved (CC BY-NC-SA)",
+  "autor": "Fred Hochstaedter",
+  "busqueda": 3,
+  "color": "#6d89b8",
+  "fuente": "https://www.inaturalist.org/photos/21569387",
+  "galeria": [
+   {
+    "alto": 333,
+    "ancho": 500,
+    "archivo": "fotos/buteo-swainsoni-2.jpg",
+    "autor": "C. Stewart",
+    "color": "#7f8464",
+    "fuente": "https://www.inaturalist.org/photos/504510244",
+    "licencia": "CC BY-NC"
+   },
+   {
+    "alto": 333,
+    "ancho": 500,
+    "archivo": "fotos/buteo-swainsoni-3.jpg",
+    "autor": "Jef-B",
+    "color": "#6174a8",
+    "fuente": "https://www.inaturalist.org/photos/497809644",
+    "licencia": "CC BY-NC"
+   },
+   {
+    "alto": 373,
+    "ancho": 500,
+    "archivo": "fotos/buteo-swainsoni-4.jpg",
+    "autor": "Steven Mlodinow",
+    "color": "#bec4c5",
+    "fuente": "https://www.inaturalist.org/photos/5660955",
+    "licencia": "CC BY-NC"
+   },
+   {
+    "alto": 333,
+    "ancho": 500,
+    "archivo": "fotos/buteo-swainsoni-5.jpg",
+    "autor": "Jonathan Eisen",
+    "color": "#0867af",
+    "fuente": "https://www.inaturalist.org/photos/213208697",
+    "licencia": "CC BY"
+   }
+  ],
+  "galeria_fecha": "2026-12-15",
+  "licencia": "CC BY-NC-SA",
+  "lqip": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAAQABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwBZY96EZxRGgEKjOWqUrmoJFaFlaMZBOCK6p8100YxtZpkmKKcaK1Mz/9k=",
+  "nombre_inat": "Aguililla de Swainson",
+  "taxon": "https://www.inaturalist.org/taxa/5196",
+  "taxon_id": 5196
+ },
  "Calocitta formosa": {
   "alto": 333,
   "ancho": 500,
@@ -2222,6 +2276,60 @@
   "nombre_inat": "Centzontle tropical",
   "taxon": "https://www.inaturalist.org/taxa/14884",
   "taxon_id": 14884
+ },
+ "Momotus mexicanus": {
+  "alto": 500,
+  "ancho": 333,
+  "archivo": "fotos/momotus-mexicanus.jpg",
+  "atribucion": "(c) Daniel Pineda Vera, some rights reserved (CC BY), uploaded by Daniel Pineda Vera",
+  "autor": "Daniel Pineda Vera",
+  "busqueda": 3,
+  "color": "#505439",
+  "fuente": "https://www.inaturalist.org/photos/129990686",
+  "galeria": [
+   {
+    "alto": 500,
+    "ancho": 397,
+    "archivo": "fotos/momotus-mexicanus-2.jpg",
+    "autor": "Dirk Feldhaus Marquard",
+    "color": "#251e18",
+    "fuente": "https://www.inaturalist.org/photos/192322893",
+    "licencia": "CC BY-NC"
+   },
+   {
+    "alto": 500,
+    "ancho": 333,
+    "archivo": "fotos/momotus-mexicanus-3.jpg",
+    "autor": "Sergio Siliceo",
+    "color": "#4d4f34",
+    "fuente": "https://www.inaturalist.org/photos/128135054",
+    "licencia": "CC BY-NC"
+   },
+   {
+    "alto": 333,
+    "ancho": 500,
+    "archivo": "fotos/momotus-mexicanus-4.jpg",
+    "autor": "weilival",
+    "color": "#bd9764",
+    "fuente": "https://www.inaturalist.org/photos/67316692",
+    "licencia": "CC BY-NC"
+   },
+   {
+    "alto": 333,
+    "ancho": 500,
+    "archivo": "fotos/momotus-mexicanus-5.jpg",
+    "autor": "Luis F. Ramírez",
+    "color": "#6d7b5c",
+    "fuente": "https://www.inaturalist.org/photos/54099802",
+    "licencia": "CC BY"
+   }
+  ],
+  "galeria_fecha": "2026-12-15",
+  "licencia": "CC BY",
+  "lqip": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAAkABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDBtYVQ5NWpAG4UVBApZT61et/u7COlZSZV0VUdouAKKtyQgjK4opadSbFKEnp0arB8xF3EdarxTKzbhirvniWPaBSbYrld5mQcHrRRJDkdaK0dio7GRGSBwav20jBetFFTIginmcPw1FFFUtikf//Z",
+  "nombre_inat": "Momoto Corona Canela",
+  "taxon": "https://www.inaturalist.org/taxa/2124",
+  "taxon_id": 2124
  },
  "Myadestes occidentalis": {
   "alto": 375,

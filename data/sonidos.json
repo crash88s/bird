@@ -50,6 +50,15 @@
   "licencia": "CC BY-NC",
   "lugar": "Birds Hill Provincial Park, Springfield, MB, CA"
  },
+ "Buteo swainsoni": {
+  "archivo": "sonidos/buteo-swainsoni.mp3",
+  "autor": "Phil Kahler",
+  "duracion": 20.0,
+  "fuente": "https://www.inaturalist.org/observations/130308216",
+  "licencia": "CC BY-NC",
+  "lugar": "Walla Walla County, WA, USA",
+  "taxon_id": 5196
+ },
  "Calocitta formosa": {
   "archivo": "sonidos/calocitta-formosa.mp3",
   "autor": "luisfuentes",
@@ -347,6 +356,15 @@
   "fuente": "https://www.inaturalist.org/observations/87255404",
   "licencia": "CC BY-SA",
   "lugar": "Playa Nte., Cd del Carmen, Camp., México"
+ },
+ "Momotus mexicanus": {
+  "archivo": "sonidos/momotus-mexicanus.mp3",
+  "autor": "Efraín Octavio Aguilar Pérez",
+  "duracion": 20.0,
+  "fuente": "https://www.inaturalist.org/observations/111377179",
+  "licencia": "CC BY-NC",
+  "lugar": "Guadalajara, Jal., México",
+  "taxon_id": 2124
  },
  "Myadestes occidentalis": {
   "archivo": "sonidos/myadestes-occidentalis.mp3",

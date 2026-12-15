@@ -409,6 +409,69 @@
    }
   }
  },
+ "Buteo swainsoni": {
+  "actualizado": "2026-12-15",
+  "familia": {
+   "comun_en": "Hawks, Eagles, and Kites",
+   "comun_es": "Milanos, aguilillas, gavilanes y águilas",
+   "nombre": "Accipitridae"
+  },
+  "gbif": {
+   "clave": 2480562,
+   "paises": {
+    "AR": 2865,
+    "AT": 1,
+    "AW": 11,
+    "BO": 88,
+    "BR": 86,
+    "BS": 2,
+    "BZ": 167,
+    "CA": 97506,
+    "CL": 3,
+    "CO": 2788,
+    "CR": 6796,
+    "CU": 14,
+    "DE": 2,
+    "EC": 48,
+    "FR": 12,
+    "GB": 1,
+    "GT": 670,
+    "HN": 456,
+    "MX": 12438,
+    "NI": 502,
+    "NO": 1,
+    "PA": 5586,
+    "PE": 20,
+    "PY": 26,
+    "SV": 1147,
+    "US": 581683,
+    "UY": 554,
+    "VC": 1,
+    "VE": 71,
+    "ZZ": 10
+   },
+   "total": 713798
+  },
+  "observaciones": 34518,
+  "orden": {
+   "comun_en": "Hawks, Eagles, Kites, and Allies",
+   "comun_es": "Águilas, aguiluchos y milanos",
+   "nombre": "Accipitriformes"
+  },
+  "uicn": "LC",
+  "wiki": {
+   "en": {
+    "texto": "Swainson's hawk is a large bird species in the Accipitriformes order. This species was named after William Swainson, a British naturalist. It is colloquially known as the grasshopper hawk or locust hawk, as it is very fond of Acrididae and will voraciously eat these insects whenever they are available.",
+    "titulo": "Swainson's hawk",
+    "url": "https://en.wikipedia.org/wiki/Swainson's_hawk"
+   },
+   "es": {
+    "texto": "El busardo chapulinero, también doniminado gavilán langostero, gavilán de Swainson, halcon de Swainson o aguilucho langostero, es una especie de ave accipitriforme de la familia Accipitridae propia de América. En verano puebla amplias regiones del Canadá, Estados Unidos, México y América Central, pasando el invierno en el sur de Brasil, Uruguay, Chile (incidentalmente) y la pampa de Argentina. No se conocen subespecies.",
+    "titulo": "Buteo swainsoni",
+    "url": "https://es.wikipedia.org/wiki/Buteo_swainsoni"
+   }
+  }
+ },
  "Calocitta formosa": {
   "actualizado": "2026-11-25",
   "familia": {
@@ -3249,6 +3312,43 @@
     "texto": "El cenzontle tropical, sinsonte tropical o paraulata llanera es una especie de ave paseriforme de la familia Mimidae. Es residente y se reproduce desde el sur de México hasta el norte de Brasil, y en las Antillas Menores y otras islas del Mar Caribe. Los especímenes de Panamá y Trinidad podrían haber sido introducidos por el hombre. El cenzontle común (M.",
     "titulo": "Mimus gilvus",
     "url": "https://es.wikipedia.org/wiki/Mimus_gilvus"
+   }
+  }
+ },
+ "Momotus mexicanus": {
+  "actualizado": "2026-12-15",
+  "familia": {
+   "comun_en": "Motmots",
+   "comun_es": "Pájaros péndulo o momotos",
+   "nombre": "Momotidae"
+  },
+  "gbif": {
+   "clave": 2475314,
+   "paises": {
+    "GT": 832,
+    "MX": 29394,
+    "US": 1,
+    "ZZ": 6
+   },
+   "total": 30311
+  },
+  "observaciones": 6084,
+  "orden": {
+   "comun_en": "Rollers, Kingfishers, and Allies",
+   "comun_es": "carracas, martines pescadores, momotos y parientes",
+   "nombre": "Coraciiformes"
+  },
+  "uicn": "LC",
+  "wiki": {
+   "en": {
+    "texto": "The Mexican motmot or russet-crowned motmot is a species of motmot native to north-western Mexico and central Guatemala.",
+    "titulo": "Mexican motmot",
+    "url": "https://en.wikipedia.org/wiki/Mexican_motmot"
+   },
+   "es": {
+    "texto": "El momoto corona canela o péndulo,, también conocido como momoto mexicano, momoto corona café, momoto coronicafé o tolobojo de corona rojiza o burgo mexicano, es una especie de ave coraciforme de la familia Momotidae.) Es un ave grande, mide entre 28 y 33 cm de longitud. Se distingue por su corona rojiza al igual que la espalda. Hacia las alas y parte baja cambia a azul-verde pálido.",
+    "titulo": "Momotus mexicanus",
+    "url": "https://es.wikipedia.org/wiki/Momotus_mexicanus"
    }
   }
  },
