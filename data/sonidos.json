@@ -578,6 +578,15 @@
   "licencia": "CC BY-NC",
   "lugar": "Rua De São Gonçalo, 223, Aptd.91, Ponta Delgada, R. Bento José Morais 23, 9500-7"
  },
+ "Rupornis magnirostris": {
+  "archivo": "sonidos/rupornis-magnirostris.mp3",
+  "autor": "marianagarciaachury",
+  "duracion": 9.9,
+  "fuente": "https://www.inaturalist.org/observations/260069869",
+  "licencia": "CC BY-NC",
+  "lugar": "Cra. 11 #110-31, Usaquén, Bogotá, Colombia",
+  "taxon_id": 201041
+ },
  "Saltator atriceps": {
   "archivo": "sonidos/saltator-atriceps.mp3",
   "autor": "no rights reserved",

@@ -3689,6 +3689,60 @@
   "taxon": "https://www.inaturalist.org/taxa/9607",
   "taxon_id": 9607
  },
+ "Rupornis magnirostris": {
+  "alto": 420,
+  "ancho": 500,
+  "archivo": "fotos/rupornis-magnirostris.jpg",
+  "atribucion": "(c) Dario Sanches, some rights reserved (CC BY-SA)",
+  "autor": "Dario Sanches",
+  "busqueda": 3,
+  "color": "#807965",
+  "fuente": "https://www.inaturalist.org/photos/14667",
+  "galeria": [
+   {
+    "alto": 500,
+    "ancho": 500,
+    "archivo": "fotos/rupornis-magnirostris-2.jpg",
+    "autor": "Paul Ojuara",
+    "color": "#9ca7b5",
+    "fuente": "https://www.inaturalist.org/photos/1973990",
+    "licencia": "CC BY-NC"
+   },
+   {
+    "alto": 281,
+    "ancho": 500,
+    "archivo": "fotos/rupornis-magnirostris-3.jpg",
+    "autor": "Roberto González",
+    "color": "#383a25",
+    "fuente": "https://www.inaturalist.org/photos/3347782",
+    "licencia": "CC BY-NC"
+   },
+   {
+    "alto": 333,
+    "ancho": 500,
+    "archivo": "fotos/rupornis-magnirostris-4.jpg",
+    "autor": "eduardovieira17",
+    "color": "#626f46",
+    "fuente": "https://www.inaturalist.org/photos/362287133",
+    "licencia": "CC BY-NC"
+   },
+   {
+    "alto": 281,
+    "ancho": 500,
+    "archivo": "fotos/rupornis-magnirostris-5.jpg",
+    "autor": "Dean Thompson",
+    "color": "#4d5129",
+    "fuente": "https://www.inaturalist.org/photos/585678692",
+    "licencia": "CC BY-NC"
+   }
+  ],
+  "galeria_fecha": "2026-12-15",
+  "licencia": "CC BY-SA",
+  "lqip": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAAUABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwCueOp4pqkN05FTfZxL8rMR9KkWzMScdKzckikurKciY6UVZeAmijmQrDomO6tURr9nzjnFFFTDqWzOc84ooorED//Z",
+  "nombre_inat": "Aguililla caminera",
+  "taxon": "https://www.inaturalist.org/taxa/201041",
+  "taxon_id": 201041
+ },
  "Saltator atriceps": {
   "alto": 375,
   "ancho": 500,

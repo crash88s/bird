@@ -5498,6 +5498,67 @@
    }
   }
  },
+ "Rupornis magnirostris": {
+  "actualizado": "2026-12-15",
+  "familia": {
+   "comun_en": "Hawks, Eagles, and Kites",
+   "comun_es": "Milanos, aguilillas, gavilanes y águilas",
+   "nombre": "Accipitridae"
+  },
+  "gbif": {
+   "clave": 5844398,
+   "paises": {
+    "AR": 81490,
+    "AT": 3,
+    "BO": 10791,
+    "BR": 161885,
+    "BZ": 37993,
+    "CL": 12,
+    "CO": 197942,
+    "CR": 85725,
+    "CU": 1,
+    "EC": 47967,
+    "FR": 2,
+    "GF": 1450,
+    "GR": 4,
+    "GT": 11537,
+    "GY": 2777,
+    "HN": 9505,
+    "MX": 62401,
+    "NI": 7961,
+    "PA": 27066,
+    "PE": 34223,
+    "PY": 9865,
+    "SR": 1788,
+    "SV": 5494,
+    "TT": 16,
+    "US": 2022,
+    "UY": 10633,
+    "VE": 22925,
+    "ZZ": 17
+   },
+   "total": 833805
+  },
+  "observaciones": 38992,
+  "orden": {
+   "comun_en": "Hawks, Eagles, Kites, and Allies",
+   "comun_es": "Águilas, aguiluchos y milanos",
+   "nombre": "Accipitriformes"
+  },
+  "uicn": "LC",
+  "wiki": {
+   "en": {
+    "texto": "The roadside hawk is a relatively small bird of prey found in the Americas. This vocal species is often the most common raptor in its range. It has 12 subspecies and is now usually placed in the monotypic genus Rupornis instead of Buteo.",
+    "titulo": "Roadside hawk",
+    "url": "https://en.wikipedia.org/wiki/Roadside_hawk"
+   },
+   "es": {
+    "texto": "El gavilán pollero, también conocido como aguilucho de ala rojiza, gavilán caminero, taguato común o Pupa; y también como aguililla caminera, busardo caminero, gavilán chapulinero, chuubi o guío, es una especie de ave accipitriforme de la familia Accipitridae. Es a veces colocado en el género Buteo en vez de Rupornis. Es autóctona de la Región Neotropical, encontrándose desde el sur de México hasta Uruguay. Mide aproximadamente 35 cm y pesa alrededor de 295 g.",
+    "titulo": "Rupornis magnirostris",
+    "url": "https://es.wikipedia.org/wiki/Rupornis_magnirostris"
+   }
+  }
+ },
  "Saltator atriceps": {
   "actualizado": "2026-11-25",
   "familia": {
