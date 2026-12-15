@@ -59,6 +59,12 @@ ANCHO_MINIMO = 400  # fotos de observaciones más chicas que esto no sirven para
 GALERIA = 4  # fotos de más en la ficha de cada especie (con la principal, 5)
 GALERIA_POR_NOCHE = 25  # especies cuya galería se busca en cada corrida (la primera vez son muchas)
 GALERIA_RENOVAR_DIAS = 180
+# fotos de iNaturalist que nunca se usan (ni de principal ni en la galería) porque no muestran al ave: huevos, nidos,
+# hábitat… Al agregar una, correr `python analisis/fotos.py --rehacer "<especie>"`.
+FOTOS_VETADAS = {
+    337951525: "Nyctidromus albicollis: son sus huevos, no el ave",
+    4942847: "Nyctidromus albicollis: un pollito con plumón, no se parece al adulto",
+}
 
 
 def estacion_latlon() -> tuple[float, float] | None:
@@ -106,7 +112,8 @@ def elegir_foto(taxon: dict) -> dict | None:
         candidatas.append(taxon["default_photo"])
     candidatas += [tp.get("photo") or {} for tp in taxon.get("taxon_photos") or []]
     for foto in candidatas:
-        if (foto.get("license_code") or "").lower() in LICENCIAS and url_tamano(foto) and not foto.get("flags"):
+        if ((foto.get("license_code") or "").lower() in LICENCIAS and url_tamano(foto) and not foto.get("flags")
+                and foto.get("id") not in FOTOS_VETADAS):
             return foto
     return None
 
@@ -183,7 +190,7 @@ def foto_de_observaciones(taxon_id: int) -> dict | None:
                 dim = foto.get("original_dimensions") or {}
                 grande = min(dim.get("width") or 0, dim.get("height") or 0) >= ANCHO_MINIMO if dim else True
                 if ((foto.get("license_code") or "").lower() in LICENCIAS and url_tamano(foto) and not foto.get("flags")
-                        and grande):
+                        and grande and foto.get("id") not in FOTOS_VETADAS):
                     return {**foto, "observacion": obs.get("id")}
     return None
 
@@ -306,7 +313,7 @@ def fotos_galeria(taxon_id: int, excluir: set) -> list[dict]:
     """Hasta GALERIA fotos más del ave, con licencia abierta: primero las que la comunidad de iNaturalist eligió para
     el taxón (suelen mostrar macho, hembra, juvenil o en vuelo) y, si faltan, de observaciones de grado de
     investigación, de las más votadas y una por observación (otros individuos), primero cerca de la estación."""
-    elegidas, vistas = [], set(excluir)
+    elegidas, vistas = [], set(excluir) | set(FOTOS_VETADAS)
 
     def agregar(foto: dict, observacion=None) -> bool:
         fid = foto.get("id")

@@ -2602,37 +2602,19 @@
   "taxon_id": 4981
  },
  "Nyctidromus albicollis": {
-  "alto": 375,
+  "alto": 358,
   "ancho": 500,
   "archivo": "fotos/nyctidromus-albicollis.jpg",
-  "atribucion": "(c) David Ruíz Domínguez, some rights reserved (CC BY-NC), uploaded by David Ruíz Domínguez",
-  "autor": "David Ruíz Domínguez",
+  "atribucion": "(c) Greg Lasley, some rights reserved (CC BY-NC), uploaded by Greg Lasley",
+  "autor": "Greg Lasley",
   "busqueda": 3,
-  "color": "#5d5455",
-  "fuente": "https://www.inaturalist.org/photos/337951525",
+  "color": "#74726f",
+  "fuente": "https://www.inaturalist.org/photos/209035",
   "galeria": [
-   {
-    "alto": 375,
-    "ancho": 500,
-    "archivo": "fotos/nyctidromus-albicollis-2.jpg",
-    "autor": "Erick Alexander Pinilla",
-    "color": "#705941",
-    "fuente": "https://www.inaturalist.org/photos/4942847",
-    "licencia": "CC BY-NC-SA"
-   },
-   {
-    "alto": 358,
-    "ancho": 500,
-    "archivo": "fotos/nyctidromus-albicollis-3.jpg",
-    "autor": "Greg Lasley",
-    "color": "#74726f",
-    "fuente": "https://www.inaturalist.org/photos/209035",
-    "licencia": "CC BY-NC"
-   },
    {
     "alto": 301,
     "ancho": 500,
-    "archivo": "fotos/nyctidromus-albicollis-4.jpg",
+    "archivo": "fotos/nyctidromus-albicollis-2.jpg",
     "autor": "David Monroy R",
     "color": "#28281d",
     "fuente": "https://www.inaturalist.org/photos/63238153",
@@ -2641,16 +2623,36 @@
    {
     "alto": 374,
     "ancho": 500,
-    "archivo": "fotos/nyctidromus-albicollis-5.jpg",
+    "archivo": "fotos/nyctidromus-albicollis-3.jpg",
     "autor": "Annika Lindqvist",
     "color": "#7b6c4f",
     "fuente": "https://www.inaturalist.org/photos/1007601",
     "licencia": "CC BY"
+   },
+   {
+    "alto": 333,
+    "ancho": 500,
+    "archivo": "fotos/nyctidromus-albicollis-4.jpg",
+    "autor": "Salvador Poot Villanueva",
+    "color": "#636658",
+    "fuente": "https://www.inaturalist.org/photos/31361775",
+    "licencia": "CC BY-NC",
+    "observacion": "https://www.inaturalist.org/observations/20311793"
+   },
+   {
+    "alto": 322,
+    "ancho": 500,
+    "archivo": "fotos/nyctidromus-albicollis-5.jpg",
+    "autor": "rthunen",
+    "color": "#735f43",
+    "fuente": "https://www.inaturalist.org/photos/338691074",
+    "licencia": "CC BY-NC",
+    "observacion": "https://www.inaturalist.org/observations/192875487"
    }
   ],
-  "galeria_fecha": "2026-12-07",
+  "galeria_fecha": "2026-12-15",
   "licencia": "CC BY-NC",
-  "lqip": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAASABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDOkhdIwCcA9KRbOYRmQ42j1705rhsBHH0p5keSIKW47CkVYpEkvhV2/wBaKkZWBO1TkUUwvYH/ANYKnh++v1oooAdB/wAfL/WiiimiGf/Z",
+  "lqip": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAARABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwCibPPRajaBUOGOK2pY5GjIhAz61nDTZS26Rssamw7kH2cY4orTECqoB60VdkIvQfcNRtRRTW4iOTtRRRUvcZ//2Q==",
   "nombre_inat": "Chotacabras pauraque",
   "taxon": "https://www.inaturalist.org/taxa/19627",
   "taxon_id": 19627
