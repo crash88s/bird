@@ -722,6 +722,15 @@
   "lugar": "Parque Sarapuí, Duque de Caxias - RJ, Brasil",
   "taxon_id": 17148
  },
+ "Tringa solitaria": {
+  "archivo": "sonidos/tringa-solitaria.mp3",
+  "autor": "🐦‍⬛ Randolph (Randy) King 🐦‍⬛",
+  "duracion": 17.5,
+  "fuente": "https://www.inaturalist.org/observations/210499773",
+  "licencia": "CC BY-NC",
+  "lugar": "McLennan County, US-TX, US",
+  "taxon_id": 3875
+ },
  "Trogon caligatus": {
   "archivo": "sonidos/trogon-caligatus.mp3",
   "autor": "dbeadle",

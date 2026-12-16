@@ -4613,6 +4613,61 @@
   "taxon": "https://www.inaturalist.org/taxa/17148",
   "taxon_id": 17148
  },
+ "Tringa solitaria": {
+  "alto": 391,
+  "ancho": 500,
+  "archivo": "fotos/tringa-solitaria.jpg",
+  "atribucion": "(c) Robin Gwen Agarwal, some rights reserved (CC BY-NC), uploaded by Robin Gwen Agarwal",
+  "autor": "Robin Gwen Agarwal",
+  "busqueda": 3,
+  "color": "#756e5c",
+  "fuente": "https://www.inaturalist.org/photos/25135180",
+  "galeria": [
+   {
+    "alto": 333,
+    "ancho": 500,
+    "archivo": "fotos/tringa-solitaria-2.jpg",
+    "autor": "John D Reynolds",
+    "color": "#9da9a1",
+    "fuente": "https://www.inaturalist.org/photos/54570835",
+    "licencia": "CC BY-NC"
+   },
+   {
+    "alto": 333,
+    "ancho": 500,
+    "archivo": "fotos/tringa-solitaria-3.jpg",
+    "autor": "Tony Morris",
+    "color": "#6a696a",
+    "fuente": "https://www.inaturalist.org/photos/240641",
+    "licencia": "CC BY-NC"
+   },
+   {
+    "alto": 333,
+    "ancho": 500,
+    "archivo": "fotos/tringa-solitaria-4.jpg",
+    "autor": "John D Reynolds",
+    "color": "#919f90",
+    "fuente": "https://www.inaturalist.org/photos/54570821",
+    "licencia": "CC BY-NC"
+   },
+   {
+    "alto": 333,
+    "ancho": 500,
+    "archivo": "fotos/tringa-solitaria-5.jpg",
+    "autor": "Anthony Batista",
+    "color": "#827866",
+    "fuente": "https://www.inaturalist.org/photos/181914180",
+    "licencia": "CC BY",
+    "observacion": "https://www.inaturalist.org/observations/108086775"
+   }
+  ],
+  "galeria_fecha": "2026-12-16",
+  "licencia": "CC BY-NC",
+  "lqip": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAATABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwCIgYyaRVDds1F5mRUguGWPaij61nYoeABRVcSyf3aKYgUdaQHrRRWBoOzRRRSGf//Z",
+  "nombre_inat": "Playero Solitario",
+  "taxon": "https://www.inaturalist.org/taxa/3875",
+  "taxon_id": 3875
+ },
  "Trogon caligatus": {
   "alto": 500,
   "ancho": 333,
