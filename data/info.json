@@ -6432,6 +6432,66 @@
    }
   }
  },
+ "Sturnella magna": {
+  "actualizado": "2026-12-17",
+  "familia": {
+   "comun_en": "New World Blackbirds and Orioles",
+   "comun_es": "Calandrias, tordos, caciques, oropéndolas, zanates, praderos y parientes",
+   "nombre": "Icteridae"
+  },
+  "gbif": {
+   "clave": 2484254,
+   "paises": {
+    "BM": 9,
+    "BQ": 1,
+    "BR": 333,
+    "BS": 453,
+    "BZ": 14603,
+    "CA": 174659,
+    "CO": 34063,
+    "CR": 18842,
+    "CU": 6252,
+    "EC": 1,
+    "FR": 2,
+    "GB": 1,
+    "GF": 194,
+    "GR": 3,
+    "GT": 3062,
+    "GY": 973,
+    "HN": 4561,
+    "MX": 10040,
+    "NI": 1766,
+    "PA": 7621,
+    "PM": 3,
+    "SR": 387,
+    "SV": 378,
+    "TT": 1,
+    "US": 1938497,
+    "VE": 3352,
+    "ZZ": 41
+   },
+   "total": 2228203
+  },
+  "observaciones": 22951,
+  "orden": {
+   "comun_en": "Perching Birds",
+   "comun_es": "Aves de percha",
+   "nombre": "Passeriformes"
+  },
+  "uicn": "NT",
+  "wiki": {
+   "en": {
+    "texto": "The eastern meadowlark is a medium-sized icterid bird, very similar in appearance to its sister species, the western meadowlark. It occurs from eastern North America to northern South America, where it is also most widespread in the east. The Chihuahuan meadowlark was formerly considered to be conspecific with the eastern meadowlark.",
+    "titulo": "Eastern meadowlark",
+    "url": "https://en.wikipedia.org/wiki/Eastern_meadowlark"
+   },
+   "es": {
+    "texto": "El pradero oriental es una especie de ave paseriforme de la familia Icteridae, perteneciente al género Sturnella. Es nativo de América y parcialmente migratorio, que anida desde el sur de Canadá hasta el norte de América del Sur.",
+    "titulo": "Sturnella magna",
+    "url": "https://es.wikipedia.org/wiki/Sturnella_magna"
+   }
+  }
+ },
  "Thraupis abbas": {
   "actualizado": "2026-11-25",
   "familia": {

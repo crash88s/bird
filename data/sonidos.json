@@ -689,6 +689,15 @@
   "licencia": "CC BY-NC",
   "lugar": "Tamil Nadu, India"
  },
+ "Sturnella magna": {
+  "archivo": "sonidos/sturnella-magna.mp3",
+  "autor": "Michael Kondratowicz",
+  "duracion": 20.0,
+  "fuente": "https://www.inaturalist.org/observations/211652793",
+  "licencia": "CC BY-NC",
+  "lugar": "Berkshire, VT, USA",
+  "taxon_id": 9528
+ },
  "Thraupis abbas": {
   "archivo": "sonidos/thraupis-abbas.mp3",
   "autor": "Arturo Benavides Mendoza",

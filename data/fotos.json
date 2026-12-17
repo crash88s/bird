@@ -4396,6 +4396,60 @@
   "taxon": "https://www.inaturalist.org/taxa/2969",
   "taxon_id": 2969
  },
+ "Sturnella magna": {
+  "alto": 500,
+  "ancho": 333,
+  "archivo": "fotos/sturnella-magna.jpg",
+  "atribucion": "(c) Greg Lasley, some rights reserved (CC BY-NC), uploaded by Greg Lasley",
+  "autor": "Greg Lasley",
+  "busqueda": 3,
+  "color": "#cbbfa3",
+  "fuente": "https://www.inaturalist.org/photos/12822129",
+  "galeria": [
+   {
+    "alto": 422,
+    "ancho": 500,
+    "archivo": "fotos/sturnella-magna-2.jpg",
+    "autor": "Drew Chaney",
+    "color": "#667555",
+    "fuente": "https://www.inaturalist.org/photos/451832306",
+    "licencia": "CC BY-NC"
+   },
+   {
+    "alto": 375,
+    "ancho": 500,
+    "archivo": "fotos/sturnella-magna-3.jpg",
+    "autor": "gabo_utria",
+    "color": "#496030",
+    "fuente": "https://www.inaturalist.org/photos/105443180",
+    "licencia": "CC BY-NC"
+   },
+   {
+    "alto": 500,
+    "ancho": 352,
+    "archivo": "fotos/sturnella-magna-4.jpg",
+    "autor": "kathleenknight",
+    "color": "#7a744d",
+    "fuente": "https://www.inaturalist.org/photos/393488486",
+    "licencia": "CC BY-NC"
+   },
+   {
+    "alto": 333,
+    "ancho": 500,
+    "archivo": "fotos/sturnella-magna-5.jpg",
+    "autor": "Alvaro Monter Pozos",
+    "color": "#6a6c4b",
+    "fuente": "https://www.inaturalist.org/photos/390472977",
+    "licencia": "CC BY-NC"
+   }
+  ],
+  "galeria_fecha": "2026-12-17",
+  "licencia": "CC BY-NC",
+  "lqip": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAAkABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDpgh2800AJ3p/mjPNUVnSS/ZCecZrJuxZPLMyDIHFFTsqlelFFmBmS3o2kYwcdaispBJPuC8jjNSPEJPvD8qfFEkROBjNZThzNN9Bp2LTXBXtmiqUrusgCjg0VfMK5JGf3lTHkiiirGI4G/pRRRSA//9k=",
+  "nombre_inat": "Pradero Tortillaconchile",
+  "taxon": "https://www.inaturalist.org/taxa/9528",
+  "taxon_id": 9528
+ },
  "Thraupis abbas": {
   "alto": 345,
   "ancho": 500,
