@@ -773,6 +773,15 @@
   "licencia": "CC BY",
   "lugar": "Petrified Forest National Park, Arizona, USA"
  },
+ "Vireo flavifrons": {
+  "archivo": "sonidos/vireo-flavifrons.mp3",
+  "autor": "Kathy McAleese",
+  "duracion": 20.0,
+  "fuente": "https://www.inaturalist.org/observations/120869098",
+  "licencia": "CC BY-NC",
+  "lugar": "Bastrop County, TX, USA",
+  "taxon_id": 17365
+ },
  "Zenaida asiatica": {
   "archivo": "sonidos/zenaida-asiatica.mp3",
   "autor": "ozzydoggo",

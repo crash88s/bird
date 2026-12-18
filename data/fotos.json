@@ -4941,6 +4941,60 @@
   "taxon": "https://www.inaturalist.org/taxa/16791",
   "taxon_id": 16791
  },
+ "Vireo flavifrons": {
+  "alto": 333,
+  "ancho": 500,
+  "archivo": "fotos/vireo-flavifrons.jpg",
+  "atribucion": "(c) edporopat, some rights reserved (CC BY-NC), uploaded by edporopat",
+  "autor": "edporopat",
+  "busqueda": 3,
+  "color": "#62773b",
+  "fuente": "https://www.inaturalist.org/photos/287846098",
+  "galeria": [
+   {
+    "alto": 333,
+    "ancho": 500,
+    "archivo": "fotos/vireo-flavifrons-2.jpg",
+    "autor": "Greg Lasley",
+    "color": "#afbf5e",
+    "fuente": "https://www.inaturalist.org/photos/4950821",
+    "licencia": "CC BY-NC"
+   },
+   {
+    "alto": 375,
+    "ancho": 500,
+    "archivo": "fotos/vireo-flavifrons-3.jpg",
+    "autor": "jackbelleghem",
+    "color": "#6f7650",
+    "fuente": "https://www.inaturalist.org/photos/285836672",
+    "licencia": "CC BY-NC"
+   },
+   {
+    "alto": 500,
+    "ancho": 388,
+    "archivo": "fotos/vireo-flavifrons-4.jpg",
+    "autor": "Marv Elliott",
+    "color": "#bfb290",
+    "fuente": "https://www.inaturalist.org/photos/682888",
+    "licencia": "CC BY-NC"
+   },
+   {
+    "alto": 333,
+    "ancho": 500,
+    "archivo": "fotos/vireo-flavifrons-5.jpg",
+    "autor": "BJ Stacey",
+    "color": "#5c7549",
+    "fuente": "https://www.inaturalist.org/photos/207493",
+    "licencia": "CC BY-NC"
+   }
+  ],
+  "galeria_fecha": "2026-12-18",
+  "licencia": "CC BY-NC",
+  "lqip": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAAQABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDNupJrjAK4FPgsJmGEYZ9KtRNGRtyPxqcKVK7W61x6x0RKfcyrmOaFtkmQKKvX1rcXL535HpRVe1h3Fc//2Q==",
+  "nombre_inat": "Vireo Garganta Amarilla",
+  "taxon": "https://www.inaturalist.org/taxa/17365",
+  "taxon_id": 17365
+ },
  "Zenaida asiatica": {
   "alto": 333,
   "ancho": 500,

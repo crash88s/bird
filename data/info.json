@@ -7019,6 +7019,86 @@
    }
   }
  },
+ "Vireo flavifrons": {
+  "actualizado": "2026-12-18",
+  "familia": {
+   "comun_en": "Vireos, Shrike-Babblers, and Erpornis",
+   "comun_es": "Vireos, verdillos y vireones",
+   "nombre": "Vireonidae"
+  },
+  "gbif": {
+   "clave": 2487453,
+   "paises": {
+    "AG": 2,
+    "AW": 4,
+    "BB": 1,
+    "BM": 339,
+    "BQ": 1,
+    "BS": 705,
+    "BZ": 11050,
+    "CA": 36407,
+    "CO": 2838,
+    "CR": 43449,
+    "CU": 2361,
+    "CW": 1,
+    "DM": 1,
+    "DO": 76,
+    "EC": 27,
+    "GB": 70,
+    "GD": 2,
+    "GP": 31,
+    "GR": 1,
+    "GT": 7117,
+    "HN": 4630,
+    "HT": 6,
+    "JM": 12,
+    "KN": 1,
+    "KY": 373,
+    "LC": 1,
+    "MF": 4,
+    "MQ": 6,
+    "MS": 1,
+    "MX": 10114,
+    "NI": 3626,
+    "PA": 5900,
+    "PE": 1,
+    "PM": 13,
+    "PR": 398,
+    "PT": 40,
+    "SV": 1371,
+    "SX": 1,
+    "TC": 43,
+    "TT": 6,
+    "US": 1040881,
+    "VC": 1,
+    "VE": 94,
+    "VG": 3,
+    "VI": 13,
+    "VU": 1,
+    "ZZ": 5
+   },
+   "total": 1172149
+  },
+  "observaciones": 9476,
+  "orden": {
+   "comun_en": "Perching Birds",
+   "comun_es": "Aves de percha",
+   "nombre": "Passeriformes"
+  },
+  "uicn": "LC",
+  "wiki": {
+   "en": {
+    "texto": "The yellow-throated vireo is a small American songbird.",
+    "titulo": "Yellow-throated vireo",
+    "url": "https://en.wikipedia.org/wiki/Yellow-throated_vireo"
+   },
+   "es": {
+    "texto": "El vireo gorjiamarillo es una especie de ave paseriforme de la familia Vireonidae perteneciente al numeroso género Vireo. Es una especie migratoria que anida en el sureste de Canadá y este de Estados Unidos y pasa los inviernos boreales en México, América Central, islas del Caribe y parte del norte de América del Sur.",
+    "titulo": "Vireo flavifrons",
+    "url": "https://es.wikipedia.org/wiki/Vireo_flavifrons"
+   }
+  }
+ },
  "Zenaida asiatica": {
   "actualizado": "2026-11-25",
   "familia": {
