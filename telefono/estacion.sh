@@ -25,7 +25,7 @@
 #   ./estacion.sh reiniciar  detiene y vuelve a arrancar
 #   ./estacion.sh detener    detiene todo
 
-VERSION="2026-12-14.1"
+VERSION="2026-12-18.1"
 set -u
 umask 077
 DIR="$(cd "$(dirname "$0")" && pwd)"
@@ -641,16 +641,24 @@ cpu_audio() {  # % de un núcleo que usa ffmpeg (la grabación), medido en 2 s
   [[ -n "$t1" && -n "$t2" ]] && awk -v a="$t1" -v b="$t2" 'BEGIN {printf "%.1f", (b - a) / 2}'
 }
 
-temperatura_cpu() {  # la más alta de las zonas térmicas que Android deje leer (°C)
-  local z v max=""
-  for z in /sys/class/thermal/thermal_zone*/temp; do
-    v=$(cat "$z" 2>/dev/null) || continue
+temperatura_cpu() {  # la más alta de los sensores del procesador (cpu-*, cpuss-*) que Android deje leer (°C)
+  # Solo zonas del CPU: hay "zonas térmicas" que no son temperaturas, como socd (lo que le falta a la batería para
+  # estar llena: daba "95 °C" con la batería al 5 %, 18 dic 2026), vbat, ibat o bcl. Si el teléfono no dice el tipo
+  # de ninguna zona del CPU, se usan todas las demás menos esas.
+  local z v t max="" max_otras=""
+  for z in /sys/class/thermal/thermal_zone*; do
+    v=$(cat "$z/temp" 2>/dev/null) || continue
     [[ "$v" =~ ^[0-9]+$ ]] || continue
     (( v > 1000 )) && v=$(( v / 1000 ))
     (( v >= 15 && v <= 110 )) || continue
-    if [[ -z "$max" ]] || (( v > max )); then max=$v; fi
+    t=$(cat "$z/type" 2>/dev/null)
+    case "$t" in
+      cpu*) if [[ -z "$max" ]] || (( v > max )); then max=$v; fi ;;
+      ""|*socd*|*vbat*|*ibat*|*bcl*|*lvl*|*wireless*|*batt*) ;;
+      *) if [[ -z "$max_otras" ]] || (( v > max_otras )); then max_otras=$v; fi ;;
+    esac
   done
-  printf '%s' "$max"
+  printf '%s' "${max:-$max_otras}"
 }
 
 reportar() {
