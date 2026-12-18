@@ -165,7 +165,9 @@ revisa solo el audio nuevo); lo que suma son los 3 a 5 minutos de preparación d
   `npx wrangler secret put TELEGRAM_TOKEN`; tu chat sale en `GET /api/admin/telegram-chats` y va en
   `npx wrangler secret put TELEGRAM_CHAT`. WhatsApp (CallMeBot, a veces sin cupo): `WHATSAPP_TELEFONO` (con +502) y
   `WHATSAPP_CLAVE` (la apikey que manda el bot). Prueba de ambos: `curl -XPOST -H "authorization: Bearer <ADMIN_TOKEN>"
-  https://aves.selvinmejia.com/api/admin/probar-aviso`. Además *Vigilar la estación* corre solo una vez al día (8:23 a. m.) por si el Worker dejara de vigilar.
+  https://aves.selvinmejia.com/api/admin/probar-aviso`. **Avisos rápidos** (con cada reporte del teléfono, cada 10 min):
+  IP Webcam cerrada 5 min o más (repite cada 2 h; avisa cuando vuelve) y batería al 20 % y al 10 % sin cargador.
+  Conectarla casi vacía cierra IP Webcam unos 15 min después (13 y 18 dic 2026): mejor dejarla siempre conectada. Además *Vigilar la estación* corre solo una vez al día (8:23 a. m.) por si el Worker dejara de vigilar.
 - A mano: Actions → *Diario de Aves* → Run workflow (con *solo sitio* para republicar sin procesar audio).
 
 ## Ajustes

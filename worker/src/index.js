@@ -48,12 +48,12 @@ const TIPOS = {
 };
 
 const worker = {
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
     const p = new URL(req.url).pathname;
     try {
       if (p.startsWith("/api/subir/")) return await subir(req, env, p.slice("/api/subir/".length));
       if (p === "/api/estado") return await estado(env);
-      if (p === "/api/telefono") return await telefono(req, env);
+      if (p === "/api/telefono") return await telefono(req, env, ctx);
       if (p === "/api/actualizar") return await actualizar(req, env);
       if (p === "/api/evento") return await evento(req, env);
       if (p === "/api/megusta") return await meGusta(req, env);
@@ -189,7 +189,7 @@ async function estado(env) {
   return json(salida, 200, { "cache-control": "no-store" });
 }
 
-async function telefono(req, env) {
+async function telefono(req, env, ctx) {
   if (req.method !== "PUT") return json({ error: "usa PUT" }, 405);
   if (!(await autorizado(req, env.SUBIDA_TOKEN))) return json({ error: "token inválido" }, 401);
   const texto = await req.text();
@@ -219,7 +219,68 @@ async function telefono(req, env) {
     httpMetadata: { contentType: "application/json" },
   });
   await guardarHistorial(env, limpio).catch((e) => console.error("historial", e));
+  // avisos rápidos al celular (IP Webcam cerrada, batería baja): después de responderle al teléfono
+  const avisos = avisosRapidos(env, limpio).catch((e) => console.error("avisos rápidos", e));
+  if (ctx?.waitUntil) ctx.waitUntil(avisos);
+  else await avisos;
   return json({ ok: true });
+}
+
+// Avisos rápidos al celular, con cada reporte del teléfono (cada 10 min), antes que la vigilancia de 30 min:
+//   - IP Webcam se cerró (lleva 5 min o más sin responder): para abrirla ya, sin esperar casi una hora sin audio.
+//     Repite cada 2 h mientras siga cerrada, y avisa cuando vuelve (si la vigilancia no avisó ya por su cuenta).
+//   - batería al 20 % o menos sin cargador (y otra vez al 10 %): conectarla casi vacía es lo que cierra IP Webcam
+//     (13 y 18 dic 2026: se cerró 16-18 min después de conectarla al 15 % y al 5 %).
+// Lo ya avisado se guarda en estado/avisos_rapidos.json.
+const URL_ESTACION = "https://aves.selvinmejia.com/sonda/";
+async function avisosRapidos(env, t) {
+  if (!env.TELEGRAM_TOKEN && !env.WHATSAPP_TELEFONO) return;
+  const o = await env.BUCKET.get("estado/avisos_rapidos.json");
+  const st = o ? await o.json().catch(() => ({})) : {};
+  const antes = JSON.stringify(st);
+  const ahora = Date.now();
+  const lapso = (min) => (min < 90 ? `${Math.round(min)} min` : `${Math.round(min / 60)} h`);
+
+  // IP Webcam cerrada
+  if (t.sin_fuente_s != null && t.sin_fuente_s >= 300) {
+    const desde = ahora - t.sin_fuente_s * 1000;
+    if (!st.ipw_aviso || ahora - st.ipw_aviso >= 2 * 36e5) {
+      const cargador = t.cargador_ts && t.cargador && (ahora / 1000 - t.cargador_ts) < 3600
+        ? ` Se ${t.cargador === "conectado" ? "conectó" : "desconectó"} el cargador hace ${lapso((ahora / 1000 - t.cargador_ts) / 60)}.` : "";
+      const ok = await avisarCelular(env, `📵 Estación de aves: IP Webcam se cerró hace ${lapso(t.sin_fuente_s / 60)} y no llega audio.`
+        + `${cargador} Abre IP Webcam y toca «Iniciar servidor». ${URL_ESTACION}`);
+      if (ok) Object.assign(st, { ipw_aviso: ahora, ipw_desde: st.ipw_desde || desde });
+    }
+  } else if (t.sin_fuente_s == null && st.ipw_aviso) {
+    const v = await env.BUCKET.get("estado/vigilancia.json");
+    const vig = v ? await v.json().catch(() => null) : null;
+    // si la vigilancia también avisó, ella manda «todo volvió a la normalidad»: no se repite
+    if (!vig?.avisado) {
+      const min = st.ipw_desde ? (ahora - st.ipw_desde) / 6e4 : null;
+      await avisarCelular(env, `✅ Estación de aves: IP Webcam volvió y la estación graba de nuevo`
+        + `${min ? ` (estuvo cerrada unos ${lapso(min)})` : ""}.`);
+    }
+    delete st.ipw_aviso;
+    delete st.ipw_desde;
+  }
+
+  // batería baja sin cargador
+  const sinCargador = t.cargador === "desconectado" || /DISCHARGING|NOT_CHARGING/.test(t.estado_bateria || "");
+  if (t.bateria != null && sinCargador && t.bateria <= 20) {
+    const nivel = t.bateria <= 10 ? 10 : 20;
+    if (!st.bateria_aviso || st.bateria_aviso > nivel) {
+      const ok = await avisarCelular(env, `🔋 Estación de aves: la batería está al ${t.bateria}% y sin cargador. `
+        + `Conéctala pronto: si se apaga deja de grabar, y al conectarla casi vacía IP Webcam suele cerrarse unos 15 min `
+        + `después (revisa que siga abierta). Mejor déjala siempre conectada. ${URL_ESTACION}`);
+      if (ok) st.bateria_aviso = nivel;
+    }
+  } else if (st.bateria_aviso && (!sinCargador || (t.bateria != null && t.bateria > 30))) {
+    delete st.bateria_aviso;
+  }
+
+  if (JSON.stringify(st) !== antes) {
+    await env.BUCKET.put("estado/avisos_rapidos.json", JSON.stringify(st), { httpMetadata: { contentType: "application/json" } });
+  }
 }
 
 // Historial de la salud de la sonda (7 días, un punto cada 10 min): para ver a qué hora se calienta, si la batería
