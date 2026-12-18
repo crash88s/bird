@@ -320,9 +320,10 @@
       c.innerHTML = `<p class="pn-vacio">No pude consultar GitHub${a?.error ? ` (${esc(a.error)})` : ""}. Se vuelve a intentar al recargar.</p>`;
       return;
     }
-    const usados = a.usados || 0, incluidos = a.incluidos || 2000, proy = a.proyeccion;
+    const usados = a.usados || 0, incluidos = a.incluidos || 0, proy = a.proyeccion;
     const completo = a.mes_completo ?? 0;
-    const estado = proy == null ? null
+    const sinTope = !incluidos;  // repo público: GitHub no cobra los minutos
+    const estado = sinTope ? ["ok", "✓", "Sin límite: repo público"] : proy == null ? null
       : proy > incluidos ? ["critico", "!", "Este mes no alcanza"]
       : completo > incluidos ? ["critico", "!", "Un mes completo no alcanza"]
       : Math.max(proy, completo) > incluidos * 0.85 ? ["alerta", "!", "Muy justo"] : ["ok", "✓", "Alcanza"];
@@ -333,18 +334,18 @@
     };
     const mes = new Date(`${a.mes}-15T12:00:00Z`).toLocaleDateString("es-GT", { month: "long", timeZone: "UTC" });
     c.innerHTML = `<div class="pn-act-cabeza">
-        <div><p class="pn-act-n">${n(usados)} <span>de ${n(incluidos)} min usados en ${mes}</span></p>
-          <div class="pn-medidor ${estado ? `pn-${estado[0]}` : ""}">
+        <div><p class="pn-act-n">${n(usados)} <span>${sinTope ? "min" : `de ${n(incluidos)} min`} usados en ${mes}</span></p>
+          <div class="pn-medidor ${estado ? `pn-${estado[0]}` : ""}"${sinTope ? " hidden" : ""}>
             ${proy ? `<u style="width:${Math.min(100, (proy / incluidos) * 100).toFixed(1)}%" title="Proyección al cierre del mes: ~${n(proy)} min"></u>` : ""}
             <i style="width:${Math.min(100, (usados / incluidos) * 100).toFixed(1)}%" title="Usados: ${n(usados)} min"></i></div>
-          <p class="pn-medidor-eje"><span>0</span><span>${proy ? `<i class="pn-clave-usado"></i>usados <i class="pn-clave-proy"></i>proyección del mes` : ""}</span><span>${n(incluidos)}</span></p>
+          <p class="pn-medidor-eje"${sinTope ? " hidden" : ""}><span>0</span><span>${proy ? `<i class="pn-clave-usado"></i>usados <i class="pn-clave-proy"></i>proyección del mes` : ""}</span><span>${n(incluidos)}</span></p>
           <p class="pn-act-sub">${proy != null ? `Al ritmo de los últimos días (<b>~${n(a.ritmo_diario)} min al día</b>), este mes cerraría con <b>~${n(proy)} min</b>
             y un mes completo serían <b>~${n(a.mes_completo)} min</b>.` : "Todavía es muy pronto para calcular el ritmo."}
             ${a.en_curso ? ` Hay ${plural(a.en_curso, "corrida", "corridas")} en curso (aún no cuenta).` : ""}</p></div>
         ${estado ? `<p class="pn-estado pn-${estado[0]}"><span aria-hidden="true">${estado[1]}</span>${estado[2]}</p>` : ""}
       </div>
       <table class="pn-tabla pn-act-tabla"><thead><tr><th>Corridas</th><th>Veces</th><th>Minutos</th><th>Promedio</th></tr></thead><tbody>
-        ${fila("automatica", "Automáticas", "9:07 a. m. y 9:07 p. m.")}
+        ${fila("automatica", "Automáticas", "cada 2 horas")}
         ${fila("boton", "Botón «Escuchar lo de hoy ahora»", "lo que tú pides")}
         ${fila("cambios", "Cambios del sitio", "cuando corres publicar.sh")}
         ${fila("vigilancia", "Vigilancia", "solo cuando hay un problema y una vez al día")}
@@ -352,7 +353,7 @@
       <h3>Minutos por día</h3><div class="pn-act-g"></div>
       <p class="pn-nota">Cada corrida revisa todo el audio que llegó desde la anterior: tocar el botón no repite trabajo, BirdNET
         tarda lo mismo en total. Lo que suma cada corrida extra es la preparación (instalar BirdNET y publicar el sitio,
-        unos 3 a 5 minutos). Solo cuenta este repositorio: si otros repos privados tuyos usan Actions, gastan de los mismos 2,000.</p>`;
+        unos 3 a 5 minutos).${sinTope ? " Como el repositorio es público, GitHub no los cobra: esto es solo para ver en qué se van." : " Solo cuenta este repositorio: si otros repos privados tuyos usan Actions, gastan del mismo tope."}</p>`;
     const porDia = Object.fromEntries((a.por_dia || []).map((x) => [x.dia, x.min]));
     const desde = `${a.mes}-01`;
     const hoy = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Guatemala" }).format(new Date());
@@ -430,6 +431,97 @@
     caja_.hidden = false;
   };
 
+  // ---------- estaciones invitadas: crear la invitación, copiar o compartir el enlace, ver cómo va cada una
+  const accion = async (cuerpo) => {
+    const res = await fetch("/api/panel", { method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ clave: leer(CLAVE), ...cuerpo }), cache: "no-store" });
+    const j = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(j.error || `error ${res.status}`);
+    return j;
+  };
+  const MENSAJE = (nombre, enlace) => `¡Hola! Te invito a sumar tu teléfono a la estación de aves (aves.selvinmejia.com) como «${nombre}». `
+    + `Abre este enlace en el teléfono que va a escuchar, déjalo conectado al cargador cerca de una ventana y toca «Empezar a escuchar»: ${enlace}`;
+  const hace = (min) => (min == null ? null : min < 60 ? `hace ${min} min` : min < 2880 ? `hace ${Math.round(min / 60)} h` : `hace ${Math.round(min / 1440)} días`);
+
+  const mostrarEnlace = (d) => {
+    const c = $(".pn-inv-enlace", raiz);
+    c.hidden = false;
+    $(".pn-inv-titulo", c).textContent = `Enlace de «${d.nombre}»`;
+    $("input", c).value = d.enlace;
+    c.dataset.nombre = d.nombre;
+    $(".pn-inv-wa", c).href = "https://wa.me/?text=" + encodeURIComponent(MENSAJE(d.nombre, d.enlace));
+    $(".pn-inv-ok", c).textContent = "";
+    c.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  };
+
+  const pintarEstaciones = (lista) => {
+    const ul = $(".pn-inv-lista", raiz);
+    const activas = lista.filter((x) => x.activa), bajas = lista.filter((x) => !x.activa);
+    const fila = (x) => {
+      const min = x.minutos;
+      const est = !x.activa ? "baja" : min != null && min <= 25 ? "ok" : min != null && min <= 180 ? "alerta" : "apagada";
+      const txtEst = { baja: `dada de baja ${x.baja ? fecha(x.baja.slice(0, 10)) : ""}`, ok: "escuchando", alerta: "sin audio reciente", apagada: min == null ? "todavía no empieza" : "sin audio" }[est];
+      const det = x.activa ? [hace(min) ? `último audio ${hace(min)}` : "", x.subidos_hoy ? plural(x.subidos_hoy, "bloque hoy", "bloques hoy") : "",
+        x.bateria != null ? `batería ${x.bateria}%${x.cargando ? " cargando" : ""}` : "", `desde ${fecha(x.creada.slice(0, 10))}`].filter(Boolean).join(" · ") : "";
+      return `<li class="pn-est-${est}"><span class="pn-inv-punto"></span><div class="pn-inv-txt"><b>${esc(x.nombre)}</b> <small>${esc(txtEst)}</small>
+        ${det ? `<p>${esc(det)}</p>` : ""}</div><div class="pn-inv-botones">
+        <button type="button" data-inv="enlace" data-id="${esc(x.id)}" data-nombre="${esc(x.nombre)}">${x.activa ? "Enlace nuevo" : "Reactivar"}</button>
+        ${x.activa ? `<button type="button" data-inv="baja" data-id="${esc(x.id)}" data-nombre="${esc(x.nombre)}" class="pn-inv-peligro">Dar de baja</button>` : ""}</div></li>`;
+    };
+    ul.innerHTML = activas.length ? activas.map(fila).join("") : `<li class="pn-vacio">Todavía no hay estaciones invitadas.</li>`;
+    const det = $(".pn-inv-bajas", raiz);
+    det.hidden = !bajas.length;
+    $("summary", det).textContent = `Dadas de baja (${bajas.length})`;
+    $("ul", det).innerHTML = bajas.map(fila).join("");
+  };
+  const cargarEstaciones = async () => {
+    try { pintarEstaciones((await accion({ accion: "estaciones" })).estaciones || []); }
+    catch (e) { $(".pn-inv-lista", raiz).innerHTML = `<li class="pn-vacio">No pude leer las estaciones (${esc(e.message)}).</li>`; }
+  };
+
+  $(".pn-inv-form", raiz).addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const inp = $("input", ev.currentTarget), b = $("button", ev.currentTarget), msg = $(".pn-inv-error", raiz);
+    const nombre = inp.value.trim();
+    if (nombre.length < 2) return;
+    b.disabled = true; msg.hidden = true;
+    try {
+      mostrarEnlace(await accion({ accion: "invitar", nombre }));
+      inp.value = "";
+      cargarEstaciones();
+    } catch (e) { msg.textContent = `No se pudo crear: ${e.message}.`; msg.hidden = false; }
+    b.disabled = false;
+  });
+  raiz.addEventListener("click", async (ev) => {
+    const b = ev.target.closest("button[data-inv]");
+    if (b) {
+      const { inv, id, nombre } = b.dataset;
+      const pregunta = inv === "baja"
+        ? `¿Dar de baja «${nombre}»? Su enlace deja de servir; lo que ya escuchó se queda en el diario.`
+        : `¿Crear un enlace nuevo para «${nombre}»? El enlace anterior deja de servir (tendrás que mandarle el nuevo).`;
+      if (!confirm(pregunta)) return;
+      b.disabled = true;
+      try {
+        const r = await accion({ accion: inv, id });
+        if (inv === "enlace") mostrarEnlace(r);
+        cargarEstaciones();
+      } catch (e) { alert(`No se pudo: ${e.message}`); b.disabled = false; }
+      return;
+    }
+    const c = $(".pn-inv-enlace", raiz), ok = $(".pn-inv-ok", c);
+    if (ev.target.closest(".pn-inv-copiar")) {
+      try { await navigator.clipboard.writeText($("input", c).value); ok.textContent = "Enlace copiado."; }
+      catch { $("input", c).select(); ok.textContent = "Cópialo con Ctrl/Cmd + C."; }
+    } else if (ev.target.closest(".pn-inv-mensaje")) {
+      try { await navigator.clipboard.writeText(MENSAJE(c.dataset.nombre, $("input", c).value)); ok.textContent = "Mensaje copiado: pégalo donde quieras."; }
+      catch { ok.textContent = "No pude copiar el mensaje."; }
+    } else if (ev.target.closest(".pn-inv-compartir")) {
+      const texto = MENSAJE(c.dataset.nombre, $("input", c).value);
+      if (navigator.share) navigator.share({ text: texto }).catch(() => {});
+      else { try { await navigator.clipboard.writeText(texto); ok.textContent = "Este navegador no comparte directo: copié el mensaje."; } catch {} }
+    }
+  });
+
   // ---------- sesión
   const error = (txt) => { const p = $(".pn-error", raiz); p.textContent = txt; p.hidden = !txt; };
   const mostrarEntrada = (txt = "") => { tablero.hidden = true; entrar.hidden = false; error(txt); $("input", entrar).focus(); };
@@ -454,6 +546,7 @@
       if (!leer("aves-no-contar")) guardar("aves-no-contar", "1");
       $(".pn-nocontar input", raiz).checked = leer("aves-no-contar") === "1";
       pintar(r);
+      cargarEstaciones();
     } catch {
       mostrarEntrada("No hay conexión con el sitio. Prueba otra vez en un momento.");
     } finally {

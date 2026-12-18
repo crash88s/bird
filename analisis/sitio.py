@@ -521,13 +521,16 @@ class Estacion:
         return lead, resto
 
     def proxima_revision(self) -> str:
-        """Cuándo revisa BirdNET el audio otra vez (el Worker lo pide a las 9:07 a. m. y p. m.), como frase: "a las…"."""
-        a = (self.ahora.hour, self.ahora.minute)
-        if a < (9, 7):
-            return t("a las 9:07 a. m.", "at 9:07 a.m.")
-        if a < (21, 7):
-            return t("a las 9:07 p. m.", "at 9:07 p.m.")
-        return t("mañana a las 9:07 a. m.", "tomorrow at 9:07 a.m.")
+        """Cuándo revisa BirdNET el audio otra vez (el Worker lo pide cada 2 horas, a las horas impares y 7 minutos:
+        1:07, 3:07… 23:07 de Guatemala), como frase: "a las…"."""
+        h, m = self.ahora.hour, self.ahora.minute
+        sig = h if h % 2 == 1 and m < 7 else (h + 1 if h % 2 == 0 else h + 2)
+        manana = sig >= 24
+        sig %= 24
+        h12 = sig % 12 or 12
+        es_, en_ = f"{h12}:07 {'a. m.' if sig < 12 else 'p. m.'}", f"{h12}:07 {'a.m.' if sig < 12 else 'p.m.'}"
+        return t(f"mañana a la{'s' if h12 != 1 else ''} {es_}", f"tomorrow at {en_}") if manana else \
+            t(f"a la{'s' if h12 != 1 else ''} {es_}", f"at {en_}")
 
     def _nuevas(self, dia: dict) -> str:
         nuevas = [x for x in dia["confirmadas"] if x["cientifico"] in dia["nuevas"]]
@@ -1762,7 +1765,7 @@ class Sitio:
     def barra_actualizar(self) -> str:
         """Botón "Escuchar lo de hoy ahora" (ver app.js y /api/actualizar del Worker). Vive en la página Estación:
         solo quien cuida la estación tiene la clave."""
-        curso = t(" Se actualiza solo a las 9 de la mañana y a las 9 de la noche.", " It updates itself at 9 a.m. and 9 p.m.")
+        curso = t(" Se actualiza solo cada 2 horas.", " It updates itself every 2 hours.")
         clave = t("Clave del botón", "Button password")
         return (f'<div class="actualizar" data-generado="{self.generado}">'
                 f'<p class="act-texto"><span class="act-hora">{t("Diario actualizado", "Diary updated")}: '
@@ -1785,9 +1788,9 @@ class Sitio:
         return f'''<article class="entrada">
   <p class="fecha">{t("Muy pronto", "Coming soon")}</p>
   <h1 class="lead">{t("La estación todavía no ha escuchado nada.", "The station hasn't heard anything yet.")}</h1>
-  <p class="relato">{t("La estación graba todo el día y BirdNET revisa el audio a las 9 de la mañana y a las 9 de la noche. La primera "
+  <p class="relato">{t("La estación graba todo el día y BirdNET revisa el audio cada 2 horas. La primera "
                        "entrada de este diario aparece entonces, o antes si alguien toca «Escuchar lo de hoy ahora».",
-                       "The station records all day and BirdNET reviews the audio at 9 a.m. and 9 p.m. The "
+                       "The station records all day and BirdNET reviews the audio every 2 hours. The "
                        "first entry of this diary appears then, or sooner if someone taps “Listen to today now”.")}</p>
   <p class="relato"><a href="{u("/acerca/")}">{t("Cómo funciona", "How it works")} →</a></p>
 </article>'''
@@ -2697,10 +2700,10 @@ class Sitio:
 <section class="sm-consejos">
   <h2>{t("Para que escuche bien", "For good listening")}</h2>
   <ul>{lista}</ul>
-  <p class="nota">{t("Tu teléfono sube el audio cada 10 minutos. BirdNET lo revisa dos veces al día y las aves que "
+  <p class="nota">{t("Tu teléfono sube el audio cada 10 minutos. BirdNET lo revisa cada 2 horas y las aves que "
                      "reconoce entran al diario con el nombre de tu estación. El audio se borra después de revisarlo; "
                      "tu ubicación se publica solo aproximada (~1 km).",
-                     "Your phone uploads audio every 10 minutes. BirdNET checks it twice a day and the birds it "
+                     "Your phone uploads audio every 10 minutes. BirdNET checks it every 2 hours and the birds it "
                      "recognizes go into the diary under your station’s name. Audio is deleted after it’s checked; "
                      "your location is only published approximately (~1 km).")}
   <a href="{u("/")}">{t("Ver el diario", "See the diary")} →</a></p>
@@ -2792,7 +2795,7 @@ class Sitio:
             paso(2, ICONOS["nube"], t("Sube", "Upload"),
                  t("Cada bloque va a la nube con su hora y lugar.", "Each block goes to the cloud with its time and place.")),
             paso(3, ICONOS["onda"], t("Reconoce", "Identify"),
-                 t("BirdNET identifica las aves dos veces al día.", "BirdNET identifies the birds twice a day.")),
+                 t("BirdNET identifica las aves cada 2 horas.", "BirdNET identifies the birds every 2 hours.")),
             paso(4, ICONOS["libro"], t("Publica", "Publish"),
                  t("El diario se escribe solo, con fotos y cantos.", "The diary writes itself, with photos and songs.")),
         ])
@@ -3197,6 +3200,30 @@ class Sitio:
   <div class="pn-kpis"></div>
   <section class="pn-resumen" hidden></section>
   <div class="pn-rejilla">
+    <section class="pn-caja pn-ancha pn-invitadas" data-caja="estaciones">
+      <h2>Estaciones invitadas</h2>
+      <p class="pn-nota">Otras personas suman su teléfono desde el navegador. Escribe el nombre de la estación (el que se verá
+        en las aves que escuche), crea la invitación y mándale el enlace. Es personal: quien lo tenga sube audio como esa estación.</p>
+      <form class="pn-inv-form">
+        <input type="text" name="nombre" maxlength="40" minlength="2" required placeholder="Nombre de la estación, p. ej. Casa de Ana" aria-label="Nombre de la estación">
+        <button type="submit">Crear invitación</button>
+      </form>
+      <p class="pn-error pn-inv-error" role="alert" hidden></p>
+      <div class="pn-inv-enlace" hidden>
+        <p class="pn-inv-titulo"></p>
+        <input type="text" readonly aria-label="Enlace de la invitación">
+        <div class="pn-inv-acciones">
+          <button type="button" class="pn-inv-copiar">Copiar enlace</button>
+          <button type="button" class="pn-inv-mensaje">Copiar mensaje</button>
+          <button type="button" class="pn-inv-compartir">Compartir…</button>
+          <a class="pn-inv-wa" target="_blank" rel="noopener">WhatsApp</a>
+        </div>
+        <p class="pn-inv-ok" role="status"></p>
+        <p class="pn-nota">Este enlace solo se muestra ahora. Si se pierde, usa «Enlace nuevo» en la lista.</p>
+      </div>
+      <ul class="pn-inv-lista"></ul>
+      <details class="pn-inv-bajas" hidden><summary></summary><ul class="pn-inv-lista"></ul></details>
+    </section>
     {seccion("dias", "Visitas por día", "Una visita es una persona que abre el sitio (cuenta una vez por pestaña). "
              "Pasa el dedo o el ratón por las barras.", True)}
     {seccion("publico", "De dónde nos visitan", "Visitas por país, según Cloudflare (sin guardar la IP de nadie).", True)}
@@ -3208,8 +3235,8 @@ class Sitio:
              "(un voto por navegador; se puede quitar).")}
     {seccion("apoyo", "Apoyo", "PayPal no le avisa al sitio si la donación se completó; eso llega a tu correo.")}
     {seccion("uso", "Uso del sitio", "Zonas del mapa que más abren, filtros de rareza y qué comparten.")}
-    {seccion("actions", "Minutos de GitHub Actions", "El repositorio es privado: GitHub regala 2,000 minutos al mes "
-             "(se reinician el día 1). Aquí se ve en qué se van.", True)}
+    {seccion("actions", "Minutos de GitHub Actions", "El repositorio es público: GitHub no cobra los minutos y el diario "
+             "se actualiza cada 2 horas. Aquí se ve en qué se van.", True)}
     {seccion("estacion", "La estación en el periodo", "Lo que escuchó la estación en esos mismos días.", True)}
   </div>
   <footer class="pn-pie">

@@ -1,7 +1,130 @@
-# Estación de aves · aves.selvinmejia.com
+<p align="center">
+  <a href="https://aves.selvinmejia.com"><img src="docs/banner.jpg" alt="Diario de Aves: un teléfono escucha a las aves de Guatemala, día y noche" width="100%"></a>
+</p>
 
-Una sonda acústica (un Android con su micrófono) escucha afuera. Cada noche BirdNET (Cornell Lab of Ornithology + TU Chemnitz) identifica los cantos
-y se publica un diario con la foto de cada ave: *"Hoy cantaron 11 especies. La primera fue un cenzontle a las 5:42."*
+<h1 align="center">Diario de Aves · Guatemala</h1>
+
+<p align="center">
+  <b>Un teléfono escucha a las aves las 24 horas. La inteligencia artificial reconoce cada canto y el diario se escribe solo.</b><br>
+  <a href="https://aves.selvinmejia.com"><b>aves.selvinmejia.com</b></a> ·
+  <a href="https://aves.selvinmejia.com/en/">English</a> ·
+  <a href="https://aves.selvinmejia.com/sumate/">Suma tu teléfono</a> ·
+  <a href="#contacto">Contacto</a>
+</p>
+
+<p align="center">
+  <a href="https://aves.selvinmejia.com"><img alt="Sitio" src="https://img.shields.io/website?url=https%3A%2F%2Faves.selvinmejia.com&label=sitio&up_message=en%20l%C3%ADnea&down_message=ca%C3%ADdo"></a>
+  <a href="https://github.com/crash88s/bird/actions/workflows/diario.yml"><img alt="Diario" src="https://github.com/crash88s/bird/actions/workflows/diario.yml/badge.svg"></a>
+  <img alt="BirdNET" src="https://img.shields.io/badge/BirdNET-v2.4-4d8540">
+  <img alt="Cloudflare" src="https://img.shields.io/badge/Cloudflare-Workers%20%2B%20R2%20%2B%20D1-f38020?logo=cloudflare&logoColor=white">
+  <img alt="Idiomas" src="https://img.shields.io/badge/idiomas-espa%C3%B1ol%20%C2%B7%20english-2b6cb0">
+  <a href="LICENSE"><img alt="Licencia" src="https://img.shields.io/badge/c%C3%B3digo-MIT-lightgrey"></a>
+</p>
+
+---
+
+## Qué es
+
+Un Android viejo, conectado al cargador junto a una ventana en Guatemala, **graba el sonido de afuera día y noche**.
+Cada 10 minutos sube el audio a la nube y, **cada 2 horas**, [BirdNET](https://birdnet.cornell.edu/) (el modelo de
+reconocimiento de cantos del Cornell Lab of Ornithology y la TU Chemnitz) lo escucha completo y anota qué aves cantaron,
+a qué hora y con cuánta seguridad. Con eso se escribe solo un diario público, en español y en inglés:
+
+> *«Hoy cantaron 11 especies. La primera fue un cenzontle a las 5:42.»*
+
+Cada ave tiene su foto, su canto grabado aquí mismo, a qué hora suele cantar, los días en que se oyó, qué come y
+dónde más vive en el mundo. Todo funciona sin una computadora encendida: el teléfono, la nube y nada más.
+
+Y no tiene que ser un solo teléfono: **cualquiera puede sumar el suyo como estación invitada** desde el navegador, sin
+instalar nada, y las aves que escuche entran al mismo diario con el nombre de su estación.
+
+## Qué vas a encontrar
+
+| | |
+|---|---|
+| <img src="docs/portada.jpg" alt="El día de hoy en el diario" width="100%"> | <img src="docs/especie.jpg" alt="Ficha de una especie" width="100%"> |
+| **El día.** Cuántas especies cantaron, la más rara, la primera de la mañana, el clima hora por hora y los cantos para escuchar. | **Cada especie.** Foto, canto de la estación y de referencia, a qué hora canta, calendario, rachas, qué come y su mapa del mundo. |
+| <img src="docs/mapa.jpg" alt="Mapa de lugares" width="100%"> | <img src="docs/estacion.jpg" alt="Salud de la estación" width="100%"> |
+| **El mapa.** Dónde se escuchó cada ave (zonas de ~1 km, nunca la dirección exacta). | **La estación.** Batería, temperatura, micrófono, señal, audio por revisar y las estaciones invitadas, en vivo. |
+
+Además: archivo de todos los días, resumen anual estilo *Wrapped*, «Me gusta» por ave, modo claro y oscuro, y
+un panel privado con visitas, países y las invitaciones.
+
+## Suma tu teléfono
+
+<img src="docs/sumate.jpg" alt="Página para sumar un teléfono" width="260" align="right">
+
+¿Tienes un teléfono que ya no usas? Puede ser una estación más:
+
+1. **Pide tu invitación** escribiendo a [info@selvinmejia.com](mailto:info@selvinmejia.com). Recibes un enlace personal.
+2. **Ábrelo en ese teléfono** (Chrome en Android o Safari en iPhone) y toca **«Empezar a escuchar»**.
+3. **Déjalo conectado al cargador**, cerca de una ventana o afuera bajo techo, con la página abierta
+   («Pantalla en reposo» la deja negra y sigue grabando).
+
+Tu teléfono sube el audio cada 10 minutos; BirdNET lo revisa cada 2 horas y tus aves aparecen en el diario con el
+nombre de tu estación. El audio se borra después de revisarlo, los fragmentos con voces se descartan y tu ubicación
+solo se publica aproximada (~1 km).
+
+<br clear="right">
+
+## Cómo funciona
+
+```mermaid
+flowchart LR
+  T["📱 Teléfono de la estación<br>IP Webcam + Termux<br>bloques de 10 min"] -->|"/api/subir"| W
+  I["📱 Estaciones invitadas<br>navegador: /sumate/"] -->|"/api/invitada"| W
+  W["☁️ Cloudflare Worker<br>R2: audio, sitio, clips<br>D1: panel"] -->|"cada 2 h"| G
+  G["⚙️ GitHub Actions<br>BirdNET v2.4 + filtro geográfico<br>fotos iNaturalist · clima Open-Meteo"] -->|"diario JSON + sitio"| W
+  W --> S["🌐 aves.selvinmejia.com<br>español · english"]
+  W -.->|"avisos"| A["🔔 Telegram"]
+```
+
+- **El teléfono** graba con [IP Webcam](https://play.google.com/store/apps/details?id=com.pas.webcam) (solo audio)
+  y un script de [Termux](https://termux.dev/) que corta bloques Opus de 96 kbps, los sube con reintentos, reporta
+  su salud cada 10 minutos y se actualiza solo.
+- **El Worker de Cloudflare** recibe el audio en R2, sirve el sitio, los clips y las fotos, vigila la estación cada
+  30 minutos (avisa por Telegram si algo falla) y cada 2 horas pide la actualización del diario.
+- **GitHub Actions** baja el audio pendiente, corre BirdNET con el filtro geográfico de la semana, junta las
+  detecciones, corta los mejores cantos, busca fotos y datos de cada especie, guarda el día en `data/dias/` y
+  publica el sitio. El audio crudo se borra después.
+
+## Contacto
+
+**Selvin Mejía** · Guatemala
+
+- ✉️ [info@selvinmejia.com](mailto:info@selvinmejia.com): invitaciones, preguntas, ideas o un ave mal identificada.
+- 🌐 [selvinmejia.com](https://selvinmejia.com): otros proyectos y la bitácora de cambios.
+- 💚 [Apoya la estación](https://paypal.me/crash88s): ayuda a mantener el teléfono y el servicio en la nube.
+- 🐞 ¿Algo no funciona? Abre un [issue](https://github.com/crash88s/bird/issues).
+
+## Créditos y licencias
+
+- **Código:** [MIT](LICENSE).
+- **Reconocimiento de cantos:** [BirdNET-Analyzer](https://github.com/birdnet-team/BirdNET-Analyzer) (K. Lisa Yang
+  Center for Conservation Bioacoustics, Cornell Lab of Ornithology, y Chemnitz University of Technology). El modelo
+  tiene licencia **CC BY-NC-SA 4.0**: este proyecto no tiene fines comerciales.
+- **Fotos y cantos de referencia:** [iNaturalist](https://www.inaturalist.org/), solo con licencias Creative Commons que
+  permiten reutilizarlos (CC0, BY, BY-SA, BY-NC, BY-NC-SA); cada foto muestra su autor, licencia y enlace al original.
+  No están cubiertas por la licencia del código.
+- **Datos de cada especie:** [Wikipedia](https://es.wikipedia.org/) (CC BY-SA 4.0), [GBIF](https://www.gbif.org/) y
+  [EltonTraits 1.0](https://doi.org/10.1890/13-1917.1) (CC0).
+- **Clima:** [Open-Meteo](https://open-meteo.com/) (CC BY 4.0). **Lugares:** [OpenStreetMap / Nominatim](https://nominatim.org/) (ODbL).
+
+## In English
+
+**Bird Diary** is a self-writing bird diary from Guatemala. An old Android phone records outdoor sound 24/7, uploads
+10-minute blocks to Cloudflare, and every 2 hours GitHub Actions runs [BirdNET](https://birdnet.cornell.edu/) on
+everything new. The results become a bilingual website, [aves.selvinmejia.com/en](https://aves.selvinmejia.com/en/),
+with photos, recorded songs, maps, weather and yearly summaries. Anyone can add their own phone as a guest station
+straight from the browser: write to [info@selvinmejia.com](mailto:info@selvinmejia.com) for an invitation link.
+
+---
+
+<details>
+<summary><b>Documentación técnica</b> (para quien cuida la estación o quiere montar la suya)</summary>
+
+
+## Visión general
 
 El sitio está en español (/) y en inglés (/en/), con modo claro u oscuro (un botón que alterna, como el del idioma; la primera vez sigue al sistema). Los nombres en inglés vienen de BirdNET (`nombres_en.json`).
 
@@ -12,27 +135,20 @@ El clima de cada día (temperatura, lluvia, cielo y viento, hora por hora) viene
 **Panel privado:** https://aves.selvinmejia.com/panel/ (no sale en buscadores ni en el menú). Entra con la clave del botón
 «Escuchar lo de hoy ahora» y muestra un resumen del periodo, visitas por día, un mapa de países con banderas y el
 top 10, qué secciones y qué aves interesan, cantos escuchados, a qué hora entran, el embudo de «Apoya la estación» →
-PayPal, **los minutos de GitHub Actions del mes** (de los 2,000 gratis: automáticas, botón, cambios y vigilancia, con
-la proyección al cierre) y lo que escuchó la sonda en el mismo periodo. El sitio cuenta de forma anónima (sin cookies
+PayPal, **las estaciones invitadas** (crear invitaciones y compartir el enlace), **los minutos de GitHub Actions del mes**
+(automáticas, botón, cambios y vigilancia; el repo es público y no se cobran) y lo que escuchó la sonda en el mismo periodo. El sitio cuenta de forma anónima (sin cookies
 ni IP; respeta *No rastrear*) en una base D1 (`aves-panel`) que crea `publicar.sh`. Al entrar al panel, tus visitas
 en ese navegador dejan de contarse.
 
 No depende de ninguna computadora encendida: solo de la sonda. Su salud (memoria, CPU, almacenamiento,
 temperatura, señal Wi-Fi o de datos, micrófono, subida, audio por revisar) se ve en https://aves.selvinmejia.com/sonda/
 
-```
-Teléfono (IP Webcam + Termux)        Cloudflare (Worker + R2)              GitHub Actions (9:07 a.m. y p.m.)
- graba las 24 h, bloques de 10 min ──► /api/subir ──► R2 crudo/ ─────────► BirdNET v2.4 + filtro geográfico
-                                                                          fotos de iNaturalist (CC, con crédito)
- aves.selvinmejia.com ◄── Worker ◄── R2 sitio/ + clips/ ◄──────────────── diario JSON (en git) + sitio
-```
-
 ## Qué hay en el repo
 
 | Archivo | Qué hace |
 |---|---|
 | `publicar.sh` | **Puesta en marcha desde la Mac** (una vez; repetir si cambia el Worker) |
-| `invitar.sh` | Invitaciones para estaciones invitadas (otros teléfonos desde el navegador) |
+| `invitar.sh` | Invitaciones para estaciones invitadas desde la terminal (lo mismo se hace en el panel) |
 | `telefono/` | `instalar.sh` y `estacion.sh` para Termux: graba, corta en bloques Opus de 96 kbps y sube con reintentos |
 | `worker/` | Worker de Cloudflare: recibe el audio, lo guarda en R2, sirve el sitio, los clips y las fotos, y guarda el conteo anónimo del panel (D1) |
 | `analisis/diario.py` | Baja el audio pendiente, corre BirdNET, junta detecciones, corta clips, pide el clima y escribe `data/dias/AAAA-MM-DD.json` |
@@ -56,7 +172,7 @@ Usa tu sesión de wrangler (la de amigo-secreto; si expiró, abre el navegador p
 1. Genera los tokens de la estación en `.tokens` (fuera de git).
 2. Crea el bucket R2 `aves-estacion` y la base D1 `aves-panel`, publica el Worker en `aves.selvinmejia.com` y le pone los tokens.
 3. Publica la primera versión del sitio.
-4. Crea el repo privado `bird` en GitHub, guarda el secreto `AVES_ADMIN_TOKEN` y sube el código.
+4. Crea el repo `bird` en GitHub (hoy es público), guarda el secreto `AVES_ADMIN_TOKEN` y sube el código.
 
 Al final muestra el comando para el teléfono y su token. GitHub Actions no necesita ningún token de Cloudflare:
 publica el sitio a través del Worker con `AVES_ADMIN_TOKEN`.
@@ -130,6 +246,10 @@ Android no deja que una app como Termux los modifique.
 
 ## Estaciones invitadas (otros teléfonos, desde el navegador)
 
+**Desde el panel** (`/panel/` → *Estaciones invitadas*): escribe el nombre, toca «Crear invitación» y copia el
+enlace, el mensaje listo o compártelo directo por WhatsApp. Ahí mismo se ve cómo va cada una y se puede dar un enlace
+nuevo o dar de baja. Las mismas acciones existen en la terminal con `invitar.sh`.
+
 Cualquiera puede sumar su teléfono sin instalar nada: abre un enlace de invitación, toca «Empezar a escuchar» y la
 página (`/sumate/`, `analisis/estatico/sumate.js`) graba con el micrófono del navegador en bloques de 10 min y los sube
 al Worker (`/api/invitada/…`). Lo que no se pudo subir espera en el teléfono (IndexedDB) y se reintenta. La pantalla
@@ -166,9 +286,9 @@ bash invitar.sh baja <id>        # la da de baja (lo ya escuchado queda en el di
 ## Botón "Escuchar lo de hoy ahora"
 
 Está en la página **Sonda** (con candado): pide a GitHub Actions procesar ya el audio que el teléfono ha subido (el
-mismo workflow de las 9:07). Tarda de 10 a 30 minutos según cuántas horas haya pendientes y avisa ahí mismo cuando
-termina. A las 9:07 a. m. y p. m. se actualiza solo, se presione o no el botón. Tocarlo no repite trabajo (cada corrida
-revisa solo el audio nuevo); lo que suma son los 3 a 5 minutos de preparación de cada corrida.
+mismo workflow automático). Tarda de 10 a 30 minutos según cuántas horas haya pendientes y avisa ahí mismo cuando
+termina. Cada 2 horas se actualiza solo, se presione o no el botón. Tocarlo no repite trabajo (cada corrida
+revisa solo el audio nuevo).
 
 - La clave del botón la muestra `publicar.sh` al final (se escribe una vez por navegador).
 - El Worker usa un token de GitHub que solo puede correr el workflow del repo `bird` (Actions: read/write).
@@ -177,15 +297,14 @@ revisa solo el audio nuevo); lo que suma son los 3 a 5 minutos de preparación d
 
 ## Cada día
 
-- **9:07 a. m.** — *Diario de Aves* (GitHub Actions) procesa la noche y el coro del amanecer, y con eso cierra el día
-  anterior: BirdNET, fotos nuevas, clima, commit de `data/` y sitio publicado.
-- **9:07 p. m.** — lo mismo con el día y el atardecer, para no esperar hasta la mañana.
-- Quien dispara esas dos corridas es el **Worker de Cloudflare** (`triggers` en `worker/wrangler.jsonc`), no el
+- **Cada 2 horas** (1:07, 3:07… 23:07 de Guatemala) — *Diario de Aves* (GitHub Actions) procesa el audio nuevo:
+  BirdNET, fotos nuevas, clima, commit de `data/` y sitio publicado. Si no llegó audio, no corre. Desde que el repo es
+  público (18 dic 2026) GitHub Actions no cobra minutos; antes eran solo dos al día (9:07 a. m. y p. m.).
+- Quien dispara esas corridas es el **Worker de Cloudflare** (`triggers` en `worker/wrangler.jsonc`), no el
   horario de GitHub, que se atrasa horas o se salta corridas. Usa el mismo token del botón.
 - **Cada 30 min** — el Worker vigila: si no llega audio (35 min sin bloques, dos revisiones seguidas) o el diario
-  lleva más de 13 horas sin publicarse, corre *Vigilar la estación* con el motivo; ese workflow falla a propósito y
-  GitHub te manda el correo (repite cada 6 h mientras siga el problema). Mientras todo va bien no gasta minutos de
-  Actions. **Al celular:** el mismo aviso llega también por **Telegram** (y por WhatsApp si se configura), y otro
+  lleva más de 6 horas sin publicarse, corre *Vigilar la estación* con el motivo; ese workflow falla a propósito y
+  GitHub te manda el correo (repite cada 6 h mientras siga el problema). Mientras todo va bien no corre. **Al celular:** el mismo aviso llega también por **Telegram** (y por WhatsApp si se configura), y otro
   cuando todo vuelve a la normalidad. Telegram: crea un bot con @BotFather, escríbele «hola» y, en `worker/`,
   `npx wrangler secret put TELEGRAM_TOKEN`; tu chat sale en `GET /api/admin/telegram-chats` y va en
   `npx wrangler secret put TELEGRAM_CHAT`. WhatsApp (CallMeBot, a veces sin cupo): `WHATSAPP_TELEFONO` (con +502) y
@@ -234,3 +353,5 @@ python analisis/diario.py --fuente carpeta --carpeta ./bloques   # bloques AAAAM
 python analisis/fotos.py && python analisis/sitio.py             # sitio en ./site
 cd worker && npm i && npx wrangler dev                           # API local en http://localhost:8787
 ```
+
+</details>

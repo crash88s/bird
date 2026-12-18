@@ -1,6 +1,6 @@
 name: Diario de Aves
 
-# Corre a las 9:07 a. m. y 9:07 p. m. de Guatemala, pero quien lo dispara es el Worker de Cloudflare
+# Corre cada 2 horas (1:07, 3:07… 23:07 de Guatemala), pero quien lo dispara es el Worker de Cloudflare
 # ("triggers" en worker/wrangler.jsonc): el horario propio de GitHub Actions se atrasa horas o se salta
 # corridas. Cada corrida procesa todo el audio pendiente (la sonda graba 24 h). También lo corre el botón.
 on:

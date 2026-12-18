@@ -84,13 +84,14 @@ const worker = {
     }
   },
 
-  // Un solo cron (wrangler.jsonc, "7,37 * * * *"): cada 30 minutos vigila la estación, y a las 9:07 a. m. y
+  // Un solo cron (wrangler.jsonc, "7,37 * * * *"): cada 30 minutos vigila la estación, y cada 2 horas (desde que el repo
+  // es público, 18 dic 2026: GitHub Actions no cobra minutos) pide la actualización del diario. Antes: a las 9:07 a. m. y
   // p. m. (15:07 y 3:07 UTC) además pide la actualización del diario. Lo dispara Cloudflare porque es puntual:
   // el horario de GitHub Actions se atrasa, a veces horas, y hasta se salta corridas.
   async scheduled(evento, env, ctx) {
     const d = new Date(evento.scheduledTime || Date.now());
     const tareas = [vigilarEstacion(env).catch((e) => console.error("vigilancia", e))];
-    if ((d.getUTCHours() === 15 || d.getUTCHours() === 3) && d.getUTCMinutes() < 30) {
+    if (d.getUTCHours() % 2 === 1 && d.getUTCMinutes() < 30) {  // cada 2 horas: 1:07, 3:07… 23:07 de Guatemala
       tareas.push(actualizacionProgramada(env, evento.cron));
     }
     ctx.waitUntil(Promise.all(tareas));
@@ -187,7 +188,7 @@ async function estado(env) {
     publicada: gen ? gen.uploaded.toISOString() : null,
     atendida: gen ? ((await gen.json().catch(() => ({}))).pedido ?? null) : null,
   };
-  // audio que ya llegó a la nube y espera a BirdNET (se revisa a las 9 a. m. y 9 p. m., o con el botón)
+  // audio que ya llegó a la nube y espera a BirdNET (se revisa cada 2 horas, o con el botón)
   const crudo = await env.BUCKET.list({ prefix: "crudo/", limit: 1000 });
   salida.por_revisar = {
     bloques: crudo.objects.length,
@@ -431,7 +432,7 @@ async function vigilarEstacion(env) {
       : `La sonda no responde: sin reportes desde hace ${lapso(sinReporte)} y sin audio desde hace ${lapso(sinAudio)}. Revisa batería, Wi-Fi y Termux.`);
   }
   const horasDiario = gen?.generado ? (ahora - Date.parse(gen.generado)) / 36e5 : null;
-  if (horasDiario != null && horasDiario > 13) problemas.push(`El diario no se publica desde hace ${Math.round(horasDiario)} h.`);
+  if (horasDiario != null && horasDiario > 6) problemas.push(`El diario no se publica desde hace ${Math.round(horasDiario)} h.`);
   const guardar = (v) => env.BUCKET.put("estado/vigilancia.json", JSON.stringify(v));
   if (!problemas.length) {
     if (previo?.pendiente || previo?.avisado) await guardar({ resuelto: new Date(ahora).toISOString() });
@@ -545,7 +546,7 @@ async function usoActions(env) {
     let tipo;
     if ((c.path || "").endsWith("vigilar.yml")) tipo = "vigilancia";
     else if (c.event === "push") tipo = "cambios";
-    else if ((creada.getUTCHours() === 15 || creada.getUTCHours() === 3) && creada.getUTCMinutes() >= 6 && creada.getUTCMinutes() <= 15) tipo = "automatica";
+    else if (creada.getUTCHours() % 2 === 1 && creada.getUTCMinutes() >= 6 && creada.getUTCMinutes() <= 15) tipo = "automatica";
     else tipo = "boton";
     tipos[tipo].n++;
     tipos[tipo].min += min;
@@ -561,7 +562,8 @@ async function usoActions(env) {
   const diasRitmo = (ahora.getTime() - desdeRitmo) / 864e5;
   const ritmo = diasRitmo >= 1 ? hechas.filter((x) => x[0] >= desdeRitmo).reduce((a, x) => a + x[1], 0) / diasRitmo : null;
   const salida = {
-    calculado: ahora.toISOString(), mes, incluidos: Number(env.ACTIONS_MINUTOS) || 2000, usados, en_curso: enCurso,
+    // el repo es público (18 dic 2026): sin límite de minutos. Con ACTIONS_MINUTOS el panel vuelve a mostrar un tope
+    calculado: ahora.toISOString(), mes, incluidos: Number(env.ACTIONS_MINUTOS) || 0, usados, en_curso: enCurso,
     ritmo_diario: ritmo == null ? null : Math.round(ritmo),
     proyeccion: ritmo == null ? null : Math.round(usados + ritmo * ((finDeMes - ahora.getTime()) / 864e5)),
     // un mes completo a este ritmo (lo que importa para el mes que viene)
@@ -696,6 +698,7 @@ async function panel(req, env) {
       return json({ error: "clave incorrecta" }, 401);
     }
   }
+  if (pedido.accion) return await accionPanel(env, pedido);
   if (!env.DB) return json({ error: "sin base de datos: corre publicar.sh para crearla" }, 503);
   await prepararDB(env);
 
@@ -952,6 +955,29 @@ async function invitada(req, env, ruta) {
   }
 
   return json({ error: "no existe" }, 404);
+}
+
+// Invitaciones desde el panel (/panel/ o el de selvinmejia.com), con la misma clave del panel:
+//   {accion: "estaciones"}                    lista con cómo va cada una
+//   {accion: "invitar", nombre}               crea una y devuelve su enlace (solo esta vez)
+//   {accion: "enlace", id} / {accion: "baja", id}   enlace nuevo / dar de baja
+async function accionPanel(env, pedido) {
+  const id = String(pedido.id || "");
+  const llamar = (metodo, resto, cuerpo) => adminEstaciones(new Request("https://aves.invalid/", {
+    method: metodo, ...(cuerpo ? { body: JSON.stringify(cuerpo), headers: { "content-type": "application/json" } } : {}),
+  }), env, resto);
+  if (pedido.accion === "estaciones") {
+    const [lista, estado] = await Promise.all([leerRegistro(env), resumenInvitadas(env)]);
+    const de = Object.fromEntries(estado.map((x) => [x.id, x]));
+    return json({ estaciones: lista.estaciones.map((e) => ({
+      id: e.id, nombre: e.nombre, creada: e.creada, activa: e.activa, baja: e.baja || null, ...(de[e.id] || {}),
+    })).reverse() });
+  }
+  if (pedido.accion === "invitar") return llamar("POST", "", { nombre: pedido.nombre });
+  if (!ID_ESTACION.test(id)) return json({ error: "falta la estación" }, 400);
+  if (pedido.accion === "enlace") return llamar("POST", `/${id}/clave`);
+  if (pedido.accion === "baja") return llamar("DELETE", `/${id}`);
+  return json({ error: "acción desconocida" }, 400);
 }
 
 // Para /api/estado (público): cómo va cada estación invitada, sin su ubicación.

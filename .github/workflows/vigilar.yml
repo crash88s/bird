@@ -5,7 +5,7 @@ name: Vigilar la estación
 # te manda el correo. Así no se gastan minutos de Actions mientras todo va bien (antes corría cada 2 horas:
 # ~360 minutos al mes).
 # Además corre una vez al día por su cuenta, por si el propio Worker dejara de vigilar. Ahí revisa: si la sonda
-# lleva más de una hora sin subir audio (y sigue así 10 minutos después) o si el diario no se publica en 13 h,
+# lleva más de una hora sin subir audio (y sigue así 10 minutos después) o si el diario no se publica en 6 h,
 # falla. Si el que falla es el chequeo (no se pudo consultar el sitio), solo deja un aviso.
 on:
   schedule:
@@ -57,7 +57,7 @@ jobs:
             exit 1
           fi
           echo "Todo bien: último audio hace $min min."
-          # y que el diario se siga actualizando (9 a. m. y 9 p. m.): si pasan más de 13 h sin publicarse, avisa
+          # y que el diario se siga actualizando (cada 2 horas): si pasan más de 6 h sin publicarse, avisa
           horas="$(curl -fsS --retry 4 --retry-all-errors --retry-delay 15 --max-time 30 \
             -A "estacion-aves-vigilar/1.0 (+https://github.com/crash88s/bird)" \
             https://aves.selvinmejia.com/datos/actualizado.json | python3 -c '
@@ -65,7 +65,7 @@ jobs:
           from datetime import datetime, timezone
           g = datetime.fromisoformat(json.load(sys.stdin)["generado"])
           print(int((datetime.now(timezone.utc) - g).total_seconds() // 3600))')" || horas=0
-          if [ "$horas" -gt 13 ]; then
+          if [ "$horas" -gt 6 ]; then
             echo "::error::El diario no se actualiza desde hace $horas horas. Revisa la pestaña Actions de GitHub o toca el botón del sitio."
             exit 1
           fi
