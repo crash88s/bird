@@ -157,11 +157,11 @@ h2 { font: 600 1.15rem var(--serif); margin: 38px 0 12px; }
 .act-mensaje { margin: 0; flex: 1 1 100%; color: var(--tinta-2); }
 .act-mensaje:empty { display: none; }
 /* en la página Sonda, en su propia tarjeta */
-.sonda-actualizar { margin: 22px 0 0; padding: 4px 18px 16px; border: 1px solid var(--linea); border-radius: 14px; background: var(--superficie); }
-.sonda-actualizar h2 { margin: 14px 0 0; font-size: 1.02rem; }
-.sonda-actualizar .actualizar { margin: 6px 0 0; padding: 0; border: 0; font-size: .86rem; }
-.sonda-actualizar .act-boton { background: var(--tinta); color: var(--papel); border-color: var(--tinta); padding: 8px 16px; font-weight: 600; }
-.sonda-actualizar .act-boton:hover { color: var(--papel); filter: brightness(1.15); }
+.pn-escuchar { margin: 0 0 16px; padding: 4px 18px 16px; border: 1px solid var(--linea); border-radius: 14px; background: var(--superficie); }
+.pn-escuchar h2 { margin: 14px 0 0; font-size: 1.02rem; }
+.pn-escuchar .actualizar { margin: 6px 0 0; padding: 0; border: 0; font-size: .86rem; }
+.pn-escuchar .act-boton { background: var(--tinta); color: var(--papel); border-color: var(--tinta); padding: 8px 16px; font-weight: 600; }
+.pn-escuchar .act-boton:hover { color: var(--papel); filter: brightness(1.15); }
 .fecha .sello { vertical-align: 1px; margin-left: 8px; }
 
 /* gráfica */
@@ -1750,3 +1750,8 @@ li.pn-est-baja { opacity: .7; }
 .pn-inv-botones .pn-inv-peligro { color: var(--rojo); border-color: color-mix(in srgb, var(--rojo) 45%, var(--linea)); }
 .pn-inv-bajas { margin-top: 10px; }
 .pn-inv-bajas summary { cursor: pointer; color: var(--tenue); font-size: .9rem; }
+
+/* panel: entrar con Google, quién entró y el botón «Escuchar lo de hoy ahora» */
+.pn-google { margin-top: 18px; min-height: 44px; }
+.pn-quien { font: 500 .82rem var(--sans); color: var(--tenue); max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sonda-diario { margin: 22px 0 0; color: var(--tenue); font-size: .92rem; }

@@ -282,13 +282,8 @@
   const pedir = async () => {
     const msg = barra.querySelector(".act-mensaje");
     const form = barra.querySelector(".act-clave");
+    // con la sesión de Google del panel (cookie) no hace falta clave; la clave es solo mientras Google no esté configurado
     const clave = guardada();
-    if (!clave) {
-      form.hidden = false;
-      form.querySelector("input").focus();
-      msg.textContent = L("Escribe la clave del botón (solo la primera vez en este navegador).", "Enter the button password (only the first time in this browser).");
-      return;
-    }
     msg.textContent = L("Pidiendo…", "Requesting…");
     try {
       const r = await fetch("/api/actualizar", {
@@ -298,10 +293,16 @@
       });
       const d = await r.json().catch(() => ({}));
       if (r.status === 202) return procesando(d.pedida);
+      if (r.status === 401 && d.google) {
+        msg.textContent = L("Tu sesión venció: vuelve a entrar al panel con Google.", "Your session expired: sign in to the panel with Google again.");
+        return;
+      }
       if (r.status === 401) {
         guardar("");
         form.hidden = false;
-        msg.textContent = L("Clave incorrecta. Escríbela de nuevo.", "Wrong password. Please try again.");
+        form.querySelector("input").focus();
+        msg.textContent = clave ? L("Clave incorrecta. Escríbela de nuevo.", "Wrong password. Please try again.")
+          : L("Escribe la clave del panel.", "Enter the panel password.");
         return;
       }
       if (r.status === 429 && d.pedida) {

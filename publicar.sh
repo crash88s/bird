@@ -228,8 +228,8 @@ cat <<TXT
 
 $(printf '\033[1;32m')Listo.$(printf '\033[0m')  $SITIO
 
-Clave del botón "Escuchar lo de hoy ahora" y del panel privado $SITIO/panel/
-(se escribe una sola vez en cada navegador):
+Panel privado: $SITIO/panel/ (se entra con Google; configúralo con: bash configurar-panel.sh).
+Clave de respaldo, solo mientras Google no esté configurado:
 
   $ACTUALIZAR_CLAVE
 

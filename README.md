@@ -132,8 +132,8 @@ Además del día: cada especie tiene su ficha (`/especie/<nombre-cientifico>/`: 
 días en que se oyó, rachas) y cada año su resumen estilo *Wrapped* (`/resumen/AAAA/`, enlazado desde el Archivo).
 El clima de cada día (temperatura, lluvia, cielo y viento, hora por hora) viene de Open-Meteo, sin clave.
 
-**Panel privado:** https://aves.selvinmejia.com/panel/ (no sale en buscadores ni en el menú). Entra con la clave del botón
-«Escuchar lo de hoy ahora» y muestra un resumen del periodo, visitas por día, un mapa de países con banderas y el
+**Panel privado:** https://aves.selvinmejia.com/panel/ (no sale en buscadores ni en el menú). Se entra **con Google**, como en las otras apps
+(solo los correos de `ADMIN_EMAIL`; la sesión dura 7 días). Tiene el botón «Escuchar lo de hoy ahora» y muestra un resumen del periodo, visitas por día, un mapa de países con banderas y el
 top 10, qué secciones y qué aves interesan, cantos escuchados, a qué hora entran, el embudo de «Apoya la estación» →
 PayPal, **las estaciones invitadas** (crear invitaciones y compartir el enlace), **los minutos de GitHub Actions del mes**
 (automáticas, botón, cambios y vigilancia; el repo es público y no se cobran) y lo que escuchó la sonda en el mismo periodo. El sitio cuenta de forma anónima (sin cookies
@@ -148,6 +148,7 @@ temperatura, señal Wi-Fi o de datos, micrófono, subida, audio por revisar) se 
 | Archivo | Qué hace |
 |---|---|
 | `publicar.sh` | **Puesta en marcha desde la Mac** (una vez; repetir si cambia el Worker) |
+| `configurar-panel.sh` | Entrar con Google al panel: guarda el ID de cliente, el correo y la clave de sesión en el Worker |
 | `invitar.sh` | Invitaciones para estaciones invitadas desde la terminal (lo mismo se hace en el panel) |
 | `telefono/` | `instalar.sh` y `estacion.sh` para Termux: graba, corta en bloques Opus de 96 kbps y sube con reintentos |
 | `worker/` | Worker de Cloudflare: recibe el audio, lo guarda en R2, sirve el sitio, los clips y las fotos, y guarda el conteo anónimo del panel (D1) |
@@ -285,15 +286,19 @@ bash invitar.sh baja <id>        # la da de baja (lo ya escuchado queda en el di
 
 ## Botón "Escuchar lo de hoy ahora"
 
-Está en la página **Sonda** (con candado): pide a GitHub Actions procesar ya el audio que el teléfono ha subido (el
+Está arriba del **panel privado** (con la sesión de Google): pide a GitHub Actions procesar ya el audio que el teléfono ha subido (el
 mismo workflow automático). Tarda de 10 a 30 minutos según cuántas horas haya pendientes y avisa ahí mismo cuando
 termina. Cada 2 horas se actualiza solo, se presione o no el botón. Tocarlo no repite trabajo (cada corrida
 revisa solo el audio nuevo).
 
-- La clave del botón la muestra `publicar.sh` al final (se escribe una vez por navegador).
+- **Entrar con Google:** `bash configurar-panel.sh` (una vez, o para cambiar el correo) guarda en el Worker
+  `GOOGLE_CLIENT_ID` (el mismo cliente de Google Cloud de PacketLens y selvinmejia.com, con
+  `https://aves.selvinmejia.com` en sus orígenes autorizados), `ADMIN_EMAIL` y `SESION_SECRETO`. El Worker verifica
+  el token de Google y deja una cookie firmada (`aves_admin`, HttpOnly). Mientras falte alguno de esos secretos, el
+  panel y el botón piden la clave de antes (`ACTUALIZAR_CLAVE`, la muestra `publicar.sh`).
 - El Worker usa un token de GitHub que solo puede correr el workflow del repo `bird` (Actions: read/write).
   Para cambiarlo: `NUEVO_TOKEN_GITHUB=1 bash publicar.sh`.
-- Entre un pedido y otro hay que esperar 10 minutos, y 10 claves malas bloquean el botón una hora.
+- Entre un pedido y otro hay que esperar 10 minutos (y, con la clave, 10 claves malas bloquean una hora).
 
 ## Cada día
 

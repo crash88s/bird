@@ -1763,14 +1763,14 @@ class Sitio:
     # ------------------------------------------------------------------ resto
 
     def barra_actualizar(self) -> str:
-        """Botón "Escuchar lo de hoy ahora" (ver app.js y /api/actualizar del Worker). Vive en la página Estación:
-        solo quien cuida la estación tiene la clave."""
+        """Botón "Escuchar lo de hoy ahora" (ver app.js y /api/actualizar del Worker). Vive en el panel privado:
+        pide la sesión de Google del panel."""
         curso = t(" Se actualiza solo cada 2 horas.", " It updates itself every 2 hours.")
         clave = t("Clave del botón", "Button password")
         return (f'<div class="actualizar" data-generado="{self.generado}">'
                 f'<p class="act-texto"><span class="act-hora">{t("Diario actualizado", "Diary updated")}: '
                 f'{hora(self.est.ahora.hour * 3600 + self.est.ahora.minute * 60)}</span>.{curso}</p>'
-                f'<button type="button" class="act-boton" title="{t("Solo para quien cuida la estación (pide clave)", "Only for the station keeper (asks for a password)")}">'
+                f'<button type="button" class="act-boton">'
                 f'{ICONO_CANDADO}{t("Escuchar lo de hoy ahora", "Listen to today now")}</button>'
                 f'<form class="act-clave" hidden><input type="password" autocomplete="current-password" '
                 f'placeholder="{clave}" aria-label="{clave}" required>'
@@ -2749,10 +2749,8 @@ class Sitio:
   <p class="nota">{t("Teléfonos de otras personas que escuchan para el diario desde el navegador.", "Other people’s phones listening for the diary from the browser.")}
   <a href="{u("/sumate/")}">{t("Así funciona", "How it works")} →</a></p>
 </section>
-<section class="sonda-actualizar">
-  <h2>{t("Actualizar el diario", "Update the diary")}</h2>
-  {self.barra_actualizar()}
-</section>
+<p class="sonda-diario">{t("BirdNET revisa el audio cada 2 horas", "BirdNET reviews the audio every 2 hours")}:
+  {t("el diario se actualizó a las", "the diary was updated at")} {hora(self.est.ahora.hour * 3600 + self.est.ahora.minute * 60)}.</p>
 <p class="sonda-intro">{t("La estación es el Android que escucha afuera. Cada 10 minutos reporta cómo está; esta página se "
                           "actualiza sola cada 30 segundos.",
                           "The station is the Android phone listening outdoors. It reports its health every 10 minutes; "
@@ -3177,9 +3175,10 @@ class Sitio:
 <section class="pn-entrar" hidden>
   <p class="pn-kicker">{ICONOS["candado"]}Panel privado</p>
   <h1 class="titulo">¿Cómo va el diario?</h1>
-  <p class="relato">Visitas, desde qué países, qué aves interesan más y cuánta gente abre «Apoya la estación».
-    Entra con la misma clave del botón «Escuchar lo de hoy ahora».</p>
-  <form class="pn-form">
+  <p class="relato">Visitas, desde qué países, qué aves interesan más, las estaciones invitadas y el botón para
+    escuchar lo de hoy. <span class="pn-con-google" hidden>Entra con tu cuenta de Google.</span><span class="pn-con-clave" hidden>Entra con la clave del panel.</span></p>
+  <div class="pn-google" hidden><div class="pn-google-boton"></div></div>
+  <form class="pn-form" hidden>
     <input type="password" name="clave" autocomplete="current-password" placeholder="Clave" aria-label="Clave" required>
     <button type="submit">Entrar</button>
   </form>
@@ -3193,10 +3192,12 @@ class Sitio:
     </div>
     <div class="pn-controles">
       <div class="pn-rangos" role="group" aria-label="Periodo">{rangos}</div>
+      <span class="pn-quien" hidden></span>
       <button type="button" class="pn-salir">Salir</button>
     </div>
   </header>
   <p class="pn-aviso" role="status" hidden></p>
+  <section class="pn-escuchar"><h2>Actualizar el diario</h2>{self.barra_actualizar()}</section>
   <div class="pn-kpis"></div>
   <section class="pn-resumen" hidden></section>
   <div class="pn-rejilla">

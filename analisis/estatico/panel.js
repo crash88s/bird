@@ -1,5 +1,5 @@
 // Panel privado del diario (/panel/): visitas, de dónde nos visitan, qué aves interesan, cantos escuchados, apoyo
-// y minutos de GitHub Actions. Lee /api/panel con la misma clave del botón "Escuchar lo de hoy ahora",
+// y minutos de GitHub Actions. Entra con Google (/api/sesion) y lee /api/panel,
 // /datos/panel.json (lo de la estación) y /mundo.svg (el mapa).
 (() => {
   const raiz = document.querySelector(".pn-panel");
@@ -522,26 +522,69 @@
     }
   });
 
-  // ---------- sesión
+  // ---------- sesión: con Google (como PacketLens y selvinmejia.com). Si el Worker aún no tiene Google configurado,
+  // la clave de antes.
+  let modo = null;  // {google, client_id, email} de /api/sesion
+  const leerModo = async () => {
+    if (!modo) modo = await fetch("/api/sesion", { cache: "no-store" }).then((r) => (r.ok ? r.json() : { google: false })).catch(() => ({ google: false }));
+    return modo;
+  };
   const error = (txt) => { const p = $(".pn-error", raiz); p.textContent = txt; p.hidden = !txt; };
-  const mostrarEntrada = (txt = "") => { tablero.hidden = true; entrar.hidden = false; error(txt); $("input", entrar).focus(); };
+  let gsi = null;
+  const cargarGoogle = () => gsi || (gsi = new Promise((ok, mal) => {
+    const sc = Object.assign(document.createElement("script"), { src: "https://accounts.google.com/gsi/client", async: true });
+    sc.onload = ok; sc.onerror = mal;
+    document.head.append(sc);
+  }));
+  const alEntrarConGoogle = async (r) => {
+    error("Verificando…");
+    try {
+      const res = await fetch("/api/sesion", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ credential: r.credential }) });
+      const j = await res.json().catch(() => ({}));
+      if (res.ok) { modo.email = j.email; error(""); return cargar(); }
+      error(res.status === 403 ? `La cuenta ${j.email || ""} no tiene acceso a este panel. Entra con la tuya.` : "No se pudo verificar el inicio de sesión. Intenta otra vez.");
+    } catch { error("Sin conexión. Intenta otra vez."); }
+  };
+  const botonGoogle = async () => {
+    const caja = $(".pn-google-boton", raiz);
+    const aviso = setTimeout(() => { if (!window.google?.accounts) error("No cargó el botón de Google. Revisa tu conexión o desactiva el bloqueador de anuncios en esta página."); }, 8000);
+    try { await cargarGoogle(); } catch { return; }
+    clearTimeout(aviso);
+    const raizDoc = document.documentElement;
+    const oscuro = raizDoc.dataset.tema ? raizDoc.dataset.tema === "oscuro" : matchMedia("(prefers-color-scheme: dark)").matches;
+    google.accounts.id.initialize({ client_id: modo.client_id, callback: alEntrarConGoogle, auto_select: false, ux_mode: "popup" });
+    caja.innerHTML = "";
+    google.accounts.id.renderButton(caja, { type: "standard", theme: oscuro ? "filled_black" : "outline", size: "large",
+      text: "signin_with", shape: "pill", locale: "es", width: 280 });
+  };
+  const mostrarEntrada = (txt = "") => {
+    tablero.hidden = true; entrar.hidden = false; error(txt);
+    const g = !!modo?.google;
+    $(".pn-google", raiz).hidden = !g; $(".pn-con-google", raiz).hidden = !g;
+    $(".pn-form", raiz).hidden = g; $(".pn-con-clave", raiz).hidden = g;
+    if (g) botonGoogle(); else $("input", entrar).focus();
+  };
   const cargar = async () => {
-    const clave = leer(CLAVE);
-    if (!clave) return mostrarEntrada();
+    await leerModo();
+    if (modo.google) guardar(CLAVE, "");  // la clave vieja ya no sirve
+    if (modo.google ? !modo.email : !leer(CLAVE)) return mostrarEntrada();
     raiz.classList.add("pn-cargando");
     $$(".pn-rangos button", raiz).forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.dias) === dias)));
     try {
       const [res] = await Promise.all([
-        fetch("/api/panel", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ clave, dias }), cache: "no-store" }),
+        fetch("/api/panel", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ clave: leer(CLAVE), dias }), cache: "no-store" }),
         estacion ? null : fetch("/datos/panel.json", { cache: "no-store" }).then((x) => (x.ok ? x.json() : null)).then((j) => {
           if (j) { estacion = j; estacion.porSlug = Object.fromEntries(j.especies.map((a) => [a.s, a])); }
         }).catch(() => {}),
       ]);
       const r = await res.json().catch(() => ({}));
-      if (res.status === 401) { guardar(CLAVE, ""); return mostrarEntrada("Esa clave no es. Es la misma del botón «Escuchar lo de hoy ahora»."); }
+      if (res.status === 401 && r.google) { modo.email = null; return mostrarEntrada("Tu sesión venció. Entra otra vez."); }
+      if (res.status === 401) { guardar(CLAVE, ""); return mostrarEntrada("Esa clave no es."); }
       if (!res.ok) return mostrarEntrada(r.error ? `No se pudo abrir el panel: ${r.error}.` : `No se pudo abrir el panel (error ${res.status}).`);
       entrar.hidden = true;
       tablero.hidden = false;
+      const quien = $(".pn-quien", raiz);
+      quien.textContent = modo.email || ""; quien.hidden = !modo.email;
       // quien entra al panel es el autor: sus visitas no se cuentan (se puede cambiar abajo)
       if (!leer("aves-no-contar")) guardar("aves-no-contar", "1");
       $(".pn-nocontar input", raiz).checked = leer("aves-no-contar") === "1";
@@ -562,7 +605,15 @@
     error("");
     cargar();
   });
-  $(".pn-salir", raiz).addEventListener("click", () => { guardar(CLAVE, ""); $("input", entrar).value = ""; mostrarEntrada(); });
+  $(".pn-salir", raiz).addEventListener("click", async () => {
+    guardar(CLAVE, ""); $("input", entrar).value = "";
+    if (modo?.google) {
+      await fetch("/api/sesion", { method: "DELETE" }).catch(() => {});
+      modo.email = null;
+      try { google.accounts.id.disableAutoSelect(); } catch {}
+    }
+    mostrarEntrada();
+  });
   $(".pn-rangos", raiz).addEventListener("click", (ev) => {
     const b = ev.target.closest("button[data-dias]");
     if (!b || Number(b.dataset.dias) === dias) return;

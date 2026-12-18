@@ -11,7 +11,10 @@
 //   POST   /api/admin/estaciones                crea una invitación {"nombre": "…"}     (ADMIN_TOKEN)
 //   POST   /api/admin/estaciones/<id>/clave     le da una clave nueva (la vieja deja de servir) (ADMIN_TOKEN)
 //   DELETE /api/admin/estaciones/<id>           la da de baja: su clave deja de servir  (ADMIN_TOKEN)
-//   POST   /api/actualizar                      botón del sitio: procesar el audio ya   (clave del botón)
+//   GET    /api/sesion                          ¿hay sesión de Google? (y el ID de cliente para el botón)
+//   POST   /api/sesion  {credential}            entrar con Google (solo ADMIN_EMAIL) → cookie aves_admin
+//   DELETE /api/sesion                          salir
+//   POST   /api/actualizar                      botón del panel: procesar el audio ya   (sesión de Google)
 //   GET    /api/actualizar                      cómo va el último pedido del botón      (público)
 //   POST   /api/admin/probar-aviso              manda un aviso de prueba (Telegram/WhatsApp) (ADMIN_TOKEN)
 //   GET    /api/admin/historial                 7 días de batería, temperatura y grabación (ADMIN_TOKEN)
@@ -67,6 +70,7 @@ const worker = {
       if (p === "/api/evento") return await evento(req, env);
       if (p === "/api/megusta") return await meGusta(req, env);
       if (p === "/api/panel") return await panel(req, env);
+      if (p === "/api/sesion") return await sesion(req, env);
       if (p === "/api/verificar") {
         return (await autorizado(req, env.SUBIDA_TOKEN)) ? json({ ok: true }) : json({ error: "token inválido" }, 401);
       }
@@ -320,22 +324,13 @@ const ESPERA_MIN = 10;
 async function actualizar(req, env) {
   if (req.method === "GET") return await estadoActualizacion(env);
   if (req.method !== "POST") return json({ error: "usa POST" }, 405);
-  if (!env.GITHUB_TOKEN || !env.ACTUALIZAR_CLAVE) return json({ error: "el botón no está configurado" }, 503);
-
-  const intentosObj = await env.BUCKET.get("estado/intentos.json");
-  const intentos = intentosObj ? await intentosObj.json() : { n: 0, desde: Date.now() };
-  if (Date.now() - intentos.desde > 36e5) Object.assign(intentos, { n: 0, desde: Date.now() });
-  if (intentos.n >= 10) return json({ error: "demasiados intentos; prueba en una hora" }, 429);
-
-  let clave = "";
+  if (!env.GITHUB_TOKEN) return json({ error: "el botón no está configurado" }, 503);
+  let pedido = {};
   try {
-    clave = String((await req.json()).clave || "");
+    pedido = await req.json();
   } catch {}
-  if (!(await iguales(clave, env.ACTUALIZAR_CLAVE))) {
-    intentos.n += 1;
-    await env.BUCKET.put("estado/intentos.json", JSON.stringify(intentos));
-    return json({ error: "clave incorrecta" }, 401);
-  }
+  const negado = await permisoPanel(req, env, pedido);
+  if (negado) return negado;
 
   const previa = await env.BUCKET.get("estado/actualizacion.json");
   if (previa) {
@@ -590,7 +585,7 @@ function github(env, ruta, opciones = {}) {
 // ------------------------------------------------------------------ conteo anónimo y panel privado
 // El sitio cuenta visitas y clics sin cookies, sin IP y sin nada que identifique a nadie (si el navegador pide
 // no rastrear, no manda nada). Se guarda en D1 (binding DB, lo crea publicar.sh). El panel (/panel/) lo lee
-// con la misma clave del botón "Escuchar lo de hoy ahora".
+// con la sesión de Google (ver permisoPanel).
 
 const EVENTOS = new Set(["visita", "pagina", "escuchar", "apoyo_ver", "apoyo_clic", "mapa_zona", "filtro", "compartir"]);
 const ESQUEMA = [
@@ -678,26 +673,136 @@ async function meGusta(req, env) {
   return json({ n: Math.max(0, total?.n || 0) }, 200, { "cache-control": "no-store" });
 }
 
+// ------------------------------------------------------------------ entrar con Google (panel y botón)
+// Como en PacketLens y selvinmejia.com: el botón «Iniciar sesión con Google» da un token firmado por Google; aquí se
+// verifica (firma, emisor, destinatario, vigencia, correo verificado) y, si el correo está en ADMIN_EMAIL, se abre una
+// sesión en una cookie firmada con SESION_SECRETO. Secretos: bash configurar-panel.sh. Mientras falten, el panel y el
+// botón siguen con la clave de antes (ACTUALIZAR_CLAVE).
+
+const SESION_DIAS = 7;
+const COOKIE_SESION = "aves_admin";
+const COOKIE_OPC = "Path=/; HttpOnly; Secure; SameSite=Strict";
+const conGoogle = (env) => Boolean(env.GOOGLE_CLIENT_ID && env.ADMIN_EMAIL && env.SESION_SECRETO);
+const admins = (env) => String(env.ADMIN_EMAIL || "").toLowerCase().split(/[,\s]+/).filter(Boolean);
+const b64url = (bytes) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const desdeB64url = (x) => Uint8Array.from(atob(x.replace(/-/g, "+").replace(/_/g, "/").padEnd(Math.ceil(x.length / 4) * 4, "=")), (c) => c.charCodeAt(0));
+let clavesGoogle = null, clavesVencen = 0;
+
+async function clavesDeGoogle(forzar) {
+  if (!forzar && clavesGoogle && Date.now() < clavesVencen) return clavesGoogle;
+  const r = await fetch("https://www.googleapis.com/oauth2/v3/certs");
+  const j = await r.json();
+  const edad = /max-age=(\d+)/.exec(r.headers.get("cache-control") || "");
+  clavesGoogle = j.keys || [];
+  clavesVencen = Date.now() + (edad ? Number(edad[1]) * 1000 : 36e5);
+  return clavesGoogle;
+}
+
+async function verificarGoogle(token, env) {
+  const partes = String(token || "").split(".");
+  if (partes.length !== 3) throw new Error("token");
+  const [h, p, f] = partes;
+  const dec = new TextDecoder();
+  const cab = JSON.parse(dec.decode(desdeB64url(h)));
+  if (cab.alg !== "RS256") throw new Error("alg");
+  let jwk = (await clavesDeGoogle(false)).find((k) => k.kid === cab.kid);
+  if (!jwk) jwk = (await clavesDeGoogle(true)).find((k) => k.kid === cab.kid);
+  if (!jwk) throw new Error("kid");
+  const clave = await crypto.subtle.importKey("jwk", { kty: jwk.kty, n: jwk.n, e: jwk.e, alg: "RS256", ext: true },
+    { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["verify"]);
+  if (!(await crypto.subtle.verify("RSASSA-PKCS1-v1_5", clave, desdeB64url(f), new TextEncoder().encode(`${h}.${p}`)))) throw new Error("firma");
+  const c = JSON.parse(dec.decode(desdeB64url(p)));
+  if (c.iss !== "accounts.google.com" && c.iss !== "https://accounts.google.com") throw new Error("iss");
+  if (c.aud !== env.GOOGLE_CLIENT_ID) throw new Error("aud");
+  if (!c.exp || c.exp * 1000 < Date.now() - 60e3) throw new Error("exp");
+  if (c.email_verified !== true && c.email_verified !== "true") throw new Error("correo sin verificar");
+  return String(c.email).toLowerCase();
+}
+
+const claveSesion = (env) => crypto.subtle.importKey("raw", new TextEncoder().encode(env.SESION_SECRETO),
+  { name: "HMAC", hash: "SHA-256" }, false, ["sign", "verify"]);
+
+async function crearSesion(email, env) {
+  const datos = b64url(new TextEncoder().encode(JSON.stringify({ e: email, x: Date.now() + SESION_DIAS * 864e5 })));
+  const firma = new Uint8Array(await crypto.subtle.sign("HMAC", await claveSesion(env), new TextEncoder().encode(datos)));
+  return `${datos}.${b64url(firma)}`;
+}
+
+// el correo de la sesión, o null
+async function sesionDe(req, env) {
+  if (!conGoogle(env)) return null;
+  const m = new RegExp(`(?:^|;\\s*)${COOKIE_SESION}=([^;]+)`).exec(req.headers.get("cookie") || "");
+  const [datos, firma] = (m ? m[1] : "").split(".");
+  if (!datos || !firma) return null;
+  try {
+    if (!(await crypto.subtle.verify("HMAC", await claveSesion(env), desdeB64url(firma), new TextEncoder().encode(datos)))) return null;
+    const x = JSON.parse(new TextDecoder().decode(desdeB64url(datos)));
+    return x.x > Date.now() && admins(env).includes(x.e) ? x.e : null;
+  } catch {
+    return null;
+  }
+}
+
+// un POST con la cookie tiene que venir del propio sitio
+const mismoOrigen = (req) => {
+  const o = req.headers.get("origin");
+  return !o || o === new URL(req.url).origin;
+};
+
+async function sesion(req, env) {
+  if (req.method === "GET") {
+    const email = await sesionDe(req, env);
+    return json({ google: conGoogle(env), client_id: env.GOOGLE_CLIENT_ID || null, email }, 200, { "cache-control": "no-store" });
+  }
+  if (!conGoogle(env)) return json({ error: "falta configurar Google (bash configurar-panel.sh)" }, 503);
+  if (!mismoOrigen(req)) return json({ error: "origen no permitido" }, 403);
+  if (req.method === "DELETE") {
+    return json({ ok: true }, 200, { "set-cookie": `${COOKIE_SESION}=; ${COOKIE_OPC}; Max-Age=0` });
+  }
+  if (req.method !== "POST") return json({ error: "usa GET, POST o DELETE" }, 405);
+  let email;
+  try {
+    email = await verificarGoogle((await req.json()).credential, env);
+  } catch (e) {
+    console.log("entrar con Google falló:", e.message);
+    return json({ error: "no se pudo verificar la cuenta de Google" }, 401);
+  }
+  if (!admins(env).includes(email)) return json({ error: "esa cuenta de Google no tiene acceso", email }, 403);
+  return json({ ok: true, email }, 200, {
+    "set-cookie": `${COOKIE_SESION}=${await crearSesion(email, env)}; ${COOKIE_OPC}; Max-Age=${SESION_DIAS * 86400}`,
+  });
+}
+
+// Quién puede usar el panel, las invitaciones y el botón: null si puede, o la respuesta de error.
+// Desde el panel de selvinmejia.com (NocPanel) ya se inició sesión allá.
+async function permisoPanel(req, env, pedido) {
+  if (env.NOC_PANEL === "1") return null;
+  if (conGoogle(env)) {
+    if (!mismoOrigen(req)) return json({ error: "origen no permitido" }, 403);
+    return (await sesionDe(req, env)) ? null : json({ error: "inicia sesión con Google", google: true }, 401);
+  }
+  // sin Google configurado: la clave de antes, con 10 intentos malos por hora
+  if (!env.ACTUALIZAR_CLAVE) return json({ error: "falta configurar el acceso (bash configurar-panel.sh)" }, 503);
+  const intentosObj = await env.BUCKET.get("estado/intentos.json");
+  const intentos = intentosObj ? await intentosObj.json() : { n: 0, desde: Date.now() };
+  if (Date.now() - intentos.desde > 36e5) Object.assign(intentos, { n: 0, desde: Date.now() });
+  if (intentos.n >= 10) return json({ error: "demasiados intentos; prueba en una hora" }, 429);
+  if (!(await iguales(String(pedido.clave || ""), env.ACTUALIZAR_CLAVE))) {
+    intentos.n += 1;
+    await env.BUCKET.put("estado/intentos.json", JSON.stringify(intentos));
+    return json({ error: "clave incorrecta" }, 401);
+  }
+  return null;
+}
+
 async function panel(req, env) {
   if (req.method !== "POST") return json({ error: "usa POST" }, 405);
   let pedido = {};
   try {
     pedido = await req.json();
   } catch {}
-  // Desde el panel de selvinmejia.com (NocPanel) ya se inició sesión allá: no pide la clave
-  if (env.NOC_PANEL !== "1") {
-    if (!env.ACTUALIZAR_CLAVE) return json({ error: "falta la clave del panel" }, 503);
-    // mismos intentos que el botón: 10 claves malas bloquean una hora
-    const intentosObj = await env.BUCKET.get("estado/intentos.json");
-    const intentos = intentosObj ? await intentosObj.json() : { n: 0, desde: Date.now() };
-    if (Date.now() - intentos.desde > 36e5) Object.assign(intentos, { n: 0, desde: Date.now() });
-    if (intentos.n >= 10) return json({ error: "demasiados intentos; prueba en una hora" }, 429);
-    if (!(await iguales(String(pedido.clave || ""), env.ACTUALIZAR_CLAVE))) {
-      intentos.n += 1;
-      await env.BUCKET.put("estado/intentos.json", JSON.stringify(intentos));
-      return json({ error: "clave incorrecta" }, 401);
-    }
-  }
+  const negado = await permisoPanel(req, env, pedido);
+  if (negado) return negado;
   if (pedido.accion) return await accionPanel(env, pedido);
   if (!env.DB) return json({ error: "sin base de datos: corre publicar.sh para crearla" }, 503);
   await prepararDB(env);
