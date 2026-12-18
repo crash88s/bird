@@ -37,10 +37,6 @@ if [[ ! -f .tokens || "$ROTAR" == 1 ]]; then
   umask 077
   printf 'SUBIDA_TOKEN=%s\nADMIN_TOKEN=%s\n' "$(openssl rand -hex 24)" "$(openssl rand -hex 24)" > .tokens
   umask 022
-  # Bitácora automática de selvinmejia.com (no detiene nada si falla)
-AVISAR="$HOME/Documents/Proyectos_SGMC/selvinmejia/avisar.sh"
-[[ -f "$AVISAR" ]] && bash "$AVISAR" aves "${MENSAJE_USUARIO:-}"
-
 if [[ "$ROTAR" == 1 ]]; then ok "tokens NUEVOS en .tokens (los anteriores dejan de servir)"; else ok "generados en .tokens"; fi
 else
   ok "ya existían (.tokens)"
@@ -184,7 +180,7 @@ git diff --cached --quiet || git commit -qm "$MENSAJE"
 ok "commit $(git log -1 --format='%h')"
 
 if ! "$GH" repo view "$REPO" >/dev/null 2>&1; then
-  "$GH" repo create "$REPO_NOMBRE" --private --description "Estación de aves con BirdNET · $SITIO" >/dev/null
+  "$GH" repo create "$REPO_NOMBRE" --public --description "Estación de aves con BirdNET · $SITIO" >/dev/null
   ok "repo creado: https://github.com/$REPO"
 fi
 git remote get-url origin >/dev/null 2>&1 || git remote add origin "https://github.com/$REPO.git"
@@ -194,6 +190,9 @@ ok "secreto AVES_ADMIN_TOKEN en GitHub"
 git ls-remote --exit-code origin main >/dev/null 2>&1 && git pull -q --rebase --autostash origin main
 git push -q -u origin main
 ok "código en https://github.com/$REPO"
+# Bitácora de selvinmejia.com, en cada publicación (no detiene nada si falla). Usa MENSAJE="…" si se dio.
+AVISAR="$HOME/Documents/Proyectos_SGMC/selvinmejia/avisar.sh"
+[[ -f "$AVISAR" ]] && { bash "$AVISAR" aves "${MENSAJE_USUARIO:-}" || true; }
 
 # ---------------------------------------------------------------- sitio
 say "Publicación del sitio (con el diario al día desde GitHub)"
