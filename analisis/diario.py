@@ -38,7 +38,18 @@ RAIZ = Path(__file__).resolve().parent.parent
 DIAS = RAIZ / "data" / "dias"
 MALOS = RAIZ / "malos"  # copias de bloques dañados, para revisarlos (GitHub Actions los guarda 7 días)
 AGENTE = "estacion-aves/1.0 (+https://github.com)"
-NOMBRE_BLOQUE = re.compile(r"^(\d{8}T\d{6}Z)\.(opus|ogg|wav|flac|mp3|m4a)$")
+NOMBRE_BLOQUE = re.compile(r"^(\d{8}T\d{6}Z)\.(opus|ogg|wav|flac|mp3|m4a|webm)$")
+# estaciones invitadas (las de /sumate/): su audio llega como crudo/<fecha>/inv-<id>/<bloque>
+INVITADA = re.compile(r"/(inv-[a-z0-9]{6})/[^/]+$")
+ESTACIONES = RAIZ / "data" / "estaciones.json"  # id y nombre de cada invitada (público, lo usa el sitio)
+
+
+def ident_bloque(clave: str) -> tuple[str, str | None]:
+    """'crudo/2026-12-18/inv-ab12cd/20261218T…Z.webm' -> ('inv-ab12cd/20261218T…Z.webm', 'ab12cd');
+    los de la estación principal quedan solo con el nombre del archivo (como siempre)."""
+    nombre = clave.rsplit("/", 1)[-1]
+    m = INVITADA.search(clave)
+    return (f"{m.group(1)}/{nombre}", m.group(1)[4:]) if m else (nombre, None)
 
 
 def leer_config(ruta: Path | None = None) -> dict:
@@ -46,8 +57,8 @@ def leer_config(ruta: Path | None = None) -> dict:
 
 
 def inicio_bloque(nombre: str) -> datetime:
-    """'20261115T104000Z.opus' -> datetime en UTC."""
-    m = NOMBRE_BLOQUE.match(nombre)
+    """'20261115T104000Z.opus' (o 'inv-ab12cd/20261115T104000Z.webm') -> datetime en UTC."""
+    m = NOMBRE_BLOQUE.match(nombre.rsplit("/", 1)[-1])
     if not m:
         raise ValueError(f"nombre de bloque inválido: {nombre}")
     return datetime.strptime(m.group(1), "%Y%m%dT%H%M%SZ").replace(tzinfo=timezone.utc)
@@ -366,25 +377,42 @@ def cortar_clip(origen: Path, inicio: float, fin: float, mp3: Path, imagen: Path
 
 
 def leer_ubicacion(texto: str, max_precision_m: float = 5000) -> tuple[float, float] | None:
-    """'14.1234,-90.4321,18,1794859000' -> (14.12, -90.43) redondeado a ~100 m; None si no sirve."""
+    """'14.1234,-90.4321,25,1790000000' -> (14.12, -90.43) redondeado a ~1 km; None si no sirve.
+
+    ~1 km y no más fino: el diario va en un repositorio público y la estación suele estar en una casa."""
     try:
         lat, lon, prec = (float(x) for x in texto.split(",")[:3])
     except (ValueError, AttributeError):
         return None
     if not (-90 <= lat <= 90 and -180 <= lon <= 180) or prec > max_precision_m or (lat == 0 and lon == 0):
         return None
-    return round(lat, 3), round(lon, 3)
+    return round(lat, 2), round(lon, 2)
 
 
-def indice_lugar(dia: dict, punto: tuple[float, float] | None) -> int | None:
+def indice_lugar(dia: dict, punto: tuple[float, float] | None, estacion: str | None = None) -> int | None:
+    """Índice del punto en dia["lugares"] (lo agrega si es nuevo). Cada estación invitada tiene sus propios
+    lugares, anotados en dia["lugar_estacion"] ({"índice": id}), aunque coincidan con los de otra estación."""
     if punto is None:
         return None
     lugares = dia.setdefault("lugares", [])
+    de = dia.get("lugar_estacion") or {}
     for i, (la, lo) in enumerate(lugares):
-        if abs(la - punto[0]) < 0.0015 and abs(lo - punto[1]) < 0.0015:  # ~150 m: el mismo lugar
-            return i
+        if abs(la - punto[0]) < 0.006 and abs(lo - punto[1]) < 0.006 and de.get(str(i)) == estacion:
+            return i  # el mismo lugar (y la misma estación)
     lugares.append([punto[0], punto[1]])
+    if estacion:
+        dia.setdefault("lugar_estacion", {})[str(len(lugares) - 1)] = estacion
     return len(lugares) - 1
+
+
+def a_leible(ruta: Path) -> Path:
+    """El navegador graba en WebM (Chrome) o MP4/AAC (Safari), que soundfile no lee: se pasa a FLAC."""
+    if ruta.suffix.lower() not in (".webm", ".m4a", ".mp4"):
+        return ruta
+    flac = ruta.with_suffix(".flac")
+    subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", str(ruta), "-vn", "-ac", "1",
+                    "-ar", "48000", "-c:a", "flac", str(flac)], check=False)
+    return flac if flac.is_file() and flac.stat().st_size > 1000 else ruta
 
 
 NOMBRES_LUGAR = RAIZ / "data" / "lugares_nombres.json"
@@ -448,6 +476,8 @@ def cargar_dia(fecha: str) -> dict:
 def guardar_dia(dia: dict):
     DIAS.mkdir(parents=True, exist_ok=True)
     dia["bloques"] = sorted(set(dia["bloques"]))
+    for inv in (dia.get("invitadas") or {}).values():
+        inv["bloques"] = sorted(set(inv["bloques"]))
     for esp in dia["especies"].values():
         esp["detecciones"].sort()
     texto = json.dumps(dia, ensure_ascii=False, separators=(",", ":"), sort_keys=True)
@@ -455,12 +485,14 @@ def guardar_dia(dia: dict):
 
 
 def procesar_fecha(fecha: str, claves: list[str], fuente, bn: BirdNET, cfg: dict, tz: ZoneInfo,
-                   listo, tamano_lote: int = 12):
-    """`listo(claves)` se llama con los bloques ya guardados en el diario (para borrarlos o anotarlos)."""
+                   listo, tamano_lote: int = 12, ubic_invitadas: dict | None = None):
+    """`listo(claves)` se llama con los bloques ya guardados en el diario (para borrarlos o anotarlos).
+
+    `ubic_invitadas`: {id: (lat, lon)} última ubicación de cada invitada, para sus bloques sin ubicación."""
     dia = cargar_dia(fecha)
-    ya = set(dia["bloques"])
-    nuevas = [c for c in claves if c.rsplit("/", 1)[-1] not in ya]
-    repetidas = [c for c in claves if c.rsplit("/", 1)[-1] in ya]
+    ya = set(dia["bloques"]) | {b for x in (dia.get("invitadas") or {}).values() for b in x.get("bloques", [])}
+    nuevas = [c for c in claves if ident_bloque(c)[0] not in ya]
+    repetidas = [c for c in claves if ident_bloque(c)[0] in ya]
     log(f"== {fecha}: {len(nuevas)} bloques nuevos, {len(repetidas)} ya procesados")
     d = date.fromisoformat(fecha)
     medianoche = datetime(d.year, d.month, d.day, tzinfo=tz)
@@ -470,14 +502,21 @@ def procesar_fecha(fecha: str, claves: list[str], fuente, bn: BirdNET, cfg: dict
         lote = nuevas[i:i + tamano_lote]
         with tempfile.TemporaryDirectory() as tmp:
             tmp = Path(tmp)
-            rutas, duraciones, archivo_de, nombre_de, lugar_de = [], {}, {}, {}, {}
+            rutas, duraciones, archivo_de, nombre_de, lugar_de, estacion_de = [], {}, {}, {}, {}, {}
             for clave in lote:
-                nombre = clave.rsplit("/", 1)[-1]
-                ruta = tmp / nombre
+                nombre, estacion = ident_bloque(clave)
+                estacion_de[nombre] = estacion
+                ruta = tmp / nombre.replace("/", "_")
                 punto = leer_ubicacion(fuente.bajar(clave, ruta))
-                lugar_de[nombre] = indice_lugar(dia, punto)
-                if lugar_de[nombre] is not None:
-                    dia.setdefault("bloque_lugar", {})[nombre] = lugar_de[nombre]
+                if estacion:
+                    # una invitada sin ubicación en el bloque: la última que mandó (o el punto de config.json)
+                    punto = punto or (ubic_invitadas or {}).get(estacion) or (cfg["latitud"], cfg["longitud"])
+                    lugar_de[nombre] = indice_lugar(dia, punto, estacion)
+                else:
+                    lugar_de[nombre] = indice_lugar(dia, punto)
+                    if lugar_de[nombre] is not None:
+                        dia.setdefault("bloque_lugar", {})[nombre] = lugar_de[nombre]
+                ruta = a_leible(ruta)
                 usable = sanear(ruta)
                 if usable is None:
                     log(f"   ! {nombre} está dañado y no se pudo reparar; lo descarto")
@@ -492,7 +531,7 @@ def procesar_fecha(fecha: str, claves: list[str], fuente, bn: BirdNET, cfg: dict
                 rutas.append(usable)
                 archivo_de[nombre] = usable
                 nombre_de[str(usable)] = nombre
-                q = calidad(usable)
+                q = calidad(usable) if not estacion else None  # el diagnóstico es del micrófono principal
                 if q:
                     diag = dia.setdefault("diagnostico", {})
                     diag.setdefault("calidad", {})[nombre] = q
@@ -568,6 +607,11 @@ def procesar_fecha(fecha: str, claves: list[str], fuente, bn: BirdNET, cfg: dict
             bn.candidatas.clear()
             diag["candidatas"] = dict(sorted(todas.items(), key=lambda kv: -kv[1][0])[:25])
             for nombre, dur in duraciones.items():
+                if estacion_de.get(nombre):  # lo de las invitadas va aparte: no cambia las horas de la principal
+                    inv = dia.setdefault("invitadas", {}).setdefault(estacion_de[nombre], {"bloques": [], "segundos": 0.0})
+                    inv["bloques"].append(nombre)
+                    inv["segundos"] = round(inv["segundos"] + dur, 1)
+                    continue
                 dia["bloques"].append(nombre)
                 dia["segundos_grabados"] = round(dia["segundos_grabados"] + dur, 1)
             guardar_dia(dia)  # guardado parcial: si algo falla, no se repite el trabajo
@@ -708,6 +752,25 @@ def rellenar_clima(cfg: dict, maximo: int = 40):
         hechos += 1
 
 
+def actualizar_estaciones(fuente) -> dict:
+    """Guarda en data/estaciones.json el nombre de cada estación invitada (público) y devuelve la última ubicación
+    de cada una (privada, no se guarda): {id: (lat, lon)}."""
+    if not isinstance(fuente, FuenteWorker):
+        return {}
+    try:
+        with fuente._pedir("GET", "/api/admin/estaciones") as r:
+            lista = json.load(r).get("estaciones", [])
+    except Exception as e:
+        log(f"   (no pude leer las estaciones invitadas: {e})")
+        return {}
+    publico = {x["id"]: {"nombre": x["nombre"], "desde": (x.get("creada") or "")[:10], "activa": x.get("activa", True)}
+               for x in lista}
+    viejo = json.loads(ESTACIONES.read_text(encoding="utf-8")) if ESTACIONES.is_file() else {}
+    if publico and publico != viejo:
+        ESTACIONES.write_text(json.dumps(publico, ensure_ascii=False, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    return {x["id"]: p for x in lista if (p := leer_ubicacion(x.get("ubicacion") or "")) is not None}
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--fuente", choices=["worker", "carpeta"], default="worker")
@@ -749,6 +812,7 @@ def main(argv=None):
             with open(args.anotar, "a") as f:
                 f.write("\n".join(claves) + "\n")
 
+    ubic_invitadas = actualizar_estaciones(fuente)
     pendientes = fuente.pendientes()
     if args.fecha:
         pendientes = {k: v for k, v in pendientes.items() if k == args.fecha}
@@ -761,7 +825,7 @@ def main(argv=None):
         return
     bn = BirdNET(cfg)
     for fecha in sorted(pendientes):
-        procesar_fecha(fecha, sorted(pendientes[fecha]), fuente, bn, cfg, tz, listo)
+        procesar_fecha(fecha, sorted(pendientes[fecha]), fuente, bn, cfg, tz, listo, ubic_invitadas=ubic_invitadas)
     rellenar_rareza(bn)
     rellenar_clima(cfg)
 

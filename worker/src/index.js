@@ -4,6 +4,13 @@
 //   GET    /api/verificar                       el teléfono comprueba su token        (SUBIDA_TOKEN)
 //   PUT    /api/telefono                        la sonda reporta su salud (memoria, CPU…) (SUBIDA_TOKEN)
 //   GET    /api/estado                          última subida, teléfono y actualización (público)
+//   GET    /api/invitada                        una estación invitada comprueba su clave (clave de la invitada)
+//   PUT    /api/invitada/subir/<AAAAMMDDTHHMMSSZ>.webm  una estación invitada sube un bloque (clave de la invitada)
+//   PUT    /api/invitada/estado                 una estación invitada reporta cómo va  (clave de la invitada)
+//   GET    /api/admin/estaciones                lista de estaciones invitadas           (ADMIN_TOKEN)
+//   POST   /api/admin/estaciones                crea una invitación {"nombre": "…"}     (ADMIN_TOKEN)
+//   POST   /api/admin/estaciones/<id>/clave     le da una clave nueva (la vieja deja de servir) (ADMIN_TOKEN)
+//   DELETE /api/admin/estaciones/<id>           la da de baja: su clave deja de servir  (ADMIN_TOKEN)
 //   POST   /api/actualizar                      botón del sitio: procesar el audio ya   (clave del botón)
 //   GET    /api/actualizar                      cómo va el último pedido del botón      (público)
 //   POST   /api/admin/probar-aviso              manda un aviso de prueba (Telegram/WhatsApp) (ADMIN_TOKEN)
@@ -24,8 +31,9 @@
 
 import { WorkerEntrypoint } from "cloudflare:workers";
 
-const BLOQUE = /^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})Z\.(opus|ogg|wav|flac|mp3|m4a)$/;
-const CLAVE_CRUDO = /^crudo\/\d{4}-\d{2}-\d{2}\/\d{8}T\d{6}Z\.(opus|ogg|wav|flac|mp3|m4a)$/;
+const BLOQUE = /^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})Z\.(opus|ogg|wav|flac|mp3|m4a|webm)$/;
+// el audio de las estaciones invitadas va en su propia carpeta: crudo/<fecha>/inv-<id>/<bloque>
+const CLAVE_CRUDO = /^crudo\/\d{4}-\d{2}-\d{2}\/(inv-[a-z0-9]{6}\/)?\d{8}T\d{6}Z\.(opus|ogg|wav|flac|mp3|m4a|webm)$/;
 const CLIP = /^\d{4}-\d{2}-\d{2}\/[a-z0-9-]+\.(mp3|webp)$/;
 const RUTA_SITIO = /^(?!.*\.\.)[A-Za-z0-9._\-\/]+$/;
 const MAX_BLOQUE = 60 * 1024 * 1024;
@@ -54,6 +62,7 @@ const worker = {
       if (p.startsWith("/api/subir/")) return await subir(req, env, p.slice("/api/subir/".length));
       if (p === "/api/estado") return await estado(env);
       if (p === "/api/telefono") return await telefono(req, env, ctx);
+      if (p === "/api/invitada" || p.startsWith("/api/invitada/")) return await invitada(req, env, p.slice("/api/invitada".length));
       if (p === "/api/actualizar") return await actualizar(req, env);
       if (p === "/api/evento") return await evento(req, env);
       if (p === "/api/megusta") return await meGusta(req, env);
@@ -172,6 +181,7 @@ async function estado(env) {
     const { lat: _lat, lon: _lon, precision_m: _p, ubicacion_s: _u, ...t } = await tel.json();
     salida.telefono = { ...t, minutos: hace(t.ts) };
   }
+  salida.invitadas = await resumenInvitadas(env).catch(() => []);
   salida.actualizacion = {
     pedida: act ? (await act.json()).pedida : null,
     publicada: gen ? gen.uploaded.toISOString() : null,
@@ -737,6 +747,8 @@ async function panel(req, env) {
 async function admin(req, env, ruta) {
   if (!(await autorizado(req, env.ADMIN_TOKEN))) return json({ error: "token inválido" }, 401);
 
+  if (ruta === "estaciones" || ruta.startsWith("estaciones/")) return await adminEstaciones(req, env, ruta.slice("estaciones".length));
+
   if (ruta === "historial" && req.method === "GET") {
     const o = await env.BUCKET.get("estado/historial.json");
     return json(o ? await o.json().catch(() => []) : []);
@@ -830,6 +842,172 @@ async function listar(env, prefijo) {
     cursor = lista.truncated ? lista.cursor : undefined;
   } while (cursor);
   return todos;
+}
+
+// ------------------------------------------------------------------ estaciones invitadas
+// Cualquiera con un teléfono puede sumarse: Selvin crea una invitación (POST /api/admin/estaciones) y le manda
+// el enlace https://aves.selvinmejia.com/sumate/#<clave>. La página graba con el micrófono del navegador en bloques
+// de 10 min y los sube aquí. La clave va después del "#", así que nunca llega a un servidor en la dirección; aquí
+// solo se guarda su SHA-256. Su audio entra al mismo diario (analisis/diario.py), marcado con la estación.
+
+const REGISTRO = "estaciones/registro.json";
+const ID_ESTACION = /^[a-z0-9]{6}$/;
+const MAX_BLOQUES_INVITADA_DIA = 170;  // 24 h en bloques de 10 min son 144
+
+async function leerRegistro(env) {
+  const o = await env.BUCKET.get(REGISTRO);
+  const r = o ? await o.json().catch(() => null) : null;
+  return r && Array.isArray(r.estaciones) ? r : { estaciones: [] };
+}
+
+async function guardarRegistro(env, r) {
+  await env.BUCKET.put(REGISTRO, JSON.stringify(r), { httpMetadata: { contentType: "application/json" } });
+}
+
+async function sha256(texto) {
+  const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(texto));
+  return [...new Uint8Array(h)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+function aleatorio(n, alfabeto) {
+  const b = crypto.getRandomValues(new Uint8Array(n));
+  return [...b].map((x) => alfabeto[x % alfabeto.length]).join("");
+}
+
+const nuevaClave = () => "inv_" + aleatorio(32, "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789");
+
+async function estacionDe(req, env) {
+  const clave = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
+  if (!/^inv_[A-Za-z0-9]{32}$/.test(clave)) return null;
+  const h = await sha256(clave);
+  return (await leerRegistro(env)).estaciones.find((e) => e.activa && e.clave_sha === h) || null;
+}
+
+async function leerJson(env, clave) {
+  const o = await env.BUCKET.get(clave);
+  return o ? o.json().catch(() => null) : null;
+}
+
+async function invitada(req, env, ruta) {
+  const est = await estacionDe(req, env);
+  if (!est) return json({ error: "invitación inválida o dada de baja" }, 401);
+
+  if (ruta === "" && req.method === "GET") {
+    return json({ id: est.id, nombre: est.nombre, bloque_s: 600, bitrate: 64000 });
+  }
+
+  if (ruta.startsWith("/subir/") && req.method === "PUT") {
+    const nombre = ruta.slice("/subir/".length);
+    const m = BLOQUE.exec(nombre);
+    if (!m) return json({ error: "nombre inválido" }, 400);
+    const largo = Number(req.headers.get("content-length") || 0);
+    if (!largo) return json({ error: "falta Content-Length" }, 411);
+    if (largo > 25 * 1024 * 1024) return json({ error: "bloque demasiado grande" }, 413);
+    const inicio = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]));
+    const ahora = Date.now();
+    if (inicio.getTime() > ahora + 36e5 || inicio.getTime() < ahora - 7 * 864e5) {
+      return json({ error: "la hora del teléfono parece incorrecta" }, 422);
+    }
+    const hoy = fechaLocal(new Date(ahora), env.ZONA_HORARIA);
+    const claveLatido = `estaciones/${est.id}/latido.json`;
+    const lat = (await leerJson(env, claveLatido)) || {};
+    const subidos_hoy = lat.fecha === hoy ? (lat.subidos_hoy || 0) + 1 : 1;
+    if (subidos_hoy > MAX_BLOQUES_INVITADA_DIA) return json({ error: "demasiados bloques hoy" }, 429);
+    const ubicacion = req.headers.get("x-ubicacion") || "";
+    const ubicacionValida = /^-?\d{1,2}(\.\d+)?,-?\d{1,3}(\.\d+)?,\d+(\.\d+)?,\d{9,11}$/.test(ubicacion);
+    const fecha = fechaLocal(inicio, env.ZONA_HORARIA);
+    const clave = `crudo/${fecha}/inv-${est.id}/${nombre}`;
+    await env.BUCKET.put(clave, req.body, {
+      httpMetadata: { contentType: req.headers.get("content-type") || "audio/webm" },
+      customMetadata: ubicacionValida ? { ubicacion } : {},
+    });
+    await env.BUCKET.put(claveLatido, JSON.stringify({
+      ts: new Date(ahora).toISOString(), bloque: nombre, fecha: hoy, subidos_hoy,
+      bytes_hoy: (lat.fecha === hoy ? lat.bytes_hoy || 0 : 0) + largo,
+      // la última ubicación conocida (privada): para los bloques que lleguen sin ella
+      ubicacion: ubicacionValida ? ubicacion : lat.ubicacion || null,
+    }), { httpMetadata: { contentType: "application/json" } });
+    return json({ ok: true }, 201);
+  }
+
+  if (ruta === "/estado" && req.method === "PUT") {
+    const texto = await req.text();
+    if (texto.length > 2000) return json({ error: "demasiado grande" }, 413);
+    let d;
+    try {
+      d = JSON.parse(texto);
+    } catch {
+      return json({ error: "JSON inválido" }, 400);
+    }
+    const num = (v) => (typeof v === "number" && Number.isFinite(v) ? v : null);
+    const limpio = {
+      ts: new Date().toISOString(), grabando: d.grabando === true, visible: d.visible !== false,
+      cargando: typeof d.cargando === "boolean" ? d.cargando : null, bateria: num(d.bateria),
+      cola: num(d.cola), nivel_db: num(d.nivel_db), pantalla: d.pantalla === true,
+      navegador: typeof d.navegador === "string" ? d.navegador.slice(0, 40) : null,
+    };
+    await env.BUCKET.put(`estaciones/${est.id}/estado.json`, JSON.stringify(limpio),
+      { httpMetadata: { contentType: "application/json" } });
+    return json({ ok: true });
+  }
+
+  return json({ error: "no existe" }, 404);
+}
+
+// Para /api/estado (público): cómo va cada estación invitada, sin su ubicación.
+async function resumenInvitadas(env) {
+  const activas = (await leerRegistro(env)).estaciones.filter((e) => e.activa);
+  const hoy = fechaLocal(new Date(), env.ZONA_HORARIA);
+  const hace = (ts) => (ts ? Math.round((Date.now() - Date.parse(ts)) / 6e4) : null);
+  return Promise.all(activas.map(async (e) => {
+    const [lat, est] = await Promise.all([
+      leerJson(env, `estaciones/${e.id}/latido.json`), leerJson(env, `estaciones/${e.id}/estado.json`),
+    ]);
+    return {
+      id: e.id, nombre: e.nombre,
+      minutos: hace(lat?.ts), subidos_hoy: lat?.fecha === hoy ? lat.subidos_hoy || 0 : 0,
+      reporte_min: hace(est?.ts), grabando: est?.grabando ?? null, bateria: est?.bateria ?? null,
+      cargando: est?.cargando ?? null, visible: est?.visible ?? null,
+    };
+  }));
+}
+
+async function adminEstaciones(req, env, resto) {
+  const reg = await leerRegistro(env);
+  const publica = (e) => ({ id: e.id, nombre: e.nombre, creada: e.creada, activa: e.activa, baja: e.baja || null });
+  if (resto === "" && req.method === "GET") {
+    // con la última ubicación (privada): el análisis la usa si un bloque llega sin ella
+    const lista = await Promise.all(reg.estaciones.map(async (e) => ({
+      ...publica(e), ubicacion: (await leerJson(env, `estaciones/${e.id}/latido.json`))?.ubicacion || null,
+    })));
+    return json({ estaciones: lista });
+  }
+  if (resto === "" && req.method === "POST") {
+    const nombre = String((await req.json().catch(() => ({}))).nombre || "").trim().slice(0, 40);
+    if (nombre.length < 2) return json({ error: "falta el nombre de la estación" }, 400);
+    let id;
+    do id = aleatorio(6, "abcdefghijkmnpqrstuvwxyz23456789"); while (reg.estaciones.some((e) => e.id === id));
+    const clave = nuevaClave();
+    const e = { id, nombre, clave_sha: await sha256(clave), creada: new Date().toISOString(), activa: true };
+    reg.estaciones.push(e);
+    await guardarRegistro(env, reg);
+    return json({ ...publica(e), clave, enlace: `https://aves.selvinmejia.com/sumate/#${clave}` }, 201);
+  }
+  const m = /^\/([a-z0-9]{6})(\/clave)?$/.exec(resto);
+  const e = m && reg.estaciones.find((x) => x.id === m[1]);
+  if (!e) return json({ error: "no existe esa estación" }, 404);
+  if (m[2] && req.method === "POST") {
+    const clave = nuevaClave();
+    Object.assign(e, { clave_sha: await sha256(clave), activa: true, baja: null });
+    await guardarRegistro(env, reg);
+    return json({ ...publica(e), clave, enlace: `https://aves.selvinmejia.com/sumate/#${clave}` });
+  }
+  if (!m[2] && req.method === "DELETE") {
+    Object.assign(e, { activa: false, baja: new Date().toISOString() });
+    await guardarRegistro(env, reg);
+    return json(publica(e));
+  }
+  return json({ error: "método no permitido" }, 405);
 }
 
 // ------------------------------------------------------------------ sitio y clips

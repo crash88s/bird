@@ -103,6 +103,8 @@ def compartir_ave(esp: dict) -> str:
                            url=u("/especie/" + esp["slug"] + "/"), titulo=esp["nombre"], mini=True)
 
 
+ICONO_MICRO = _icono('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0"/>'
+                     '<path d="M12 17.5V21"/><path d="M8.5 21h7"/>')
 ICONO_PULGAR = _icono('<path d="M7 10.5V20H4.5a1 1 0 0 1-1-1v-7.5a1 1 0 0 1 1-1z"/>'
                       '<path d="M7 10.5 10.6 3.6a2.2 2.2 0 0 1 3.4 2.2l-.7 3.9h5.3a2 2 0 0 1 2 2.4l-1.3 6.2A2.2 2.2 0 0 1 17.1 20H7"/>')
 ICONO_CORAZON = _icono('<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>')
@@ -255,6 +257,9 @@ class Estacion:
         self.sonidos = {k: v for k, v in (sonidos or {}).items() if v.get("archivo")}
         self.tz = ZoneInfo(cfg["zona_horaria"])
         crudos = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(dir_dias.glob("*.json"))]
+        # estaciones invitadas (/sumate/): {id: {"nombre": …}}, lo escribe analisis/diario.py
+        archivo_est = dir_dias.parent / "estaciones.json"
+        self.invitadas = json.loads(archivo_est.read_text(encoding="utf-8")) if archivo_est.is_file() else {}
         # Las "muy raras" (casi imposibles ahí, según BirdNET) necesitan más pruebas. Entran al diario si alguna vez
         # tuvieron (a) una detección de 85 % o más, o (b) tres detecciones de 70 % o más en momentos distintos (al menos
         # 15 minutos entre la primera y la última, sumando todos los días): un ruido que se repite en un solo instante
@@ -307,10 +312,14 @@ class Estacion:
     def _lugar_de_cada_hora(self, dia: dict):
         """Para las detecciones de bloques que llegaron sin ubicación (el GPS no respondió): el lugar del bloque
         con ubicación más cercano en el tiempo; si el día no tuvo ninguna, el último lugar conocido de la estación."""
-        if not dia.get("lugares") and self._ultimo_lugar:
-            dia["lugares"] = [list(self._ultimo_lugar[0])]
-            dia["lugares_nombres"] = [self._ultimo_lugar[1]]
-            return lambda seg: 0
+        de_invitada = dia.get("lugar_estacion") or {}
+        propios = [i for i in range(len(dia.get("lugares") or [])) if str(i) not in de_invitada]
+        if not propios and self._ultimo_lugar:  # solo hay lugares de invitadas (o ninguno): el último de la principal
+            dia.setdefault("lugares", []).append(list(self._ultimo_lugar[0]))
+            nombres = dia.setdefault("lugares_nombres", [])
+            nombres += [None] * (len(dia["lugares"]) - 1 - len(nombres)) + [self._ultimo_lugar[1]]
+            i_ = len(dia["lugares"]) - 1
+            return lambda seg: i_
         marcas = []
         for b, i in (dia.get("bloque_lugar") or {}).items():
             if i is None:
@@ -321,7 +330,7 @@ class Estacion:
                 continue
             marcas.append((t0.hour * 3600 + t0.minute * 60 + t0.second + 300, i))  # la mitad del bloque
         if not marcas:
-            return (lambda seg: 0) if dia.get("lugares") else None
+            return (lambda seg: propios[0]) if propios else None
         return lambda seg: min(marcas, key=lambda m: abs(m[0] - seg))[1]
 
     def _resumir(self, dia: dict) -> dict:
@@ -333,16 +342,22 @@ class Estacion:
                 continue
             horas = [0] * 24
             por_lugar: dict[int, int] = {}
+            por_estacion: dict[str, int] = {}  # "" = la principal
+            de_invitada = dia.get("lugar_estacion") or {}
             for det in dets:
                 horas[min(23, int(det[0] // 3600))] += 1
                 i = det[2] if len(det) > 2 and det[2] is not None else (lugar_para(det[0]) if lugar_para else None)
                 if i is not None:
                     por_lugar[i] = por_lugar.get(i, 0) + 1
+                k = de_invitada.get(str(i), "") if i is not None else ""
+                por_estacion[k] = por_estacion.get(k, 0) + 1
             esp = self._especie(cientifico, datos["nombre_oficial"])
             esp.update({
                 "n": len(dets), "primera": dets[0][0], "ultima": dets[-1][0],
                 "conf_max": max(d[1] for d in dets), "horas": horas, "mejor": datos.get("mejor"),
                 "por_lugar": por_lugar,
+                "invitadas": [self.nombre_invitada(k) for k in sorted(por_estacion, key=lambda k: -por_estacion[k]) if k],
+                "solo_invitadas": "" not in por_estacion,
                 "geo": datos.get("geo"),  # qué tan esperable era ahí esa semana (modelo geográfico de BirdNET)
             })
             muy_rara = esp["geo"] is not None and esp["geo"] < NIVELES[0][0]
@@ -384,7 +399,11 @@ class Estacion:
             "por_hora": [sum(x["horas"][h] for x in confirmadas) for h in range(24)],
             "especies_por_hora": [sum(1 for x in confirmadas if x["horas"][h]) for h in range(24)],
             "clima": dia.get("clima"),
+            "invitadas": [self.nombre_invitada(k) for k in sorted(dia.get("invitadas") or {})],
         }
+
+    def nombre_invitada(self, ident: str) -> str:
+        return (self.invitadas.get(ident) or {}).get("nombre") or t("invitada", "guest")
 
     @staticmethod
     def _lugar_final(dia: dict) -> str | None:
@@ -1148,6 +1167,7 @@ def tarjeta(esp: dict, nueva: bool) -> str:
       <p class="ave-sub">{oficial}<i>{e(esp["cientifico"])}</i></p>
       <p class="ave-datos">{miles(esp["n"])} {plural(esp["n"], "detección", "detecciones", "detection", "detections")} · {rango} ·
         {t("confianza máx.", "max. confidence")} {round(esp["conf_max"] * 100)}%</p>
+      {marca_invitadas(esp)}
       {tira_horas(esp["horas"])}
       {botones_escuchar(esp, esp["mejor"], extra=compartir_ave(esp))}
       {reproductor(esp["mejor"], esp["nombre"], hay_referencia=bool(esp.get("sonido")))}
@@ -1155,6 +1175,17 @@ def tarjeta(esp: dict, nueva: bool) -> str:
     </div>
   </div>
 </li>'''
+
+
+def marca_invitadas(esp: dict) -> str:
+    """«Escuchada por la estación de Ana» en la tarjeta de un ave que oyó una estación invitada (/sumate/)."""
+    nombres = esp.get("invitadas") or []
+    if not nombres:
+        return ""
+    lista = enumerar([t(f"«{e(n)}»", f"“{e(n)}”") for n in nombres])
+    txt = (t(f"Escuchada por la estación invitada {lista}", f"Heard by guest station {lista}") if esp.get("solo_invitadas")
+           else t(f"También la escuchó la estación invitada {lista}", f"Also heard by guest station {lista}"))
+    return f'<p class="ave-invitada">{ICONO_MICRO}<span>{txt}</span></p>'
 
 
 def cifras(items: list[tuple[str, str]]) -> str:
@@ -1349,7 +1380,7 @@ class Sitio:
         destino.write_text(contenido, encoding="utf-8")
 
     def pagina(self, titulo: str, cuerpo: str, descripcion: str = "", ruta: str = "/", activa: str = "",
-               imagen: str | None = None, privada: bool = False) -> str:
+               imagen: str | None = None, privada: bool = False, indexar: bool = True) -> str:
         cfg = self.cfg
         en = IDIOMA[0] == "en"
         base = cfg["sitio_url"].rstrip("/")
@@ -1361,6 +1392,8 @@ class Sitio:
                     f'<script src="/mapa.js?v={self.version}" defer></script>\n') if con_mapa else ""
         if 'class="pn-panel"' in cuerpo:
             extra_js += f'<script src="/panel.js?v={self.version}" defer></script>\n'
+        if 'sm-captura"' in cuerpo:
+            extra_js += f'<script src="/sumate.js?v={self.version}" defer></script>\n'
         url = base + u(ruta)
         # imagen al compartir: la foto del ave del día o de la especie; si la página no tiene, la tarjeta del sitio
         # (og.jpg / og-en.jpg, 1200×630, en estatico/)
@@ -1392,7 +1425,7 @@ class Sitio:
                 f'aria-label="{t("Cambiar de modo claro u oscuro", "Switch light or dark mode")}">'
                 f'{ICONO_TEMA["claro"]}{ICONO_TEMA["oscuro"]}</button>')
         # el panel es privado: que no salga en buscadores ni tenga versión en inglés
-        enlaces = ('<meta name="robots" content="noindex, nofollow">\n' if privada else
+        enlaces = ('<meta name="robots" content="noindex, nofollow">\n' if privada or not indexar else
                    f'<link rel="canonical" href="{e(url)}">\n'
                    f'<link rel="alternate" hreflang="es" href="{e(base + ruta)}">\n'
                    f'<link rel="alternate" hreflang="en" href="{e(base + "/en" + ruta)}">\n'
@@ -1694,6 +1727,10 @@ class Sitio:
             lista += self.bloque_mapa(t("Dónde se escuchó", "Where it was heard"), fecha=dia["fecha"], alto=300,
                                       selector=False)
         lugares_dia = (" · " + e(enumerar(dia["lugares_nombres"]))) if dia["lugares_nombres"] else ""
+        if dia.get("invitadas"):
+            lugares_dia += (f' <span class="fecha-invitadas">{ICONO_MICRO}'
+                            + t("Con la estación invitada ", "With guest station ") + enumerar([t(f"«{e(n)}»", f"“{e(n)}”") for n in dia["invitadas"]])
+                            + '</span>')
         aviso_resumen = ""
         if dia is self.est.dias[-1] and self.est.ahora.month in (12, 1):
             a_ = self.est.ahora.year if self.est.ahora.month == 12 else self.est.ahora.year - 1
@@ -2601,6 +2638,76 @@ class Sitio:
 {self.bloque_mapa(t("Zonas con aves", "Areas with birds"), alto=480)}
 </article>'''
 
+    def cuerpo_sumate(self) -> str:
+        """Estación invitada: cualquiera con un teléfono suma su micrófono al diario desde el navegador.
+
+        Selvin crea la invitación (POST /api/admin/estaciones) y manda el enlace /sumate/#<clave>; sumate.js guarda
+        la clave en el teléfono, graba en bloques de 10 min y los sube a /api/invitada/subir/. Sin clave, la página
+        explica cómo pedir una."""
+        contacto = self.cfg.get("contacto", "info@selvinmejia.com")
+        consejos = [
+            (t("Conéctalo al cargador", "Keep it plugged in"),
+             t("Grabar todo el día gasta batería. Si lo dejas en el cargador, puede escuchar día y noche.",
+               "Recording all day uses battery. Plugged in, it can listen day and night.")),
+            (t("Cerca de una ventana o afuera, bajo techo", "By a window or outside, under a roof"),
+             t("Donde se oigan los pájaros y no le caiga lluvia ni sol directo. No tapes el micrófono.",
+               "Where birds can be heard, away from rain and direct sun. Don’t cover the microphone.")),
+            (t("Deja esta página abierta", "Keep this page open"),
+             t("Mientras escucha, la pantalla se queda encendida. Usa «Pantalla en reposo» para dejarla negra: "
+               "no gasta casi nada y sigue grabando. Si cambias de app o bloqueas el teléfono, deja de grabar.",
+               "While listening, the screen stays on. Use “Rest screen” to turn it black: it uses almost nothing "
+               "and keeps recording. If you switch apps or lock the phone, it stops recording.")),
+            (t("Lejos de conversaciones", "Away from conversations"),
+             t("Las voces no se publican: los fragmentos con voz humana se descartan. Igual, mejor un lugar tranquilo.",
+               "Voices are never published: clips with human voices are discarded. Still, a quiet spot is best.")),
+        ]
+        lista = "".join(f"<li><strong>{a}</strong><span>{b}</span></li>" for a, b in consejos)
+        return f'''<article class="texto sm-captura" data-bloque="600">
+<header class="sm-cabeza">
+  <p class="sm-sello">{t("Estación invitada", "Guest station")}</p>
+  <h1 class="titulo sm-titulo">{t("Escucha aves con tu teléfono", "Listen to birds with your phone")}</h1>
+  <p class="relato sm-nombre" hidden></p>
+</header>
+<section class="sm-sin-clave" hidden>
+  <p class="relato">{t("Para sumar tu teléfono como estación necesitas una invitación: es un enlace personal que te "
+                       "manda Selvin. Ábrelo en el teléfono que va a escuchar.",
+                       "To add your phone as a station you need an invitation: a personal link from Selvin. "
+                       "Open it on the phone that will listen.")}</p>
+  <p class="relato">{t("¿Quieres una?", "Want one?")} <a href="mailto:{e(contacto)}?subject={t("Quiero%20una%20estaci%C3%B3n%20de%20aves", "Bird%20station%20invitation")}">{e(contacto)}</a></p>
+</section>
+<section class="sm-panel" hidden>
+  <div class="sm-estado" data-estado="parada">
+    <span class="sm-punto"></span>
+    <div><p class="sm-estado-txt">{t("Lista para escuchar", "Ready to listen")}</p><p class="sm-estado-det"></p></div>
+  </div>
+  <div class="sm-nivel" aria-hidden="true"><span></span></div>
+  <div class="sm-botones">
+    <button type="button" class="sm-empezar">{t("Empezar a escuchar", "Start listening")}</button>
+    <button type="button" class="sm-reposo" hidden>{t("Pantalla en reposo", "Rest screen")}</button>
+    <button type="button" class="sm-parar" hidden>{t("Detener", "Stop")}</button>
+  </div>
+  <dl class="sm-datos">
+    <div><dt>{t("Bloques subidos", "Blocks uploaded")}</dt><dd data-d="subidos">0</dd></div>
+    <div><dt>{t("Por subir", "Waiting to upload")}</dt><dd data-d="cola">0</dd></div>
+    <div><dt>{t("Batería", "Battery")}</dt><dd data-d="bateria">—</dd></div>
+    <div><dt>{t("Ubicación", "Location")}</dt><dd data-d="ubicacion">—</dd></div>
+  </dl>
+  <p class="sm-aviso" hidden></p>
+</section>
+<section class="sm-consejos">
+  <h2>{t("Para que escuche bien", "For good listening")}</h2>
+  <ul>{lista}</ul>
+  <p class="nota">{t("Tu teléfono sube el audio cada 10 minutos. BirdNET lo revisa dos veces al día y las aves que "
+                     "reconoce entran al diario con el nombre de tu estación. El audio se borra después de revisarlo; "
+                     "tu ubicación se publica solo aproximada (~1 km).",
+                     "Your phone uploads audio every 10 minutes. BirdNET checks it twice a day and the birds it "
+                     "recognizes go into the diary under your station’s name. Audio is deleted after it’s checked; "
+                     "your location is only published approximately (~1 km).")}
+  <a href="{u("/")}">{t("Ver el diario", "See the diary")} →</a></p>
+</section>
+<div class="sm-cortina" hidden><p class="sm-cortina-txt"></p></div>
+</article>'''
+
     def cuerpo_sonda(self) -> str:
         cfg = self.cfg
         tarjetas = [
@@ -2633,6 +2740,12 @@ class Sitio:
   <div class="sonda-grid">{celdas}</div>
   <p class="s-pie"></p>
 </div>
+<section class="sonda-invitadas" hidden>
+  <h2>{t("Estaciones invitadas", "Guest stations")}</h2>
+  <ul></ul>
+  <p class="nota">{t("Teléfonos de otras personas que escuchan para el diario desde el navegador.", "Other people’s phones listening for the diary from the browser.")}
+  <a href="{u("/sumate/")}">{t("Así funciona", "How it works")} →</a></p>
+</section>
 <section class="sonda-actualizar">
   <h2>{t("Actualizar el diario", "Update the diary")}</h2>
   {self.barra_actualizar()}
@@ -2963,6 +3076,10 @@ class Sitio:
             t("Salud de la estación acústica: batería, temperatura, conexión, memoria, almacenamiento y CPU.",
               "Health of the acoustic station: battery, temperature, connection, memory, storage and CPU."),
             "/sonda/", "sonda"))
+        self.escribir("sumate/index.html", self.pagina(
+            f'{t("Súmate con tu teléfono", "Join with your phone")} · {titulo_sitio}', self.cuerpo_sumate(),
+            t("Convierte tu teléfono en una estación que escucha aves para el diario.",
+              "Turn your phone into a bird-listening station for the diary."), "/sumate/", "sonda", indexar=False))
         self.escribir("404.html", self.pagina(
             f'{t("No encontrado", "Not found")} · {titulo_sitio}',
             f'<h1 class="titulo" data-no-encontrado>{t("Aquí no canta nadie.", "Nobody sings here.")}</h1><p class="relato">'

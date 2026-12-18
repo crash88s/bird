@@ -32,6 +32,7 @@ Teléfono (IP Webcam + Termux)        Cloudflare (Worker + R2)              GitH
 | Archivo | Qué hace |
 |---|---|
 | `publicar.sh` | **Puesta en marcha desde la Mac** (una vez; repetir si cambia el Worker) |
+| `invitar.sh` | Invitaciones para estaciones invitadas (otros teléfonos desde el navegador) |
 | `telefono/` | `instalar.sh` y `estacion.sh` para Termux: graba, corta en bloques Opus de 96 kbps y sube con reintentos |
 | `worker/` | Worker de Cloudflare: recibe el audio, lo guarda en R2, sirve el sitio, los clips y las fotos, y guarda el conteo anónimo del panel (D1) |
 | `analisis/diario.py` | Baja el audio pendiente, corre BirdNET, junta detecciones, corta clips, pide el clima y escribe `data/dias/AAAA-MM-DD.json` |
@@ -126,6 +127,30 @@ y https://aves.selvinmejia.com/mapa/ acumula todos los sitios. El mapa público 
 
 Lo que no se puede cambiar a distancia son los ajustes del propio Android/HyperOS (batería, inicio automático):
 Android no deja que una app como Termux los modifique.
+
+## Estaciones invitadas (otros teléfonos, desde el navegador)
+
+Cualquiera puede sumar su teléfono sin instalar nada: abre un enlace de invitación, toca «Empezar a escuchar» y la
+página (`/sumate/`, `analisis/estatico/sumate.js`) graba con el micrófono del navegador en bloques de 10 min y los sube
+al Worker (`/api/invitada/…`). Lo que no se pudo subir espera en el teléfono (IndexedDB) y se reintenta. La pantalla
+debe quedar encendida con la página abierta (Wake Lock; «Pantalla en reposo» la deja negra). Sirve en Chrome de
+Android y en Safari de iPhone.
+
+```bash
+bash invitar.sh "Casa de Ana"    # crea la invitación y muestra el enlace para mandárselo
+bash invitar.sh lista            # cómo va cada una (último audio, bloques de hoy, batería)
+bash invitar.sh clave <id>       # enlace nuevo (el anterior deja de servir)
+bash invitar.sh baja <id>        # la da de baja (lo ya escuchado queda en el diario)
+```
+
+- La clave va después del `#` del enlace (nunca llega a un servidor en la dirección); el Worker guarda solo su SHA-256
+  en `estaciones/registro.json` (R2). Máximo 170 bloques por día por estación.
+- Su audio va a `crudo/<fecha>/inv-<id>/…` y `diario.py` lo analiza con todo lo demás (WebM/MP4 se pasan a FLAC con
+  ffmpeg). Sus aves entran **al mismo diario**: cada invitada tiene sus propios `lugares` (anotados en
+  `lugar_estacion`) y sus bloques van en `invitadas`, aparte de los de la estación principal (no cambian sus horas).
+  El sitio marca las aves que oyó una invitada («Escuchada por la estación invitada «…»») y la página Estación muestra
+  cómo va cada una. Los nombres salen de `data/estaciones.json` (lo escribe `diario.py`).
+- Ubicaciones: el diario guarda los lugares con 2 decimales (~1 km), porque el repositorio es público.
 
 ## Seguridad
 

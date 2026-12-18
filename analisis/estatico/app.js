@@ -718,6 +718,28 @@
       } else if (aviso) aviso.remove();
     };
 
+    // estaciones invitadas (/sumate/): una fila por cada una, con su último audio y su batería
+    const secInv = document.querySelector(".sonda-invitadas");
+    const pintarInvitadas = (lista) => {
+      if (!secInv) return;
+      secInv.hidden = !lista.length;
+      secInv.querySelector("ul").replaceChildren(...lista.map((x) => {
+        const li = document.createElement("li");
+        const activa = x.minutos != null && x.minutos <= 25;
+        li.className = activa ? "ok" : x.minutos != null && x.minutos <= 180 ? "alerta" : "apagada";
+        const det = [
+          x.minutos == null ? L("todavía no ha subido audio", "no audio uploaded yet") : L(`último audio ${hace(x.minutos)}`, `last audio ${hace(x.minutos)}`),
+          x.subidos_hoy ? L(`${x.subidos_hoy} bloques hoy`, `${x.subidos_hoy} blocks today`) : "",
+          x.bateria != null ? L(`batería ${x.bateria}%`, `battery ${x.bateria}%`) + (x.cargando ? L(" cargando", " charging") : "") : "",
+          x.visible === false && x.reporte_min != null && x.reporte_min < 30 ? L("la página quedó en segundo plano", "the page went to the background") : "",
+        ].filter(Boolean).join(" · ");
+        li.innerHTML = '<span class="punto"></span><div><p class="si-nombre"></p><p class="si-det"></p></div>';
+        li.querySelector(".si-nombre").textContent = `«${x.nombre}» · ` + (activa ? L("escuchando", "listening") : L("sin audio", "no audio"));
+        li.querySelector(".si-det").textContent = det;
+        return li;
+      }));
+    };
+
     const actualizar = async () => {
       let d;
       try {
@@ -725,6 +747,7 @@
       } catch {
         return;
       }
+      pintarInvitadas(d.invitadas || []);
       const t = d.telefono || {};
       // Termux:API instalado pero sin responder en este reporte (distinto de no tenerlo)
       SIN_API = t.api_error
