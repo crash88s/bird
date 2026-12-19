@@ -260,6 +260,64 @@
    }
   }
  },
+ "Buteo brachyurus": {
+  "actualizado": "2026-12-19",
+  "familia": {
+   "comun_en": "Hawks, Eagles, and Kites",
+   "comun_es": "Milanos, aguilillas, gavilanes y águilas",
+   "nombre": "Accipitridae"
+  },
+  "gbif": {
+   "clave": 2480553,
+   "paises": {
+    "AR": 2154,
+    "BO": 400,
+    "BR": 15605,
+    "BZ": 8084,
+    "CL": 4,
+    "CO": 9793,
+    "CR": 28772,
+    "CU": 1,
+    "EC": 3768,
+    "GF": 339,
+    "GT": 4052,
+    "GY": 136,
+    "HN": 3219,
+    "MX": 21652,
+    "NI": 1387,
+    "PA": 10858,
+    "PE": 1655,
+    "PY": 231,
+    "SR": 160,
+    "SV": 2807,
+    "TT": 1901,
+    "US": 43856,
+    "UY": 1,
+    "VE": 2838,
+    "ZZ": 2
+   },
+   "total": 163716
+  },
+  "observaciones": 9391,
+  "orden": {
+   "comun_en": "Hawks, Eagles, Kites, and Allies",
+   "comun_es": "Águilas, aguiluchos y milanos",
+   "nombre": "Accipitriformes"
+  },
+  "uicn": "LC",
+  "wiki": {
+   "en": {
+    "texto": "The short-tailed hawk is an American bird of prey in the family Accipitridae, which also includes the eagles and Old World vultures. As a member of the genus Buteo, it is not a true hawk and thus also referred to as a \"buteo\" or \"buzzard\". The white-throated hawk is a close relative and was formerly included in the species B. brachyurus.",
+    "titulo": "Short-tailed hawk",
+    "url": "https://en.wikipedia.org/wiki/Short-tailed_hawk"
+   },
+   "es": {
+    "texto": "El gavilán rabicorto o busardo de cola corta es una especie de ave Accipitriforme de la familia Accipitridae que habita en gran parte de América.",
+    "titulo": "Buteo brachyurus",
+    "url": "https://es.wikipedia.org/wiki/Buteo_brachyurus"
+   }
+  }
+ },
  "Buteo jamaicensis": {
   "actualizado": "2026-12-01",
   "familia": {

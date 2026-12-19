@@ -215,6 +215,60 @@
   "taxon": "https://www.inaturalist.org/taxa/4956",
   "taxon_id": 4956
  },
+ "Buteo brachyurus": {
+  "alto": 500,
+  "ancho": 454,
+  "archivo": "fotos/buteo-brachyurus.jpg",
+  "atribucion": "(c) Patricia Tiller, some rights reserved (CC BY-NC), uploaded by Patricia Tiller",
+  "autor": "Patricia Tiller",
+  "busqueda": 3,
+  "color": "#c0c7e2",
+  "fuente": "https://www.inaturalist.org/photos/102440509",
+  "galeria": [
+   {
+    "alto": 357,
+    "ancho": 500,
+    "archivo": "fotos/buteo-brachyurus-2.jpg",
+    "autor": "Andrés Paniagua",
+    "color": "#9fa39d",
+    "fuente": "https://www.inaturalist.org/photos/466309134",
+    "licencia": "CC BY-NC"
+   },
+   {
+    "alto": 333,
+    "ancho": 500,
+    "archivo": "fotos/buteo-brachyurus-3.jpg",
+    "autor": "Anthony Batista",
+    "color": "#4d84bf",
+    "fuente": "https://www.inaturalist.org/photos/628087922",
+    "licencia": "CC BY"
+   },
+   {
+    "alto": 357,
+    "ancho": 500,
+    "archivo": "fotos/buteo-brachyurus-4.jpg",
+    "autor": "Steve Foss",
+    "color": "#707b55",
+    "fuente": "https://www.inaturalist.org/photos/251732058",
+    "licencia": "CC BY-NC"
+   },
+   {
+    "alto": 338,
+    "ancho": 500,
+    "archivo": "fotos/buteo-brachyurus-5.jpg",
+    "autor": "Kevin Brix",
+    "color": "#8bb5e4",
+    "fuente": "https://www.inaturalist.org/photos/407013116",
+    "licencia": "CC BY-SA"
+   }
+  ],
+  "galeria_fecha": "2026-12-19",
+  "licencia": "CC BY-NC",
+  "lqip": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAAaABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDorlzHCzL17U20d3izJ1qLU5VSHa2ee9JYXEbARqwJxWrl71ibaF2iiirEMlhSZcOM1kzWMtrcebbjIJ6CtmipaTAbGSY1LDBxzRTqKoD/2Q==",
+  "nombre_inat": "Aguililla cola corta",
+  "taxon": "https://www.inaturalist.org/taxa/5186",
+  "taxon_id": 5186
+ },
  "Buteo jamaicensis": {
   "alto": 500,
   "ancho": 313,

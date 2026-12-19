@@ -33,6 +33,15 @@
   "lugar": "Jefferson County, US-AL, US",
   "taxon_id": 4956
  },
+ "Buteo brachyurus": {
+  "archivo": "sonidos/buteo-brachyurus.mp3",
+  "autor": "David Umanzor",
+  "duracion": 10.5,
+  "fuente": "https://www.inaturalist.org/observations/96269963",
+  "licencia": "CC BY",
+  "lugar": "Colonia Santa Isabel, El Salvador",
+  "taxon_id": 5186
+ },
  "Buteo jamaicensis": {
   "archivo": "sonidos/buteo-jamaicensis.mp3",
   "autor": "Hugo Flores Hernández",
