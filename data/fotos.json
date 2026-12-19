@@ -1,4 +1,58 @@
 {
+ "Amazona albifrons": {
+  "alto": 325,
+  "ancho": 500,
+  "archivo": "fotos/amazona-albifrons.jpg",
+  "atribucion": "(c) benmun89, some rights reserved (CC BY-NC)",
+  "autor": "benmun89",
+  "busqueda": 3,
+  "color": "#5b6254",
+  "fuente": "https://www.inaturalist.org/photos/265412239",
+  "galeria": [
+   {
+    "alto": 281,
+    "ancho": 500,
+    "archivo": "fotos/amazona-albifrons-2.jpg",
+    "autor": "Daniel Pineda Vera",
+    "color": "#5f6422",
+    "fuente": "https://www.inaturalist.org/photos/346313107",
+    "licencia": "CC BY"
+   },
+   {
+    "alto": 333,
+    "ancho": 500,
+    "archivo": "fotos/amazona-albifrons-3.jpg",
+    "autor": "Diego Cordero",
+    "color": "#506633",
+    "fuente": "https://www.inaturalist.org/photos/127114372",
+    "licencia": "CC BY-NC"
+   },
+   {
+    "alto": 281,
+    "ancho": 500,
+    "archivo": "fotos/amazona-albifrons-4.jpg",
+    "autor": "Daniel Pineda Vera",
+    "color": "#3d4931",
+    "fuente": "https://www.inaturalist.org/photos/346312772",
+    "licencia": "CC BY"
+   },
+   {
+    "alto": 333,
+    "ancho": 500,
+    "archivo": "fotos/amazona-albifrons-5.jpg",
+    "autor": "Guillermo SG",
+    "color": "#252e17",
+    "fuente": "https://www.inaturalist.org/photos/232931916",
+    "licencia": "CC BY-NC"
+   }
+  ],
+  "galeria_fecha": "2026-12-19",
+  "licencia": "CC BY-NC",
+  "lqip": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAAQABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDOuTCkRHIbPFQW0jklUJ5q1LY/aMkPgr60W8HlFhnt1qGuoMhhDp8rZ60VpQ2pFvvYZyeKKpRbRNz/2Q==",
+  "nombre_inat": "Loro frente blanca",
+  "taxon": "https://www.inaturalist.org/taxa/18995",
+  "taxon_id": 18995
+ },
  "Amazona auropalliata": {
   "alto": 500,
   "ancho": 333,

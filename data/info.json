@@ -1,4 +1,52 @@
 {
+ "Amazona albifrons": {
+  "actualizado": "2026-12-19",
+  "familia": {
+   "comun_en": "New World and African Parrots",
+   "comun_es": "loros del Nuevo Mundo y África",
+   "nombre": "Psittacidae"
+  },
+  "gbif": {
+   "clave": 2479618,
+   "paises": {
+    "BR": 4,
+    "BZ": 30792,
+    "CR": 45440,
+    "CU": 1,
+    "DE": 2,
+    "DK": 2,
+    "ES": 3,
+    "GT": 8661,
+    "HN": 18936,
+    "MX": 56413,
+    "NI": 7988,
+    "PR": 50,
+    "SV": 650,
+    "US": 3302,
+    "ZZ": 31
+   },
+   "total": 172474
+  },
+  "observaciones": 9170,
+  "orden": {
+   "comun_en": "Parrots",
+   "comun_es": "Loros",
+   "nombre": "Psittaciformes"
+  },
+  "uicn": "LC",
+  "wiki": {
+   "en": {
+    "texto": "The white-fronted amazon also known as the white-fronted parrot, or spectacled amazon parrot, is a Central American species of parrot. They can imitate a range from 30 to 40 different sounds. Like other large parrots, the white-fronted parrot has a long potential life span, usually around 40 years.",
+    "titulo": "White-fronted amazon",
+    "url": "https://en.wikipedia.org/wiki/White-fronted_amazon"
+   },
+   "es": {
+    "texto": "El loro frente blanca, también llamado amazona frentiblanca o cotorro de frente blanca, es una especie de ave psitaciforme de la familia Psittacidae endémica de América Central. Se distribuye desde el norte de México hasta el oeste de Costa Rica. Mide de 25 a 29 cm; es verde con la frente blanca y corona azul. Utiliza una amplia gama de hábitats.",
+    "titulo": "Amazona albifrons",
+    "url": "https://es.wikipedia.org/wiki/Amazona_albifrons"
+   }
+  }
+ },
  "Amazona auropalliata": {
   "actualizado": "2026-11-25",
   "familia": {

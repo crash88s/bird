@@ -1,4 +1,13 @@
 {
+ "Amazona albifrons": {
+  "archivo": "sonidos/amazona-albifrons.mp3",
+  "autor": "Entz",
+  "duracion": 20.0,
+  "fuente": "https://www.inaturalist.org/observations/268535302",
+  "licencia": "CC BY-NC",
+  "lugar": "Calle Virador, Liberia, Guanacaste, CR",
+  "taxon_id": 18995
+ },
  "Amazona auropalliata": {
   "archivo": "sonidos/amazona-auropalliata.mp3",
   "autor": "Grete Pasch",
