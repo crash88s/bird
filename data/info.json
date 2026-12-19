@@ -1948,6 +1948,58 @@
    }
   }
  },
+ "Empidonax flaviventris": {
+  "actualizado": "2026-12-19",
+  "familia": {
+   "comun_en": "Tyrant Flycatchers",
+   "comun_es": "tiranos, papamoscas y parientes",
+   "nombre": "Tyrannidae"
+  },
+  "gbif": {
+   "clave": 2482785,
+   "paises": {
+    "BM": 38,
+    "BS": 1,
+    "BZ": 13604,
+    "CA": 76965,
+    "CO": 16,
+    "CR": 36670,
+    "CU": 9,
+    "GB": 12,
+    "GR": 1,
+    "GT": 10813,
+    "HN": 7297,
+    "KY": 2,
+    "MX": 8141,
+    "NI": 4605,
+    "PA": 2264,
+    "PM": 248,
+    "SV": 1012,
+    "US": 125806,
+    "ZZ": 5
+   },
+   "total": 287665
+  },
+  "observaciones": 5739,
+  "orden": {
+   "comun_en": "Perching Birds",
+   "comun_es": "Aves de percha",
+   "nombre": "Passeriformes"
+  },
+  "uicn": "LC",
+  "wiki": {
+   "en": {
+    "texto": "The yellow-bellied flycatcher is a small insect-eating bird of the tyrant flycatcher family.",
+    "titulo": "Yellow-bellied flycatcher",
+    "url": "https://en.wikipedia.org/wiki/Yellow-bellied_flycatcher"
+   },
+   "es": {
+    "texto": "El mosquero ventriamarillo es una especie de ave paseriforme de la familia Tyrannidae, perteneciente al numeroso género Empidonax. Es un ave migratoria que anida en el norte de América del Norte e inverna en el sur de México y América Central.",
+    "titulo": "Empidonax flaviventris",
+    "url": "https://es.wikipedia.org/wiki/Empidonax_flaviventris"
+   }
+  }
+ },
  "Euphonia affinis": {
   "actualizado": "2026-12-01",
   "familia": {

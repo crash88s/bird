@@ -1574,6 +1574,62 @@
   "taxon": "https://www.inaturalist.org/taxa/14995",
   "taxon_id": 14995
  },
+ "Empidonax flaviventris": {
+  "alto": 333,
+  "ancho": 500,
+  "archivo": "fotos/empidonax-flaviventris.jpg",
+  "atribucion": "no rights reserved, uploaded by Russ Namitz",
+  "autor": "Russ Namitz",
+  "busqueda": 3,
+  "color": "#c2b5a6",
+  "fuente": "https://www.inaturalist.org/photos/341470336",
+  "galeria": [
+   {
+    "alto": 375,
+    "ancho": 500,
+    "archivo": "fotos/empidonax-flaviventris-2.jpg",
+    "autor": "Annika Lindqvist",
+    "color": "#716d60",
+    "fuente": "https://www.inaturalist.org/photos/1400741",
+    "licencia": "CC BY"
+   },
+   {
+    "alto": 500,
+    "ancho": 500,
+    "archivo": "fotos/empidonax-flaviventris-3.jpg",
+    "autor": "Seabamirum",
+    "color": "#6a6f4c",
+    "fuente": "https://www.inaturalist.org/photos/2253129",
+    "licencia": "CC BY"
+   },
+   {
+    "alto": 375,
+    "ancho": 500,
+    "archivo": "fotos/empidonax-flaviventris-4.jpg",
+    "autor": "Patricia Herrera Gil",
+    "color": "#595e55",
+    "fuente": "https://www.inaturalist.org/photos/515883234",
+    "licencia": "CC BY-NC",
+    "observacion": "https://www.inaturalist.org/observations/286931861"
+   },
+   {
+    "alto": 500,
+    "ancho": 346,
+    "archivo": "fotos/empidonax-flaviventris-5.jpg",
+    "autor": "Roberto Peredo",
+    "color": "#4d5a3d",
+    "fuente": "https://www.inaturalist.org/photos/386181206",
+    "licencia": "CC BY-NC",
+    "observacion": "https://www.inaturalist.org/observations/218248971"
+   }
+  ],
+  "galeria_fecha": "2026-12-19",
+  "licencia": "CC0",
+  "lqip": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAAQABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDT0yJgzbjUtzegXEcWRmnrMg+6PmbtVO5sWa4E5+UCsVK6TRo1ZmkxRZPmP3hRUQRTCr9SPWirly9USr9D/9k=",
+  "nombre_inat": "Papamoscas Vientre Amarillo",
+  "taxon": "https://www.inaturalist.org/taxa/16603",
+  "taxon_id": 16603
+ },
  "Euphonia affinis": {
   "alto": 375,
   "ancho": 500,

@@ -250,6 +250,15 @@
   "lugar": "New York, US",
   "taxon_id": 14995
  },
+ "Empidonax flaviventris": {
+  "archivo": "sonidos/empidonax-flaviventris.mp3",
+  "autor": "Kyle Jones",
+  "duracion": 20.0,
+  "fuente": "https://www.inaturalist.org/observations/50620481",
+  "licencia": "CC BY-NC",
+  "lugar": "Mt Holly, VT, USA",
+  "taxon_id": 16603
+ },
  "Euphonia affinis": {
   "archivo": "sonidos/euphonia-affinis.mp3",
   "autor": "Rodríguez Viky",
