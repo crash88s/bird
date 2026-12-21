@@ -3565,16 +3565,17 @@ class Sitio:
         descubrió para el diario y de cuáles es suya la mejor grabación. Lo muestra sumate.js mientras escucha."""
         est = self.est
 
+        # solo las aves confirmadas: las visitas fugaces (una detección dudosa) no cuentan como aves de la estación
         def aves_de(dia: dict) -> list[dict]:
             salida = []
-            for esp, posible in [(x, False) for x in dia["confirmadas"]] + [(x, True) for x in dia["posibles"]]:
+            for esp in dia["confirmadas"]:
                 m = (esp.get("estaciones") or {}).get(ident)
                 if not m:
                     continue
                 foto = esp.get("foto") or {}
                 salida.append({
                     "nombre": esp["nombre"], "slug": esp["slug"], "foto": f'/{foto["archivo"]}' if foto.get("archivo") else None,
-                    "seg": m["primera"], "veces": m["n"], "posible": posible,
+                    "seg": m["primera"], "veces": m["n"],
                     "descubierta": esp["cientifico"] in dia["nuevas"] and esp.get("primera_estacion") == ident,
                     "grabacion": (esp.get("mejor") or {}).get("estacion") == ident,
                 })
@@ -3583,7 +3584,7 @@ class Sitio:
         por_dia = [(d, aves_de(d)) for d in est.dias]
         con_aves = [(d, a) for d, a in por_dia if a]
         ultimo = con_aves[-1] if con_aves else None
-        especies = {a["slug"] for _, aves in con_aves for a in aves if not a["posible"]}
+        especies = {a["slug"] for _, aves in con_aves for a in aves}
         info = est.invitadas.get(ident) or {}
         return {
             "id": ident, "nombre": info.get("nombre"), "desde": info.get("desde"), "generado": self.generado,

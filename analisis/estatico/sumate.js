@@ -369,7 +369,7 @@
       lista.innerHTML = aves.map((a) => `<li${a.descubierta ? ' class="sm-ave-nueva"' : ""}>
         <a href="${ruta(`/especie/${esc(a.slug)}/`)}">${a.foto ? `<img src="${esc(a.foto)}" alt="" loading="lazy">` : '<span class="sm-sin-foto"></span>'}</a>
         <div><a class="sm-ave-nombre" href="${ruta(`/especie/${esc(a.slug)}/`)}">${esc(a.nombre)}</a>
-        <small>${L("desde las", "from")} ${horaDe(a.seg)} · ${a.veces} ${a.veces === 1 ? L("vez", "time") : L("veces", "times")}${a.posible ? L(" · posible", " · possible") : ""}</small>
+        <small>${L("desde las", "from")} ${horaDe(a.seg)} · ${a.veces} ${a.veces === 1 ? L("vez", "time") : L("veces", "times")}</small>
         ${a.descubierta ? `<b class="sm-chip sm-chip-oro">${L("¡La descubriste para el diario!", "You discovered it for the diary!")}</b>` : ""}
         ${a.grabacion ? `<b class="sm-chip">${L("La grabación del día es tuya", "The recording of the day is yours")}</b>` : ""}</div></li>`).join("");
     }
