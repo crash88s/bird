@@ -387,11 +387,54 @@
     sec.hidden = false;
     nombre.value = d.nombre || "";
     let emoji = d.emoji || "";
-    const marcar = () => form.querySelectorAll("[data-emoji]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.emoji === emoji)));
+    // su foto (en vez del emoji): se recorta cuadrada y se achica a 256×256 aquí, antes de subirla
+    let foto = d.foto || "", usarFoto = !!d.foto;
+    const fotoBtn = $(".sm-foto-btn"), fotoCara = $(".sm-foto-cara"), fotoInput = $(".sm-foto-input");
+    const pintarFoto = () => {
+      fotoCara.innerHTML = foto ? `<img src="/foto-estacion/${d.id}.jpg?v=${foto}" alt="">` : "📷";
+    };
+    const marcar = () => {
+      form.querySelectorAll("[data-emoji]").forEach((b) => b.setAttribute("aria-pressed", String(!usarFoto && b.dataset.emoji === emoji)));
+      fotoBtn.setAttribute("aria-pressed", String(usarFoto));
+    };
+    pintarFoto();
+    const achicar = (archivo) => new Promise((ok, mal) => {
+      const img = new Image();
+      img.onload = () => {
+        const lado = Math.min(img.naturalWidth, img.naturalHeight);
+        const c = document.createElement("canvas");
+        c.width = c.height = 256;
+        c.getContext("2d").drawImage(img, (img.naturalWidth - lado) / 2, (img.naturalHeight - lado) / 2, lado, lado, 0, 0, 256, 256);
+        URL.revokeObjectURL(img.src);
+        c.toBlob((b) => (b ? ok(b) : mal(new Error("sin imagen"))), "image/jpeg", 0.85);
+      };
+      img.onerror = () => mal(new Error("no se pudo abrir"));
+      img.src = URL.createObjectURL(archivo);
+    });
+    fotoInput.addEventListener("change", async () => {
+      const archivo = fotoInput.files && fotoInput.files[0];
+      fotoInput.value = "";
+      if (!archivo) return;
+      ok.textContent = L("Subiendo tu foto…", "Uploading your photo…");
+      try {
+        const blob = await achicar(archivo);
+        const r = await api("/foto", { method: "PUT", headers: { "content-type": "image/jpeg" }, body: blob });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok) { ok.textContent = j.error || L("No se pudo subir.", "Couldn't upload it."); return; }
+        foto = j.foto;
+        usarFoto = true;
+        pintarFoto();
+        marcar();
+        ok.textContent = L("¡Foto lista!", "Photo ready!");
+      } catch (e) {
+        ok.textContent = L("No se pudo abrir esa foto: prueba con otra.", "Couldn't open that photo: try another one.");
+      }
+    });
     frase.value = d.frase || "";
     marcar();
     form.querySelectorAll("[data-emoji]").forEach((b) => b.addEventListener("click", () => {
-      emoji = emoji === b.dataset.emoji ? "" : b.dataset.emoji;
+      emoji = !usarFoto && emoji === b.dataset.emoji ? "" : b.dataset.emoji;
+      usarFoto = false;
       marcar();
     }));
     form.addEventListener("submit", async (ev) => {
@@ -401,9 +444,11 @@
       frase.removeAttribute("aria-invalid");
       try {
         const r = await api("/perfil", { method: "PUT", headers: { "content-type": "application/json" },
-          body: JSON.stringify({ nombre: nombre.value, emoji, frase: frase.value }) });
+          body: JSON.stringify({ nombre: nombre.value, emoji, frase: frase.value, ...(usarFoto ? {} : { foto: false }) }) });
         const j = await r.json().catch(() => ({}));
         if (r.ok) {
+          foto = j.foto || "";
+          pintarFoto();
           nombre.value = j.nombre;
           $(".sm-nombre").textContent = L(`Estación «${j.nombre}»`, `Station “${j.nombre}”`);
         } else if (j.campo) {
@@ -412,7 +457,7 @@
           campo.focus();
         }
         ok.textContent = r.ok ? (j.sitio
-            ? L("¡Listo! Ya sale en tu página; la red, la portada y tu tarjeta para compartir se actualizan en unos 5 minutos.", "Done! It's on your page now; the network, the front page and your share card update in about 5 minutes.")
+            ? L("¡Listo! Ya sale en tu página.", "Done! It's on your page.")
             : L("¡Listo! Ya sale en tu página.", "Done! It's on your page now."))
           : (j.error || L("No se pudo guardar.", "Couldn't save it."));
       } catch (e) {

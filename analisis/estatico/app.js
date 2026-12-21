@@ -981,7 +981,14 @@
         const redNombre = el.querySelector(".red-nombre");
         if (redNombre && x.nombre) redNombre.lastChild.textContent = comillas(x.nombre);
         const emojiEl = el.querySelector(".est-emoji, .red-emoji, .fr-emoji");
-        if (emojiEl && x.emoji) {
+        if (emojiEl && x.foto) {
+          const img = document.createElement("img");
+          img.className = "avatar-foto";
+          img.alt = "";
+          img.src = `/foto-estacion/${x.id}.jpg?v=${x.foto}`;
+          emojiEl.replaceChildren(img);
+          emojiEl.classList.remove("est-emoji-micro");
+        } else if (emojiEl && x.emoji) {
           emojiEl.textContent = x.emoji;
           emojiEl.classList.remove("est-emoji-micro");
         }

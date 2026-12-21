@@ -463,10 +463,11 @@
       const txtEst = { baja: `dada de baja ${x.baja ? fecha(x.baja.slice(0, 10)) : ""}`, ok: "escuchando", alerta: "sin audio reciente", apagada: min == null ? "todavía no empieza" : "sin audio" }[est];
       const det = x.activa ? [hace(min) ? `último audio ${hace(min)}` : "", x.subidos_hoy ? plural(x.subidos_hoy, "bloque hoy", "bloques hoy") : "",
         x.bateria != null ? `batería ${x.bateria}%${x.cargando ? " cargando" : ""}` : "", `desde ${fecha(x.creada.slice(0, 10))}`].filter(Boolean).join(" · ") : "";
-      return `<li class="pn-est-${est}"><span class="pn-inv-punto"></span><div class="pn-inv-txt"><b>${x.emoji ? esc(x.emoji) + " " : ""}${esc(x.nombre)}</b> <small>${esc(txtEst)}</small>
+      return `<li class="pn-est-${est}"><span class="pn-inv-punto"></span>${x.foto ? `<img class="pn-inv-foto" src="/foto-estacion/${esc(x.id)}.jpg?v=${esc(x.foto)}" alt="">` : ""}<div class="pn-inv-txt"><b>${x.emoji && !x.foto ? esc(x.emoji) + " " : ""}${esc(x.nombre)}</b> <small>${esc(txtEst)}</small>
         ${x.nombre_anterior ? `<p class="pn-inv-antes">antes «${esc(x.nombre_anterior)}» · cambió su nombre ${x.nombre_cambiado ? fecha(x.nombre_cambiado.slice(0, 10)) : ""}</p>` : ""}
         ${det ? `<p>${esc(det)}</p>` : ""}</div><div class="pn-inv-botones">
         <button type="button" data-inv="enlace" data-id="${esc(x.id)}" data-nombre="${esc(x.nombre)}">${x.activa ? "Enlace nuevo" : "Reactivar"}</button>
+        ${x.foto ? `<button type="button" data-inv="quitar_foto" data-id="${esc(x.id)}" data-nombre="${esc(x.nombre)}">Quitar foto</button>` : ""}
         ${x.activa ? `<button type="button" data-inv="baja" data-id="${esc(x.id)}" data-nombre="${esc(x.nombre)}" class="pn-inv-peligro">Dar de baja</button>` : ""}</div></li>`;
     };
     ul.innerHTML = activas.length ? activas.map(fila).join("") : `<li class="pn-vacio">Todavía no hay estaciones invitadas.</li>`;
@@ -499,6 +500,7 @@
       const { inv, id, nombre } = b.dataset;
       const pregunta = inv === "baja"
         ? `¿Dar de baja «${nombre}»? Su enlace deja de servir; lo que ya escuchó se queda en el diario.`
+        : inv === "quitar_foto" ? `¿Quitar la foto de «${nombre}»? Vuelve a salir su emoji.`
         : `¿Crear un enlace nuevo para «${nombre}»? El enlace anterior deja de servir (tendrás que mandarle el nuevo).`;
       if (!confirm(pregunta)) return;
       b.disabled = true;

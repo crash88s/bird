@@ -430,7 +430,7 @@ class Estacion:
         self.red: dict[str, dict] = {}
         for ident, info in self.invitadas.items():
             r = {"id": ident, "nombre": info.get("nombre") or t("invitada", "guest"), "desde": info.get("desde"),
-                 "activa": info.get("activa", True), "emoji": info.get("emoji") or "", "frase": info.get("frase") or "",
+                 "activa": info.get("activa", True), "emoji": info.get("emoji") or "", "frase": info.get("frase") or "", "foto": info.get("foto") or "",
                  "segundos": 0, "dias_audio": [], "dias_aves": [], "especies": {}, "zona": None,
                  "nocturna": None, "amanecer": None}
             for dia in self.dias:
@@ -1321,6 +1321,13 @@ FUENTES = {  # para las tarjetas de compartir (Pillow): Ubuntu de GitHub Actions
 }
 
 
+def avatar_estacion(r: dict) -> str:
+    """Lo que identifica a una invitada: su foto (si subió una en /sumate/), su emoji o el micrófono."""
+    if r.get("foto"):
+        return f'<img class="avatar-foto" src="/foto-estacion/{r["id"]}.jpg?v={e(r["foto"])}" alt="" loading="lazy">'
+    return e(r["emoji"]) if r.get("emoji") else ICONO_MICRO
+
+
 def tarjetas_estaciones(sitio: "Sitio", estaciones: list[dict]):
     """La tarjeta para compartir (1200×630, og/estacion/<id>.jpg y -en.jpg) de cada estación invitada: su nombre,
     lo que lleva y fotos de sus aves. Sin Pillow (p. ej. al probar en una Mac sin él), no se hacen y la página usa
@@ -1893,7 +1900,7 @@ class Sitio:
         items = []
         for r in sorted(activas, key=lambda r: (r["id"] not in dia["ids_invitadas"], -len(r["especies"]))):
             n_hoy = sum(1 for x in dia["confirmadas"] if r["id"] in (x.get("estaciones") or {}))
-            emoji = e(r["emoji"]) if r["emoji"] else ICONO_MICRO
+            emoji = avatar_estacion(r)
             det = (f'{n_hoy} {plural(n_hoy, "ave", "aves", "bird", "birds")}' if n_hoy else
                    f'{len(r["especies"])} {plural(len(r["especies"]), "especie", "especies", "species", "species")}')
             items.append(f'<li data-estacion="{r["id"]}"><a href="{u(f"/estacion/{r["id"]}/")}"><span class="fr-emoji" aria-hidden="true">{emoji}</span>'
@@ -2891,8 +2898,8 @@ class Sitio:
             cab_datos.append(e(r["zona"]))
         if not r["activa"]:
             cab_datos.append(t("ya no escucha", "no longer listening"))
-        emoji = f'<span class="est-emoji" aria-hidden="true">{e(r["emoji"])}</span>' if r["emoji"] else \
-            f'<span class="est-emoji est-emoji-micro" aria-hidden="true">{ICONO_MICRO}</span>'
+        emoji = (f'<span class="est-emoji{" est-emoji-micro" if not (r["emoji"] or r["foto"]) else ""}" aria-hidden="true">'
+                 f'{avatar_estacion(r)}</span>')
         frase = f'<p class="est-frase">{e(r["frase"])}</p>' if r["frase"] else ""
         datos = cifras([
             (t("Especies", "Species"), miles(len(r["especies"]))),
@@ -2979,7 +2986,7 @@ class Sitio:
 
         def tarjeta_red(r: dict) -> str:
             top = [c for c, _ in sorted(r["especies"].items(), key=lambda x: (-x[1]["dias"], -x[1]["n"]))][:3]
-            emoji = e(r["emoji"]) if r["emoji"] else ICONO_MICRO
+            emoji = avatar_estacion(r)
             ganados = sum(l["ganado"] for l in r["logros"])
             insignias = "".join(f'<span title="{e(l["en" if IDIOMA[0] == "en" else "es"][0])}">{l["icono"]}</span>'
                                 for l in r["logros"] if l["ganado"])
@@ -3083,19 +3090,21 @@ class Sitio:
     <a href="{u("/")}">{t("Ver el diario", "See the diary")} →</a></p>
 </section>
 <section class="sm-perfil" hidden>
-  <h2>{t("Tu estación, con tu sello", "Your station, your way")}</h2>
-  <p class="nota">{t("Cambia el nombre de tu estación si quieres, elige un emoji y una frase corta: salen en tu página pública, en la red de estaciones y en la portada del diario. Tu página lo muestra al momento.", "Rename your station if you like, pick an emoji and a short line: they show on your public page, in the station network and on the diary's front page. Your page shows it right away.")}</p>
+  <h2>{t("Tu estación", "Your station")}</h2>
+  <p class="nota">{t("Así te ven en el diario.", "How the diary shows you.")}</p>
   <form class="sm-perfil-form">
-    <label class="sm-frase-etq">{t("Nombre de tu estación", "Your station's name")}
-      <input class="sm-nombre-input" maxlength="30" minlength="2" required autocomplete="off"></label>
-    <div class="sm-emojis" role="radiogroup" aria-label="{t("Emoji", "Emoji")}">
+    <label class="sm-frase-etq"><span>{t("Nombre", "Name")} <small>{t("hasta 10", "up to 10")}</small></span>
+      <input class="sm-nombre-input" maxlength="10" minlength="2" required autocomplete="off"></label>
+    <div class="sm-emojis" role="radiogroup" aria-label="{t("Emoji o foto", "Emoji or photo")}">
+      <label class="sm-foto-btn" title="{t("Tu foto", "Your photo")}"><input type="file" accept="image/*" class="sm-foto-input" hidden>
+        <span class="sm-foto-cara">📷</span></label>
       {"".join(f'<button type="button" data-emoji="{x}" aria-pressed="false">{x}</button>' for x in ["🐦", "🦜", "🦉", "🦅", "🕊️", "🐤", "🌳", "🌿", "🌺", "🏡", "🌄", "🌋", "☕", "🎧", "📡", "⭐"])}
     </div>
-    <label class="sm-frase-etq">{t("Tu frase", "Your line")}
-      <input class="sm-frase" maxlength="90" placeholder="{t("Desde el jardín de la abuela, en Antigua", "From grandma's garden, in Antigua")}"></label>
+    <label class="sm-frase-etq"><span>{t("Frase", "Line")} <small>{t("hasta 40", "up to 40")}</small></span>
+      <input class="sm-frase" maxlength="40" placeholder="{t("Desde el jardín, en Antigua", "From the garden, in Antigua")}"></label>
     <p class="sm-perfil-pie"><button type="submit" class="sm-boton">{t("Guardar", "Save")}</button>
       <span class="sm-perfil-ok" role="status"></span>
-      <a class="sm-mi-pagina" hidden>{t("Ver mi página pública", "See my public page")} →</a></p>
+      <a class="sm-mi-pagina" hidden>{t("Mi página", "My page")} →</a></p>
   </form>
 </section>
 <section class="sm-consejos">
@@ -3147,9 +3156,8 @@ class Sitio:
 <section class="sonda-invitadas" hidden>
   <h2>{t("Estaciones invitadas", "Guest stations")}</h2>
   <ul></ul>
-  <p class="nota">{t("Teléfonos de otras personas que escuchan para el diario desde el navegador.", "Other people’s phones listening for the diary from the browser.")}
-  <a href="{u("/estaciones/")}">{t("Ver la red de estaciones", "See the station network")} →</a> ·
-  <a href="{u("/sumate/")}">{t("Así funciona", "How it works")} →</a></p>
+  <p class="nota"><a href="{u("/estaciones/")}">{t("Ver la red", "See the network")} →</a> ·
+  <a href="{u("/sumate/")}">{t("Súmate", "Join")} →</a></p>
 </section>
 <p class="sonda-diario">{t("BirdNET revisa el audio cada 2 horas", "BirdNET reviews the audio every 2 hours")}:
   {t("el diario se actualizó a las", "the diary was updated at")} {hora(self.est.ahora.hour * 3600 + self.est.ahora.minute * 60)}.</p>

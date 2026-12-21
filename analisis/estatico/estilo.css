@@ -1882,3 +1882,13 @@ a.grabada-por:hover { filter: brightness(1.1); text-decoration: underline; text-
 .sm-perfil-form input[aria-invalid="true"] { border-color: var(--rojo); outline: 2px solid color-mix(in srgb, var(--rojo) 40%, transparent); }
 .sm-nombre-input { font: 600 1.05rem var(--sans); padding: 12px 14px; border-radius: 12px; border: 1px solid var(--linea); background: var(--papel); color: var(--tinta); }
 .pn-inv-antes { color: var(--tenue); font-size: .82rem; font-style: italic; }
+/* foto de una estación invitada (en vez de su emoji) */
+.avatar-foto { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; display: block; }
+.est-emoji:has(.avatar-foto) { overflow: hidden; padding: 0; }
+.red-emoji .avatar-foto, .fr-emoji .avatar-foto { width: 1.4em; height: 1.4em; border-radius: 50%; }
+.sm-foto-btn { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 12px; cursor: pointer; font-size: 1.5rem;
+  background: var(--papel); border: 1px dashed var(--sello); overflow: hidden; }
+.sm-foto-btn[aria-pressed="true"] { border: 2px solid var(--sello); }
+.sm-foto-cara img { width: 48px; height: 48px; object-fit: cover; display: block; }
+.sm-frase-etq small { font-weight: 400; color: var(--tenue); }
+.pn-inv-foto { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; flex: none; }

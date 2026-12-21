@@ -7,7 +7,9 @@
 //   GET    /api/invitada                        una estación invitada comprueba su clave (clave de la invitada)
 //   PUT    /api/invitada/subir/<AAAAMMDDTHHMMSSZ>.webm  una estación invitada sube un bloque (clave de la invitada)
 //   PUT    /api/invitada/estado                 una estación invitada reporta cómo va  (clave de la invitada)
-//   PUT    /api/invitada/perfil                 su emoji y su frase públicos            (clave de la invitada)
+//   PUT    /api/invitada/perfil                 su nombre, emoji y frase públicos       (clave de la invitada)
+//   PUT    /api/invitada/foto                   su foto (JPEG 256×256, en vez del emoji) (clave de la invitada)
+//   GET    /foto-estacion/<id>.jpg              la foto de una estación invitada (pública)
 //   GET    /api/admin/estaciones                lista de estaciones invitadas           (ADMIN_TOKEN)
 //   POST   /api/admin/estaciones                crea una invitación {"nombre": "…"}     (ADMIN_TOKEN)
 //   POST   /api/admin/estaciones/<id>/clave     le da una clave nueva (la vieja deja de servir) (ADMIN_TOKEN)
@@ -77,6 +79,11 @@ const worker = {
       }
       if (p.startsWith("/api/admin/")) return await admin(req, env, decodeURIComponent(p.slice("/api/admin/".length)));
       if (p.startsWith("/api/")) return json({ error: "no existe" }, 404);
+      if (p.startsWith("/foto-estacion/")) {
+        const m = /^\/foto-estacion\/([a-z0-9]{6})\.jpg$/.exec(p);
+        if (!m) return new Response("No encontrado", { status: 404 });
+        return await servir(req, env, `estaciones/${m[1]}/foto.jpg`, "public, max-age=86400");
+      }
       if (p.startsWith("/clips/")) {
         const ruta = p.slice("/clips/".length);
         if (!CLIP.test(ruta)) return new Response("No encontrado", { status: 404 });
@@ -1075,7 +1082,27 @@ async function invitada(req, env, ruta) {
   if (!est) return json({ error: "invitación inválida o dada de baja" }, 401);
 
   if (ruta === "" && req.method === "GET") {
-    return json({ id: est.id, nombre: est.nombre, emoji: est.emoji || "", frase: est.frase || "", bloque_s: 600, bitrate: 64000 });
+    return json({ id: est.id, nombre: est.nombre, emoji: est.emoji || "", frase: est.frase || "", foto: est.foto || "",
+      bloque_s: 600, bitrate: 64000 });
+  }
+
+  // su foto de la galería (en vez del emoji): sumate.js la recorta y la achica a 256×256 en el teléfono
+  if (ruta === "/foto" && req.method === "PUT") {
+    const largo = Number(req.headers.get("content-length") || 0);
+    if (!largo || largo > 200 * 1024) return json({ error: "la foto es muy grande" }, 413);
+    const bytes = new Uint8Array(await req.arrayBuffer());
+    if (bytes.length > 200 * 1024 || bytes[0] !== 0xff || bytes[1] !== 0xd8 || bytes[2] !== 0xff) {
+      return json({ error: "la foto no es válida" }, 400);
+    }
+    const reg = await leerRegistro(env);
+    const e = reg.estaciones.find((x) => x.id === est.id);
+    const hoy = fechaLocal(new Date(), env.ZONA_HORARIA);
+    const cambios = e.perfil_dia === hoy ? (e.perfil_cambios || 0) + 1 : 1;
+    if (cambios > 20) return json({ error: "ya cambiaste tu perfil muchas veces hoy: prueba mañana" }, 429);
+    await env.BUCKET.put(`estaciones/${est.id}/foto.jpg`, bytes, { httpMetadata: { contentType: "image/jpeg" } });
+    Object.assign(e, { foto: String(Date.now()), perfil_dia: hoy, perfil_cambios: cambios });
+    await guardarRegistro(env, reg);
+    return json({ ok: true, foto: e.foto });
   }
 
   // su perfil público: un emoji y una frase corta (sale en su página, en la red y en la portada tras la próxima revisión)
@@ -1083,7 +1110,7 @@ async function invitada(req, env, ruta) {
     const d = await req.json().catch(() => null);
     if (!d) return json({ error: "JSON inválido" }, 400);
     const emoji = String(d.emoji || "").trim();
-    const frase = String(d.frase || "").replace(/[\u0000-\u001f<>]/g, "").replace(/\s+/g, " ").trim().slice(0, 90);
+    const frase = String(d.frase || "").replace(/[\u0000-\u001f<>]/g, "").replace(/\s+/g, " ").trim().slice(0, 40).trim();
     // un solo emoji (con sus modificadores): nada de texto ni enlaces
     if (emoji && (!/^\p{Extended_Pictographic}/u.test(emoji) || [...new Intl.Segmenter().segment(emoji)].length !== 1)) {
       return json({ error: "el emoji no es válido" }, 400);
@@ -1094,9 +1121,9 @@ async function invitada(req, env, ruta) {
     const e = reg.estaciones.find((x) => x.id === est.id);
     // el nombre de la estación (opcional: si no viene, se queda el que tiene)
     let nombre = e.nombre;
-    if (d.nombre != null) {
+    if (d.nombre != null && String(d.nombre).trim() !== e.nombre) {
       nombre = String(d.nombre).replace(/[\u0000-\u001f<>"]/g, "").replace(/\s+/g, " ").trim();
-      if (nombre.length < 2 || nombre.length > 30) return json({ error: "el nombre debe tener de 2 a 30 letras", campo: "nombre" }, 400);
+      if (nombre.length < 2 || [...nombre].length > 10) return json({ error: "el nombre debe tener de 2 a 10 caracteres", campo: "nombre" }, 400);
       if (!/\p{L}/u.test(nombre)) return json({ error: "el nombre necesita al menos una letra", campo: "nombre" }, 400);
       if (/https?:|www\.|\.(com|net|org|gt|io|me|app|xyz)\b|@/i.test(nombre)) return json({ error: "el nombre no puede llevar enlaces ni correos", campo: "nombre" }, 400);
       if (textoProhibido(nombre)) return json({ error: "ese nombre no está permitido: elige otro sin groserías ni insultos", campo: "nombre" }, 400);
@@ -1111,6 +1138,11 @@ async function invitada(req, env, ruta) {
     // el panel muestra el nombre nuevo y, debajo, el que tenía (para que Selvin sepa quién es)
     if (nombre !== e.nombre) Object.assign(e, { nombre_anterior: e.nombre_anterior || e.nombre, nombre_cambiado: new Date().toISOString() });
     Object.assign(e, { nombre, emoji, frase, perfil_dia: hoy, perfil_cambios: cambios });
+    // eligió un emoji: deja de usar su foto
+    if (d.foto === false && e.foto) {
+      e.foto = "";
+      await env.BUCKET.delete(`estaciones/${est.id}/foto.jpg`);
+    }
     await guardarRegistro(env, reg);
     // la página de la estación lo muestra al instante (app.js lo lee de /api/estado); además se pide a GitHub que
     // regenere el sitio, para que quede en las páginas, en la red y en su tarjeta para compartir (unos 3 min).
@@ -1122,7 +1154,7 @@ async function invitada(req, env, ruta) {
       }).catch(() => null);
       sitio = !!(r && r.ok);
     }
-    return json({ ok: true, nombre, emoji, frase, sitio });
+    return json({ ok: true, nombre, emoji, frase, foto: e.foto || "", sitio });
   }
 
   if (ruta.startsWith("/subir/") && req.method === "PUT") {
@@ -1196,13 +1228,22 @@ async function accionPanel(env, pedido) {
     const [lista, estado] = await Promise.all([leerRegistro(env), resumenInvitadas(env)]);
     const de = Object.fromEntries(estado.map((x) => [x.id, x]));
     return json({ estaciones: lista.estaciones.map((e) => ({
-      id: e.id, nombre: e.nombre, nombre_anterior: e.nombre_anterior || null, emoji: e.emoji || "", frase: e.frase || "", creada: e.creada, activa: e.activa, baja: e.baja || null, ...(de[e.id] || {}),
+      id: e.id, nombre: e.nombre, nombre_anterior: e.nombre_anterior || null, emoji: e.emoji || "", frase: e.frase || "", foto: e.foto || "", creada: e.creada, activa: e.activa, baja: e.baja || null, ...(de[e.id] || {}),
     })).reverse() });
   }
   if (pedido.accion === "invitar") return llamar("POST", "", { nombre: pedido.nombre });
   if (!ID_ESTACION.test(id)) return json({ error: "falta la estación" }, 400);
   if (pedido.accion === "enlace") return llamar("POST", `/${id}/clave`);
   if (pedido.accion === "baja") return llamar("DELETE", `/${id}`);
+  if (pedido.accion === "quitar_foto") {  // una foto que no corresponde: se quita y vuelve su emoji
+    const reg = await leerRegistro(env);
+    const e = reg.estaciones.find((x) => x.id === id);
+    if (!e) return json({ error: "no existe esa estación" }, 404);
+    e.foto = "";
+    await env.BUCKET.delete(`estaciones/${id}/foto.jpg`);
+    await guardarRegistro(env, reg);
+    return json({ ok: true });
+  }
   return json({ error: "acción desconocida" }, 400);
 }
 
@@ -1216,7 +1257,7 @@ async function resumenInvitadas(env) {
       leerJson(env, `estaciones/${e.id}/latido.json`), leerJson(env, `estaciones/${e.id}/estado.json`),
     ]);
     return {
-      id: e.id, nombre: e.nombre, emoji: e.emoji || "", frase: e.frase || "",
+      id: e.id, nombre: e.nombre, emoji: e.emoji || "", frase: e.frase || "", foto: e.foto || "",
       minutos: hace(lat?.ts), subidos_hoy: lat?.fecha === hoy ? lat.subidos_hoy || 0 : 0,
       reporte_min: hace(est?.ts), grabando: est?.grabando ?? null, bateria: est?.bateria ?? null,
       cargando: est?.cargando ?? null, visible: est?.visible ?? null,
@@ -1227,7 +1268,7 @@ async function resumenInvitadas(env) {
 async function adminEstaciones(req, env, resto) {
   const reg = await leerRegistro(env);
   const publica = (e) => ({ id: e.id, nombre: e.nombre, creada: e.creada, activa: e.activa, baja: e.baja || null,
-    emoji: e.emoji || "", frase: e.frase || "" });
+    emoji: e.emoji || "", frase: e.frase || "", foto: e.foto || "" });
   if (resto === "" && req.method === "GET") {
     // con la última ubicación (privada): el análisis la usa si un bloque llega sin ella
     const lista = await Promise.all(reg.estaciones.map(async (e) => ({
