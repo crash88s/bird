@@ -748,7 +748,7 @@ details.mes summary .a-caras .a-foto { box-shadow: 0 0 0 2px var(--papel); }
 .sonda-grid.vieja .tarjeta { opacity: .55; filter: saturate(.4); }
 .sonda-grid.vieja .t-aviso { display: none; }
 .sonda-intro { margin: 22px 2px 0; padding-top: 14px; border-top: 1px solid var(--linea); color: var(--tenue); font-size: .9rem; }
-.texto p.s-pie, .texto p.sonda-intro { max-width: none; }
+.texto p.s-pie, .texto p.sonda-intro, .texto p.sonda-diario { max-width: none; }
 .sonda-estado { margin-top: 0 !important; }
 .tarjeta { background: var(--superficie); border: 1px solid var(--linea); border-radius: 12px; padding: 12px 14px; }
 .tarjeta.alerta { border-color: color-mix(in srgb, var(--ambar) 55%, var(--linea)); }
@@ -1713,14 +1713,12 @@ a.dn-next:hover .dn-flecha { transform: translateX(3px); }
 .ave-invitada svg, .fecha-invitadas svg { width: 15px; height: 15px; flex: none; }
 .fecha-invitadas { display: inline-flex; align-items: center; gap: 4px; margin-left: 6px; color: var(--sello); font-size: .9em; }
 .sonda-invitadas { margin: 26px 0; }
-.sonda-invitadas ul { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 8px; }
-.sonda-invitadas li { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border: 1px solid var(--linea); border-radius: 12px; background: var(--superficie); }
-.sonda-invitadas li p { margin: 0; }
-.sonda-invitadas .si-nombre { font-weight: 600; color: var(--tinta); }
-.sonda-invitadas .si-det { font-size: .9rem; color: var(--tenue); }
-.sonda-invitadas .punto { flex: none; width: 10px; height: 10px; margin-top: 6px; border-radius: 50%; background: var(--tenue); }
-.sonda-invitadas li.ok .punto { background: var(--verde); }
-.sonda-invitadas li.alerta .punto { background: var(--ambar); }
+/* las invitadas usan la misma rejilla y la misma tarjeta que la salud del teléfono */
+.sonda-invitadas ul { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 12px; margin: 14px 0 10px; }
+.texto .sonda-invitadas li, .texto .sonda-invitadas p { max-width: none; }
+.sonda-invitadas .tarjeta.apagado .t-aviso::before { color: var(--tenue); }
+@media (max-width: 560px) { .sonda-invitadas ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } }
 
 /* panel: estaciones invitadas */
 .pn-inv-form { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0 8px; }
