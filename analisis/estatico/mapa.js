@@ -1,5 +1,5 @@
 // Mapa de la sonda: dónde se escuchó cada especie (zonas aproximadas, ver datos/mapa.json).
-// Cada zona es la foto del ave que más se oyó ahí, con el número de especies. En la página del mapa,
+// Cada zona es la foto de un ave que se oyó ahí (sin repetir entre zonas), con el número de especies. En la página del mapa,
 // tocarla abre abajo la ficha de la zona; en la página de un día, una ventanita.
 (() => {
   const nodos = document.querySelectorAll(".mapa");
@@ -27,14 +27,27 @@
   const insignia = (x) => x.rareza
     ? el("span", { className: `rareza r-${x.rareza[0]}` }, el("span", { className: "gemas", ariaHidden: "true" }, "◆".repeat(x.rareza[2])), x.rareza[1])
     : null;
+  // Variedad: si varias zonas tienen la misma ave como la más escuchada (p. ej. la paloma), cada una muestra un ave
+  // distinta. Primero eligen las zonas con menos aves (tienen menos opciones); cada una toma, en su orden (la más
+  // escuchada primero), la primera con foto que ninguna otra zona usa. Si ya no quedan, repite la más escuchada.
+  const caras = (marcadores) => {
+    const usadas = new Set();
+    [...marcadores].sort((a, b) => a.especies.length - b.especies.length).forEach((m) => {
+      const conFoto = m.especies.filter((x) => x.foto);
+      m.cara = conFoto.find((x) => !usadas.has(x.slug)) || conFoto[0] || null;
+      if (m.cara) usadas.add(m.cara.slug);
+      m.marcador.setIcon(icono(m.especies, m.lugar, false, m.cara));
+    });
+  };
+
   // sin foto: el quetzal del sitio (viene en un <template> de la página)
   const QUETZAL = (document.querySelector("template.ave-svg") || {}).innerHTML || "";
 
-  // la "chincheta": foto redonda del ave que más se oyó en la zona, con la cuenta de especies
-  const icono = (especies, lugar, activo) => {
+  // la "chincheta": foto redonda de un ave de la zona (ver caras()), con la cuenta de especies
+  const icono = (especies, lugar, activo, elegida) => {
     const n = especies.length;
     const tam = Math.round(46 + Math.min(22, Math.sqrt(n) * 6));
-    const foto = especies.find((x) => x.foto);
+    const foto = elegida || especies.find((x) => x.foto);
     const cara = foto ? `<img src="${foto.foto}" alt="" loading="lazy"${foto.vertical ? ' class="vertical"' : ""}>` : `<span class="pin-sin">${QUETZAL}</span>`;
     return L.divIcon({
       className: `pin-ave${lugar.actual ? " pin-actual" : ""}${activo ? " pin-activo" : ""}`,
@@ -155,7 +168,7 @@
     let marcadores = [];
 
     const elegir = (item, desplazar) => {
-      marcadores.forEach((m) => m.marcador.setIcon(icono(m.especies, m.lugar, m === item)));
+      marcadores.forEach((m) => m.marcador.setIcon(icono(m.especies, m.lugar, m === item, m.cara)));
       if (!panel) return;
       panel.replaceChildren(ficha(item.lugar, item.especies, km));
       panel.hidden = false;
@@ -185,6 +198,7 @@
         marcador.addTo(capa);
         marcadores.push(item);
       }
+      caras(marcadores);
       const puntos = marcadores.map((m) => [m.lugar.lat, m.lugar.lon]);
       if (puntos.length) mapa.fitBounds(puntos, { padding: [60, 60], maxZoom: 13 });
       else mapa.setView(datos.centro, 11);
