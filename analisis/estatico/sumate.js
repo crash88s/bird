@@ -347,6 +347,15 @@
       logro(d.descubiertas.length, L("descubierta para el diario", "new to the diary"), L("descubiertas para el diario", "new to the diary")),
       logro(d.grabaciones, L("mejor grabación de su especie", "best recording of its species"), L("mejores grabaciones de su especie", "best recordings of their species")),
     ].join("");
+    const ins = $(".sm-insignias");
+    const ganados = (d.logros || []).filter((l) => l.ganado);
+    ins.innerHTML = ganados.length ? `${L("Tus logros", "Your achievements")}: ` + ganados.map((l) =>
+      `<span title="${esc(EN ? l.nombre_en : l.nombre)}">${l.icono} ${esc(EN ? l.nombre_en : l.nombre)}</span>`).join("") : "";
+    if (d.pagina) {
+      const a = $(".sm-mi-pagina");
+      a.href = ruta(`/estacion/${id}/`);
+      a.hidden = false;
+    }
     const titulo = $(".sm-aves-titulo"), lista = $(".sm-aves-lista");
     if (!d.ultimo) {
       titulo.textContent = L("Todavía no hay aves de tu teléfono. Déjalo escuchando: BirdNET revisa el audio cada 2 horas y tus aves aparecen aquí.",
@@ -370,6 +379,34 @@
       ${d.descubiertas.map((x) => `<a href="${ruta(`/especie/${esc(x.slug)}/`)}">${esc(x.nombre)}</a> (${fechaDe(x.fecha)})`).join(", ")}</p>` : "";
   }
 
+  // ------------------------------------------------------------------ su perfil: un emoji y una frase
+  function miPerfil(d) {
+    const sec = $(".sm-perfil"), form = $(".sm-perfil-form"), frase = $(".sm-frase"), ok = $(".sm-perfil-ok");
+    if (!sec) return;
+    sec.hidden = false;
+    let emoji = d.emoji || "";
+    const marcar = () => form.querySelectorAll("[data-emoji]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.emoji === emoji)));
+    frase.value = d.frase || "";
+    marcar();
+    form.querySelectorAll("[data-emoji]").forEach((b) => b.addEventListener("click", () => {
+      emoji = emoji === b.dataset.emoji ? "" : b.dataset.emoji;
+      marcar();
+    }));
+    form.addEventListener("submit", async (ev) => {
+      ev.preventDefault();
+      ok.textContent = L("Guardando…", "Saving…");
+      try {
+        const r = await api("/perfil", { method: "PUT", headers: { "content-type": "application/json" },
+          body: JSON.stringify({ emoji, frase: frase.value }) });
+        const j = await r.json().catch(() => ({}));
+        ok.textContent = r.ok ? L("¡Listo! Sale en tu página en la próxima revisión.", "Done! It shows on your page at the next review.")
+          : (j.error || L("No se pudo guardar.", "Couldn't save it."));
+      } catch (e) {
+        ok.textContent = L("Sin conexión: prueba de nuevo.", "No connection: try again.");
+      }
+    });
+  }
+
   // ------------------------------------------------------------------ inicio
   (async () => {
     try { db = await abrirDb(); } catch (e) {}
@@ -386,6 +423,7 @@
       n.textContent = L(`Estación «${d.nombre}»`, `Station “${d.nombre}”`);
       n.hidden = false;
       // las aves de esta estación (las publica el sitio en cada revisión de BirdNET, cada 2 h)
+      miPerfil(d);
       misAves(d.id);
       setInterval(() => misAves(d.id), 10 * 60e3);
     }

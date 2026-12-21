@@ -278,6 +278,11 @@ bash invitar.sh baja <id>        # la da de baja (lo ya escuchado queda en el di
   «La descubrió la estación invitada «…»». Y mientras escucha, su página (/sumate/) muestra sus aves del día, cuántas
   especies lleva, cuáles descubrió y cuántas grabaciones suyas son las mejores (`datos/invitadas/<id>.json`, lo
   escribe `sitio.py` en cada revisión).
+- **Su página y la red:** cada invitada tiene `/estacion/<id>/` (sus cifras, lo que descubrió, sus grabaciones estrella,
+  10 logros, todas sus aves y «Su año») con una tarjeta para compartir de 1200×630 (`og/estacion/<id>.jpg`, la dibuja
+  `sitio.py` con Pillow). `/estaciones/` es la red completa y la portada tiene una franja con las invitadas activas.
+  Desde /sumate/ cada una elige un emoji y una frase (`PUT /api/invitada/perfil`); `diario.py` los copia a
+  `data/estaciones.json` y salen en la próxima revisión.
 
 ## Seguridad
 

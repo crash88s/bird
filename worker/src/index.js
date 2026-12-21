@@ -7,6 +7,7 @@
 //   GET    /api/invitada                        una estación invitada comprueba su clave (clave de la invitada)
 //   PUT    /api/invitada/subir/<AAAAMMDDTHHMMSSZ>.webm  una estación invitada sube un bloque (clave de la invitada)
 //   PUT    /api/invitada/estado                 una estación invitada reporta cómo va  (clave de la invitada)
+//   PUT    /api/invitada/perfil                 su emoji y su frase públicos            (clave de la invitada)
 //   GET    /api/admin/estaciones                lista de estaciones invitadas           (ADMIN_TOKEN)
 //   POST   /api/admin/estaciones                crea una invitación {"nombre": "…"}     (ADMIN_TOKEN)
 //   POST   /api/admin/estaciones/<id>/clave     le da una clave nueva (la vieja deja de servir) (ADMIN_TOKEN)
@@ -1032,7 +1033,25 @@ async function invitada(req, env, ruta) {
   if (!est) return json({ error: "invitación inválida o dada de baja" }, 401);
 
   if (ruta === "" && req.method === "GET") {
-    return json({ id: est.id, nombre: est.nombre, bloque_s: 600, bitrate: 64000 });
+    return json({ id: est.id, nombre: est.nombre, emoji: est.emoji || "", frase: est.frase || "", bloque_s: 600, bitrate: 64000 });
+  }
+
+  // su perfil público: un emoji y una frase corta (sale en su página, en la red y en la portada tras la próxima revisión)
+  if (ruta === "/perfil" && req.method === "PUT") {
+    const d = await req.json().catch(() => null);
+    if (!d) return json({ error: "JSON inválido" }, 400);
+    const emoji = String(d.emoji || "").trim();
+    const frase = String(d.frase || "").replace(/[\u0000-\u001f<>]/g, "").replace(/\s+/g, " ").trim().slice(0, 90);
+    // un solo emoji (con sus modificadores): nada de texto ni enlaces
+    if (emoji && (!/^\p{Extended_Pictographic}/u.test(emoji) || [...new Intl.Segmenter().segment(emoji)].length !== 1)) {
+      return json({ error: "el emoji no es válido" }, 400);
+    }
+    if (/https?:|www\.|\.[a-z]{2,}\//i.test(frase)) return json({ error: "la frase no puede llevar enlaces" }, 400);
+    const reg = await leerRegistro(env);
+    const e = reg.estaciones.find((x) => x.id === est.id);
+    Object.assign(e, { emoji, frase });
+    await guardarRegistro(env, reg);
+    return json({ ok: true, emoji, frase });
   }
 
   if (ruta.startsWith("/subir/") && req.method === "PUT") {
@@ -1106,7 +1125,7 @@ async function accionPanel(env, pedido) {
     const [lista, estado] = await Promise.all([leerRegistro(env), resumenInvitadas(env)]);
     const de = Object.fromEntries(estado.map((x) => [x.id, x]));
     return json({ estaciones: lista.estaciones.map((e) => ({
-      id: e.id, nombre: e.nombre, creada: e.creada, activa: e.activa, baja: e.baja || null, ...(de[e.id] || {}),
+      id: e.id, nombre: e.nombre, emoji: e.emoji || "", frase: e.frase || "", creada: e.creada, activa: e.activa, baja: e.baja || null, ...(de[e.id] || {}),
     })).reverse() });
   }
   if (pedido.accion === "invitar") return llamar("POST", "", { nombre: pedido.nombre });
@@ -1126,7 +1145,7 @@ async function resumenInvitadas(env) {
       leerJson(env, `estaciones/${e.id}/latido.json`), leerJson(env, `estaciones/${e.id}/estado.json`),
     ]);
     return {
-      id: e.id, nombre: e.nombre,
+      id: e.id, nombre: e.nombre, emoji: e.emoji || "",
       minutos: hace(lat?.ts), subidos_hoy: lat?.fecha === hoy ? lat.subidos_hoy || 0 : 0,
       reporte_min: hace(est?.ts), grabando: est?.grabando ?? null, bateria: est?.bateria ?? null,
       cargando: est?.cargando ?? null, visible: est?.visible ?? null,
@@ -1136,7 +1155,8 @@ async function resumenInvitadas(env) {
 
 async function adminEstaciones(req, env, resto) {
   const reg = await leerRegistro(env);
-  const publica = (e) => ({ id: e.id, nombre: e.nombre, creada: e.creada, activa: e.activa, baja: e.baja || null });
+  const publica = (e) => ({ id: e.id, nombre: e.nombre, creada: e.creada, activa: e.activa, baja: e.baja || null,
+    emoji: e.emoji || "", frase: e.frase || "" });
   if (resto === "" && req.method === "GET") {
     // con la última ubicación (privada): el análisis la usa si un bloque llega sin ella
     const lista = await Promise.all(reg.estaciones.map(async (e) => ({

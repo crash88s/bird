@@ -292,6 +292,7 @@ class Estacion:
                 self._ultimo_lugar = (d["lugares"][i], nombres[i] if i < len(nombres) else None)
         self.dias.sort(key=lambda d: d["fecha"])
         self._vida()
+        self._red()
 
     def _especie(self, cientifico: str, oficial: str) -> dict:
         loc = self.locales.get(cientifico, {})
@@ -374,6 +375,7 @@ class Estacion:
                 "primera_estacion": next(iter(primera_de)) or None,
                 "primera_estacion_nombre": self.nombre_invitada(next(iter(primera_de))) if next(iter(primera_de)) else None,
                 "invitadas": [self.nombre_invitada(k) for k in sorted(por_estacion, key=lambda k: -por_estacion[k]) if k],
+                "ids_invitadas": [k for k in sorted(por_estacion, key=lambda k: -por_estacion[k]) if k],
                 "solo_invitadas": "" not in por_estacion,
                 "geo": datos.get("geo"),  # qué tan esperable era ahí esa semana (modelo geográfico de BirdNET)
             })
@@ -417,7 +419,52 @@ class Estacion:
             "especies_por_hora": [sum(1 for x in confirmadas if x["horas"][h]) for h in range(24)],
             "clima": dia.get("clima"),
             "invitadas": [self.nombre_invitada(k) for k in sorted(dia.get("invitadas") or {})],
+            "ids_invitadas": sorted(dia.get("invitadas") or {}),
+            "seg_invitadas": {k: v.get("segundos", 0) for k, v in (dia.get("invitadas") or {}).items()},
+            "lugar_estacion": dia.get("lugar_estacion") or {},
         }
+
+    def _red(self):
+        """Cada estación invitada, como protagonista: sus aves, días, horas, descubrimientos, mejores grabaciones,
+        logros y su año. Lo usan su página (/estacion/<id>/), la red (/estaciones/), su tarjeta y /sumate/."""
+        self.red: dict[str, dict] = {}
+        for ident, info in self.invitadas.items():
+            r = {"id": ident, "nombre": info.get("nombre") or t("invitada", "guest"), "desde": info.get("desde"),
+                 "activa": info.get("activa", True), "emoji": info.get("emoji") or "", "frase": info.get("frase") or "",
+                 "segundos": 0, "dias_audio": [], "dias_aves": [], "especies": {}, "zona": None,
+                 "nocturna": None, "amanecer": None}
+            for dia in self.dias:
+                if ident in dia["seg_invitadas"]:
+                    r["segundos"] += dia["seg_invitadas"][ident]
+                    r["dias_audio"].append(dia["fecha"])
+                for i, quien in dia["lugar_estacion"].items():
+                    nombres = dia["nombres_por_lugar"]
+                    if quien == ident and int(i) < len(nombres) and nombres[int(i)]:
+                        r["zona"] = nombres[int(i)]
+                del_dia = []
+                for esp in dia["confirmadas"]:
+                    m = (esp.get("estaciones") or {}).get(ident)
+                    if not m:
+                        continue
+                    del_dia.append((esp, m))
+                    x = r["especies"].setdefault(esp["cientifico"], {"cientifico": esp["cientifico"], "dias": 0, "n": 0})
+                    x["dias"] += 1
+                    x["n"] += m["n"]
+                    x["ultima"] = dia["fecha"]
+                    x.setdefault("primera", dia["fecha"])
+                    h = m["primera"] / 3600
+                    if (h < 5 or h >= 19) and not r["nocturna"]:
+                        r["nocturna"] = (esp["cientifico"], dia["fecha"])
+                if del_dia:
+                    r["dias_aves"].append(dia["fecha"])
+                    al_alba = [e_ for e_, m in del_dia if 5 <= m["primera"] / 3600 < 7]
+                    if len(al_alba) >= 5 and not r["amanecer"]:
+                        r["amanecer"] = (dia["fecha"], len(al_alba))
+            r["descubiertas"] = [v for v in self.vida.values() if v.get("descubierta_id") == ident]
+            r["grabaciones"] = [v for v in self.vida.values() if (v.get("mejor") or {}).get("estacion") == ident]
+            r["racha"] = racha_mas_larga(r["dias_aves"])
+            r["logros"] = [dict(l, ganado=bool(l["si"](r))) for l in LOGROS]
+            self.red[ident] = r
 
     def nombre_invitada(self, ident: str) -> str:
         return (self.invitadas.get(ident) or {}).get("nombre") or t("invitada", "guest")
@@ -1003,8 +1050,10 @@ def reproductor(mejor: dict | None, nombre: str, etiqueta: str | None = None,
             if descargar else "")
     # la grabó una estación invitada: su nombre va junto al canto, bien visible
     quien = e(mejor.get("estacion_nombre") or "")
-    por = (f'<span class="grabada-por">{ICONO_MICRO}{t(f"Grabada por la estación «{quien}»", f"Recorded by guest station “{quien}”")}</span>'
-           if quien else "")
+    ident = mejor.get("estacion")
+    etq_por = f'{ICONO_MICRO}{t(f"Grabada por la estación «{quien}»", f"Recorded by guest station “{quien}”")}'
+    por = ((f'<a class="grabada-por" href="{u(f"/estacion/{ident}/")}">{etq_por}</a>' if ident else
+            f'<span class="grabada-por">{etq_por}</span>') if quien else "")
     return (f'<p class="grabacion">{por}{etiqueta} · {hora(mejor["seg"])} · {round(mejor["confianza"] * 100)}% '
             f'{t("de confianza", "confidence")}{baja}</p>')
 
@@ -1180,13 +1229,16 @@ def galeria_especie(esp: dict) -> str:
             f'aria-label="{t("Más fotos de", "More photos of")} {e(esp["nombre"])}">{"".join(minis)}</div></div>')
 
 
-def descubierta(nombre: str | None, fecha_txt: str = "") -> str:
+def descubierta(nombre: str | None, fecha_txt: str = "", ident: str | None = None) -> str:
     """«La descubrió la estación «B3R»»: una invitada fue la primera en escuchar esta ave en todo el diario."""
     if not nombre:
         return ""
     cuando = t(f" el {fecha_txt}", f" on {fecha_txt}") if fecha_txt else ""
+    quien = t(f"«{e(nombre)}»", f"“{e(nombre)}”")
+    if ident:
+        quien = f'<a href="{u(f"/estacion/{ident}/")}">{quien}</a>'
     return (f'<p class="ave-descubierta">{ICONO_ESTRELLA}<span>'
-            f'{t(f"La descubrió la estación invitada «{e(nombre)}»{cuando}: fue la primera en confirmarla para el diario.", f"Discovered by guest station “{e(nombre)}”{cuando}: the first to confirm it for the diary.")}'
+            f'{t(f"La descubrió la estación invitada {quien}{cuando}: fue la primera en confirmarla para el diario.", f"Discovered by guest station {quien}{cuando}: the first to confirm it for the diary.")}'
             f'</span></p>')
 
 
@@ -1204,7 +1256,7 @@ def tarjeta(esp: dict, nueva: bool) -> str:
       <p class="ave-sub">{oficial}<i>{e(esp["cientifico"])}</i></p>
       <p class="ave-datos">{miles(esp["n"])} {plural(esp["n"], "detección", "detecciones", "detection", "detections")} · {rango} ·
         {t("confianza máx.", "max. confidence")} {round(esp["conf_max"] * 100)}%</p>
-      {descubierta(esp.get("primera_estacion_nombre") if nueva else None)}
+      {descubierta(esp.get("primera_estacion_nombre") if nueva else None, ident=esp.get("primera_estacion"))}
       {marca_invitadas(esp)}
       {tira_horas(esp["horas"])}
       {botones_escuchar(esp, esp["mejor"], extra=compartir_ave(esp))}
@@ -1220,7 +1272,9 @@ def marca_invitadas(esp: dict) -> str:
     nombres = esp.get("invitadas") or []
     if not nombres:
         return ""
-    lista = enumerar([t(f"«{e(n)}»", f"“{e(n)}”") for n in nombres])
+    ids = esp.get("ids_invitadas") or [None] * len(nombres)
+    lista = enumerar([f'<a href="{u(f"/estacion/{i}/")}">{t(f"«{e(n)}»", f"“{e(n)}”")}</a>' if i else t(f"«{e(n)}»", f"“{e(n)}”")
+                      for n, i in zip(nombres, ids)])
     txt = (t(f"Escuchada por la estación invitada {lista}", f"Heard by guest station {lista}") if esp.get("solo_invitadas")
            else t(f"También la escuchó la estación invitada {lista}", f"Also heard by guest station {lista}"))
     return f'<p class="ave-invitada">{ICONO_MICRO}<span>{txt}</span></p>'
@@ -1233,6 +1287,108 @@ def cifras(items: list[tuple[str, str]]) -> str:
 
 # --------------------------------------------------------------------------- páginas
 
+
+
+# Logros de una estación invitada (su página, /sumate/ y la red). "si" recibe lo que calcula Estacion._red.
+LOGROS = [
+    {"clave": "primer-canto", "icono": "🐣", "es": ("Primer canto", "Su primer día con aves en el diario."),
+     "en": ("First song", "Its first day with birds in the diary."), "si": lambda r: len(r["dias_aves"]) >= 1},
+    {"clave": "diez", "icono": "🔟", "es": ("10 especies", "Escuchó 10 especies distintas."),
+     "en": ("10 species", "Heard 10 different species."), "si": lambda r: len(r["especies"]) >= 10},
+    {"clave": "veinticinco", "icono": "🌿", "es": ("25 especies", "Escuchó 25 especies distintas."),
+     "en": ("25 species", "Heard 25 different species."), "si": lambda r: len(r["especies"]) >= 25},
+    {"clave": "cincuenta", "icono": "🌳", "es": ("50 especies", "Escuchó 50 especies distintas."),
+     "en": ("50 species", "Heard 50 different species."), "si": lambda r: len(r["especies"]) >= 50},
+    {"clave": "semana", "icono": "📅", "es": ("Una semana seguida", "7 días seguidos con aves."),
+     "en": ("A week in a row", "7 days in a row with birds."), "si": lambda r: r["racha"] >= 7},
+    {"clave": "cien-horas", "icono": "🎧", "es": ("100 horas escuchando", "100 horas de audio para el diario."),
+     "en": ("100 hours listening", "100 hours of audio for the diary."), "si": lambda r: r["segundos"] >= 360000},
+    {"clave": "amanecer", "icono": "🌅", "es": ("Coro del amanecer", "5 especies o más entre las 5 y las 7 de la mañana."),
+     "en": ("Dawn chorus", "5 or more species between 5 and 7 a.m."), "si": lambda r: bool(r["amanecer"])},
+    {"clave": "nocturna", "icono": "🦉", "es": ("Oído nocturno", "Escuchó un ave de noche (de 7 p. m. a 5 a. m.)."),
+     "en": ("Night ear", "Heard a bird at night (7 p.m. to 5 a.m.)."), "si": lambda r: bool(r["nocturna"])},
+    {"clave": "descubridora", "icono": "⭐", "es": ("Descubridora", "Confirmó una especie nueva para el diario."),
+     "en": ("Discoverer", "Confirmed a species new to the diary."), "si": lambda r: bool(r["descubiertas"])},
+    {"clave": "mejor-voz", "icono": "🎙️", "es": ("La mejor grabación", "Tiene la mejor grabación de una especie."),
+     "en": ("Best recording", "Has the best recording of a species."), "si": lambda r: bool(r["grabaciones"])},
+]
+
+
+FUENTES = {  # para las tarjetas de compartir (Pillow): Ubuntu de GitHub Actions y, al probar, la Mac
+    "titulo": ["/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf", "/System/Library/Fonts/Supplemental/Georgia Bold.ttf"],
+    "negrita": ["/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", "/System/Library/Fonts/Supplemental/Arial Bold.ttf"],
+    "normal": ["/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", "/System/Library/Fonts/Supplemental/Arial.ttf"],
+}
+
+
+def tarjetas_estaciones(sitio: "Sitio", estaciones: list[dict]):
+    """La tarjeta para compartir (1200×630, og/estacion/<id>.jpg y -en.jpg) de cada estación invitada: su nombre,
+    lo que lleva y fotos de sus aves. Sin Pillow (p. ej. al probar en una Mac sin él), no se hacen y la página usa
+    la tarjeta del sitio."""
+    try:
+        from PIL import Image, ImageDraw, ImageFilter, ImageFont
+    except ImportError:
+        return
+    def fuente(tipo: str, tam: int):
+        for ruta in FUENTES[tipo]:
+            if Path(ruta).is_file():
+                return ImageFont.truetype(ruta, tam)
+        return ImageFont.load_default(tam)
+    FONDO, CREMA, TENUE, AMBAR, VERDE = (18, 22, 17), (236, 230, 214), (154, 163, 143), (243, 194, 76), (143, 209, 127)
+    est = sitio.est
+    for r in estaciones:
+        # primero lo que descubrió (su orgullo) y luego las que más escuchó
+        orden = [v["cientifico"] for v in r["descubiertas"]] + [
+            c for c, _ in sorted(r["especies"].items(), key=lambda x: (-x[1]["dias"], -x[1]["n"]))]
+        top = [est.vida[c] for c in dict.fromkeys(orden) if c in est.vida and est.vida[c].get("foto")][:3]
+        for idioma in ("es", "en"):
+            IDIOMA[0] = idioma
+            img = Image.new("RGB", (1200, 630), FONDO)
+            # un resplandor verde arriba a la derecha, como el banner del repositorio
+            luz = Image.new("RGB", (1200, 630), FONDO)
+            ImageDraw.Draw(luz).ellipse((700, -350, 1500, 350), fill=(37, 64, 31))
+            img = Image.blend(img, luz.filter(ImageFilter.GaussianBlur(120)), 1)
+            d = ImageDraw.Draw(img)
+            d.text((70, 60), t("Diario de Aves · Guatemala", "Bird Diary · Guatemala"), font=fuente("negrita", 26), fill=CREMA)
+            d.text((70, 140), t("ESTACIÓN INVITADA", "GUEST STATION"), font=fuente("negrita", 22), fill=AMBAR)
+            nombre = t(f"«{r['nombre']}»", f"“{r['nombre']}”")
+            tam = 86
+            while tam > 40 and d.textlength(nombre, font=fuente("titulo", tam)) > 640:
+                tam -= 4
+            d.text((66, 172), nombre, font=fuente("titulo", tam), fill=CREMA)
+            n = len(r["especies"])
+            d.text((70, 290), t(f"escuchó {n} {plural(n, 'especie', 'especies', '', '')} de aves", f"has heard {n} bird species"),
+                   font=fuente("normal", 34), fill=(201, 195, 178))
+            x = 70
+            for num, etq in [(len(r["dias_aves"]), t("días con aves", "days with birds")),
+                             (len(r["descubiertas"]), t("descubiertas", "discoveries")),
+                             (sum(l["ganado"] for l in r["logros"]), t("logros", "achievements"))]:
+                d.text((x, 370), str(num), font=fuente("titulo", 56), fill=AMBAR)
+                d.text((x, 440), etq.upper(), font=fuente("negrita", 17), fill=TENUE)
+                x += max(170, int(d.textlength(etq.upper(), font=fuente("negrita", 17))) + 50)
+            d.text((70, 540), f"aves.selvinmejia.com/estacion/{r['id']}", font=fuente("negrita", 24), fill=AMBAR)
+            # fotos de sus aves: una grande y dos redondas
+            lugares = [((760, 70, 1010, 380), 28), ((1030, 120, 1180, 270), 75), ((850, 400, 1050, 600), 100)]
+            for v, (caja, radio) in zip(top, lugares):
+                ruta = sitio.dir_fotos.parent / v["foto"]["archivo"]
+                if not ruta.is_file():
+                    continue
+                w, h = caja[2] - caja[0], caja[3] - caja[1]
+                foto = Image.open(ruta).convert("RGB")
+                esc = max(w / foto.width, h / foto.height)
+                foto = foto.resize((max(w, round(foto.width * esc)), max(h, round(foto.height * esc))))
+                izq, arr = (foto.width - w) // 2, (foto.height - h) // 2
+                foto = foto.crop((izq, arr, izq + w, arr + h))
+                mascara = Image.new("L", (w, h), 0)
+                ImageDraw.Draw(mascara).rounded_rectangle((0, 0, w - 1, h - 1), radius=radio, fill=255)
+                img.paste(foto, caja[:2], mascara)
+                ImageDraw.Draw(img).rounded_rectangle(caja, radius=radio, outline=(60, 66, 55), width=3)
+            if not top:
+                d.text((800, 250), t("Pronto, sus aves", "Its birds, soon"), font=fuente("titulo", 40), fill=VERDE)
+            destino = sitio.salida / "og" / "estacion" / (f"{r['id']}.jpg" if idioma == "es" else f"{r['id']}-en.jpg")
+            destino.parent.mkdir(parents=True, exist_ok=True)
+            img.save(destino, "JPEG", quality=86, optimize=True)
+    IDIOMA[0] = "es"
 
 
 def racha_mas_larga(fechas: list[str]) -> int:
@@ -1418,7 +1574,7 @@ class Sitio:
         destino.write_text(contenido, encoding="utf-8")
 
     def pagina(self, titulo: str, cuerpo: str, descripcion: str = "", ruta: str = "/", activa: str = "",
-               imagen: str | None = None, privada: bool = False, indexar: bool = True) -> str:
+               imagen: str | None = None, privada: bool = False, indexar: bool = True, og: str | None = None) -> str:
         cfg = self.cfg
         en = IDIOMA[0] == "en"
         base = cfg["sitio_url"].rstrip("/")
@@ -1435,7 +1591,10 @@ class Sitio:
         url = base + u(ruta)
         # imagen al compartir: la foto del ave del día o de la especie; si la página no tiene, la tarjeta del sitio
         # (og.jpg / og-en.jpg, 1200×630, en estatico/)
-        if imagen:
+        if og:  # una tarjeta hecha para compartir (1200×630), p. ej. la de una estación invitada
+            og_imagen = (f'<meta property="og:image" content="{e(base + "/" + og)}">\n'
+                         '<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n')
+        elif imagen:
             og_imagen = f'<meta property="og:image" content="{e(base + "/" + imagen)}">\n'
         else:
             og_imagen = (f'<meta property="og:image" content="{base}/{"og-en.jpg" if en else "og.jpg"}?v=3">\n'
@@ -1725,7 +1884,28 @@ class Sitio:
             for c, i, txt in momentos[:3]) + '</ul>') if momentos else ""
         return heroe + marcador + lista + f'<p class="compartir-fila">{boton_compartir(self.descripcion_dia(dia))}</p>'
 
-    def cuerpo_dia(self, dia: dict, anterior: dict | None, siguiente: dict | None, aviso: str = "") -> str:
+    def franja_red(self, dia: dict) -> str:
+        """En la portada: las estaciones invitadas que escuchan para el diario, cada una con su enlace y lo que
+        aportó ese día. Invita a conocerlas (y a sumarse)."""
+        activas = [r for r in self.est.red.values() if r["activa"]]
+        if not activas:
+            return ""
+        items = []
+        for r in sorted(activas, key=lambda r: (r["id"] not in dia["ids_invitadas"], -len(r["especies"]))):
+            n_hoy = sum(1 for x in dia["confirmadas"] if r["id"] in (x.get("estaciones") or {}))
+            emoji = e(r["emoji"]) if r["emoji"] else ICONO_MICRO
+            det = (f'{n_hoy} {plural(n_hoy, "ave", "aves", "bird", "birds")}' if n_hoy else
+                   f'{len(r["especies"])} {plural(len(r["especies"]), "especie", "especies", "species", "species")}')
+            items.append(f'<li><a href="{u(f"/estacion/{r["id"]}/")}"><span class="fr-emoji" aria-hidden="true">{emoji}</span>'
+                         f'<span class="fr-nombre">{t(f"«{e(r["nombre"])}»", f"“{e(r["nombre"])}”")}</span>'
+                         f'<span class="fr-det">{det}</span></a></li>')
+        return (f'<section class="franja-red"><p class="fr-titulo">{t("También escuchan para el diario", "Also listening for the diary")}</p>'
+                f'<ul>{"".join(items)}</ul>'
+                f'<p class="fr-pie"><a href="{u("/estaciones/")}">{t("La red de estaciones", "The station network")} →</a> · '
+                f'<a href="{u("/sumate/")}">{t("Suma tu teléfono", "Add your phone")} →</a></p></section>')
+
+    def cuerpo_dia(self, dia: dict, anterior: dict | None, siguiente: dict | None, aviso: str = "",
+                   portada: bool = False) -> str:
         conf = dia["confirmadas"]
         primer_dia = dia["fecha"] == self.est.dias[0]["fecha"]
         tarjetas = "\n".join(tarjeta(x, x["cientifico"] in dia["nuevas"]) for x in conf)
@@ -1761,13 +1941,15 @@ class Sitio:
         lista = (f'<section><h2>{t("En orden de aparición", "In order of appearance")}</h2><ol class="aves">{tarjetas}</ol>'
                  f'</section>' if conf else "")
         lista += bloque_grafica + posibles
+        if portada:
+            lista += self.franja_red(dia)
         if any(x["por_lugar"] for x in conf):
             lista += self.bloque_mapa(t("Dónde se escuchó", "Where it was heard"), fecha=dia["fecha"], alto=300,
                                       selector=False)
         lugares_dia = (" · " + e(enumerar(dia["lugares_nombres"]))) if dia["lugares_nombres"] else ""
         if dia.get("invitadas"):
             lugares_dia += (f' <span class="fecha-invitadas">{ICONO_MICRO}'
-                            + t("Con la estación invitada ", "With guest station ") + enumerar([t(f"«{e(n)}»", f"“{e(n)}”") for n in dia["invitadas"]])
+                            + t("Con la estación invitada ", "With guest station ") + enumerar([self.enlace_estacion(k) for k in dia["ids_invitadas"]])
                             + '</span>')
         aviso_resumen = ""
         if dia is self.est.dias[-1] and self.est.ahora.month in (12, 1):
@@ -2080,7 +2262,7 @@ class Sitio:
     <div class="ave-cuerpo">
     <h3><a href="{u("/especie/" + v["slug"] + "/")}">{e(v["nombre"])}</a>{rareza(v)}</h3>
     <p class="ave-sub">{oficial}<i>{e(v["cientifico"])}</i></p>
-    <p class="ave-datos">{ultima}{t("Primera vez", "First heard")}: <a href="{u("/dia/" + v["primera_fecha"] + "/")}#{v["slug"]}">{fecha_corta(d0, True)}</a>, {t("a las", "at")} {hora(v["primera_hora"])}{(t(" por la estación «", " by guest station “") + e(v["descubierta_por"]) + t("»", "”")) if v.get("descubierta_por") else ""} ·
+    <p class="ave-datos">{ultima}{t("Primera vez", "First heard")}: <a href="{u("/dia/" + v["primera_fecha"] + "/")}#{v["slug"]}">{fecha_corta(d0, True)}</a>, {t("a las", "at")} {hora(v["primera_hora"])}{(t(" por la estación ", " by guest station ") + self.enlace_estacion(v["descubierta_id"], v["descubierta_por"])) if v.get("descubierta_por") else ""} ·
       {v["dias"]} {plural(v["dias"], "día", "días", "day", "days")} · {miles(v["detecciones"])} {plural(v["detecciones"], "detección", "detecciones", "detection", "detections")}</p>
     {botones_escuchar(v, v["mejor"], t("Escuchar la mejor grabación", "Play the best recording"), extra=compartir_ave(v))}
     {reproductor(v["mejor"], v["nombre"], t("Mejor grabación", "Best recording") + ": " + fecha_corta(date.fromisoformat(v["mejor_fecha"]))) if v["mejor"] else ""}
@@ -2168,7 +2350,7 @@ class Sitio:
     <h1 class="titulo">{e(v["nombre"])}{rareza(v)}</h1>
     <p class="ave-sub">{oficial}<i>{e(v["cientifico"])}</i> · <a href="{wiki}" rel="noopener">Wikipedia</a> ·
       <a href="{inat}" rel="noopener">iNaturalist</a></p>
-    {descubierta(v.get("descubierta_por"), fecha_corta(d0, d0.year != est.ahora.year))}
+    {descubierta(v.get("descubierta_por"), fecha_corta(d0, d0.year != est.ahora.year), v.get("descubierta_id"))}
     {"".join(f'<p class="relato">{f}</p>' for f in frases)}
     {botones_escuchar(v, v["mejor"], t("Escuchar la mejor grabación", "Play the best recording"))}
     {reproductor(v["mejor"], v["nombre"], t("Mejor grabación", "Best recording") + ": " + fecha_corta(date.fromisoformat(v["mejor_fecha"])), descargar=True) if v["mejor"] else ""}
@@ -2677,6 +2859,162 @@ class Sitio:
 {self.bloque_mapa(t("Zonas con aves", "Areas with birds"), alto=480)}
 </article>'''
 
+    def enlace_estacion(self, ident: str, nombre: str | None = None) -> str:
+        """«B3R» con enlace a su página."""
+        nombre = nombre or self.est.nombre_invitada(ident)
+        return f'<a class="enlace-estacion" href="{u(f"/estacion/{ident}/")}">{t(f"«{e(nombre)}»", f"“{e(nombre)}”")}</a>'
+
+    def logros_html(self, r: dict) -> str:
+        idioma = "en" if IDIOMA[0] == "en" else "es"
+        items = "".join(
+            f'<li class="{"ganado" if l["ganado"] else "por-ganar"}"><span class="logro-icono" aria-hidden="true">{l["icono"]}</span>'
+            f'<span><strong>{e(l[idioma][0])}</strong><small>{e(l[idioma][1])}</small></span></li>' for l in r["logros"])
+        n = sum(l["ganado"] for l in r["logros"])
+        return (f'<section class="est-logros"><h2>{t("Logros", "Achievements")} <span class="est-cuenta">{n} / {len(r["logros"])}</span></h2>'
+                f'<ul class="logros">{items}</ul></section>')
+
+    def cuerpo_estacion(self, r: dict) -> str:
+        """La página de una estación invitada: quién es, qué ha escuchado, qué descubrió, sus mejores grabaciones,
+        sus logros y su año. Es lo que la persona comparte."""
+        est = self.est
+        vida = est.vida
+        def ave_mini(v: dict, extra: str = "") -> str:
+            return (f'<li><a href="{u("/especie/" + v["slug"] + "/")}">{foto_grande(v)}</a><span class="p-txt"><strong>'
+                    f'<a href="{u("/especie/" + v["slug"] + "/")}">{e(v["nombre"])}</a></strong>'
+                    f'<i>{e(v["cientifico"])}</i><small>{extra}</small></span></li>')
+        horas = r["segundos"] / 3600
+        desde = date.fromisoformat(r["desde"]) if r.get("desde") else None
+        cab_datos = [t("Estación invitada", "Guest station")]
+        if desde:
+            cab_datos.append(t(f"desde el {fecha_corta(desde, True)}", f"since {fecha_corta(desde, True)}"))
+        if r["zona"]:
+            cab_datos.append(e(r["zona"]))
+        if not r["activa"]:
+            cab_datos.append(t("ya no escucha", "no longer listening"))
+        emoji = f'<span class="est-emoji" aria-hidden="true">{e(r["emoji"])}</span>' if r["emoji"] else \
+            f'<span class="est-emoji est-emoji-micro" aria-hidden="true">{ICONO_MICRO}</span>'
+        frase = f'<p class="est-frase">{e(r["frase"])}</p>' if r["frase"] else ""
+        datos = cifras([
+            (t("Especies", "Species"), miles(len(r["especies"]))),
+            (t("Días con aves", "Days with birds"), miles(len(r["dias_aves"]))),
+            (t("Horas escuchando", "Hours listening"), f"{horas:.1f}" if horas < 10 else miles(round(horas))),
+            (t("Descubiertas", "Discovered"), miles(len(r["descubiertas"]))),
+        ])
+        partes = []
+        if r["descubiertas"]:
+            partes.append(f'<section><h2>{ICONO_ESTRELLA} {t("Descubrió para el diario", "Discovered for the diary")}</h2>'
+                          f'<p class="nota">{t("Especies que esta estación fue la primera en confirmar.", "Species this station was the first to confirm.")}</p>'
+                          f'<ul class="tarjetas-mini">'
+                          + "".join(ave_mini(v, fecha_corta(date.fromisoformat(v["primera_fecha"]), True)) for v in r["descubiertas"])
+                          + '</ul></section>')
+        if r["grabaciones"]:
+            grab = "".join(
+                f'<li class="est-grabacion"><a href="{u("/especie/" + v["slug"] + "/")}">{foto_grande(v)}</a><div>'
+                f'<strong><a href="{u("/especie/" + v["slug"] + "/")}">{e(v["nombre"])}</a></strong>'
+                f'<small>{fecha_corta(date.fromisoformat(v["mejor_fecha"]), True)} · {round(v["mejor"]["confianza"] * 100)}% '
+                f'{t("de confianza", "confidence")}</small>'
+                f'{botones_escuchar(v, v["mejor"], t("Escuchar su grabación", "Play its recording"))}</div></li>'
+                for v in r["grabaciones"])
+            partes.append(f'<section><h2>{ICONO_MICRO} {t("Sus grabaciones estrella", "Its star recordings")}</h2>'
+                          f'<p class="nota">{t("De estas aves, la mejor grabación de todo el diario es de esta estación.", "For these birds, the best recording in the whole diary comes from this station.")}</p>'
+                          f'<ul class="est-grabaciones">{grab}</ul></section>')
+        partes.append(self.logros_html(r))
+        especies = sorted((x for x in r["especies"].values() if x["cientifico"] in vida), key=lambda x: (-x["dias"], -x["n"]))
+        if especies:
+            partes.append(f'<section><h2>{t("Todas sus aves", "All its birds")}</h2><ul class="tarjetas-mini">'
+                          + "".join(ave_mini(vida[x["cientifico"]],
+                                             f'{x["dias"]} {plural(x["dias"], "día", "días", "day", "days")} · '
+                                             f'{miles(x["n"])} {plural(x["n"], "vez", "veces", "time", "times")}')
+                                    for x in especies) + '</ul></section>')
+        else:
+            partes.append(f'<p class="relato">{t("Todavía no hay aves de esta estación en el diario. BirdNET revisa su audio cada 2 horas.", "No birds from this station in the diary yet. BirdNET checks its audio every 2 hours.")}</p>')
+        # su año, estilo resumen
+        for anio in sorted({f[:4] for f in r["dias_aves"]}, reverse=True):
+            cuenta: dict[str, int] = {}
+            dias_anio = 0
+            for dia in est.dias:
+                if not dia["fecha"].startswith(anio):
+                    continue
+                hubo = False
+                for esp in dia["confirmadas"]:
+                    m = (esp.get("estaciones") or {}).get(r["id"])
+                    if m:
+                        cuenta[esp["cientifico"]] = cuenta.get(esp["cientifico"], 0) + m["n"]
+                        hubo = True
+                dias_anio += hubo
+            top = [vida[c] for c, _ in sorted(cuenta.items(), key=lambda x: -x[1]) if c in vida][:5]
+            partes.append(f'<section class="est-anio"><h2>{t(f"Su {anio}", f"Its {anio}")}</h2>'
+                          f'<p class="relato">{t(f"En {anio} escuchó {len(cuenta)} {plural(len(cuenta), "especie", "especies", "", "")} en {dias_anio} {plural(dias_anio, "día", "días", "", "")}.", f"In {anio} it heard {len(cuenta)} {plural(len(cuenta), "", "", "species", "species")} on {dias_anio} {plural(dias_anio, "", "", "day", "days")}.")}'
+                          f'{" " + t("Las que más cantaron:", "The ones that sang the most:") if top else ""}</p>'
+                          + (f'<ol class="est-top">' + "".join(
+                              f'<li><a href="{u("/especie/" + v["slug"] + "/")}">{foto_grande(v)}<span>{e(v["nombre"])}</span></a></li>'
+                              for v in top) + '</ol>' if top else "") + '</section>')
+        texto_compartir = t(f'Mi teléfono es una estación de aves: ya escuchó {len(r["especies"])} especies para el Diario de Aves de Guatemala.',
+                            f'My phone is a bird station: it has heard {len(r["especies"])} species for the Guatemala Bird Diary.')
+        return f'''<article class="texto estacion-pagina">
+<p class="volver"><a href="{u("/estaciones/")}">← {t("La red de estaciones", "The station network")}</a></p>
+<header class="est-cabeza">
+  {emoji}
+  <div>
+    <p class="est-kicker">{" · ".join(cab_datos)}</p>
+    <h1 class="titulo">{t(f"«{e(r['nombre'])}»", f"“{e(r['nombre'])}”")}</h1>
+    {frase}
+    <p class="compartir-fila">{boton_compartir(texto_compartir)}</p>
+  </div>
+</header>
+{datos}
+{"".join(partes)}
+<p class="est-cta">{t("¿Tienes un teléfono que ya no usas? Puede ser una estación más.", "Got a phone you no longer use? It can be one more station.")}
+  <a href="{u("/sumate/")}">{t("Así funciona", "How it works")} →</a></p>
+</article>'''
+
+    def cuerpo_red(self) -> str:
+        """/estaciones/: la estación principal y las invitadas, cada una con sus aves y sus logros."""
+        est = self.est
+        activas = sorted((r for r in est.red.values() if r["activa"]),
+                         key=lambda r: (-len(r["especies"]), r["nombre"].lower()))
+
+        def fotos_de(cientificos: list[str]) -> str:
+            return "".join(foto_grande(est.vida[c]) for c in cientificos if c in est.vida)
+
+        def tarjeta_red(r: dict) -> str:
+            top = [c for c, _ in sorted(r["especies"].items(), key=lambda x: (-x[1]["dias"], -x[1]["n"]))][:3]
+            emoji = e(r["emoji"]) if r["emoji"] else ICONO_MICRO
+            ganados = sum(l["ganado"] for l in r["logros"])
+            insignias = "".join(f'<span title="{e(l["en" if IDIOMA[0] == "en" else "es"][0])}">{l["icono"]}</span>'
+                                for l in r["logros"] if l["ganado"])
+            ult = r["dias_aves"][-1] if r["dias_aves"] else None
+            detalle = [f'{len(r["especies"])} {plural(len(r["especies"]), "especie", "especies", "species", "species")}',
+                       f'{len(r["dias_aves"])} {plural(len(r["dias_aves"]), "día con aves", "días con aves", "day with birds", "days with birds")}']
+            if r["descubiertas"]:
+                detalle.append(f'{len(r["descubiertas"])} {plural(len(r["descubiertas"]), "descubierta", "descubiertas", "discovery", "discoveries")}')
+            return (f'<li class="red-tarjeta"><a href="{u(f"/estacion/{r["id"]}/")}">'
+                    f'<div class="red-fotos">{fotos_de(top) or f"<span class=red-sin>{AVE_SVG}</span>"}</div>'
+                    f'<div class="red-txt"><p class="red-nombre"><span class="red-emoji" aria-hidden="true">{emoji}</span>'
+                    f'{t(f"«{e(r["nombre"])}»", f"“{e(r["nombre"])}”")}</p>'
+                    + (f'<p class="red-frase">{e(r["frase"])}</p>' if r["frase"] else "")
+                    + f'<p class="red-det">{" · ".join(detalle)}</p>'
+                    + (f'<p class="red-det">{t("Último día con aves", "Last day with birds")}: {fecha_corta(date.fromisoformat(ult))}</p>' if ult else
+                       f'<p class="red-det">{t("Todavía sin aves en el diario", "No birds in the diary yet")}</p>')
+                    + (f'<p class="red-insignias" aria-label="{t("Logros", "Achievements")}: {ganados}">{insignias}</p>' if insignias else "")
+                    + '</div></a></li>')
+
+        principal = sorted((c for c in est.vida), key=lambda c: -est.vida[c]["dias"])[:3]
+        tarjeta_principal = (
+            f'<li class="red-tarjeta red-principal"><a href="{u("/sonda/")}"><div class="red-fotos">{fotos_de(principal)}</div>'
+            f'<div class="red-txt"><p class="red-nombre"><span class="red-emoji" aria-hidden="true">📡</span>'
+            f'{t("La estación principal", "The main station")}</p>'
+            f'<p class="red-frase">{t("El Android que escucha día y noche desde el inicio del diario.", "The Android phone listening day and night since the diary began.")}</p>'
+            f'<p class="red-det">{len(est.vida)} {t("especies en el diario", "species in the diary")}</p></div></a></li>')
+        return f"""<article class="texto red-pagina">
+<h1 class="titulo">{t("La red de estaciones", "The station network")}</h1>
+<p class="relato">{t(f"Teléfonos que escuchan aves para el diario: la estación principal y {len(activas)} {plural(len(activas), 'estación invitada', 'estaciones invitadas', '', '')}. Cada una tiene su página con sus aves, lo que descubrió y sus logros.",
+                     f"Phones listening to birds for the diary: the main station and {len(activas)} {plural(len(activas), '', '', 'guest station', 'guest stations')}. Each has its own page with its birds, discoveries and achievements.")}</p>
+<ul class="red-lista">{tarjeta_principal}{"".join(tarjeta_red(r) for r in activas)}</ul>
+<p class="est-cta">{t("¿Tienes un teléfono que ya no usas? Puede ser una estación más.", "Got a phone you no longer use? It can be one more station.")}
+  <a href="{u("/sumate/")}">{t("Así funciona", "How it works")} →</a></p>
+</article>"""
+
     def cuerpo_sumate(self) -> str:
         """Estación invitada: cualquiera con un teléfono suma su micrófono al diario desde el navegador.
 
@@ -2736,12 +3074,27 @@ class Sitio:
 <section class="sm-aves" hidden>
   <h2>{t("Lo que ha escuchado tu teléfono", "What your phone has heard")}</h2>
   <dl class="sm-logros"></dl>
+  <p class="sm-insignias"></p>
   <p class="sm-aves-titulo"></p>
   <ul class="sm-aves-lista"></ul>
   <div class="sm-descubiertas" hidden></div>
   <p class="nota">{t("BirdNET revisa el audio cada 2 horas y aquí aparecen tus aves, con tu nombre también en el diario.",
                      "BirdNET checks the audio every 2 hours and your birds show up here, with your name in the diary too.")}
     <a href="{u("/")}">{t("Ver el diario", "See the diary")} →</a></p>
+</section>
+<section class="sm-perfil" hidden>
+  <h2>{t("Tu estación, con tu sello", "Your station, your way")}</h2>
+  <p class="nota">{t("Elige un emoji y una frase corta: salen en tu página pública, en la red de estaciones y en la portada del diario. Se actualizan en la próxima revisión (cada 2 horas).", "Pick an emoji and a short line: they show on your public page, in the station network and on the diary's front page. They update at the next review (every 2 hours).")}</p>
+  <form class="sm-perfil-form">
+    <div class="sm-emojis" role="radiogroup" aria-label="{t("Emoji", "Emoji")}">
+      {"".join(f'<button type="button" data-emoji="{x}" aria-pressed="false">{x}</button>' for x in ["🐦", "🦜", "🦉", "🦅", "🕊️", "🐤", "🌳", "🌿", "🌺", "🏡", "🌄", "🌋", "☕", "🎧", "📡", "⭐"])}
+    </div>
+    <label class="sm-frase-etq">{t("Tu frase", "Your line")}
+      <input class="sm-frase" maxlength="90" placeholder="{t("Desde el jardín de la abuela, en Antigua", "From grandma's garden, in Antigua")}"></label>
+    <p class="sm-perfil-pie"><button type="submit" class="sm-boton">{t("Guardar", "Save")}</button>
+      <span class="sm-perfil-ok" role="status"></span>
+      <a class="sm-mi-pagina" hidden>{t("Ver mi página pública", "See my public page")} →</a></p>
+  </form>
 </section>
 <section class="sm-consejos">
   <h2>{t("Para que escuche bien", "For good listening")}</h2>
@@ -2793,6 +3146,7 @@ class Sitio:
   <h2>{t("Estaciones invitadas", "Guest stations")}</h2>
   <ul></ul>
   <p class="nota">{t("Teléfonos de otras personas que escuchan para el diario desde el navegador.", "Other people’s phones listening for the diary from the browser.")}
+  <a href="{u("/estaciones/")}">{t("Ver la red de estaciones", "See the station network")} →</a> ·
   <a href="{u("/sumate/")}">{t("Así funciona", "How it works")} →</a></p>
 </section>
 <p class="sonda-diario">{t("BirdNET revisa el audio cada 2 horas", "BirdNET reviews the audio every 2 hours")}:
@@ -3082,7 +3436,7 @@ class Sitio:
             lead = self.descripcion_dia(portada)
             inicio = self.pagina(f'{titulo_sitio} · {self.cfg["lugar"]}',
                                  self.cuerpo_dia(portada, dias[i - 1] if i else None, dias[i + 1] if i + 1 < len(dias) else None,
-                                                 aviso), lead, "/", "hoy", imagen=self.imagen(portada))
+                                                 aviso, portada=True), lead, "/", "hoy", imagen=self.imagen(portada))
         else:
             inicio = self.pagina(f'{titulo_sitio} · {self.cfg["lugar"]}', self.cuerpo_vacio(), "", "/", "hoy")
         self.escribir("index.html", inicio)
@@ -3123,6 +3477,20 @@ class Sitio:
             t("Salud de la estación acústica: batería, temperatura, conexión, memoria, almacenamiento y CPU.",
               "Health of the acoustic station: battery, temperature, connection, memory, storage and CPU."),
             "/sonda/", "sonda"))
+        # la red de estaciones invitadas y la página de cada una (activas, o con aves en el diario)
+        visibles = [r for r in est.red.values() if r["activa"] or r["dias_aves"]]
+        for r in visibles:
+            self.escribir(f'estacion/{r["id"]}/index.html', self.pagina(
+                t(f'Estación «{r["nombre"]}»', f'Station “{r["nombre"]}”') + f" · {titulo_sitio}", self.cuerpo_estacion(r),
+                t(f'La estación invitada «{r["nombre"]}» ha escuchado {len(r["especies"])} especies de aves para el diario.',
+                  f'Guest station “{r["nombre"]}” has heard {len(r["especies"])} bird species for the diary.'),
+                f'/estacion/{r["id"]}/', "sonda", og=f'og/estacion/{r["id"]}.jpg' if es else f'og/estacion/{r["id"]}-en.jpg'))
+        self.escribir("estaciones/index.html", self.pagina(
+            f'{t("La red de estaciones", "The station network")} · {titulo_sitio}', self.cuerpo_red(),
+            t("Los teléfonos que escuchan aves para el diario: la estación principal y las invitadas.",
+              "The phones listening to birds for the diary: the main station and the guests."), "/estaciones/", "sonda"))
+        if es:
+            tarjetas_estaciones(self, visibles)
         self.escribir("sumate/index.html", self.pagina(
             f'{t("Súmate con tu teléfono", "Join with your phone")} · {titulo_sitio}', self.cuerpo_sumate(),
             t("Convierte tu teléfono en una estación que escucha aves para el diario.",
@@ -3170,6 +3538,7 @@ class Sitio:
         rutas += [f'/dia/{d["fecha"]}/' for d in est.dias]
         rutas += [f'/especie/{v["slug"]}/' for v in est.vida.values()]
         rutas += [f"/resumen/{a}/" for a in sorted({d["d"].year for d in est.dias})]
+        rutas += ["/estaciones/"] + [f"/estacion/{r['id']}/" for r in est.red.values() if r["activa"]]
         hoy = est.ahora.date().isoformat()
         urls = "".join(
             f'<url><loc>{e(base + pre + r)}</loc><lastmod>{hoy if r in ("/", "/especies/", "/archivo/", "/mapa/") else (r[5:15] if r.startswith("/dia/") else hoy)}</lastmod>'
@@ -3227,6 +3596,10 @@ class Sitio:
             "descubiertas": [{"nombre": v["nombre"], "slug": v["slug"], "fecha": v["primera_fecha"]}
                              for v in est.vida.values() if v.get("descubierta_id") == ident],
             "grabaciones": sum(1 for v in est.vida.values() if (v.get("mejor") or {}).get("estacion") == ident),
+            # sus logros (los mismos de su página): ganados y por ganar
+            "logros": [{"icono": l["icono"], "nombre": l["es"][0], "nombre_en": l["en"][0], "ganado": l["ganado"]}
+                       for l in (est.red.get(ident) or {}).get("logros", [])],
+            "pagina": ident in est.red and bool(est.red[ident]["activa"] or est.red[ident]["dias_aves"]),
         }
 
     def datos_panel(self) -> dict:

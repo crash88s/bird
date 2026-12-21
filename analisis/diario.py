@@ -765,7 +765,8 @@ def actualizar_estaciones(fuente) -> dict:
     except Exception as e:
         log(f"   (no pude leer las estaciones invitadas: {e})")
         return {}
-    publico = {x["id"]: {"nombre": x["nombre"], "desde": (x.get("creada") or "")[:10], "activa": x.get("activa", True)}
+    publico = {x["id"]: {"nombre": x["nombre"], "desde": (x.get("creada") or "")[:10], "activa": x.get("activa", True),
+                         **{k: x[k] for k in ("emoji", "frase") if x.get(k)}}  # su perfil, si lo llenó en /sumate/
                for x in lista}
     viejo = json.loads(ESTACIONES.read_text(encoding="utf-8")) if ESTACIONES.is_file() else {}
     if publico and publico != viejo:

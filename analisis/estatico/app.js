@@ -738,7 +738,10 @@
         li.innerHTML = '<p class="t-nombre"><span></span><span class="t-aviso"></span></p><p class="t-valor"></p><p class="t-detalle"></p>';
         li.querySelector(".t-nombre span").textContent = L("Estación invitada", "Guest station");
         li.querySelector(".t-aviso").textContent = activa ? L("Escuchando", "Listening") : L("Sin audio", "No audio");
-        li.querySelector(".t-valor").textContent = `«${x.nombre}»`;
+        const enlace = document.createElement("a");  // su página: /estacion/<id>/
+        enlace.href = (EN ? "/en" : "") + `/estacion/${x.id}/`;
+        enlace.textContent = `«${x.nombre}»`;
+        li.querySelector(".t-valor").append(enlace);
         li.querySelector(".t-detalle").textContent = det;
         return li;
       }));
