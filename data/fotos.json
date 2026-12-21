@@ -2171,6 +2171,60 @@
   "taxon": "https://www.inaturalist.org/taxa/3280",
   "taxon_id": 3280
  },
+ "Megaceryle alcyon": {
+  "alto": 335,
+  "ancho": 500,
+  "archivo": "fotos/megaceryle-alcyon.jpg",
+  "atribucion": "(c) Dave Roberts, some rights reserved (CC BY-NC), uploaded by Dave Roberts",
+  "autor": "Dave Roberts",
+  "busqueda": 3,
+  "color": "#5a5a5a",
+  "fuente": "https://www.inaturalist.org/photos/244248986",
+  "galeria": [
+   {
+    "alto": 500,
+    "ancho": 346,
+    "archivo": "fotos/megaceryle-alcyon-2.jpg",
+    "autor": "chloe ⋆˚꩜｡",
+    "color": "#94979a",
+    "fuente": "https://www.inaturalist.org/photos/104964567",
+    "licencia": "CC BY-SA"
+   },
+   {
+    "alto": 333,
+    "ancho": 500,
+    "archivo": "fotos/megaceryle-alcyon-3.jpg",
+    "autor": "JeffreyGammon",
+    "color": "#6892bb",
+    "fuente": "https://www.inaturalist.org/photos/448616451",
+    "licencia": "CC BY-NC"
+   },
+   {
+    "alto": 500,
+    "ancho": 500,
+    "archivo": "fotos/megaceryle-alcyon-4.jpg",
+    "autor": "hudsonshooter",
+    "color": "#637389",
+    "fuente": "https://www.inaturalist.org/photos/166576666",
+    "licencia": "CC BY-NC"
+   },
+   {
+    "alto": 426,
+    "ancho": 500,
+    "archivo": "fotos/megaceryle-alcyon-5.jpg",
+    "autor": "Sherrie Quillen",
+    "color": "#978660",
+    "fuente": "https://www.inaturalist.org/photos/177082785",
+    "licencia": "CC BY-NC"
+   }
+  ],
+  "galeria_fecha": "2026-12-21",
+  "licencia": "CC BY-NC",
+  "lqip": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAAQABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDMxgdKaFIO5sAVYJA7U0osqHIxijQNxmzPSinRoQMA5ooA/9k=",
+  "nombre_inat": "Martín pescador norteño",
+  "taxon": "https://www.inaturalist.org/taxa/2548",
+  "taxon_id": 2548
+ },
  "Megaceryle torquata": {
   "alto": 333,
   "ancho": 500,

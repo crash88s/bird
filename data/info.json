@@ -3174,6 +3174,99 @@
    }
   }
  },
+ "Megaceryle alcyon": {
+  "actualizado": "2026-12-21",
+  "familia": {
+   "comun_en": "Kingfishers",
+   "comun_es": "Martines pescadores, alciones y parientes",
+   "nombre": "Alcedinidae"
+  },
+  "gbif": {
+   "clave": 2475472,
+   "paises": {
+    "AG": 362,
+    "AI": 205,
+    "AW": 635,
+    "BB": 765,
+    "BL": 39,
+    "BM": 9271,
+    "BQ": 871,
+    "BR": 2,
+    "BS": 6225,
+    "BZ": 12068,
+    "CA": 888089,
+    "CG": 1,
+    "CO": 1118,
+    "CR": 7252,
+    "CU": 7342,
+    "CW": 703,
+    "DM": 184,
+    "DO": 1939,
+    "EC": 20,
+    "EG": 1,
+    "ES": 132,
+    "FR": 168,
+    "GB": 282,
+    "GD": 161,
+    "GF": 6,
+    "GP": 1697,
+    "GT": 3497,
+    "GU": 1,
+    "GY": 6,
+    "HN": 2806,
+    "HT": 301,
+    "IE": 19,
+    "IL": 1,
+    "IS": 15,
+    "JM": 1749,
+    "KN": 144,
+    "KY": 2332,
+    "LC": 246,
+    "MF": 397,
+    "MQ": 102,
+    "MS": 335,
+    "MX": 48594,
+    "NI": 959,
+    "NL": 1,
+    "PA": 1606,
+    "PM": 306,
+    "PR": 7190,
+    "PT": 252,
+    "SN": 1,
+    "SR": 2,
+    "SV": 745,
+    "SX": 197,
+    "TC": 493,
+    "TT": 584,
+    "US": 5531790,
+    "VC": 60,
+    "VE": 198,
+    "VG": 223,
+    "VI": 1708,
+    "ZZ": 43
+   },
+   "total": 6546860
+  },
+  "observaciones": 94778,
+  "orden": {
+   "comun_en": "Rollers, Kingfishers, and Allies",
+   "comun_es": "carracas, martines pescadores, momotos y parientes",
+   "nombre": "Coraciiformes"
+  },
+  "uicn": "LC",
+  "wiki": {
+   "en": {
+    "texto": "The belted kingfisher is a large, conspicuous water kingfisher, native to North America.",
+    "titulo": "Belted kingfisher",
+    "url": "https://en.wikipedia.org/wiki/Belted_kingfisher"
+   },
+   "es": {
+    "texto": "El martín gigante norteamericano es una especie de ave coraciforme de la familia Cerylidae propia de América del Norte, el Caribe, América Central y la parte norte de Sudamérica.",
+    "titulo": "Megaceryle alcyon",
+    "url": "https://es.wikipedia.org/wiki/Megaceryle_alcyon"
+   }
+  }
+ },
  "Megaceryle torquata": {
   "actualizado": "2026-11-25",
   "familia": {

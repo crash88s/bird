@@ -344,6 +344,15 @@
   "licencia": "CC BY-NC",
   "lugar": "Tihuatlán, Ver., México"
  },
+ "Megaceryle alcyon": {
+  "archivo": "sonidos/megaceryle-alcyon.mp3",
+  "autor": "no rights reserved",
+  "duracion": 5.5,
+  "fuente": "https://www.inaturalist.org/observations/412516275",
+  "licencia": "CC0",
+  "lugar": "Waterfront Loop Trail, Seattle, WA, US",
+  "taxon_id": 2548
+ },
  "Megaceryle torquata": {
   "archivo": "sonidos/megaceryle-torquata.mp3",
   "autor": "Nicolas Olejnik",
