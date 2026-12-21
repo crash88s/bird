@@ -91,6 +91,7 @@ const worker = {
       }
       return await sitio(req, env, decodeURIComponent(p));
     } catch (e) {
+      if (e instanceof ConflictoRegistro) return json({ error: "se cruzó con otro cambio: intenta de nuevo" }, 409);
       console.error(e);
       return json({ error: "error interno" }, 500);
     }
@@ -1003,12 +1004,67 @@ const MAX_BLOQUES_INVITADA_DIA = 170;  // 24 h en bloques de 10 min son 144
 
 async function leerRegistro(env) {
   const o = await env.BUCKET.get(REGISTRO);
-  const r = o ? await o.json().catch(() => null) : null;
-  return r && Array.isArray(r.estaciones) ? r : { estaciones: [] };
+  const leido = o ? await o.json().catch(() => null) : null;
+  const r = leido && Array.isArray(leido.estaciones) ? leido : { estaciones: [] };
+  // con qué versión se leyó: guardarRegistro no pisa un cambio que otro hizo entre medio
+  Object.defineProperty(r, "_etag", { value: o ? o.etag : null, enumerable: false });
+  return r;
 }
 
+// Escribe el registro solo si nadie lo cambió desde que se leyó (p. ej. una invitada guarda su perfil mientras
+// Selvin la da de baja): si se cruzan, el segundo recibe un 409 y lo intenta de nuevo, en vez de revertir al otro.
 async function guardarRegistro(env, r) {
-  await env.BUCKET.put(REGISTRO, JSON.stringify(r), { httpMetadata: { contentType: "application/json" } });
+  const ok = await env.BUCKET.put(REGISTRO, JSON.stringify(r), {
+    httpMetadata: { contentType: "application/json" },
+    ...(r._etag ? { onlyIf: { etagMatches: r._etag } } : {}),
+  });
+  if (!ok) throw new ConflictoRegistro();
+}
+
+class ConflictoRegistro extends Error {}
+
+// Pide a GitHub regenerar el sitio (perfil o foto de una invitada). Si ya hay una corrida esperando en la cola, no
+// pide otra: GitHub cancelaría la que espera (concurrency "diario"), que puede ser el análisis del audio, y esa
+// corrida ya lee el perfil nuevo al empezar.
+async function pedirSitio(env) {
+  if (!env.GITHUB_TOKEN) return false;
+  try {
+    const r = await github(env, "/actions/workflows/diario.yml/runs?per_page=10");
+    if (!r.ok) return false;
+    const { workflow_runs = [] } = await r.json();
+    if (workflow_runs.some((x) => ["queued", "pending", "waiting", "requested"].includes(x.status))) return true;
+    const d = await github(env, "/actions/workflows/diario.yml/dispatches", {
+      method: "POST", body: JSON.stringify({ ref: "main", inputs: { solo_sitio: true } }),
+    });
+    return d.ok;
+  } catch {
+    return false;
+  }
+}
+
+// La foto tal como la publica el sitio: sin EXIF (ubicación GPS, modelo del teléfono…) ni comentarios. Copia los
+// segmentos del JPEG salvo APP1–APP15 y COM; null si no es un JPEG bien formado.
+function jpegSinMetadatos(b) {
+  if (b.length < 4 || b[0] !== 0xff || b[1] !== 0xd8) return null;
+  const partes = [b.subarray(0, 2)];
+  let i = 2;
+  while (i + 4 <= b.length) {
+    if (b[i] !== 0xff) return null;
+    const m = b[i + 1];
+    if (m === 0xff) { i++; continue; }  // relleno
+    if (m === 0xda) {  // empieza la imagen: el resto va tal cual
+      partes.push(b.subarray(i));
+      const sal = new Uint8Array(partes.reduce((n, x) => n + x.length, 0));
+      let k = 0;
+      for (const x of partes) { sal.set(x, k); k += x.length; }
+      return sal;
+    }
+    const fin = i + 2 + ((b[i + 2] << 8) | b[i + 3]);
+    if (fin > b.length) return null;
+    if (!((m >= 0xe1 && m <= 0xef) || m === 0xfe)) partes.push(b.subarray(i, fin));
+    i = fin;
+  }
+  return null;
 }
 
 async function sha256(texto) {
@@ -1090,10 +1146,9 @@ async function invitada(req, env, ruta) {
   if (ruta === "/foto" && req.method === "PUT") {
     const largo = Number(req.headers.get("content-length") || 0);
     if (!largo || largo > 200 * 1024) return json({ error: "la foto es muy grande" }, 413);
-    const bytes = new Uint8Array(await req.arrayBuffer());
-    if (bytes.length > 200 * 1024 || bytes[0] !== 0xff || bytes[1] !== 0xd8 || bytes[2] !== 0xff) {
-      return json({ error: "la foto no es válida" }, 400);
-    }
+    const crudo = new Uint8Array(await req.arrayBuffer());
+    const bytes = crudo.length <= 200 * 1024 ? jpegSinMetadatos(crudo) : null;
+    if (!bytes) return json({ error: "la foto no es válida" }, 400);
     const reg = await leerRegistro(env);
     const e = reg.estaciones.find((x) => x.id === est.id);
     const hoy = fechaLocal(new Date(), env.ZONA_HORARIA);
@@ -1102,7 +1157,7 @@ async function invitada(req, env, ruta) {
     await env.BUCKET.put(`estaciones/${est.id}/foto.jpg`, bytes, { httpMetadata: { contentType: "image/jpeg" } });
     Object.assign(e, { foto: String(Date.now()), perfil_dia: hoy, perfil_cambios: cambios });
     await guardarRegistro(env, reg);
-    return json({ ok: true, foto: e.foto });
+    return json({ ok: true, foto: e.foto, sitio: await pedirSitio(env) });
   }
 
   // su perfil público: un emoji y una frase corta (sale en su página, en la red y en la portada tras la próxima revisión)
@@ -1136,24 +1191,17 @@ async function invitada(req, env, ruta) {
     const cambios = e.perfil_dia === hoy ? (e.perfil_cambios || 0) + 1 : 1;
     if (cambios > 20) return json({ error: "ya cambiaste tu perfil muchas veces hoy: prueba mañana" }, 429);
     // el panel muestra el nombre nuevo y, debajo, el que tenía (para que Selvin sepa quién es)
+    const quitarFoto = d.foto === false && !!e.foto;  // eligió un emoji: deja de usar su foto
+    const cambio = quitarFoto || nombre !== e.nombre || emoji !== (e.emoji || "") || frase !== (e.frase || "");
     if (nombre !== e.nombre) Object.assign(e, { nombre_anterior: e.nombre_anterior || e.nombre, nombre_cambiado: new Date().toISOString() });
     Object.assign(e, { nombre, emoji, frase, perfil_dia: hoy, perfil_cambios: cambios });
-    // eligió un emoji: deja de usar su foto
-    if (d.foto === false && e.foto) {
-      e.foto = "";
-      await env.BUCKET.delete(`estaciones/${est.id}/foto.jpg`);
-    }
+    if (quitarFoto) e.foto = "";
     await guardarRegistro(env, reg);
+    if (quitarFoto) await env.BUCKET.delete(`estaciones/${est.id}/foto.jpg`);
     // la página de la estación lo muestra al instante (app.js lo lee de /api/estado); además se pide a GitHub que
     // regenere el sitio, para que quede en las páginas, en la red y en su tarjeta para compartir (unos 3 min).
     // Si ya hay una corrida en cola, GitHub deja solo la más nueva.
-    let sitio = false;
-    if (env.GITHUB_TOKEN) {
-      const r = await github(env, "/actions/workflows/diario.yml/dispatches", {
-        method: "POST", body: JSON.stringify({ ref: "main", inputs: { solo_sitio: true } }),
-      }).catch(() => null);
-      sitio = !!(r && r.ok);
-    }
+    const sitio = cambio ? await pedirSitio(env) : false;
     return json({ ok: true, nombre, emoji, frase, foto: e.foto || "", sitio });
   }
 
@@ -1240,9 +1288,9 @@ async function accionPanel(env, pedido) {
     const e = reg.estaciones.find((x) => x.id === id);
     if (!e) return json({ error: "no existe esa estación" }, 404);
     e.foto = "";
-    await env.BUCKET.delete(`estaciones/${id}/foto.jpg`);
     await guardarRegistro(env, reg);
-    return json({ ok: true });
+    await env.BUCKET.delete(`estaciones/${id}/foto.jpg`);
+    return json({ ok: true, sitio: await pedirSitio(env) });
   }
   return json({ error: "acción desconocida" }, 400);
 }

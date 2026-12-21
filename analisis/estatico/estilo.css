@@ -1703,9 +1703,14 @@ a.dn-next:hover .dn-flecha { transform: translateX(3px); }
 .sm-datos dt { font-size: .75rem; color: var(--tenue); }
 .sm-datos dd { margin: 2px 0 0; font-weight: 600; color: var(--tinta); }
 .sm-aviso { margin: 14px 0 0; padding: 10px 12px; border-radius: 10px; background: var(--sello-fondo); color: var(--sello); font-size: .92rem; }
-.sm-consejos ul { list-style: none; padding: 0; margin: 0 0 16px; display: grid; gap: 10px; }
-.sm-consejos li { display: grid; gap: 2px; padding: 12px 14px; border-left: 3px solid var(--verde); background: var(--superficie); border-radius: 0 10px 10px 0; }
-.sm-consejos li span { color: var(--tinta-2); font-size: .94rem; }
+/* consejos: 4 tarjetas cortas, del mismo ancho que las tarjetas de arriba (sin el ancho de lectura de .texto) */
+.sm-consejos ul { list-style: none; padding: 0; margin: 0 0 14px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 480px) { .sm-consejos ul { grid-template-columns: 1fr; } }
+.texto .sm-consejos li, .texto .sm-consejos p { max-width: none; }
+.sm-consejos li { display: flex; gap: 12px; align-items: center; padding: 12px 14px; border: 1px solid var(--linea); background: var(--superficie); border-radius: 14px; margin: 0; }
+.sm-c-icono { font-size: 1.6rem; line-height: 1; flex: none; }
+.sm-consejos li div { display: flex; flex-direction: column; gap: 2px; }
+.sm-consejos li span:not(.sm-c-icono) { color: var(--tinta-2); font-size: .88rem; }
 .sm-cortina { position: fixed; inset: 0; z-index: 1000; background: #000; display: grid; place-items: center; cursor: pointer; }
 .sm-cortina-txt { color: #3d3d3d; font: 500 1rem/1.4 var(--sans); transition: transform 2s ease; text-align: center; padding: 0 20px; }
 @media (max-width: 560px) { .sm-datos { grid-template-columns: repeat(2, 1fr); } }

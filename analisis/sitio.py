@@ -3029,23 +3029,15 @@ class Sitio:
         la clave en el teléfono, graba en bloques de 10 min y los sube a /api/invitada/subir/. Sin clave, la página
         explica cómo pedir una."""
         contacto = self.cfg.get("contacto", "info@selvinmejia.com")
+        # breves: a la gente no le gusta leer (icono, título y media línea)
         consejos = [
-            (t("Conéctalo al cargador", "Keep it plugged in"),
-             t("Grabar todo el día gasta batería. Si lo dejas en el cargador, puede escuchar día y noche.",
-               "Recording all day uses battery. Plugged in, it can listen day and night.")),
-            (t("Cerca de una ventana o afuera, bajo techo", "By a window or outside, under a roof"),
-             t("Donde se oigan los pájaros y no le caiga lluvia ni sol directo. No tapes el micrófono.",
-               "Where birds can be heard, away from rain and direct sun. Don’t cover the microphone.")),
-            (t("Deja esta página abierta", "Keep this page open"),
-             t("Mientras escucha, la pantalla se queda encendida. Usa «Pantalla en reposo» para dejarla negra: "
-               "no gasta casi nada y sigue grabando. Si cambias de app o bloqueas el teléfono, deja de grabar.",
-               "While listening, the screen stays on. Use “Rest screen” to turn it black: it uses almost nothing "
-               "and keeps recording. If you switch apps or lock the phone, it stops recording.")),
-            (t("Lejos de conversaciones", "Away from conversations"),
-             t("Las voces no se publican: los fragmentos con voz humana se descartan. Igual, mejor un lugar tranquilo.",
-               "Voices are never published: clips with human voices are discarded. Still, a quiet spot is best.")),
+            ("🔌", t("Al cargador", "Plugged in"), t("Así escucha día y noche.", "So it listens day and night.")),
+            ("🪟", t("Junto a una ventana", "By a window"), t("Sin lluvia ni sol directo.", "Away from rain and direct sun.")),
+            ("🌙", t("Página abierta", "Page open"), t("Usa «Pantalla en reposo»: casi no gasta.", "Use “Rest screen”: it uses almost nothing.")),
+            ("🤫", t("Lugar tranquilo", "A quiet spot"), t("Las voces se descartan.", "Voices are discarded.")),
         ]
-        lista = "".join(f"<li><strong>{a}</strong><span>{b}</span></li>" for a, b in consejos)
+        lista = "".join(f'<li><span class="sm-c-icono" aria-hidden="true">{i}</span><div><strong>{a}</strong><span>{b}</span></div></li>'
+                        for i, a, b in consejos)
         return f'''<article class="texto sm-captura" data-bloque="600">
 <header class="sm-cabeza">
   <p class="sm-sello">{t("Estación invitada", "Guest station")}</p>
@@ -3110,12 +3102,8 @@ class Sitio:
 <section class="sm-consejos">
   <h2>{t("Para que escuche bien", "For good listening")}</h2>
   <ul>{lista}</ul>
-  <p class="nota">{t("Tu teléfono sube el audio cada 10 minutos. BirdNET lo revisa cada 2 horas y las aves que "
-                     "reconoce entran al diario con el nombre de tu estación. El audio se borra después de revisarlo; "
-                     "tu ubicación se publica solo aproximada (~1 km).",
-                     "Your phone uploads audio every 10 minutes. BirdNET checks it every 2 hours and the birds it "
-                     "recognizes go into the diary under your station’s name. Audio is deleted after it’s checked; "
-                     "your location is only published approximately (~1 km).")}
+  <p class="nota">{t("BirdNET revisa tu audio cada 2 horas. El audio se borra y tu ubicación sale aproximada (~1 km).",
+                     "BirdNET checks your audio every 2 hours. Audio is deleted and your location is shown approximately (~1 km).")}
   <a href="{u("/")}">{t("Ver el diario", "See the diary")} →</a></p>
 </section>
 <div class="sm-cortina" hidden><p class="sm-cortina-txt"></p></div>

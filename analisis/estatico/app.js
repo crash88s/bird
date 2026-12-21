@@ -991,6 +991,8 @@
         } else if (emojiEl && x.emoji) {
           emojiEl.textContent = x.emoji;
           emojiEl.classList.remove("est-emoji-micro");
+        }  else if (emojiEl && emojiEl.querySelector(".avatar-foto")) {
+          emojiEl.textContent = "🎙️";  // le quitaron la foto y no tiene emoji: el micrófono, hasta que se regenere la página
         }
         const sitioFrase = el.querySelector(".est-frase, .red-frase");
         if (el.matches(".est-cabeza, .red-tarjeta") && (x.frase || sitioFrase)) {
