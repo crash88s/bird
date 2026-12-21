@@ -330,7 +330,7 @@
     const T = a.tipos || {};
     const fila = (k, nombre, detalle) => {
       const x = T[k] || { n: 0, min: 0 };
-      return `<tr><td><b>${nombre}</b><small>${detalle}</small></td><td>${n(x.n)}</td><td>${n(x.min)}</td><td>${x.n ? `${Math.round(x.min / x.n)} min` : "—"}</td></tr>`;
+      return `<tr><td><b>${nombre}</b><small>${detalle}</small></td><td>${x.n ? n(x.n) : "—"}</td><td>${n(x.min)}</td><td>${x.n ? `${Math.round(x.min / x.n)} min` : "—"}</td></tr>`;
     };
     const mes = new Date(`${a.mes}-15T12:00:00Z`).toLocaleDateString("es-GT", { month: "long", timeZone: "UTC" });
     c.innerHTML = `<div class="pn-act-cabeza">
@@ -349,6 +349,7 @@
         ${fila("boton", "Botón «Escuchar lo de hoy ahora»", "lo que tú pides")}
         ${fila("cambios", "Cambios del sitio", "cuando corres publicar.sh")}
         ${fila("vigilancia", "Vigilancia", "solo cuando hay un problema y una vez al día")}
+        ${T.anteriores ? fila("anteriores", "Antes de hacer público el repo", "corridas borradas; minutos del reporte de facturación de GitHub") : ""}
       </tbody></table>
       <h3>Minutos por día</h3><div class="pn-act-g"></div>
       <p class="pn-nota">Cada corrida revisa todo el audio que llegó desde la anterior: tocar el botón no repite trabajo, BirdNET

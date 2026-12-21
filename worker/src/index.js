@@ -549,7 +549,7 @@ async function avisarWhatsApp(env, texto) {
 }
 
 // ------------------------------------------------------------------ minutos de GitHub Actions (para el panel)
-// El repo es privado: GitHub regala 2,000 minutos al mes. Se estiman con la duración de cada corrida del mes
+// Se estiman con la duración de cada corrida del mes (desde el 18 dic 2026 el repo es público y no hay tope)
 // (GitHub cobra cada job por minuto completo, redondeando hacia arriba). Se guarda 15 minutos en R2.
 
 async function usoActions(env) {
@@ -588,6 +588,16 @@ async function usoActions(env) {
     const dia = fechaLocal(creada, env.ZONA_HORARIA);
     porDia[dia] = (porDia[dia] || 0) + min;
     hechas.push([creada.getTime(), min]);
+  }
+  // Corridas que ya no están en GitHub (se borraron el 18 dic 2026, al hacer público el repo): sus minutos por día,
+  // sacados una vez del reporte de facturación de GitHub, en estado/actions-historial.json ({mes, por_dia: {dia: min}}).
+  const hist = await env.BUCKET.get("estado/actions-historial.json").then((o) => (o ? o.json() : null)).catch(() => null);
+  if (hist && hist.mes === mes) {
+    tipos.anteriores = { n: 0, min: 0 };
+    for (const [dia, min] of Object.entries(hist.por_dia || {})) {
+      tipos.anteriores.min += min;
+      porDia[dia] = (porDia[dia] || 0) + min;
+    }
   }
   const usados = Object.values(tipos).reduce((a, x) => a + x.min, 0);
   const diasDelMes = new Date(Date.UTC(ahora.getUTCFullYear(), ahora.getUTCMonth() + 1, 0)).getUTCDate();
