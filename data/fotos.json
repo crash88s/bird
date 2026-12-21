@@ -215,6 +215,60 @@
   "taxon": "https://www.inaturalist.org/taxa/4956",
   "taxon_id": 4956
  },
+ "Bubulcus ibis": {
+  "alto": 389,
+  "ancho": 500,
+  "archivo": "fotos/bubulcus-ibis.jpg",
+  "atribucion": "(c) Алексей Сизов, some rights reserved (CC BY-NC), uploaded by Алексей Сизов",
+  "autor": "Алексей Сизов",
+  "busqueda": 3,
+  "color": "#828484",
+  "fuente": "https://www.inaturalist.org/photos/278764160",
+  "galeria": [
+   {
+    "alto": 448,
+    "ancho": 500,
+    "archivo": "fotos/bubulcus-ibis-2.jpg",
+    "autor": "Peter Vos",
+    "color": "#3f403b",
+    "fuente": "https://www.inaturalist.org/photos/15915344",
+    "licencia": "CC BY-NC"
+   },
+   {
+    "alto": 500,
+    "ancho": 500,
+    "archivo": "fotos/bubulcus-ibis-3.jpg",
+    "autor": "Dan Vickers",
+    "color": "#363f36",
+    "fuente": "https://www.inaturalist.org/photos/470085232",
+    "licencia": "CC BY"
+   },
+   {
+    "alto": 500,
+    "ancho": 375,
+    "archivo": "fotos/bubulcus-ibis-4.jpg",
+    "autor": "Mariano Fernández Kloster",
+    "color": "#625a45",
+    "fuente": "https://www.inaturalist.org/photos/70840733",
+    "licencia": "CC BY-NC"
+   },
+   {
+    "alto": 333,
+    "ancho": 500,
+    "archivo": "fotos/bubulcus-ibis-5.jpg",
+    "autor": "Greg Lasley",
+    "color": "#767052",
+    "fuente": "https://www.inaturalist.org/photos/5078989",
+    "licencia": "CC BY-NC"
+   }
+  ],
+  "galeria_fecha": "2026-12-21",
+  "licencia": "CC BY-NC",
+  "lqip": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAATABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwBwuAz4K1ebT4jb+axA4zis6MJuDVNNePJlBwgo5pByohLhD8q9KKYSc9KKfPIXKhkRJLc04elFFSMaGO8jPFFFFMD/2Q==",
+  "nombre_inat": "Garcilla bueyera occidental",
+  "taxon": "https://www.inaturalist.org/taxa/411086",
+  "taxon_id": 411086
+ },
  "Buteo brachyurus": {
   "alto": 500,
   "ancho": 454,

@@ -33,6 +33,15 @@
   "lugar": "Jefferson County, US-AL, US",
   "taxon_id": 4956
  },
+ "Bubulcus ibis": {
+  "archivo": "sonidos/bubulcus-ibis.mp3",
+  "autor": "mauro_fioretto",
+  "duracion": 9.2,
+  "fuente": "https://www.inaturalist.org/observations/302804606",
+  "licencia": "CC BY-NC",
+  "lugar": "Provincia di Vicenza, Italia",
+  "taxon_id": 411086
+ },
  "Buteo brachyurus": {
   "archivo": "sonidos/buteo-brachyurus.mp3",
   "autor": "David Umanzor",
