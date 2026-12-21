@@ -432,7 +432,7 @@ class Estacion:
             r = {"id": ident, "nombre": info.get("nombre") or t("invitada", "guest"), "desde": info.get("desde"),
                  "activa": info.get("activa", True), "emoji": info.get("emoji") or "", "frase": info.get("frase") or "", "foto": info.get("foto") or "",
                  "segundos": 0, "dias_audio": [], "dias_aves": [], "especies": {}, "zona": None,
-                 "nocturna": None, "amanecer": None}
+                 "nocturna": None, "amanecer": None, "max_dia": 0}
             for dia in self.dias:
                 if ident in dia["seg_invitadas"]:
                     r["segundos"] += dia["seg_invitadas"][ident]
@@ -457,6 +457,7 @@ class Estacion:
                         r["nocturna"] = (esp["cientifico"], dia["fecha"])
                 if del_dia:
                     r["dias_aves"].append(dia["fecha"])
+                    r["max_dia"] = max(r["max_dia"], len(del_dia))
                     al_alba = [e_ for e_, m in del_dia if 5 <= m["primera"] / 3600 < 7]
                     if len(al_alba) >= 5 and not r["amanecer"]:
                         r["amanecer"] = (dia["fecha"], len(al_alba))
@@ -1301,12 +1302,16 @@ LOGROS = [
      "en": ("50 species", "Heard 50 different species."), "si": lambda r: len(r["especies"]) >= 50},
     {"clave": "semana", "icono": "📅", "es": ("Una semana seguida", "7 días seguidos con aves."),
      "en": ("A week in a row", "7 days in a row with birds."), "si": lambda r: r["racha"] >= 7},
+    {"clave": "mes", "icono": "🗓️", "es": ("Un mes con aves", "30 días con aves en el diario."),
+     "en": ("A month of birds", "30 days with birds in the diary."), "si": lambda r: len(r["dias_aves"]) >= 30},
     {"clave": "cien-horas", "icono": "🎧", "es": ("100 horas escuchando", "100 horas de audio para el diario."),
      "en": ("100 hours listening", "100 hours of audio for the diary."), "si": lambda r: r["segundos"] >= 360000},
     {"clave": "amanecer", "icono": "🌅", "es": ("Coro del amanecer", "5 especies o más entre las 5 y las 7 de la mañana."),
      "en": ("Dawn chorus", "5 or more species between 5 and 7 a.m."), "si": lambda r: bool(r["amanecer"])},
     {"clave": "nocturna", "icono": "🦉", "es": ("Oído nocturno", "Escuchó un ave de noche (de 7 p. m. a 5 a. m.)."),
      "en": ("Night ear", "Heard a bird at night (7 p.m. to 5 a.m.)."), "si": lambda r: bool(r["nocturna"])},
+    {"clave": "fiesta", "icono": "🎉", "es": ("Día de fiesta", "10 especies en un mismo día."),
+     "en": ("Party day", "10 species on a single day."), "si": lambda r: r["max_dia"] >= 10},
     {"clave": "descubridora", "icono": "⭐", "es": ("Descubridora", "Confirmó una especie nueva para el diario."),
      "en": ("Discoverer", "Confirmed a species new to the diary."), "si": lambda r: bool(r["descubiertas"])},
     {"clave": "mejor-voz", "icono": "🎙️", "es": ("La mejor grabación", "Tiene la mejor grabación de una especie."),
