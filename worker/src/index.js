@@ -1028,6 +1028,48 @@ async function leerJson(env, clave) {
   return o ? o.json().catch(() => null) : null;
 }
 
+// ---------- nombres y frases de las invitadas: sin groserías, insultos, contenido sexual ni nombres que se hagan
+// pasar por la estación. Se normaliza (minúsculas, sin tildes, 0→o, 1→i, 3→e, 4→a, 5→s, 7→t, @→a, $→s, letras
+// repetidas una vez) para que no se cuele «P.u.t.0» ni «mieeerda». Tres listas, para no tachar palabras
+// inocentes: EXACTAS (la palabra entera), RAICES (palabras que empiezan así) y JUNTAS (aunque las escriban
+// separadas o pegadas a otras letras: solo raíces largas que no aparecen dentro de palabras normales).
+const PROHIBIDAS_EXACTAS = new Set(("puta puto putas putos pta hdp hp ctm vrg vrga verga vergas vergon culo culos " +
+  "pija pijas polla pollas pene penes vagina zorra zorras perra perras mamon mamona mamada pajero paja chucha " +
+  "pisado pisada mierda caca cerote cerotes idiota imbecil estupido estupida baboso babosa tarado tarada mongol " +
+  "sexo sexy sex xxx porno porn nazi nazis kkk hitler fuck fucker fucking shit bitch bitches cunt dick dicks cock " +
+  "pussy whore slut fag faggot nigga nigger retard bastard asshole anal orgasmo semen droga drogas cocaina marihuana " +
+  "admin administrador moderador oficial soporte selvin").split(" "));
+const PROHIBIDAS_RAICES = ["put", "pendej", "cabron", "verg", "mierd", "culer", "chingad", "chingar", "chingon",
+  "jodid", "joder", "maric", "malparid", "gonorre", "hijueput", "hijoeput", "pajer", "idiot", "imbecil", "estupid",
+  "prostitut", "violad", "violac", "pedofil", "porn", "fuck", "shit", "bitch", "nigg", "fagg", "asshol", "retard",
+  "nazi", "hitler", "cerot", "culon", "tetas", "tetona", "sexual", "masturb", "orgia"];
+const PROHIBIDAS_JUNTAS = ["hijodeputa", "hijueputa", "pendejo", "pendeja", "cabron", "mierda", "culero", "chingada",
+  "malparido", "gonorrea", "maricon", "prostituta", "pedofilo", "violador", "fuck", "shit", "bitch", "asshole",
+  "faggot", "nigger", "nigga", "porno", "hitler", "puta", "verga"];
+// las raíces cortas tocan palabras normales: estas sí se permiten
+const PERMITIDAS = new Set(["computadora", "computo", "puteria", "putumayo", "diputado", "diputada", "reputacion",
+  "disputa", "imputado", "vergel", "vergara", "pisadas"]);
+
+function normalizar(texto) {
+  return String(texto).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/[0134578@$!|]/g, (c) => ({ 0: "o", 1: "i", 3: "e", 4: "a", 5: "s", 7: "t", 8: "b", "@": "a", $: "s", "!": "i", "|": "i" })[c])
+    .replace(/([a-z])\1+/g, "$1");
+}
+
+function textoProhibido(texto) {
+  const palabras = normalizar(texto).split(/[^a-z]+/).filter(Boolean);
+  for (const p of palabras) {
+    if (PERMITIDAS.has(p) || PERMITIDAS.has(p.replace(/e?s$/, ""))) continue;
+    if (PROHIBIDAS_EXACTAS.has(p)) return true;
+    if (PROHIBIDAS_RAICES.some((r) => p.startsWith(r))) return true;
+    // pegada a otras letras dentro de la misma palabra («elputo», «superpendejo»)
+    if (PROHIBIDAS_JUNTAS.some((r) => p.includes(r))) return true;
+  }
+  // letras sueltas («p u t o», «p.u.t.a»): se juntan las de una sola letra
+  const sueltas = palabras.filter((p) => p.length === 1).join("");
+  return sueltas.length >= 3 && (PROHIBIDAS_EXACTAS.has(sueltas) || PROHIBIDAS_JUNTAS.some((r) => sueltas.includes(r)));
+}
+
 async function invitada(req, env, ruta) {
   const est = await estacionDe(req, env);
   if (!est) return json({ error: "invitación inválida o dada de baja" }, 401);
@@ -1047,12 +1089,28 @@ async function invitada(req, env, ruta) {
       return json({ error: "el emoji no es válido" }, 400);
     }
     if (/https?:|www\.|\.[a-z]{2,}\//i.test(frase)) return json({ error: "la frase no puede llevar enlaces" }, 400);
+    if (textoProhibido(frase)) return json({ error: "esa frase no está permitida: escribe algo sin groserías ni insultos", campo: "frase" }, 400);
     const reg = await leerRegistro(env);
     const e = reg.estaciones.find((x) => x.id === est.id);
+    // el nombre de la estación (opcional: si no viene, se queda el que tiene)
+    let nombre = e.nombre;
+    if (d.nombre != null) {
+      nombre = String(d.nombre).replace(/[\u0000-\u001f<>"]/g, "").replace(/\s+/g, " ").trim();
+      if (nombre.length < 2 || nombre.length > 30) return json({ error: "el nombre debe tener de 2 a 30 letras", campo: "nombre" }, 400);
+      if (!/\p{L}/u.test(nombre)) return json({ error: "el nombre necesita al menos una letra", campo: "nombre" }, 400);
+      if (/https?:|www\.|\.(com|net|org|gt|io|me|app|xyz)\b|@/i.test(nombre)) return json({ error: "el nombre no puede llevar enlaces ni correos", campo: "nombre" }, 400);
+      if (textoProhibido(nombre)) return json({ error: "ese nombre no está permitido: elige otro sin groserías ni insultos", campo: "nombre" }, 400);
+      const igual = (a) => normalizar(a).replace(/[^a-z0-9]/g, "");
+      if (reg.estaciones.some((x) => x.id !== e.id && igual(x.nombre) === igual(nombre))) {
+        return json({ error: "ya hay una estación con ese nombre: elige otro", campo: "nombre" }, 409);
+      }
+    }
     const hoy = fechaLocal(new Date(), env.ZONA_HORARIA);
     const cambios = e.perfil_dia === hoy ? (e.perfil_cambios || 0) + 1 : 1;
     if (cambios > 20) return json({ error: "ya cambiaste tu perfil muchas veces hoy: prueba mañana" }, 429);
-    Object.assign(e, { emoji, frase, perfil_dia: hoy, perfil_cambios: cambios });
+    // el panel muestra el nombre nuevo y, debajo, el que tenía (para que Selvin sepa quién es)
+    if (nombre !== e.nombre) Object.assign(e, { nombre_anterior: e.nombre_anterior || e.nombre, nombre_cambiado: new Date().toISOString() });
+    Object.assign(e, { nombre, emoji, frase, perfil_dia: hoy, perfil_cambios: cambios });
     await guardarRegistro(env, reg);
     // la página de la estación lo muestra al instante (app.js lo lee de /api/estado); además se pide a GitHub que
     // regenere el sitio, para que quede en las páginas, en la red y en su tarjeta para compartir (unos 3 min).
@@ -1064,7 +1122,7 @@ async function invitada(req, env, ruta) {
       }).catch(() => null);
       sitio = !!(r && r.ok);
     }
-    return json({ ok: true, emoji, frase, sitio });
+    return json({ ok: true, nombre, emoji, frase, sitio });
   }
 
   if (ruta.startsWith("/subir/") && req.method === "PUT") {
@@ -1138,7 +1196,7 @@ async function accionPanel(env, pedido) {
     const [lista, estado] = await Promise.all([leerRegistro(env), resumenInvitadas(env)]);
     const de = Object.fromEntries(estado.map((x) => [x.id, x]));
     return json({ estaciones: lista.estaciones.map((e) => ({
-      id: e.id, nombre: e.nombre, emoji: e.emoji || "", frase: e.frase || "", creada: e.creada, activa: e.activa, baja: e.baja || null, ...(de[e.id] || {}),
+      id: e.id, nombre: e.nombre, nombre_anterior: e.nombre_anterior || null, emoji: e.emoji || "", frase: e.frase || "", creada: e.creada, activa: e.activa, baja: e.baja || null, ...(de[e.id] || {}),
     })).reverse() });
   }
   if (pedido.accion === "invitar") return llamar("POST", "", { nombre: pedido.nombre });

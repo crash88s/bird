@@ -972,6 +972,14 @@
       conEstacion.forEach((el) => {
         const x = de[el.dataset.estacion];
         if (!x) return;
+        const comillas = (n) => (EN ? `“${n}”` : `«${n}»`);
+        const nombreEl = el.querySelector(".est-cabeza h1, .fr-nombre");
+        if (nombreEl && x.nombre) {
+          if (el.matches(".est-cabeza")) document.title = document.title.replace(nombreEl.textContent, comillas(x.nombre));
+          nombreEl.textContent = comillas(x.nombre);
+        }
+        const redNombre = el.querySelector(".red-nombre");
+        if (redNombre && x.nombre) redNombre.lastChild.textContent = comillas(x.nombre);
         const emojiEl = el.querySelector(".est-emoji, .red-emoji, .fr-emoji");
         if (emojiEl && x.emoji) {
           emojiEl.textContent = x.emoji;

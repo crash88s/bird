@@ -3084,8 +3084,10 @@ class Sitio:
 </section>
 <section class="sm-perfil" hidden>
   <h2>{t("Tu estación, con tu sello", "Your station, your way")}</h2>
-  <p class="nota">{t("Elige un emoji y una frase corta: salen en tu página pública, en la red de estaciones y en la portada del diario. Tu página lo muestra al momento.", "Pick an emoji and a short line: they show on your public page, in the station network and on the diary's front page. Your page shows it right away.")}</p>
+  <p class="nota">{t("Cambia el nombre de tu estación si quieres, elige un emoji y una frase corta: salen en tu página pública, en la red de estaciones y en la portada del diario. Tu página lo muestra al momento.", "Rename your station if you like, pick an emoji and a short line: they show on your public page, in the station network and on the diary's front page. Your page shows it right away.")}</p>
   <form class="sm-perfil-form">
+    <label class="sm-frase-etq">{t("Nombre de tu estación", "Your station's name")}
+      <input class="sm-nombre-input" maxlength="30" minlength="2" required autocomplete="off"></label>
     <div class="sm-emojis" role="radiogroup" aria-label="{t("Emoji", "Emoji")}">
       {"".join(f'<button type="button" data-emoji="{x}" aria-pressed="false">{x}</button>' for x in ["🐦", "🦜", "🦉", "🦅", "🕊️", "🐤", "🌳", "🌿", "🌺", "🏡", "🌄", "🌋", "☕", "🎧", "📡", "⭐"])}
     </div>

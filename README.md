@@ -281,7 +281,8 @@ bash invitar.sh baja <id>        # la da de baja (lo ya escuchado queda en el di
 - **Su página y la red:** cada invitada tiene `/estacion/<id>/` (sus cifras, lo que descubrió, sus grabaciones estrella,
   10 logros, todas sus aves y «Su año») con una tarjeta para compartir de 1200×630 (`og/estacion/<id>.jpg`, la dibuja
   `sitio.py` con Pillow). `/estaciones/` es la red completa y la portada tiene una franja con las invitadas activas.
-  Desde /sumate/ cada una elige un emoji y una frase (`PUT /api/invitada/perfil`); `diario.py` los copia a
+  Desde /sumate/ cada una puede cambiar su nombre y elegir un emoji y una frase (con filtro de groserías,
+  insultos y nombres repetidos o que se hagan pasar por la estación; el panel muestra su nombre anterior) (`PUT /api/invitada/perfil`); `diario.py` los copia a
   `data/estaciones.json`. Al guardar, su página, la red y la portada lo muestran al instante (app.js lo lee de
   `/api/estado`) y el Worker pide a GitHub regenerar el sitio (`solo_sitio`), que lo deja fijo en el HTML y en su tarjeta.
 

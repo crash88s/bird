@@ -1878,3 +1878,7 @@ a.grabada-por:hover { filter: brightness(1.1); text-decoration: underline; text-
 .sm-perfil-pie { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 14px 0 0; }
 .sm-boton { font: 600 1rem/1 var(--sans); padding: 12px 20px; border-radius: 12px; cursor: pointer; background: var(--verde); border: 1px solid var(--verde); color: var(--sobre-verde); }
 .sm-perfil-ok { color: var(--tenue); font-size: .9rem; }
+.sm-perfil-form > .sm-frase-etq { margin: 0 0 12px; }
+.sm-perfil-form input[aria-invalid="true"] { border-color: var(--rojo); outline: 2px solid color-mix(in srgb, var(--rojo) 40%, transparent); }
+.sm-nombre-input { font: 600 1.05rem var(--sans); padding: 12px 14px; border-radius: 12px; border: 1px solid var(--linea); background: var(--papel); color: var(--tinta); }
+.pn-inv-antes { color: var(--tenue); font-size: .82rem; font-style: italic; }

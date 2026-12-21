@@ -382,8 +382,10 @@
   // ------------------------------------------------------------------ su perfil: un emoji y una frase
   function miPerfil(d) {
     const sec = $(".sm-perfil"), form = $(".sm-perfil-form"), frase = $(".sm-frase"), ok = $(".sm-perfil-ok");
+    const nombre = $(".sm-nombre-input");
     if (!sec) return;
     sec.hidden = false;
+    nombre.value = d.nombre || "";
     let emoji = d.emoji || "";
     const marcar = () => form.querySelectorAll("[data-emoji]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.emoji === emoji)));
     frase.value = d.frase || "";
@@ -395,10 +397,20 @@
     form.addEventListener("submit", async (ev) => {
       ev.preventDefault();
       ok.textContent = L("Guardando…", "Saving…");
+      nombre.removeAttribute("aria-invalid");
+      frase.removeAttribute("aria-invalid");
       try {
         const r = await api("/perfil", { method: "PUT", headers: { "content-type": "application/json" },
-          body: JSON.stringify({ emoji, frase: frase.value }) });
+          body: JSON.stringify({ nombre: nombre.value, emoji, frase: frase.value }) });
         const j = await r.json().catch(() => ({}));
+        if (r.ok) {
+          nombre.value = j.nombre;
+          $(".sm-nombre").textContent = L(`Estación «${j.nombre}»`, `Station “${j.nombre}”`);
+        } else if (j.campo) {
+          const campo = j.campo === "nombre" ? nombre : frase;
+          campo.setAttribute("aria-invalid", "true");
+          campo.focus();
+        }
         ok.textContent = r.ok ? (j.sitio
             ? L("¡Listo! Ya sale en tu página; la red, la portada y tu tarjeta para compartir se actualizan en unos 5 minutos.", "Done! It's on your page now; the network, the front page and your share card update in about 5 minutes.")
             : L("¡Listo! Ya sale en tu página.", "Done! It's on your page now."))
