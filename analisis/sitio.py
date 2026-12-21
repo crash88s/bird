@@ -261,6 +261,11 @@ class Estacion:
         # estaciones invitadas (/sumate/): {id: {"nombre": …}}, lo escribe analisis/diario.py
         archivo_est = dir_dias.parent / "estaciones.json"
         self.invitadas = json.loads(archivo_est.read_text(encoding="utf-8")) if archivo_est.is_file() else {}
+        # estaciones de prueba (config.json "estaciones_prueba"): no cuentan en nada, ni su audio ni lo que escucharon
+        pruebas = set(cfg.get("estaciones_prueba") or [])
+        self.invitadas = {k: v for k, v in self.invitadas.items() if k not in pruebas}
+        for dia in crudos:
+            quitar_estaciones(dia, pruebas)
         # Las "muy raras" (casi imposibles ahí, según BirdNET) necesitan más pruebas. Entran al diario si alguna vez
         # tuvieron (a) una detección de 85 % o más, o (b) tres detecciones de 70 % o más en momentos distintos (al menos
         # 15 minutos entre la primera y la última, sumando todos los días): un ruido que se repite en un solo instante
@@ -1324,6 +1329,26 @@ FUENTES = {  # para las tarjetas de compartir (Pillow): Ubuntu de GitHub Actions
     "negrita": ["/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", "/System/Library/Fonts/Supplemental/Arial Bold.ttf"],
     "normal": ["/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", "/System/Library/Fonts/Supplemental/Arial.ttf"],
 }
+
+
+def quitar_estaciones(dia: dict, ids: set) -> None:
+    """Saca de un día crudo (data/dias) lo de esas estaciones invitadas: sus bloques y segundos, el lugar desde donde
+    grabaron y las detecciones de ese lugar (una especie que solo ellas oyeron sale del día)."""
+    if not ids:
+        return
+    for k in ids:
+        (dia.get("invitadas") or {}).pop(k, None)
+    lugares = {i for i, k in (dia.get("lugar_estacion") or {}).items() if k in ids}
+    if not lugares:
+        return
+    dia["lugar_estacion"] = {i: k for i, k in dia["lugar_estacion"].items() if i not in lugares}
+    for c in list(dia.get("especies") or {}):
+        x = dia["especies"][c]
+        x["detecciones"] = [d for d in x["detecciones"] if not (len(d) > 2 and d[2] is not None and str(d[2]) in lugares)]
+        if (x.get("mejor") or {}).get("estacion") in ids:
+            x["mejor"] = None
+        if not x["detecciones"]:
+            del dia["especies"][c]
 
 
 def avatar_estacion(r: dict) -> str:

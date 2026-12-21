@@ -29,6 +29,7 @@
   "clip_minimo": 0.5,
   "especies_en_guatemala": 700,
   "precision_mapa_m": 1000,
+  "estaciones_prueba": ["3vvyag"],
   "excluir": [
     "Dog_Dog",
     "Engine_Engine",
