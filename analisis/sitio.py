@@ -2722,6 +2722,11 @@ class Sitio:
             f'<div>{caras_w([fiel])}<p class="w-etq">{t("La más fiel", "Most loyal")}</p><p class="w-cifra">{fiel["dias"]}</p><p class="w-texto">'
             f'{plural(fiel["dias"], "día", "días", "day", "days")}: {enlace(fiel)}</p></div></div>'))
 
+        # 9b. las estaciones invitadas del año: cuántas, qué aportaron y sus reconocimientos
+        tarjeta_red = self.tarjeta_red_anio(anio, dias, tarjeta_w)
+        if tarjeta_red:
+            tarjetas.append(tarjeta_red)
+
         # 10. el clima
         con_clima = [(d, clima_hasta_ahora(d)) for d in dias if d.get("clima")]
         con_clima = [(d, rc) for d, rc in con_clima if rc]
@@ -2783,6 +2788,55 @@ class Sitio:
             pestanas = (f'<nav class="anios" aria-label="{t("Años", "Years")}">' + "".join(
                 f'<a href="{u(f"/resumen/{a}/")}"{ACTUAL if a == anio else ""}>{a}</a>' for a in otros) + '</nav>')
         return f'<div class="wrapped">{h1}{pestanas}{"".join(tarjetas)}</div>'
+
+    def tarjeta_red_anio(self, anio: int, dias: list[dict], tarjeta_w) -> str:
+        """La tarjeta del resumen para las estaciones invitadas: cuántas escucharon ese año, cuántas especies
+        aportaron, y quién escuchó más especies, quién fue más constante y quién descubrió más. Solo cuenta aves
+        confirmadas; sin invitadas con aves ese año, no hay tarjeta."""
+        est = self.est
+        por: dict[str, dict] = {}
+        for d in dias:
+            for x in d["confirmadas"]:
+                for ident in (x.get("estaciones") or {}):
+                    if ident not in est.red:
+                        continue
+                    r = por.setdefault(ident, {"especies": set(), "dias": set()})
+                    r["especies"].add(x["cientifico"])
+                    r["dias"].add(d["fecha"])
+        if not por:
+            return ""
+        for ident, r in por.items():
+            r["descubiertas"] = [v for v in est.red[ident]["descubiertas"] if v["primera_fecha"].startswith(str(anio))]
+        aportadas = set().union(*(r["especies"] for r in por.values()))
+        orden = sorted(por, key=lambda k: (-len(por[k]["especies"]), -len(por[k]["dias"]), est.red[k]["nombre"].lower()))
+
+        def avatar(ident: str) -> str:
+            return f'<span class="w-est-avatar" aria-hidden="true">{avatar_estacion(est.red[ident])}</span>'
+
+        def columna(ident: str, etiqueta: str, cifra: int, texto: str) -> str:
+            return (f'<div>{avatar(ident)}<p class="w-etq">{etiqueta}</p><p class="w-cifra">{cifra}</p>'
+                    f'<p class="w-texto">{texto}: {self.enlace_estacion(ident)}</p></div>')
+
+        mas = orden[0]
+        cols = [columna(mas, t("Más especies", "Most species"), len(por[mas]["especies"]),
+                        plural(len(por[mas]["especies"]), "especie", "especies", "species", "species"))]
+        constante = max(orden, key=lambda k: len(por[k]["dias"]))
+        cols.append(columna(constante, t("La más constante", "Most steady"), len(por[constante]["dias"]),
+                            plural(len(por[constante]["dias"]), "día con aves", "días con aves", "day with birds", "days with birds")))
+        descubridora = max(orden, key=lambda k: len(por[k]["descubiertas"]))
+        nd_ = len(por[descubridora]["descubiertas"])
+        if nd_:
+            cols.append(columna(descubridora, t("Descubridora del año", "Discoverer of the year"), nd_,
+                                plural(nd_, "especie nueva", "especies nuevas", "new species", "new species")))
+        muro = '<div class="w-muro">' + "".join(
+            f'<a href="{u(f"/estacion/{k}/")}" title="{e(est.red[k]["nombre"])}">{avatar(k)}</a>' for k in orden) + '</div>'
+        n, na = len(por), len(aportadas)
+        return tarjeta_w("w-red", t("Las estaciones invitadas", "Guest stations"),
+            f'<p class="w-grande">{n} <span>{plural(n, "teléfono invitado escuchó", "teléfonos invitados escucharon", "guest phone listened", "guest phones listened")} '
+            f'{t(f"y aportaron {na} {plural(na, 'especie', 'especies', '', '')}", f"and added {na} {plural(na, '', '', 'species', 'species')}")}</span></p>'
+            f'{muro}<div class="w-columnas">{"".join(cols)}</div>'
+            f'<p class="w-texto"><a href="{u("/estaciones/")}">{t("La red de estaciones", "The station network")} →</a> · '
+            f'<a href="{u("/sumate/")}">{t("Suma tu teléfono", "Add your phone")} →</a></p>')
 
     def tarjetas_mundo(self, esp: dict, tarjeta_w, enlace, caras_w) -> list[str]:
         """Dos tarjetas del resumen con lo que se sabe de cada especie fuera de la estación (info.json): las familias

@@ -280,7 +280,8 @@ bash invitar.sh baja <id>        # la da de baja (lo ya escuchado queda en el di
   escribe `sitio.py` en cada revisión).
 - **Su página y la red:** cada invitada tiene `/estacion/<id>/` (sus cifras, lo que descubrió, sus grabaciones estrella,
   12 logros, todas sus aves y «Su año») con una tarjeta para compartir de 1200×630 (`og/estacion/<id>.jpg`, la dibuja
-  `sitio.py` con Pillow). `/estaciones/` es la red completa y la portada tiene una franja con las invitadas activas.
+  `sitio.py` con Pillow). `/estaciones/` es la red completa, la portada tiene una franja con las invitadas activas y el resumen del año
+  una tarjeta con las invitadas del año (más especies, la más constante y la descubridora).
   Desde /sumate/ cada una puede cambiar su nombre (hasta 10 caracteres), elegir un emoji o una foto de su galería
   (recortada a 256×256 en el teléfono, `/foto-estacion/<id>.jpg`; el panel puede quitarla) y una frase (hasta 40) (con filtro de groserías,
   insultos y nombres repetidos o que se hagan pasar por la estación; el panel muestra su nombre anterior) (`PUT /api/invitada/perfil`); `diario.py` los copia a

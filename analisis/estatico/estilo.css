@@ -971,6 +971,11 @@ details.mes summary .a-caras .a-foto { box-shadow: 0 0 0 2px var(--papel); }
 .w-mes { --w-fondo: #e9efe4; --w-tinta: #1f2a1f; --w-acento: #2f6b3a; }
 .w-records { --w-fondo: #8f2a24; --w-acento: #f6d365; }
 .w-clima { --w-fondo: #245c97; --w-acento: #e0f0ff; background: linear-gradient(160deg, #2a68ad, #1d4f80); }
+.w-red { --w-fondo: #0f4c4a; --w-acento: #9be3c4; background: radial-gradient(110% 80% at 100% 100%, #17706a 0%, transparent 60%), #0f4c4a; }
+.w-est-avatar { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; overflow: hidden; font-size: 1.5rem;
+  line-height: 1; background: rgb(255 255 255 / .14); box-shadow: 0 0 0 2px color-mix(in srgb, var(--w-tinta) 70%, transparent); }
+.w-est-avatar svg { width: 60%; height: 60%; }
+.w-columnas .w-est-avatar { margin-bottom: 10px; }
 .w-cierre { --w-fondo: #1f2a1f; --w-acento: #f2c14e; text-align: center; }
 .w-cierre .w-texto { margin: 0 auto; }
 @media (max-width: 640px) {
