@@ -323,6 +323,53 @@
   window.addEventListener("online", subir);
   window.addEventListener("beforeunload", (ev) => { if (grabando) { ev.preventDefault(); ev.returnValue = ""; } });
 
+  // ------------------------------------------------------------------ tus aves (datos/invitadas/<id>.json)
+  const esc = (x) => String(x ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const horaDe = (seg) => {
+    const h = Math.floor(seg / 3600), m = Math.floor((seg % 3600) / 60);
+    return `${h % 12 || 12}:${String(m).padStart(2, "0")} ${h < 12 ? L("a. m.", "a.m.") : L("p. m.", "p.m.")}`;
+  };
+  const fechaDe = (iso) => new Date(`${iso}T12:00:00Z`).toLocaleDateString(EN ? "en" : "es-GT", { day: "numeric", month: "long", timeZone: "UTC" });
+  const ruta = (p) => (EN ? "/en" : "") + p;
+  async function misAves(id) {
+    let d;
+    try {
+      const r = await fetch(`/datos/invitadas/${id}.json`, { cache: "no-store" });
+      if (!r.ok) return;
+      d = await r.json();
+    } catch (e) { return; }
+    const sec = $(".sm-aves");
+    sec.hidden = false;
+    const logro = (n, uno, varios) => `<div><dd>${n}</dd><dt>${n === 1 ? uno : varios}</dt></div>`;
+    $(".sm-logros").innerHTML = [
+      logro(d.especies, L("especie", "species"), L("especies", "species")),
+      logro(d.dias, L("día con aves", "day with birds"), L("días con aves", "days with birds")),
+      logro(d.descubiertas.length, L("descubierta para el diario", "new to the diary"), L("descubiertas para el diario", "new to the diary")),
+      logro(d.grabaciones, L("mejor grabación de su especie", "best recording of its species"), L("mejores grabaciones de su especie", "best recordings of their species")),
+    ].join("");
+    const titulo = $(".sm-aves-titulo"), lista = $(".sm-aves-lista");
+    if (!d.ultimo) {
+      titulo.textContent = L("Todavía no hay aves de tu teléfono. Déjalo escuchando: BirdNET revisa el audio cada 2 horas y tus aves aparecen aquí.",
+        "No birds from your phone yet. Keep it listening: BirdNET checks the audio every 2 hours and your birds show up here.");
+      lista.innerHTML = "";
+    } else {
+      const aves = d.ultimo.aves;
+      const cuando = d.ultimo.fecha === d.hoy ? L("Hoy", "Today") : L(`El ${fechaDe(d.ultimo.fecha)}`, `On ${fechaDe(d.ultimo.fecha)}`);
+      titulo.textContent = L(`${cuando} tu teléfono escuchó ${aves.length} ${aves.length === 1 ? "ave" : "aves"}:`,
+        `${cuando} your phone heard ${aves.length} ${aves.length === 1 ? "bird" : "birds"}:`);
+      lista.innerHTML = aves.map((a) => `<li${a.descubierta ? ' class="sm-ave-nueva"' : ""}>
+        <a href="${ruta(`/especie/${esc(a.slug)}/`)}">${a.foto ? `<img src="${esc(a.foto)}" alt="" loading="lazy">` : '<span class="sm-sin-foto"></span>'}</a>
+        <div><a class="sm-ave-nombre" href="${ruta(`/especie/${esc(a.slug)}/`)}">${esc(a.nombre)}</a>
+        <small>${L("desde las", "from")} ${horaDe(a.seg)} · ${a.veces} ${a.veces === 1 ? L("vez", "time") : L("veces", "times")}${a.posible ? L(" · posible", " · possible") : ""}</small>
+        ${a.descubierta ? `<b class="sm-chip sm-chip-oro">${L("¡La descubriste para el diario!", "You discovered it for the diary!")}</b>` : ""}
+        ${a.grabacion ? `<b class="sm-chip">${L("La grabación del día es tuya", "The recording of the day is yours")}</b>` : ""}</div></li>`).join("");
+    }
+    const desc = $(".sm-descubiertas");
+    desc.hidden = !d.descubiertas.length;
+    desc.innerHTML = d.descubiertas.length ? `<p>${L("Especies que tu teléfono descubrió para el diario:", "Species your phone discovered for the diary:")}
+      ${d.descubiertas.map((x) => `<a href="${ruta(`/especie/${esc(x.slug)}/`)}">${esc(x.nombre)}</a> (${fechaDe(x.fecha)})`).join(", ")}</p>` : "";
+  }
+
   // ------------------------------------------------------------------ inicio
   (async () => {
     try { db = await abrirDb(); } catch (e) {}
@@ -338,6 +385,9 @@
       const n = $(".sm-nombre");
       n.textContent = L(`Estación «${d.nombre}»`, `Station “${d.nombre}”`);
       n.hidden = false;
+      // las aves de esta estación (las publica el sitio en cada revisión de BirdNET, cada 2 h)
+      misAves(d.id);
+      setInterval(() => misAves(d.id), 10 * 60e3);
     }
     subir();  // lo que quedó pendiente de la vez anterior
     let activa = false;

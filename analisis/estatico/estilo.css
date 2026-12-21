@@ -1753,3 +1753,36 @@ li.pn-est-baja { opacity: .7; }
 .pn-google { margin-top: 18px; min-height: 44px; }
 .pn-quien { font: 500 .82rem var(--sans); color: var(--tenue); max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sonda-diario { margin: 22px 0 0; color: var(--tenue); font-size: .92rem; }
+
+/* estaciones invitadas protagonistas: crédito en el canto y «la descubrió…» */
+.grabada-por { display: inline-flex; align-items: center; gap: 5px; margin-right: 8px; padding: 2px 10px 2px 7px; border-radius: 999px;
+  background: color-mix(in srgb, var(--sello) 14%, transparent); color: var(--sello); font-weight: 600; }
+.grabada-por svg { width: 14px; height: 14px; flex: none; }
+.ave-descubierta { display: flex; align-items: flex-start; gap: 8px; margin: 8px 0 4px; padding: 8px 12px; border-radius: 12px;
+  background: color-mix(in srgb, var(--sello) 12%, var(--superficie)); border: 1px solid color-mix(in srgb, var(--sello) 35%, var(--linea));
+  color: var(--tinta); font-size: .92rem; line-height: 1.4; }
+.ave-descubierta svg { width: 18px; height: 18px; flex: none; margin-top: 1px; color: var(--sello); fill: color-mix(in srgb, var(--sello) 30%, transparent); }
+
+/* /sumate/: las aves de la estación invitada */
+.sm-aves { margin: 0 0 26px; padding: 18px; border: 1px solid color-mix(in srgb, var(--sello) 40%, var(--linea)); border-radius: 16px;
+  background: color-mix(in srgb, var(--sello) 6%, var(--superficie)); }
+.sm-aves h2 { margin: 0 0 12px; }
+.sm-logros { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 0 0 16px; }
+.sm-logros div { display: flex; flex-direction: column; padding: 10px 12px; border-radius: 10px; background: var(--papel); }
+.sm-logros dd { margin: 0; font: 600 1.6rem/1.1 var(--serif, var(--sans)); color: var(--sello); }
+.sm-logros dt { font-size: .78rem; color: var(--tenue); }
+.texto .sm-aves p, .texto .sm-aves li { max-width: none; }
+.sm-aves-titulo { margin: 0 0 10px; font-weight: 600; }
+.sm-aves-lista { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
+.sm-aves-lista li { display: flex; gap: 12px; align-items: center; padding: 8px; border-radius: 12px; background: var(--papel); }
+.sm-aves-lista li.sm-ave-nueva { outline: 2px solid var(--sello); }
+.sm-aves-lista img, .sm-sin-foto { flex: none; width: 64px; height: 64px; border-radius: 10px; object-fit: cover; display: block; background: var(--linea); }
+.sm-aves-lista div { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.sm-ave-nombre { font-weight: 600; color: var(--tinta); text-decoration: none; }
+.sm-aves-lista small { color: var(--tenue); font-size: .8rem; }
+.sm-chip { align-self: flex-start; margin-top: 3px; padding: 1px 8px; border-radius: 999px; font: 600 .72rem var(--sans);
+  background: color-mix(in srgb, var(--verde) 18%, transparent); color: var(--verde); }
+.sm-chip-oro { background: color-mix(in srgb, var(--sello) 20%, transparent); color: var(--sello); }
+.sm-descubiertas p { margin: 12px 0 0; font-size: .9rem; }
+.sm-aves > .nota { margin: 14px 0 0; }
+@media (max-width: 560px) { .sm-logros { grid-template-columns: repeat(2, 1fr); } }

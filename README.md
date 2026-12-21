@@ -272,6 +272,12 @@ bash invitar.sh baja <id>        # la da de baja (lo ya escuchado queda en el di
   El sitio marca las aves que oyó una invitada («Escuchada por la estación invitada «…»») y la página Estación muestra
   cómo va cada una. Los nombres salen de `data/estaciones.json` (lo escribe `diario.py`).
 - Ubicaciones: el diario guarda los lugares con 2 decimales (~1 km), porque el repositorio es público.
+- **Protagonistas:** si el mejor canto de un ave lo grabó una invitada, el sitio pone «Grabada por la estación «…»»
+  junto al canto (`diario.py` anota `mejor.estacion`; en días viejos se deduce de la detección que coincide). Si una
+  invitada fue la primera en confirmar una especie para el diario, su ficha, el día y la lista de Especies dicen
+  «La descubrió la estación invitada «…»». Y mientras escucha, su página (/sumate/) muestra sus aves del día, cuántas
+  especies lleva, cuáles descubrió y cuántas grabaciones suyas son las mejores (`datos/invitadas/<id>.json`, lo
+  escribe `sitio.py` en cada revisión).
 
 ## Seguridad
 

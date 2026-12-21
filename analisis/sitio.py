@@ -105,6 +105,7 @@ def compartir_ave(esp: dict) -> str:
 
 ICONO_MICRO = _icono('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0"/>'
                      '<path d="M12 17.5V21"/><path d="M8.5 21h7"/>')
+ICONO_ESTRELLA = _icono('<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/>')
 ICONO_PULGAR = _icono('<path d="M7 10.5V20H4.5a1 1 0 0 1-1-1v-7.5a1 1 0 0 1 1-1z"/>'
                       '<path d="M7 10.5 10.6 3.6a2.2 2.2 0 0 1 3.4 2.2l-.7 3.9h5.3a2 2 0 0 1 2 2.4l-1.3 6.2A2.2 2.2 0 0 1 17.1 20H7"/>')
 ICONO_CORAZON = _icono('<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>')
@@ -343,6 +344,7 @@ class Estacion:
             horas = [0] * 24
             por_lugar: dict[int, int] = {}
             por_estacion: dict[str, int] = {}  # "" = la principal
+            primera_de: dict[str, float] = {}  # a qué hora la oyó primero cada estación
             de_invitada = dia.get("lugar_estacion") or {}
             for det in dets:
                 horas[min(23, int(det[0] // 3600))] += 1
@@ -351,11 +353,26 @@ class Estacion:
                     por_lugar[i] = por_lugar.get(i, 0) + 1
                 k = de_invitada.get(str(i), "") if i is not None else ""
                 por_estacion[k] = por_estacion.get(k, 0) + 1
+                primera_de.setdefault(k, det[0])
+            # quién grabó el mejor canto: diario.py lo anota desde el 21 dic 2026; antes, la detección que coincide
+            mejor = datos.get("mejor")
+            if mejor:
+                quien = mejor.get("estacion")
+                if quien is None and de_invitada:
+                    cerca = [d for d in dets if len(d) > 2 and d[2] is not None and abs(d[0] - mejor["seg"]) < 2]
+                    if cerca:
+                        quien = de_invitada.get(str(min(cerca, key=lambda d: abs(d[1] - mejor["confianza"]))[2]))
+                mejor = {**mejor, "estacion": quien or None,
+                         "estacion_nombre": self.nombre_invitada(quien) if quien else None}
             esp = self._especie(cientifico, datos["nombre_oficial"])
             esp.update({
                 "n": len(dets), "primera": dets[0][0], "ultima": dets[-1][0],
-                "conf_max": max(d[1] for d in dets), "horas": horas, "mejor": datos.get("mejor"),
+                "conf_max": max(d[1] for d in dets), "horas": horas, "mejor": mejor,
                 "por_lugar": por_lugar,
+                # estaciones invitadas que la oyeron (id -> detecciones y primera hora) y quién la oyó primero
+                "estaciones": {k: {"n": n, "primera": primera_de[k]} for k, n in por_estacion.items() if k},
+                "primera_estacion": next(iter(primera_de)) or None,
+                "primera_estacion_nombre": self.nombre_invitada(next(iter(primera_de))) if next(iter(primera_de)) else None,
                 "invitadas": [self.nombre_invitada(k) for k in sorted(por_estacion, key=lambda k: -por_estacion[k]) if k],
                 "solo_invitadas": "" not in por_estacion,
                 "geo": datos.get("geo"),  # qué tan esperable era ahí esa semana (modelo geográfico de BirdNET)
@@ -428,6 +445,9 @@ class Estacion:
                     v = self.vida[esp["cientifico"]] = {
                         **{k: esp[k] for k in ("cientifico", "slug", "oficial", "nombre", "articulo", "foto", "sonido")},
                         "primera_fecha": dia["fecha"], "primera_hora": esp["primera"],
+                        # una estación invitada fue la primera en escucharla en todo el diario
+                        "descubierta_id": esp.get("primera_estacion"),
+                        "descubierta_por": esp.get("primera_estacion_nombre"),
                         "dias": 0, "detecciones": 0, "mejor": None, "mejor_fecha": None,
                         "num": len(self.vida) + 1,  # n.º de descubrimiento
                         "horas": [0] * 24,  # todas sus detecciones, por hora del día
@@ -981,7 +1001,11 @@ def reproductor(mejor: dict | None, nombre: str, etiqueta: str | None = None,
     # descargar el mp3: solo en la ficha de la especie (en Hoy y en Especies, la lista queda más limpia)
     baja = (f' · <a class="descargar" href="{e(mejor["clip"])}" download>{t("descargar mp3", "download mp3")}</a>'
             if descargar else "")
-    return (f'<p class="grabacion">{etiqueta} · {hora(mejor["seg"])} · {round(mejor["confianza"] * 100)}% '
+    # la grabó una estación invitada: su nombre va junto al canto, bien visible
+    quien = e(mejor.get("estacion_nombre") or "")
+    por = (f'<span class="grabada-por">{ICONO_MICRO}{t(f"Grabada por la estación «{quien}»", f"Recorded by guest station “{quien}”")}</span>'
+           if quien else "")
+    return (f'<p class="grabacion">{por}{etiqueta} · {hora(mejor["seg"])} · {round(mejor["confianza"] * 100)}% '
             f'{t("de confianza", "confidence")}{baja}</p>')
 
 
@@ -1156,6 +1180,16 @@ def galeria_especie(esp: dict) -> str:
             f'aria-label="{t("Más fotos de", "More photos of")} {e(esp["nombre"])}">{"".join(minis)}</div></div>')
 
 
+def descubierta(nombre: str | None, fecha_txt: str = "") -> str:
+    """«La descubrió la estación «B3R»»: una invitada fue la primera en escuchar esta ave en todo el diario."""
+    if not nombre:
+        return ""
+    cuando = t(f" el {fecha_txt}", f" on {fecha_txt}") if fecha_txt else ""
+    return (f'<p class="ave-descubierta">{ICONO_ESTRELLA}<span>'
+            f'{t(f"La descubrió la estación invitada «{e(nombre)}»{cuando}: fue la primera en confirmarla para el diario.", f"Discovered by guest station “{e(nombre)}”{cuando}: the first to confirm it for the diary.")}'
+            f'</span></p>')
+
+
 def tarjeta(esp: dict, nueva: bool) -> str:
     sello = f'<span class="sello">{t("Primera vez", "First time")}</span>' if nueva else ""
     oficial = "" if esp["oficial"] == esp["nombre"] else f'{e(esp["oficial"])} · '
@@ -1170,6 +1204,7 @@ def tarjeta(esp: dict, nueva: bool) -> str:
       <p class="ave-sub">{oficial}<i>{e(esp["cientifico"])}</i></p>
       <p class="ave-datos">{miles(esp["n"])} {plural(esp["n"], "detección", "detecciones", "detection", "detections")} · {rango} ·
         {t("confianza máx.", "max. confidence")} {round(esp["conf_max"] * 100)}%</p>
+      {descubierta(esp.get("primera_estacion_nombre") if nueva else None)}
       {marca_invitadas(esp)}
       {tira_horas(esp["horas"])}
       {botones_escuchar(esp, esp["mejor"], extra=compartir_ave(esp))}
@@ -2045,7 +2080,7 @@ class Sitio:
     <div class="ave-cuerpo">
     <h3><a href="{u("/especie/" + v["slug"] + "/")}">{e(v["nombre"])}</a>{rareza(v)}</h3>
     <p class="ave-sub">{oficial}<i>{e(v["cientifico"])}</i></p>
-    <p class="ave-datos">{ultima}{t("Primera vez", "First heard")}: <a href="{u("/dia/" + v["primera_fecha"] + "/")}#{v["slug"]}">{fecha_corta(d0, True)}</a>, {t("a las", "at")} {hora(v["primera_hora"])} ·
+    <p class="ave-datos">{ultima}{t("Primera vez", "First heard")}: <a href="{u("/dia/" + v["primera_fecha"] + "/")}#{v["slug"]}">{fecha_corta(d0, True)}</a>, {t("a las", "at")} {hora(v["primera_hora"])}{(t(" por la estación «", " by guest station “") + e(v["descubierta_por"]) + t("»", "”")) if v.get("descubierta_por") else ""} ·
       {v["dias"]} {plural(v["dias"], "día", "días", "day", "days")} · {miles(v["detecciones"])} {plural(v["detecciones"], "detección", "detecciones", "detection", "detections")}</p>
     {botones_escuchar(v, v["mejor"], t("Escuchar la mejor grabación", "Play the best recording"), extra=compartir_ave(v))}
     {reproductor(v["mejor"], v["nombre"], t("Mejor grabación", "Best recording") + ": " + fecha_corta(date.fromisoformat(v["mejor_fecha"]))) if v["mejor"] else ""}
@@ -2133,6 +2168,7 @@ class Sitio:
     <h1 class="titulo">{e(v["nombre"])}{rareza(v)}</h1>
     <p class="ave-sub">{oficial}<i>{e(v["cientifico"])}</i> · <a href="{wiki}" rel="noopener">Wikipedia</a> ·
       <a href="{inat}" rel="noopener">iNaturalist</a></p>
+    {descubierta(v.get("descubierta_por"), fecha_corta(d0, d0.year != est.ahora.year))}
     {"".join(f'<p class="relato">{f}</p>' for f in frases)}
     {botones_escuchar(v, v["mejor"], t("Escuchar la mejor grabación", "Play the best recording"))}
     {reproductor(v["mejor"], v["nombre"], t("Mejor grabación", "Best recording") + ": " + fecha_corta(date.fromisoformat(v["mejor_fecha"])), descargar=True) if v["mejor"] else ""}
@@ -2697,6 +2733,16 @@ class Sitio:
   </dl>
   <p class="sm-aviso" hidden></p>
 </section>
+<section class="sm-aves" hidden>
+  <h2>{t("Lo que ha escuchado tu teléfono", "What your phone has heard")}</h2>
+  <dl class="sm-logros"></dl>
+  <p class="sm-aves-titulo"></p>
+  <ul class="sm-aves-lista"></ul>
+  <div class="sm-descubiertas" hidden></div>
+  <p class="nota">{t("BirdNET revisa el audio cada 2 horas y aquí aparecen tus aves, con tu nombre también en el diario.",
+                     "BirdNET checks the audio every 2 hours and your birds show up here, with your name in the diary too.")}
+    <a href="{u("/")}">{t("Ver el diario", "See the diary")} →</a></p>
+</section>
 <section class="sm-consejos">
   <h2>{t("Para que escuche bien", "For good listening")}</h2>
   <ul>{lista}</ul>
@@ -3096,6 +3142,9 @@ class Sitio:
         self.escribir("panel/index.html", self.pagina(f"Panel · {titulo_sitio}", self.cuerpo_panel(),
                                                       "Panel privado del diario.", "/panel/", privada=True))
         self.escribir("datos/panel.json", json.dumps(self.datos_panel(), ensure_ascii=False))
+        # lo que escuchó cada estación invitada, para su página de escucha (/sumate/, sumate.js)
+        for ident in self.est.invitadas:
+            self.escribir(f"datos/invitadas/{ident}.json", json.dumps(self.datos_invitada(ident), ensure_ascii=False))
         self.escribir("datos/diagnostico.json", json.dumps(self.diagnostico(), ensure_ascii=False, indent=1))
         self.escribir("datos/actualizado.json", json.dumps({
             "generado": self.generado,
@@ -3143,6 +3192,42 @@ class Sitio:
             }, ensure_ascii=False, indent=1))
 
     # ------------------------------------------------------------------ panel privado
+
+    def datos_invitada(self, ident: str) -> dict:
+        """Las aves de una estación invitada: las del último día en que escuchó algo, cuántas especies lleva, cuáles
+        descubrió para el diario y de cuáles es suya la mejor grabación. Lo muestra sumate.js mientras escucha."""
+        est = self.est
+
+        def aves_de(dia: dict) -> list[dict]:
+            salida = []
+            for esp, posible in [(x, False) for x in dia["confirmadas"]] + [(x, True) for x in dia["posibles"]]:
+                m = (esp.get("estaciones") or {}).get(ident)
+                if not m:
+                    continue
+                foto = esp.get("foto") or {}
+                salida.append({
+                    "nombre": esp["nombre"], "slug": esp["slug"], "foto": f'/{foto["archivo"]}' if foto.get("archivo") else None,
+                    "seg": m["primera"], "veces": m["n"], "posible": posible,
+                    "descubierta": esp["cientifico"] in dia["nuevas"] and esp.get("primera_estacion") == ident,
+                    "grabacion": (esp.get("mejor") or {}).get("estacion") == ident,
+                })
+            return sorted(salida, key=lambda x: x["seg"])
+
+        por_dia = [(d, aves_de(d)) for d in est.dias]
+        con_aves = [(d, a) for d, a in por_dia if a]
+        ultimo = con_aves[-1] if con_aves else None
+        especies = {a["slug"] for _, aves in con_aves for a in aves if not a["posible"]}
+        info = est.invitadas.get(ident) or {}
+        return {
+            "id": ident, "nombre": info.get("nombre"), "desde": info.get("desde"), "generado": self.generado,
+            "hoy": est.ahora.date().isoformat(),
+            "ultimo": {"fecha": ultimo[0]["fecha"], "aves": ultimo[1]} if ultimo else None,
+            "especies": len(especies),
+            "dias": len(con_aves),
+            "descubiertas": [{"nombre": v["nombre"], "slug": v["slug"], "fecha": v["primera_fecha"]}
+                             for v in est.vida.values() if v.get("descubierta_id") == ident],
+            "grabaciones": sum(1 for v in est.vida.values() if (v.get("mejor") or {}).get("estacion") == ident),
+        }
 
     def datos_panel(self) -> dict:
         """Lo de la estación que el panel cruza con las visitas: cada especie (nombre, foto, días, rareza) y cada

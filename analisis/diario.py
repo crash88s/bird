@@ -598,6 +598,8 @@ def procesar_fecha(fecha: str, claves: list[str], fuente, bn: BirdNET, cfg: dict
                     continue
                 esp["mejor"] = {"seg": seg, "confianza": round(conf, 3),
                                 "clip": f"/clips/{fecha}/{s}.mp3", "espectro": f"/clips/{fecha}/{s}.webp"}
+                if nombre.startswith("inv-"):  # lo grabó una estación invitada: el sitio le da el crédito
+                    esp["mejor"]["estacion"] = nombre.split("/", 1)[0][4:]
 
             diag = dia.setdefault("diagnostico", {})
             todas = diag.setdefault("candidatas", {})
