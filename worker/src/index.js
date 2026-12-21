@@ -230,10 +230,12 @@ async function telefono(req, env, ctx) {
   limpio.caida_contexto = typeof d.caida_contexto === "string" && d.caida_contexto ? d.caida_contexto.slice(0, 120) : null;
   // la ubicación pública va redondeada (~1 km): el sitio es público y la sonda puede estar en tu casa
   for (const k of ["lat", "lon"]) limpio[k] = num(d[k]) == null ? null : Math.round(d[k] * 100) / 100;
+  const historial = await guardarHistorial(env, limpio).catch((e) => { console.error("historial", e); return null; });
+  // cuánto le dura la batería sin cargador (para la tarjeta Batería de /sonda/)
+  if (historial) Object.assign(limpio, ritmoBateria(historial, limpio));
   await env.BUCKET.put("estado/telefono.json", JSON.stringify(limpio), {
     httpMetadata: { contentType: "application/json" },
   });
-  await guardarHistorial(env, limpio).catch((e) => console.error("historial", e));
   // avisos rápidos al celular (IP Webcam cerrada, batería baja): después de responderle al teléfono
   const avisos = avisosRapidos(env, limpio).catch((e) => console.error("avisos rápidos", e));
   if (ctx?.waitUntil) ctx.waitUntil(avisos);
@@ -313,6 +315,35 @@ async function guardarHistorial(env, t) {
   await env.BUCKET.put("estado/historial.json", JSON.stringify(recortada), {
     httpMetadata: { contentType: "application/json" },
   });
+  return recortada;
+}
+
+// A qué ritmo baja la batería sin cargador (% por hora) y cuántas horas le quedan. Usa el tramo actual sin cargador si
+// ya lleva 2 h o más y bajó al menos 3 puntos; si no, el promedio de los tramos sin cargador de los últimos 7 días.
+const descargando = (p) => /DISCHARGING|NOT_CHARGING/.test(p.estado_bateria || "") || p.enchufe === "UNPLUGGED";
+function ritmoBateria(lista, t) {
+  const tramos = [];
+  let actual = [];
+  for (const p of lista) {
+    if (p.bateria != null && descargando(p)) actual.push(p);
+    else { if (actual.length > 1) tramos.push(actual); actual = []; }
+  }
+  if (actual.length > 1) tramos.push(actual);
+  const medir = (tr) => ({ horas: (Date.parse(tr.at(-1).ts) - Date.parse(tr[0].ts)) / 36e5, baja: tr[0].bateria - tr.at(-1).bateria });
+  const enCurso = descargando(t) && tramos.length && tramos.at(-1).at(-1).ts === t.ts ? medir(tramos.at(-1)) : null;
+  let ritmo = null, fuente = null;
+  if (enCurso && enCurso.horas >= 2 && enCurso.baja >= 3) [ritmo, fuente] = [enCurso.baja / enCurso.horas, "ahora"];
+  else {
+    const buenos = tramos.map(medir).filter((m) => m.horas >= 1 && m.baja > 0);
+    const horas = buenos.reduce((a, m) => a + m.horas, 0);
+    if (horas >= 2) [ritmo, fuente] = [buenos.reduce((a, m) => a + m.baja, 0) / horas, "semana"];
+  }
+  if (!ritmo || ritmo < 0.2 || ritmo > 30) return { bateria_ritmo: null, bateria_horas: null, bateria_ritmo_de: null };
+  return {
+    bateria_ritmo: Math.round(ritmo * 10) / 10,
+    bateria_horas: descargando(t) && t.bateria != null ? Math.round((t.bateria / ritmo) * 10) / 10 : null,
+    bateria_ritmo_de: fuente,
+  };
 }
 
 // ------------------------------------------------------------------ botón "escuchar ahora"

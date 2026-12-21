@@ -827,7 +827,15 @@
         // sin cargador es normal (no se deja conectado siempre para cuidar la batería): solo avisa cuando baja
         const enBateria = /DISCHARGING|NOT_CHARGING/.test(t.estado_bateria || "");
         const aviso = enBateria && t.bateria <= 20 ? L(" · conéctala pronto", " · plug it in soon") : enBateria && t.bateria <= 40 ? L(" · conviene cargarla", " · worth charging") : "";
-        pintar("bateria", `${t.bateria}%`, est + aviso, enBateria ? nivel(t.bateria, 40, 20, true) : "ok", t.bateria);
+        // cuánto le queda sin cargador (lo calcula el Worker con el historial: ritmoBateria)
+        const dura = (h) => (h < 1 ? L("menos de 1 h", "under 1 h") : h < 48 ? `${Math.round(h)} h`
+          : L(`${Math.round(h / 24)} días`, `${Math.round(h / 24)} days`));
+        const queda = enBateria && t.bateria_horas != null
+          ? L(` · le quedan unas ${dura(t.bateria_horas)} (baja ${t.bateria_ritmo} % por hora)`,
+              ` · about ${dura(t.bateria_horas)} left (drops ${t.bateria_ritmo}% an hour)`)
+          : !enBateria && t.bateria_ritmo != null
+            ? L(` · sin cargador dura unas ${dura(100 / t.bateria_ritmo)}`, ` · lasts about ${dura(100 / t.bateria_ritmo)} unplugged`) : "";
+        pintar("bateria", `${t.bateria}%`, est + queda + aviso, enBateria ? nivel(t.bateria, 40, 20, true) : "ok", t.bateria);
       } else pintar("bateria", "—", SIN_API, "apagado");
       // salud de la batería (Android: GOOD, OVERHEAT…), ciclos de carga y el cargador: si está conectado y desde cuándo
       // (sirve para ver si conectarlo o desconectarlo coincide con las caídas de IP Webcam)
