@@ -1896,7 +1896,7 @@ class Sitio:
             emoji = e(r["emoji"]) if r["emoji"] else ICONO_MICRO
             det = (f'{n_hoy} {plural(n_hoy, "ave", "aves", "bird", "birds")}' if n_hoy else
                    f'{len(r["especies"])} {plural(len(r["especies"]), "especie", "especies", "species", "species")}')
-            items.append(f'<li><a href="{u(f"/estacion/{r["id"]}/")}"><span class="fr-emoji" aria-hidden="true">{emoji}</span>'
+            items.append(f'<li data-estacion="{r["id"]}"><a href="{u(f"/estacion/{r["id"]}/")}"><span class="fr-emoji" aria-hidden="true">{emoji}</span>'
                          f'<span class="fr-nombre">{t(f"«{e(r["nombre"])}»", f"“{e(r["nombre"])}”")}</span>'
                          f'<span class="fr-det">{det}</span></a></li>')
         return (f'<section class="franja-red"><p class="fr-titulo">{t("También escuchan para el diario", "Also listening for the diary")}</p>'
@@ -2953,7 +2953,7 @@ class Sitio:
                             f'My phone is a bird station: it has heard {len(r["especies"])} species for the Guatemala Bird Diary.')
         return f'''<article class="texto estacion-pagina">
 <p class="volver"><a href="{u("/estaciones/")}">← {t("La red de estaciones", "The station network")}</a></p>
-<header class="est-cabeza">
+<header class="est-cabeza" data-estacion="{r['id']}">
   {emoji}
   <div>
     <p class="est-kicker">{" · ".join(cab_datos)}</p>
@@ -2988,7 +2988,7 @@ class Sitio:
                        f'{len(r["dias_aves"])} {plural(len(r["dias_aves"]), "día con aves", "días con aves", "day with birds", "days with birds")}']
             if r["descubiertas"]:
                 detalle.append(f'{len(r["descubiertas"])} {plural(len(r["descubiertas"]), "descubierta", "descubiertas", "discovery", "discoveries")}')
-            return (f'<li class="red-tarjeta"><a href="{u(f"/estacion/{r["id"]}/")}">'
+            return (f'<li class="red-tarjeta" data-estacion="{r["id"]}"><a href="{u(f"/estacion/{r["id"]}/")}">'
                     f'<div class="red-fotos">{fotos_de(top) or f"<span class=red-sin>{AVE_SVG}</span>"}</div>'
                     f'<div class="red-txt"><p class="red-nombre"><span class="red-emoji" aria-hidden="true">{emoji}</span>'
                     f'{t(f"«{e(r["nombre"])}»", f"“{e(r["nombre"])}”")}</p>'
@@ -3084,7 +3084,7 @@ class Sitio:
 </section>
 <section class="sm-perfil" hidden>
   <h2>{t("Tu estación, con tu sello", "Your station, your way")}</h2>
-  <p class="nota">{t("Elige un emoji y una frase corta: salen en tu página pública, en la red de estaciones y en la portada del diario. Se actualizan en la próxima revisión (cada 2 horas).", "Pick an emoji and a short line: they show on your public page, in the station network and on the diary's front page. They update at the next review (every 2 hours).")}</p>
+  <p class="nota">{t("Elige un emoji y una frase corta: salen en tu página pública, en la red de estaciones y en la portada del diario. Tu página lo muestra al momento.", "Pick an emoji and a short line: they show on your public page, in the station network and on the diary's front page. Your page shows it right away.")}</p>
   <form class="sm-perfil-form">
     <div class="sm-emojis" role="radiogroup" aria-label="{t("Emoji", "Emoji")}">
       {"".join(f'<button type="button" data-emoji="{x}" aria-pressed="false">{x}</button>' for x in ["🐦", "🦜", "🦉", "🦅", "🕊️", "🐤", "🌳", "🌿", "🌺", "🏡", "🌄", "🌋", "☕", "🎧", "📡", "⭐"])}

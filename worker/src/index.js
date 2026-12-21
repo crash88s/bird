@@ -1049,9 +1049,22 @@ async function invitada(req, env, ruta) {
     if (/https?:|www\.|\.[a-z]{2,}\//i.test(frase)) return json({ error: "la frase no puede llevar enlaces" }, 400);
     const reg = await leerRegistro(env);
     const e = reg.estaciones.find((x) => x.id === est.id);
-    Object.assign(e, { emoji, frase });
+    const hoy = fechaLocal(new Date(), env.ZONA_HORARIA);
+    const cambios = e.perfil_dia === hoy ? (e.perfil_cambios || 0) + 1 : 1;
+    if (cambios > 20) return json({ error: "ya cambiaste tu perfil muchas veces hoy: prueba mañana" }, 429);
+    Object.assign(e, { emoji, frase, perfil_dia: hoy, perfil_cambios: cambios });
     await guardarRegistro(env, reg);
-    return json({ ok: true, emoji, frase });
+    // la página de la estación lo muestra al instante (app.js lo lee de /api/estado); además se pide a GitHub que
+    // regenere el sitio, para que quede en las páginas, en la red y en su tarjeta para compartir (unos 3 min).
+    // Si ya hay una corrida en cola, GitHub deja solo la más nueva.
+    let sitio = false;
+    if (env.GITHUB_TOKEN) {
+      const r = await github(env, "/actions/workflows/diario.yml/dispatches", {
+        method: "POST", body: JSON.stringify({ ref: "main", inputs: { solo_sitio: true } }),
+      }).catch(() => null);
+      sitio = !!(r && r.ok);
+    }
+    return json({ ok: true, emoji, frase, sitio });
   }
 
   if (ruta.startsWith("/subir/") && req.method === "PUT") {
@@ -1145,7 +1158,7 @@ async function resumenInvitadas(env) {
       leerJson(env, `estaciones/${e.id}/latido.json`), leerJson(env, `estaciones/${e.id}/estado.json`),
     ]);
     return {
-      id: e.id, nombre: e.nombre, emoji: e.emoji || "",
+      id: e.id, nombre: e.nombre, emoji: e.emoji || "", frase: e.frase || "",
       minutos: hace(lat?.ts), subidos_hoy: lat?.fecha === hoy ? lat.subidos_hoy || 0 : 0,
       reporte_min: hace(est?.ts), grabando: est?.grabando ?? null, bateria: est?.bateria ?? null,
       cargando: est?.cargando ?? null, visible: est?.visible ?? null,

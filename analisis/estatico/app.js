@@ -963,6 +963,36 @@
     setInterval(actualizar, 30000);
   }
 
+  // ---------- estaciones invitadas: su emoji y su frase al día (los guardan en /sumate/; las páginas se regeneran
+  // unos minutos después, pero aquí se ven al instante: su página, la red y la franja de la portada)
+  const conEstacion = document.querySelectorAll("[data-estacion]");
+  if (conEstacion.length) {
+    fetch("/api/estado", { cache: "no-store" }).then((r) => r.json()).then((d) => {
+      const de = Object.fromEntries((d.invitadas || []).map((x) => [x.id, x]));
+      conEstacion.forEach((el) => {
+        const x = de[el.dataset.estacion];
+        if (!x) return;
+        const emojiEl = el.querySelector(".est-emoji, .red-emoji, .fr-emoji");
+        if (emojiEl && x.emoji) {
+          emojiEl.textContent = x.emoji;
+          emojiEl.classList.remove("est-emoji-micro");
+        }
+        const sitioFrase = el.querySelector(".est-frase, .red-frase");
+        if (el.matches(".est-cabeza, .red-tarjeta") && (x.frase || sitioFrase)) {
+          let f = sitioFrase;
+          if (!f) {
+            f = document.createElement("p");
+            f.className = el.matches(".est-cabeza") ? "est-frase" : "red-frase";
+            const ancla = el.querySelector(".est-cabeza h1, .red-nombre");
+            ancla.after(f);
+          }
+          f.textContent = x.frase;
+          f.hidden = !x.frase;
+        }
+      });
+    }).catch(() => {});
+  }
+
   // ---------- estado de la estación
   // (el renglón de estado del pie se quitó: el estado completo está en Estación; esto sigue sirviendo si vuelve)
   const estado = document.querySelector(".estado");

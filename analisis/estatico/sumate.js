@@ -399,7 +399,9 @@
         const r = await api("/perfil", { method: "PUT", headers: { "content-type": "application/json" },
           body: JSON.stringify({ emoji, frase: frase.value }) });
         const j = await r.json().catch(() => ({}));
-        ok.textContent = r.ok ? L("¡Listo! Sale en tu página en la próxima revisión.", "Done! It shows on your page at the next review.")
+        ok.textContent = r.ok ? (j.sitio
+            ? L("¡Listo! Ya sale en tu página; la red, la portada y tu tarjeta para compartir se actualizan en unos 5 minutos.", "Done! It's on your page now; the network, the front page and your share card update in about 5 minutes.")
+            : L("¡Listo! Ya sale en tu página.", "Done! It's on your page now."))
           : (j.error || L("No se pudo guardar.", "Couldn't save it."));
       } catch (e) {
         ok.textContent = L("Sin conexión: prueba de nuevo.", "No connection: try again.");

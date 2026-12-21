@@ -66,6 +66,15 @@ jobs:
         continue-on-error: true
         run: python analisis/fotos.py
 
+      # el nombre, el emoji y la frase de cada estación invitada: también en las corridas que solo regeneran el
+      # sitio (el Worker pide una cuando una invitada guarda su perfil en /sumate/)
+      - name: Estaciones invitadas al día
+        if: ${{ !cancelled() && steps.analisis.outcome != 'success' }}
+        continue-on-error: true
+        env:
+          AVES_ADMIN_TOKEN: ${{ secrets.AVES_ADMIN_TOKEN }}
+        run: python analisis/diario.py --fuente worker --solo-estaciones
+
       # Se guarda aunque el análisis haya fallado a medias: lo procesado no se pierde
       # y el audio que falte se vuelve a procesar mañana.
       - name: Guardar el diario en el repositorio

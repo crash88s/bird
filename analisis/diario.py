@@ -786,6 +786,8 @@ def main(argv=None):
     ap.add_argument("--fecha", help="procesar solo esta fecha (AAAA-MM-DD)")
     ap.add_argument("--solo-dias-cerrados", action="store_true",
                     help="solo días que ya terminaron (la corrida de medianoche); el audio de hoy espera")
+    ap.add_argument("--solo-estaciones", action="store_true",
+                    help="solo actualizar data/estaciones.json (nombre, emoji y frase de las invitadas) y salir")
     args = ap.parse_args(argv)
 
     cfg = leer_config(args.config)
@@ -816,6 +818,9 @@ def main(argv=None):
                 f.write("\n".join(claves) + "\n")
 
     ubic_invitadas = actualizar_estaciones(fuente)
+    if args.solo_estaciones:
+        log("Estaciones invitadas al día.")
+        return
     pendientes = fuente.pendientes()
     if args.fecha:
         pendientes = {k: v for k, v in pendientes.items() if k == args.fecha}
