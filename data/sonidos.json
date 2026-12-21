@@ -546,6 +546,15 @@
   "licencia": "CC BY-NC",
   "lugar": "Accident, MD, US"
  },
+ "Piaya cayana": {
+  "archivo": "sonidos/piaya-cayana.mp3",
+  "autor": "Yby Naturalista",
+  "duracion": 4.6,
+  "fuente": "https://www.inaturalist.org/observations/260748583",
+  "licencia": "CC BY-NC",
+  "lugar": "YBY Natureza Condomínio Reserva",
+  "taxon_id": 1758
+ },
  "Piranga flava": {
   "archivo": "sonidos/piranga-flava.mp3",
   "autor": "Trent R. Stanley",

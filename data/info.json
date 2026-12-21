@@ -5276,6 +5276,66 @@
    }
   }
  },
+ "Piaya cayana": {
+  "actualizado": "2026-12-21",
+  "familia": {
+   "comun_en": "Cuckoos",
+   "comun_es": "Cucos, garrapateros, correcaminos y parientes",
+   "nombre": "Cuculidae"
+  },
+  "gbif": {
+   "clave": 2496432,
+   "paises": {
+    "AR": 14382,
+    "BO": 5230,
+    "BR": 110337,
+    "BZ": 30880,
+    "CO": 90137,
+    "CR": 116135,
+    "DM": 1,
+    "EC": 39689,
+    "FR": 3,
+    "GF": 959,
+    "GR": 3,
+    "GT": 19443,
+    "GY": 1271,
+    "HN": 12776,
+    "ID": 1,
+    "MX": 62449,
+    "NI": 8759,
+    "PA": 37191,
+    "PE": 21722,
+    "PY": 3021,
+    "SR": 1360,
+    "SV": 7674,
+    "TT": 2341,
+    "US": 3,
+    "UY": 600,
+    "VE": 11790,
+    "ZZ": 19
+   },
+   "total": 598496
+  },
+  "observaciones": 17084,
+  "orden": {
+   "comun_en": "Cuckoos",
+   "comun_es": "Cucos y afines",
+   "nombre": "Cuculiformes"
+  },
+  "uicn": "LC",
+  "wiki": {
+   "en": {
+    "texto": "The common squirrel cuckoo is a large and active species of cuckoo found in wooded habitats from northwestern Mexico to northern Argentina and Uruguay, and on Trinidad. The species was formerly considered to be conspecific with the Mexican squirrel cuckoo.",
+    "titulo": "Common squirrel cuckoo",
+    "url": "https://en.wikipedia.org/wiki/Common_squirrel_cuckoo"
+   },
+   "es": {
+    "texto": "El cuco ardilla común es una especie de ave que se encuentra desde el noroccidente de México hasta el norte de Argentina y Uruguay.",
+    "titulo": "Piaya cayana",
+    "url": "https://es.wikipedia.org/wiki/Piaya_cayana"
+   }
+  }
+ },
  "Piranga flava": {
   "actualizado": "2026-11-25",
   "familia": {
