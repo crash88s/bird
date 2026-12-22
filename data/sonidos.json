@@ -363,6 +363,15 @@
   "licencia": "CC0",
   "lugar": "Pembroke Pines, FL, USA"
  },
+ "Larus argentatus": {
+  "archivo": "sonidos/larus-argentatus.mp3",
+  "autor": "Richard J. Buist",
+  "duracion": 14.2,
+  "fuente": "https://www.inaturalist.org/observations/120459563",
+  "licencia": "CC BY-NC",
+  "lugar": "Manitoba R0C 2R0, Canada",
+  "taxon_id": 1578489
+ },
  "Leptotila verreauxi": {
   "archivo": "sonidos/leptotila-verreauxi.mp3",
   "autor": "Sandra Palomino",

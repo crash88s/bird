@@ -3535,6 +3535,97 @@
    }
   }
  },
+ "Larus argentatus": {
+  "actualizado": "2026-12-22",
+  "familia": {
+   "comun_en": "Gulls, Terns, and Skimmers",
+   "comun_es": "Gaviotas, charranes y rayadores",
+   "nombre": "Laridae"
+  },
+  "gbif": {
+   "clave": 4848480,
+   "paises": {
+    "AG": 7,
+    "AW": 15,
+    "BB": 3,
+    "BL": 3,
+    "BM": 3803,
+    "BQ": 2,
+    "BS": 1752,
+    "BZ": 609,
+    "CA": 1611536,
+    "CL": 2,
+    "CN": 85,
+    "CO": 110,
+    "CR": 187,
+    "CU": 925,
+    "CW": 4,
+    "DK": 2,
+    "DM": 1,
+    "DO": 122,
+    "EC": 23,
+    "ES": 388,
+    "FR": 42,
+    "GB": 190,
+    "GF": 7,
+    "GL": 15,
+    "GP": 18,
+    "GT": 154,
+    "HN": 125,
+    "HT": 9,
+    "IE": 118,
+    "IS": 50,
+    "JM": 13,
+    "JP": 26,
+    "KN": 3,
+    "KR": 5,
+    "KY": 55,
+    "MF": 4,
+    "MQ": 4,
+    "MX": 8612,
+    "NI": 27,
+    "NL": 2,
+    "NO": 501,
+    "PA": 426,
+    "PE": 1,
+    "PL": 16,
+    "PM": 1811,
+    "PR": 154,
+    "PT": 615,
+    "RU": 1,
+    "SE": 4,
+    "SV": 49,
+    "SX": 9,
+    "TC": 92,
+    "TT": 2,
+    "TW": 21,
+    "US": 4560245,
+    "VE": 9,
+    "VI": 5,
+    "ZZ": 35
+   },
+   "total": 6193143
+  },
+  "observaciones": 105598,
+  "orden": {
+   "comun_en": "Shorebirds and Allies",
+   "comun_es": "Playeros, playeritos, ostreros, chorlitos, gaviotas y gallitos de mar",
+   "nombre": "Charadriiformes"
+  },
+  "uicn": "LC",
+  "wiki": {
+   "en": {
+    "texto": "The American herring gull, also known as the Arctic herring gull or Smithsonian gull, is a large gull that breeds in North America, where it is treated by the American Ornithological Society as distinct from the European herring gull.",
+    "titulo": "American herring gull",
+    "url": "https://en.wikipedia.org/wiki/American_herring_gull"
+   },
+   "es": {
+    "texto": "La gaviota argéntea americana es una gaviota de gran tamaño que habita en América del Norte, considerada una subespecie de L. argentatus por American Ornithologists' Union.",
+    "titulo": "Larus smithsonianus",
+    "url": "https://es.wikipedia.org/wiki/Larus_smithsonianus"
+   }
+  }
+ },
  "Leptotila verreauxi": {
   "actualizado": "2026-11-25",
   "familia": {

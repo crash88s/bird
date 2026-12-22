@@ -2278,6 +2278,60 @@
   "taxon": "https://www.inaturalist.org/taxa/9333",
   "taxon_id": 9333
  },
+ "Larus argentatus": {
+  "alto": 377,
+  "ancho": 500,
+  "archivo": "fotos/larus-argentatus.jpg",
+  "atribucion": "(c) Guy Lemelin, some rights reserved (CC BY-NC), uploaded by Guy Lemelin",
+  "autor": "Guy Lemelin",
+  "busqueda": 3,
+  "color": "#716f70",
+  "fuente": "https://www.inaturalist.org/photos/183734844",
+  "galeria": [
+   {
+    "alto": 333,
+    "ancho": 500,
+    "archivo": "fotos/larus-argentatus-2.jpg",
+    "autor": "Andrea Kreuzhage",
+    "color": "#9b9794",
+    "fuente": "https://www.inaturalist.org/photos/100940156",
+    "licencia": "CC BY-NC"
+   },
+   {
+    "alto": 281,
+    "ancho": 500,
+    "archivo": "fotos/larus-argentatus-3.jpg",
+    "autor": "Andrea Kreuzhage",
+    "color": "#9c9187",
+    "fuente": "https://www.inaturalist.org/photos/100940107",
+    "licencia": "CC BY-NC"
+   },
+   {
+    "alto": 366,
+    "ancho": 500,
+    "archivo": "fotos/larus-argentatus-4.jpg",
+    "autor": "David Vander Pluym",
+    "color": "#6c8695",
+    "fuente": "https://www.inaturalist.org/photos/394141021",
+    "licencia": "CC BY-NC"
+   },
+   {
+    "alto": 375,
+    "ancho": 500,
+    "archivo": "fotos/larus-argentatus-5.jpg",
+    "autor": "Chris Cheatle",
+    "color": "#8d8d89",
+    "fuente": "https://www.inaturalist.org/photos/17311211",
+    "licencia": "CC BY-NC"
+   }
+  ],
+  "galeria_fecha": "2026-12-22",
+  "licencia": "CC BY-NC",
+  "lqip": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAASABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwBasNbgQBw+WPasM3snUVYi1KRU+Zc4ocg5S2aKzpL92YkAD2oquZC5SYquOg/KomA2GiiudGshkYG3oKKKKoEf/9k=",
+  "nombre_inat": "Gaviota Plateada Americana",
+  "taxon": "https://www.inaturalist.org/taxa/1578489",
+  "taxon_id": 1578489
+ },
  "Leptotila verreauxi": {
   "alto": 313,
   "ancho": 500,
