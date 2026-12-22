@@ -62,17 +62,18 @@ const TIPOS = {
 };
 
 // Encabezados de seguridad en todas las respuestas. La CSP solo deja cargar lo que el sitio usa: lo suyo, las fuentes
-// de Google, los mapas de Esri y el botón de Google del panel. El único <script> dentro de las páginas (el del tema,
-// en sitio.py) va permitido por su huella: si se cambia ese script, hay que poner aquí su nueva huella SHA-256.
+// de Google, los mapas de Esri, el botón de Google del panel y las estadísticas de Cloudflare. Los scripts dentro de la
+// página se permiten ('unsafe-inline') porque Cloudflare mete uno distinto en cada respuesta (su detección de bots) y no
+// se puede fijar por huella; ningún script de otro dominio puede cargar.
 // El panel de selvinmejia.com (NocPanel) quita estos encabezados y pone los suyos.
 const CSP = [
   "default-src 'self'",
-  "script-src 'self' 'sha256-adINnMM5YjDYJmzaj8Qd+fy+JbiAc9z1AP9juB5TKaA=' https://accounts.google.com/gsi/client",
+  "script-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/client https://static.cloudflareinsights.com",
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style",
   "font-src 'self' https://fonts.gstatic.com",
   "img-src 'self' data: blob: https://server.arcgisonline.com https://*.googleusercontent.com",
   "media-src 'self' blob:",
-  "connect-src 'self' https://accounts.google.com/gsi/",
+  "connect-src 'self' https://accounts.google.com/gsi/ https://cloudflareinsights.com",
   "frame-src https://accounts.google.com/gsi/",
   "object-src 'none'", "base-uri 'self'", "form-action 'self'", "frame-ancestors 'self'", "upgrade-insecure-requests",
 ].join("; ");
