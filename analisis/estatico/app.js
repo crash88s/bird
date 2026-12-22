@@ -995,6 +995,13 @@
         }  else if (emojiEl && emojiEl.querySelector(".avatar-foto")) {
           emojiEl.textContent = "🎙️";  // le quitaron la foto y no tiene emoji: el micrófono, hasta que se regenere la página
         }
+        const estadoEl = el.querySelector(".red-estado");  // /estaciones/: si está escuchando ahora
+        if (estadoEl && x.estado) {
+          estadoEl.dataset.estado = x.estado;
+          estadoEl.textContent = { escuchando: L("Escuchando", "Listening"), pausa: L("En pausa", "Paused"),
+            sin_audio: L("Sin audio", "No audio"), nueva: L("Nueva", "New") }[x.estado] || "";
+          estadoEl.hidden = false;
+        }
         const sitioFrase = el.querySelector(".est-frase, .red-frase");
         if (el.matches(".est-cabeza, .red-tarjeta") && (x.frase || sitioFrase)) {
           let f = sitioFrase;

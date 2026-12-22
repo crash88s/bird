@@ -101,8 +101,24 @@ function decodificar(x) {
   }
 }
 
+// Para reportar fallas de seguridad (https://securitytxt.org)
+const SECURITY_TXT = `Contact: mailto:info@selvinmejia.com
+Expires: 2027-12-31T23:59:59Z
+Preferred-Languages: es, en
+Canonical: https://aves.selvinmejia.com/.well-known/security.txt
+`;
+
 async function responder(req, env, ctx) {
-  const p = new URL(req.url).pathname;
+  const url = new URL(req.url);
+  const p = url.pathname;
+  // http:// → https:// (HSTS solo protege después de la primera visita segura)
+  if (url.protocol === "http:" && url.hostname !== "localhost" && url.hostname !== "127.0.0.1") {
+    url.protocol = "https:";
+    return Response.redirect(url.toString(), 301);
+  }
+  if (p === "/.well-known/security.txt") {
+    return new Response(SECURITY_TXT, { headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "public, max-age=86400" } });
+  }
   try {
     if (p.startsWith("/api/subir/")) return await subir(req, env, p.slice("/api/subir/".length));
     if (p === "/api/estado") return await estado(env);
@@ -1475,7 +1491,8 @@ async function sitio(req, env, ruta) {
   let clave = ruta.replace(/^\/+/, "");
   if (clave === "" || clave.endsWith("/")) clave += "index.html";
   const ingles = clave === "en" || clave.startsWith("en/");
-  if (!RUTA_SITIO.test(clave)) return noEncontrado(env, ingles);
+  // nada de archivos ocultos (.env, .git…), aunque alguno llegara al bucket por error
+  if (!RUTA_SITIO.test(clave) || clave.split("/").some((x) => x.startsWith("."))) return noEncontrado(env, ingles);
 
   if (!clave.split("/").pop().includes(".")) {
     // /dia/2026-11-15 → /dia/2026-11-15/
