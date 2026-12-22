@@ -232,15 +232,22 @@
     // las aves con más «Me gusta»: del periodo y de siempre
     const rankingGustos = (m) => Object.entries(m).filter(([s]) => enDiario(s)).sort((a, b) => b[1] - a[1]).slice(0, 10)
       .map(([s, v]) => ({ k: ave(s).n, n: v }));
-    caja("megusta").innerHTML = `<h3>En el periodo</h3>${barras(rankingGustos(gustos), { vacio: "Nadie ha dado «Me gusta» en este periodo." })}
-      <h3>Desde siempre</h3>${barras(rankingGustos(gustosSiempre), { vacio: "Todavía nadie ha dado «Me gusta»." })}`;
+    caja("megusta").innerHTML = `<div class="pn-dos"><div><h3>En el periodo</h3>${barras(rankingGustos(gustos), { vacio: "Nadie ha dado «Me gusta» en este periodo." })}</div>
+      <div><h3>Desde siempre</h3>${barras(rankingGustos(gustosSiempre), { vacio: "Todavía nadie ha dado «Me gusta»." })}</div></div>`;
 
     // apoyo: embudo, qué botón y qué monto
     const embudo = [{ k: "Visitas", n: visitas }, { k: "Abrieron «Apoyar»", n: abrieron }, { k: "Fueron a PayPal", n: paypal }];
     const montos = (r.apoyo_montos || []).map((x) => ({ k: x.k === "otro" ? "Otro monto" : `$${x.k}`, n: x.n }));
     caja("apoyo").innerHTML = `${barras(embudo, { total: visitas })}
       <h3>Qué botón la abrió</h3>${barras((r.apoyo_botones || []).map((x) => ({ k: BOTONES[x.k] || x.k, n: x.n })), { vacio: "Nadie la ha abierto todavía." })}
-      <h3>Monto elegido</h3>${barras(montos, { vacio: "Nadie ha ido a PayPal todavía." })}`;
+      <h3>Monto elegido</h3>${barras(montos, { vacio: "Nadie ha ido a PayPal todavía." })}
+      <h3>Botón Compartir</h3>${barras(Object.entries((r.compartidos || []).reduce((a, x) => {
+        const m = /^\/especie\/([^/]+)/.exec(x.k || "");
+        if (m && !enDiario(m[1])) return a;  // fichas que ya no existen
+        const k = m ? ave(m[1]).n : (SECCIONES.find(([re]) => re.test(x.k || "/")) || [null, "Otras"])[1];
+        a[k] = (a[k] || 0) + x.n;
+        return a;
+      }, {})).map(([k, v]) => ({ k, n: v })).sort((a, b) => b.n - a.n).slice(0, 8), { vacio: "Nadie ha compartido todavía." })}`;
 
     // a qué hora entran
     const porHora = Array(24).fill(0);
@@ -250,13 +257,14 @@
     // mapa y filtros
     caja("uso").innerHTML = `<h3>Zonas del mapa</h3>${barras((r.zonas || []).map((x) => ({ k: x.k || "Zona sin nombre", n: x.n })), { vacio: "Nadie ha abierto una zona todavía." })}
       <h3>Filtros de rareza</h3>${barras((r.filtros || []).map((x) => ({ k: NIVELES[x.k] || x.k, n: x.n })), { vacio: "Nadie ha filtrado todavía." })}
-      <h3>Botón Compartir</h3>${barras(Object.entries((r.compartidos || []).reduce((a, x) => {
-        const m = /^\/especie\/([^/]+)/.exec(x.k || "");
+      <h3>Páginas más vistas</h3>${barras(Object.entries((r.paginas || []).reduce((a, p) => {
+        const ruta = (p.k || "/").replace(/^\/en(?=\/|$)/, "") || "/";
+        const m = /^\/especie\/([^/]+)/.exec(ruta);
         if (m && !enDiario(m[1])) return a;  // fichas que ya no existen
-        const k = m ? ave(m[1]).n : (SECCIONES.find(([re]) => re.test(x.k || "/")) || [null, "Otras"])[1];
-        a[k] = (a[k] || 0) + x.n;
+        const k = m ? ave(m[1]).n : ruta === "/" ? "Portada" : (SECCIONES.find(([re]) => re.test(ruta)) || [null, ruta])[1];
+        a[k] = (a[k] || 0) + p.n;
         return a;
-      }, {})).map(([k, v]) => ({ k, n: v })).sort((a, b) => b.n - a.n).slice(0, 8), { vacio: "Nadie ha compartido todavía." })}`;
+      }, {})).map(([k, v]) => ({ k, n: v })).sort((a, b) => b.n - a.n).slice(0, 8), { total: paginas, vacio: "Todavía no hay páginas vistas." })}`;
 
     pintarPublico(r, visitas);
     pintarActions(r.actions);

@@ -472,6 +472,21 @@ class Estacion:
             r["logros"] = [dict(l, ganado=bool(l["si"](r))) for l in LOGROS]
             self.red[ident] = r
 
+    def vistosas(self, cientificos) -> list[str]:
+        """Las aves para lucir en fotos: solo las que tienen foto, de las más raras a las más comunes, con las palomas y
+        tórtolas al final (config.json "fotos_al_final", por género) y nunca las de "fotos_nunca"."""
+        nunca = set(self.cfg.get("fotos_nunca") or [])
+        al_final = tuple(g + " " for g in self.cfg.get("fotos_al_final") or [])
+        cs = [c for c in dict.fromkeys(cientificos) if c in self.vida and self.vida[c].get("foto") and c not in nunca]
+        return sorted(cs, key=lambda c: (c.startswith(al_final) if al_final else False,
+                                         self.vida[c].get("geo") or 1.0, -self.vida[c]["dias"]))
+
+    def prioridad_foto(self, cientifico: str) -> int:
+        """Para el mapa: 0 se luce, 1 mejor al final (palomas), 2 nunca de portada (si hay otra)."""
+        if cientifico in (self.cfg.get("fotos_nunca") or []):
+            return 2
+        return 1 if cientifico.startswith(tuple(g + " " for g in self.cfg.get("fotos_al_final") or []) or ("\0",)) else 0
+
     def orden_invitada(self, ident: str) -> int:
         """Su lugar fijo en las listas de estaciones (config.json "estaciones_primero"); las demás van después."""
         primero = self.cfg.get("estaciones_primero") or []
@@ -1357,10 +1372,10 @@ def quitar_estaciones(dia: dict, ids: set) -> None:
 
 
 def avatar_estacion(r: dict) -> str:
-    """Lo que identifica a una invitada: su foto (si subió una en /sumate/), su emoji o el micrófono."""
+    """Lo que identifica a una invitada: su foto (si subió una en /sumate/), su emoji o un pollito."""
     if r.get("foto"):
         return f'<img class="avatar-foto" src="/foto-estacion/{r["id"]}.jpg?v={e(r["foto"])}" alt="" loading="lazy">'
-    return e(r["emoji"]) if r.get("emoji") else ICONO_MICRO
+    return e(r["emoji"]) if r.get("emoji") else "🐣"  # sin emoji elegido: un pollito (recién llegada a la red)
 
 
 def tarjetas_estaciones(sitio: "Sitio", estaciones: list[dict]):
@@ -1380,9 +1395,7 @@ def tarjetas_estaciones(sitio: "Sitio", estaciones: list[dict]):
     est = sitio.est
     for r in estaciones:
         # primero lo que descubrió (su orgullo) y luego las que más escuchó
-        orden = [v["cientifico"] for v in r["descubiertas"]] + [
-            c for c, _ in sorted(r["especies"].items(), key=lambda x: (-x[1]["dias"], -x[1]["n"]))]
-        top = [est.vida[c] for c in dict.fromkeys(orden) if c in est.vida and est.vida[c].get("foto")][:3]
+        top = [est.vida[c] for c in est.vistosas(list(r["especies"]))][:3]
         for idioma in ("es", "en"):
             IDIOMA[0] = idioma
             img = Image.new("RGB", (1200, 630), FONDO)
@@ -3124,12 +3137,12 @@ class Sitio:
                       + '</div>')
 
         # la principal, destacada
-        principal = sorted(est.vida, key=lambda c: -est.vida[c]["dias"])
+        principal = est.vistosas(est.vida)
         horas_p = sum(d.get("segundos", 0) for d in est.dias) / 3600
         desde_p = fecha_corta(est.dias[0]["d"], est.dias[0]["d"].year != est.ahora.year) if est.dias else ""
         tarjeta_principal = (
             f'<li class="rt rt-principal"><a href="{u("/sonda/")}">'
-            f'<div class="rt-fotos rt-fotos-4">{fotos_de(principal, 4)}</div>'
+            f'<div class="rt-fotos">{fotos_de(principal, 3)}</div>'
             f'<div class="rt-cuerpo"><p class="rt-kicker"><span class="rt-punto"></span>{t("La estación principal", "The main station")}'
             f'{" · " + t("desde el ", "since ") + desde_p if desde_p else ""}</p>'
             f'<p class="rt-nombre">📡 {t("El Android de siempre", "The original Android")}</p>'
@@ -3140,7 +3153,7 @@ class Sitio:
             f'<p class="rt-ir">{t("Ver cómo está la estación", "See how the station is doing")} →</p></div></a></li>')
 
         def tarjeta_inv(r: dict) -> str:
-            top = [c for c, _ in sorted(r["especies"].items(), key=lambda x: (-x[1]["dias"], -x[1]["n"]))]
+            top = est.vistosas(list(r["especies"]))
             ganados = [l for l in r["logros"] if l["ganado"]]
             idioma = "en" if IDIOMA[0] == "en" else "es"
             datos = [t("Invitada", "Guest")]
@@ -3153,9 +3166,8 @@ class Sitio:
             pct = round(len(ganados) / max(1, len(r["logros"])) * 100)
             return (
                 f'<li class="rt red-tarjeta" data-estacion="{r["id"]}"><a href="{u(f"/estacion/{r["id"]}/")}">'
-                f'<div class="rt-fotos">{fotos}</div>'
+                f'<div class="rt-fotos">{fotos}<p class="rt-estado red-estado" hidden></p></div>'
                 f'<div class="rt-cuerpo"><span class="rt-avatar red-emoji" aria-hidden="true">{avatar_estacion(r)}</span>'
-                f'<p class="rt-estado red-estado" hidden></p>'
                 f'<p class="rt-kicker">{" · ".join(datos)}</p>'
                 f'<p class="rt-nombre red-nombre">{nombre_de(r)}</p>'
                 + (f'<p class="rt-frase red-frase">{e(r["frase"])}</p>' if r["frase"] else "")
@@ -3181,7 +3193,7 @@ class Sitio:
   </div>
   {constelacion}
 </header>
-<ul class="rt-lista">{tarjeta_principal}{"".join(tarjeta_inv(r) for r in activas)}{tarjeta_vacia}</ul>
+<ul class="rt-lista">{"".join(tarjeta_inv(r) for r in activas)}{tarjeta_vacia}{tarjeta_principal}</ul>
 </article>"""
 
     def cuerpo_sumate(self) -> str:
@@ -3657,12 +3669,22 @@ class Sitio:
               "Turn your phone into a bird-listening station for the diary."), "/sumate/", "sonda", indexar=False))
         self.escribir("404.html", self.pagina(
             f'{t("No encontrado", "Not found")} · {titulo_sitio}',
+            f'<div class="nf">'
+            f'<div class="nf-cifra" aria-hidden="true"><span>4</span><span class="nf-nido">{AVE_SVG}<i></i><i></i><i></i></span><span>4</span></div>'
             f'<h1 class="titulo" data-no-encontrado>{t("Aquí no canta nadie.", "Nobody sings here.")}</h1><p class="relato">'
-            f'{t("Esa página no existe.", "That page does not exist.")} <a href="{u("/")}">'
-            f'{t("Volver al diario", "Back to the diary")} →</a></p>'
+            f'{t("El quetzal buscó por toda la rama y esa página no existe. Puede que el enlace esté mal escrito o que la página haya volado.", "The quetzal searched the whole branch and that page does not exist. The link may be mistyped, or the page has flown away.")}</p>'
             # una ficha que ya no existe (una especie que se retiró del diario): app.js cambia el texto
-            f'<p class="relato ficha-retirada" hidden>{t("Esta especie ya no está en el diario: se retiró porque no hubo pruebas suficientes de que se escuchara aquí.", "This species is no longer in the diary: it was removed because there wasn’t enough evidence it was heard here.")} '
-            f'<a href="{u("/especies/")}">{t("Ver todas las especies", "See all species")} →</a></p>'))
+            f'<p class="relato ficha-retirada" hidden>{t("Esta especie ya no está en el diario: se retiró porque no hubo pruebas suficientes de que se escuchara aquí.", "This species is no longer in the diary: it was removed because there wasn’t enough evidence it was heard here.")}</p>'
+            f'<div class="nf-terminal" aria-hidden="true"><p class="nf-barra"><b></b><b></b><b></b><span>birdnet — {t("escuchando", "listening")}</span></p>'
+            f'<pre><span class="nf-prompt">$</span> birdnet analizar <span class="nf-ruta">/???</span>\n'
+            f'<span class="nf-gris">› {t("escuchando 600 s de audio…", "listening to 600 s of audio…")}</span>\n'
+            f'<span class="nf-gris">› {t("espectrograma", "spectrogram")}:</span> <span class="nf-plano">▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁</span>\n'
+            f'<span class="nf-gris">› Pharomachrus mocinno ·</span> {t("confianza", "confidence")} 0.00\n'
+            f'<span class="nf-error">✗ HTTP 404 · {t("0 especies · silencio total", "0 species · total silence")}</span><span class="nf-cursor">▌</span></pre></div>'
+            f'<nav class="nf-salidas"><a class="nf-boton" href="{u("/")}">{t("Volver al diario", "Back to the diary")} →</a>'
+            f'<a href="{u("/especies/")}">{t("Ver las especies", "See the species")}</a>'
+            f'<a href="{u("/mapa/")}">{t("Abrir el mapa", "Open the map")}</a>'
+            f'<a href="{u("/estaciones/")}">{t("Las estaciones", "The stations")}</a></nav></div>'))
         if not es:
             return
         ultimo = dias[-1] if dias else None
@@ -3853,9 +3875,9 @@ class Sitio:
     {seccion("aves", "Las aves que más interesan", "Fichas abiertas y cantos escuchados por especie: "
              "buenas candidatas para compartir.", True)}
     {seccion("megusta", "Las aves con más «Me gusta»", "Corazones que dan los visitantes en la ficha de cada ave "
-             "(un voto por navegador; se puede quitar).")}
-    {seccion("apoyo", "Apoyo", "PayPal no le avisa al sitio si la donación se completó; eso llega a tu correo.")}
-    {seccion("uso", "Uso del sitio", "Zonas del mapa que más abren, filtros de rareza y qué comparten.")}
+             "(un voto por navegador; se puede quitar).", True)}
+    {seccion("apoyo", "Apoyo y difusión", "Quién abre «Apoyar», quién va a PayPal (la donación llega a tu correo) y qué comparten.")}
+    {seccion("uso", "Uso del sitio", "Zonas del mapa que más abren, filtros de rareza y las páginas más vistas.")}
     {seccion("actions", "Minutos de GitHub Actions", "El repositorio es público: GitHub no cobra los minutos y el diario "
              "se actualiza cada 2 horas. Aquí se ve en qué se van.", True)}
     {seccion("estacion", "La estación en el periodo", "Lo que escuchó la estación en esos mismos días.", True)}
@@ -3905,6 +3927,7 @@ class Sitio:
                     e_ = z["especies"].setdefault(esp["slug"], {
                         "slug": esp["slug"], "nombre": esp["nombre"], "cientifico": esp["cientifico"],
                         "foto": ("/" + esp["foto"]["archivo"]) if esp.get("foto") else None, "n": 0, "dias": 0,
+                        "p": self.est.prioridad_foto(esp["cientifico"]),
                         **({"vertical": True, "color": esp["foto"].get("color")} if es_vertical(esp.get("foto")) else {})})
                     e_["n"] += n
                     if esp.get("geo") is not None:  # rareza: la más baja de los días en que se oyó ahí

@@ -31,6 +31,8 @@
   "precision_mapa_m": 1000,
   "estaciones_prueba": ["3vvyag"],
   "estaciones_primero": ["qh554d"],
+  "fotos_nunca": ["Streptopelia decaocto"],
+  "fotos_al_final": ["Columba", "Streptopelia", "Zenaida", "Columbina", "Patagioenas", "Leptotila", "Geotrygon", "Claravis"],
   "excluir": [
     "Dog_Dog",
     "Engine_Engine",

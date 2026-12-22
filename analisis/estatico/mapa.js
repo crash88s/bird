@@ -33,11 +33,42 @@
   const caras = (marcadores) => {
     const usadas = new Set();
     [...marcadores].sort((a, b) => a.especies.length - b.especies.length).forEach((m) => {
-      const conFoto = m.especies.filter((x) => x.foto);
+      // las más vistosas primero: nada de palomas ni tórtolas si hay otra (x.p), y de las raras a las comunes
+      const conFoto = m.especies.filter((x) => x.foto)
+        .sort((a, b) => (a.p || 0) - (b.p || 0) || (a.geo ?? 1) - (b.geo ?? 1) || b.n - a.n);
       m.cara = conFoto.find((x) => !usadas.has(x.slug)) || conFoto[0] || null;
       if (m.cara) usadas.add(m.cara.slug);
       m.marcador.setIcon(icono(m.especies, m.lugar, false, m.cara));
     });
+  };
+
+  // Zonas muy juntas: las fotos se tapaban. Se apartan en pantalla (solo el dibujo, no la ubicación) lo justo para
+  // que se vean las dos; se recalcula al acercar o alejar.
+  const separar = (mapa, marcadores) => {
+    const ps = marcadores.map((m) => {
+      const el = m.marcador.getElement();
+      const pin = el && el.querySelector(".pin");
+      if (pin) pin.style.translate = "";
+      return { pin, p: mapa.latLngToContainerPoint(m.marcador.getLatLng()), d: { x: 0, y: 0 },
+        r: (m.marcador.options.icon.options.iconSize[0] || 50) / 2 };
+    });
+    for (let vuelta = 0; vuelta < 12; vuelta++) {
+      let movio = false;
+      for (let i = 0; i < ps.length; i++) for (let j = i + 1; j < ps.length; j++) {
+        const a = ps[i], b = ps[j];
+        let dx = (b.p.x + b.d.x) - (a.p.x + a.d.x), dy = (b.p.y + b.d.y) - (a.p.y + a.d.y);
+        let dist = Math.hypot(dx, dy);
+        const minimo = a.r + b.r + 6;
+        if (dist >= minimo) continue;
+        if (dist < 0.5) { dx = 1; dy = 0; dist = 1; }
+        const empuje = (minimo - dist) / 2;
+        a.d.x -= (dx / dist) * empuje; a.d.y -= (dy / dist) * empuje;
+        b.d.x += (dx / dist) * empuje; b.d.y += (dy / dist) * empuje;
+        movio = true;
+      }
+      if (!movio) break;
+    }
+    ps.forEach((x) => { if (x.pin && (x.d.x || x.d.y)) x.pin.style.translate = `${x.d.x.toFixed(1)}px ${x.d.y.toFixed(1)}px`; });
   };
 
   // sin foto: el quetzal del sitio (viene en un <template> de la página)
@@ -166,9 +197,11 @@
     const resumen = nodo.querySelector(".mapa-resumen");
     const panel = nodo.querySelector(".mapa-zona");
     let marcadores = [];
+    mapa.on("zoomend", () => separar(mapa, marcadores));
 
     const elegir = (item, desplazar) => {
       marcadores.forEach((m) => m.marcador.setIcon(icono(m.especies, m.lugar, m === item, m.cara)));
+      separar(mapa, marcadores);
       if (!panel) return;
       panel.replaceChildren(ficha(item.lugar, item.especies, km));
       panel.hidden = false;
@@ -202,6 +235,7 @@
       const puntos = marcadores.map((m) => [m.lugar.lat, m.lugar.lon]);
       if (puntos.length) mapa.fitBounds(puntos, { padding: [60, 60], maxZoom: 13 });
       else mapa.setView(datos.centro, 11);
+      separar(mapa, marcadores);
       const zonas = `${puntos.length} ${puntos.length === 1 ? T("zona", "area") : T("zonas", "areas")}`;
       resumen.textContent = puntos.length
         ? (conFicha

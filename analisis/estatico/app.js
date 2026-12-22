@@ -45,6 +45,10 @@
   };
   // página que no existe: se cuenta como /404 (no como la ruta pedida) y, si era una ficha de especie, se explica
   const es404 = Boolean(document.querySelector("[data-no-encontrado]"));
+  if (es404) {  // la ruta que se pidió, en la «terminal» del 404 (como texto, nunca como HTML)
+    const ruta = document.querySelector(".nf-ruta");
+    if (ruta) { let r = location.pathname; try { r = decodeURIComponent(r); } catch {} ruta.textContent = r.slice(0, 80) || "/"; }
+  }
   if (es404 && /^(\/en)?\/especie\//.test(location.pathname)) {
     const retirada = document.querySelector(".ficha-retirada");
     if (retirada) { retirada.hidden = false; retirada.previousElementSibling.hidden = true; }
@@ -993,7 +997,7 @@
           emojiEl.textContent = x.emoji;
           emojiEl.classList.remove("est-emoji-micro");
         }  else if (emojiEl && emojiEl.querySelector(".avatar-foto")) {
-          emojiEl.textContent = "🎙️";  // le quitaron la foto y no tiene emoji: el micrófono, hasta que se regenere la página
+          emojiEl.textContent = "🐣";  // le quitaron la foto y no tiene emoji: el pollito de siempre
         }
         const estadoEl = el.querySelector(".red-estado");  // /estaciones/: si está escuchando ahora
         if (estadoEl && x.estado) {
