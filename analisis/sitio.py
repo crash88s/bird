@@ -1456,6 +1456,100 @@ def tarjetas_estaciones(sitio: "Sitio", estaciones: list[dict]):
     IDIOMA[0] = "es"
 
 
+def tarjetas_especies(sitio: "Sitio"):
+    """La tarjeta para compartir (1200×630, og/especie/<slug>.jpg y -en.jpg) de cada especie: su foto a la derecha
+    y, a la izquierda, su número, su rareza, su nombre y lo que la estación lleva de ella. Sin Pillow no se hacen y la
+    página usa la foto del ave, como antes."""
+    try:
+        from PIL import Image, ImageDraw, ImageFilter, ImageFont
+    except ImportError:
+        return
+    cache: dict = {}
+    def fuente(tipo: str, tam: int):
+        if (tipo, tam) not in cache:
+            ruta = next((r_ for r_ in FUENTES[tipo] if Path(r_).is_file()), None)
+            cache[(tipo, tam)] = ImageFont.truetype(ruta, tam) if ruta else ImageFont.load_default(tam)
+        return cache[(tipo, tam)]
+    FONDO, CREMA, TENUE, AMBAR = (18, 22, 17), (236, 230, 214), (154, 163, 143), (243, 194, 76)
+    COLOR = {"muy-rara": (230, 176, 52), "rara": (160, 120, 245), "poco-comun": (84, 156, 232),
+             "comun": (126, 196, 110), "muy-comun": (170, 176, 160)}
+    est = sitio.est
+    for v in est.vida.values():
+        ruta_foto = sitio.dir_fotos.parent / v["foto"]["archivo"] if v.get("foto") else None
+        foto = None
+        if ruta_foto and ruta_foto.is_file():
+            # la foto llena la mitad derecha (recortada al centro) y se funde con el fondo hacia la izquierda
+            w, h = 640, 630
+            f_ = Image.open(ruta_foto).convert("RGB")
+            esc = max(w / f_.width, h / f_.height)
+            f_ = f_.resize((max(w, round(f_.width * esc)), max(h, round(f_.height * esc))), Image.LANCZOS)
+            izq, arr = (f_.width - w) // 2, max(0, (f_.height - h) // 3)
+            foto = f_.crop((izq, arr, izq + w, arr + h))
+            mascara = Image.new("L", (w, h), 255)
+            dm = ImageDraw.Draw(mascara)
+            for x in range(220):
+                dm.line([(x, 0), (x, h)], fill=round(255 * (x / 220) ** 1.6))
+        n = nivel(v.get("geo"))
+        for idioma in ("es", "en"):
+            IDIOMA[0] = idioma
+            img = Image.new("RGB", (1200, 630), FONDO)
+            luz = Image.new("RGB", (1200, 630), FONDO)
+            ImageDraw.Draw(luz).ellipse((-300, -300, 500, 300), fill=(30, 52, 27))
+            img = Image.blend(img, luz.filter(ImageFilter.GaussianBlur(110)), 1)
+            if foto:
+                img.paste(foto, (560, 0), mascara)
+            d = ImageDraw.Draw(img)
+            d.text((70, 56), t("Diario de Aves · Guatemala", "Bird Diary · Guatemala"), font=fuente("negrita", 26), fill=CREMA)
+            # número y rareza (con sus gemas dibujadas)
+            y = 150
+            kicker = t(f"ESPECIE N.º {v['num']}", f"SPECIES NO. {v['num']}")
+            d.text((70, y), kicker, font=fuente("negrita", 22), fill=TENUE)
+            if n:
+                _, clave, r_es, r_en, gemas = n
+                color = COLOR.get(clave, CREMA)
+                x = 70 + d.textlength(kicker, font=fuente("negrita", 22)) + 26
+                for k in range(gemas):
+                    cx_, cy_ = x + k * 20 + 7, y + 13
+                    d.polygon([(cx_, cy_ - 8), (cx_ + 7, cy_), (cx_, cy_ + 8), (cx_ - 7, cy_)], fill=color)
+                d.text((x + gemas * 20 + 8, y), t(r_es, r_en).upper(), font=fuente("negrita", 22), fill=color)
+            # el nombre: grande, en una o dos líneas
+            nombre = v["nombre"] if idioma == "es" else est.nombres_en.get(v["cientifico"], v["nombre"])
+            for tam in range(84, 38, -4):
+                f_n = fuente("titulo", tam)
+                palabras, lineas, actual = nombre.split(), [], ""
+                for p_ in palabras:
+                    prueba = (actual + " " + p_).strip()
+                    if d.textlength(prueba, font=f_n) <= 520 or not actual:
+                        actual = prueba
+                    else:
+                        lineas.append(actual)
+                        actual = p_
+                lineas.append(actual)
+                if len(lineas) <= 2 and all(d.textlength(l_, font=f_n) <= 520 for l_ in lineas):
+                    break
+            y = 196
+            for l_ in lineas:
+                d.text((66, y), l_, font=f_n, fill=CREMA)
+                y += round(tam * 1.12)
+            d.text((70, y + 8), v["cientifico"], font=fuente("normal", 28), fill=(201, 195, 178))
+            # lo que lleva la estación de ella
+            x = 70
+            d0 = date.fromisoformat(v["primera_fecha"])
+            fecha0 = t(f"{d0.day} {MESES[d0.month - 1][:3]}", f"{MONTHS[d0.month - 1][:3]} {d0.day}")
+            y_c = max(440, y + 70)
+            for num, etq in [(miles(v["dias"]), plural(v["dias"], "día escuchada", "días escuchada", "day heard", "days heard")),
+                             (miles(v["detecciones"]), plural(v["detecciones"], "detección", "detecciones", "detection", "detections")),
+                             (fecha0, t("primera vez", "first heard"))]:
+                d.text((x, y_c), num, font=fuente("titulo", 44), fill=AMBAR)
+                d.text((x, y_c + 56), etq.upper(), font=fuente("negrita", 15), fill=TENUE)
+                x += max(150, int(max(d.textlength(num, font=fuente("titulo", 44)), d.textlength(etq.upper(), font=fuente("negrita", 15)))) + 40)
+            d.text((70, 562), "aves.selvinmejia.com", font=fuente("negrita", 22), fill=AMBAR)
+            destino = sitio.salida / "og" / "especie" / (f"{v['slug']}.jpg" if idioma == "es" else f"{v['slug']}-en.jpg")
+            destino.parent.mkdir(parents=True, exist_ok=True)
+            img.save(destino, "JPEG", quality=84, optimize=True)
+    IDIOMA[0] = "es"
+
+
 def racha_mas_larga(fechas: list[str]) -> int:
     """Días seguidos más largos en una lista ordenada de fechas ISO."""
     mejor = actual = 0
@@ -1626,6 +1720,12 @@ class Sitio:
         self.dir_fotos = dir_fotos
         self.cfg = est.cfg
         self.salida = salida
+        # con Pillow se hacen las tarjetas para compartir de cada especie (tarjetas_especies); sin él, la foto del ave
+        try:
+            import PIL  # noqa: F401
+            self.con_tarjetas = True
+        except ImportError:
+            self.con_tarjetas = False
         # lo que la ficha cuenta además de la estación: países y datos curiosos (ver info.py)
         archivo_info = dir_fotos.parent / "info.json"
         self.info = json.loads(archivo_info.read_text(encoding="utf-8")) if archivo_info.is_file() else {}
@@ -3815,7 +3915,8 @@ class Sitio:
                 self.cuerpo_especie(v, vida[i - 1] if i else None, vida[i + 1] if i + 1 < len(vida) else None),
                 t(f'{v["nombre"]} ({v["cientifico"]}): {v["dias"]} días escuchada por la estación, {miles(v["detecciones"])} detecciones.',
                   f'{v["nombre"]} ({v["cientifico"]}): heard by the station on {v["dias"]} days, {miles(v["detecciones"])} detections.'),
-                f'/especie/{v["slug"]}/', "especies", imagen=v["foto"]["archivo"] if v.get("foto") else None))
+                f'/especie/{v["slug"]}/', "especies", imagen=v["foto"]["archivo"] if v.get("foto") else None,
+                og=(f'og/especie/{v["slug"]}.jpg' if es else f'og/especie/{v["slug"]}-en.jpg') if self.con_tarjetas else None))
         self.escribir("acerca/index.html", self.pagina(f'{t("Cómo funciona", "How it works")} · {titulo_sitio}',
                                                        self.cuerpo_acerca(), ruta="/acerca/", activa="acerca"))
         self.escribir("mapa/index.html", self.pagina(
@@ -3840,6 +3941,7 @@ class Sitio:
               "The phones listening to birds for the diary: the main station and the guests."), "/estaciones/", "sonda"))
         if es:
             tarjetas_estaciones(self, visibles)
+            tarjetas_especies(self)
         self.escribir("sumate/index.html", self.pagina(
             f'{t("Súmate con tu teléfono", "Join with your phone")} · {titulo_sitio}', self.cuerpo_sumate(),
             t("Convierte tu teléfono en una estación que escucha aves para el diario.",
