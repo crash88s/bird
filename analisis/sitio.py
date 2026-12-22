@@ -2989,6 +2989,38 @@ class Sitio:
         return (f'<section class="est-logros"><h2>{t("Logros", "Achievements")} <span class="est-cuenta">{n} / {len(r["logros"])}</span></h2>'
                 f'<ul class="logros">{items}</ul></section>')
 
+    def pokedex(self, r: dict) -> str:
+        """Su colección, como una pokédex: cada especie que escuchó con su número del diario (en el orden en que el
+        diario las fue descubriendo), su foto, su rareza y sus marcas; y las que le faltan, como siluetas."""
+        vida = self.est.vida
+        mias = sorted((x for x in r["especies"].values() if x["cientifico"] in vida), key=lambda x: vida[x["cientifico"]]["num"])
+        suyas_desc = {v["cientifico"] for v in r["descubiertas"]}
+        suyas_grab = {v["cientifico"] for v in r["grabaciones"]}
+        def carta(x: dict) -> str:
+            v = vida[x["cientifico"]]
+            n = nivel(v.get("geo"))
+            marcas = ((f'<span class="pk-marca pk-oro" title="{t("La descubrió para el diario", "Discovered it for the diary")}">★</span>' if v["cientifico"] in suyas_desc else "")
+                      + (f'<span class="pk-marca" title="{t("Suya es la mejor grabación", "Has the best recording")}">🎙️</span>' if v["cientifico"] in suyas_grab else ""))
+            return (f'<li class="pk-carta{" pk-" + n[1] if n else ""}"><a href="{u("/especie/" + v["slug"] + "/")}">'
+                    f'<span class="pk-num">#{v["num"]:03d}</span><span class="pk-marcas">{marcas}</span>'
+                    f'<span class="pk-foto">{foto_grande(v)}</span>'
+                    f'<span class="pk-nombre">{e(v["nombre"])}</span>'
+                    f'<span class="pk-gemas" title="{e(t(n[2], n[3])) if n else ""}">{"◆" * n[4] if n else ""}</span>'
+                    f'<small>{x["dias"]} {plural(x["dias"], "día", "días", "day", "days")} · {miles(x["n"])} '
+                    f'{plural(x["n"], "vez", "veces", "time", "times")}</small></a></li>')
+        tengo = {x["cientifico"] for x in mias}
+        faltan = sorted(v["num"] for c, v in vida.items() if c not in tengo)
+        pct = round(len(mias) / max(1, len(vida)) * 100)
+        siluetas = "".join(f'<li class="pk-falta"><span class="pk-num">#{k:03d}</span>{AVE_SVG}<span>???</span></li>' for k in faltan)
+        return (f'<section class="pokedex"><div class="pk-cabeza"><h2>{t("Su colección", "Its collection")}</h2>'
+                f'<p class="pk-avance"><b>{len(mias)}</b> / {len(vida)} {t("especies del diario", "diary species")}'
+                f'<span class="pk-barra"><i style="width:{max(pct, 2)}%"></i></span></p></div>'
+                f'<p class="nota">{t("Como una pokédex: el número es el orden en que el diario descubrió cada especie.", "Like a Pokédex: the number is the order in which the diary discovered each species.")}</p>'
+                f'<ul class="pk-lista">{"".join(carta(x) for x in mias)}</ul>'
+                + (f'<details class="pk-faltan"><summary>{t(f"Le faltan {len(faltan)} por escuchar", f"{len(faltan)} still to hear")}</summary>'
+                   f'<ul class="pk-lista pk-lista-faltan">{siluetas}</ul></details>' if faltan else "")
+                + '</section>')
+
     def cuerpo_estacion(self, r: dict) -> str:
         """La página de una estación invitada: quién es, qué ha escuchado, qué descubrió, sus mejores grabaciones,
         sus logros y su año. Es lo que la persona comparte."""
@@ -3035,13 +3067,9 @@ class Sitio:
                           f'<p class="nota">{t("De estas aves, la mejor grabación de todo el diario es de esta estación.", "For these birds, the best recording in the whole diary comes from this station.")}</p>'
                           f'<ul class="est-grabaciones">{grab}</ul></section>')
         partes.append(self.logros_html(r))
-        especies = sorted((x for x in r["especies"].values() if x["cientifico"] in vida), key=lambda x: (-x["dias"], -x["n"]))
+        especies = [x for x in r["especies"].values() if x["cientifico"] in vida]
         if especies:
-            partes.append(f'<section><h2>{t("Todas sus aves", "All its birds")}</h2><ul class="tarjetas-mini">'
-                          + "".join(ave_mini(vida[x["cientifico"]],
-                                             f'{x["dias"]} {plural(x["dias"], "día", "días", "day", "days")} · '
-                                             f'{miles(x["n"])} {plural(x["n"], "vez", "veces", "time", "times")}')
-                                    for x in especies) + '</ul></section>')
+            partes.append(self.pokedex(r))
         else:
             partes.append(f'<p class="relato">{t("Todavía no hay aves de esta estación en el diario. BirdNET revisa su audio cada 2 horas.", "No birds from this station in the diary yet. BirdNET checks its audio every 2 hours.")}</p>')
         # su año, estilo resumen
@@ -3251,6 +3279,7 @@ class Sitio:
   <p class="sm-aves-titulo"></p>
   <ul class="sm-aves-lista"></ul>
   <div class="sm-descubiertas" hidden></div>
+  <div class="sm-coleccion pokedex" hidden></div>
   <p class="nota">{t("BirdNET revisa el audio cada 2 horas y aquí aparecen tus aves, con tu nombre también en el diario.",
                      "BirdNET checks the audio every 2 hours and your birds show up here, with your name in the diary too.")}
     <a href="{u("/")}">{t("Ver el diario", "See the diary")} →</a></p>
@@ -3783,7 +3812,30 @@ class Sitio:
             "logros": [{"icono": l["icono"], "nombre": l["es"][0], "nombre_en": l["en"][0], "ganado": l["ganado"]}
                        for l in (est.red.get(ident) or {}).get("logros", [])],
             "pagina": ident in est.red and bool(est.red[ident]["activa"] or est.red[ident]["dias_aves"]),
+            # su colección (pokédex): todas sus especies con el número del diario, y cuántas tiene el diario
+            "coleccion": self.coleccion(ident),
+            "total_diario": len(est.vida),
         }
+
+    def coleccion(self, ident: str) -> list[dict]:
+        est = self.est
+        r = est.red.get(ident)
+        if not r:
+            return []
+        desc = {v["cientifico"] for v in r["descubiertas"]}
+        grab = {v["cientifico"] for v in r["grabaciones"]}
+        salida = []
+        for x in r["especies"].values():
+            v = est.vida.get(x["cientifico"])
+            if not v:
+                continue
+            n = nivel(v.get("geo"))
+            foto = v.get("foto") or {}
+            salida.append({"num": v["num"], "nombre": v["nombre"], "slug": v["slug"],
+                           "foto": f'/{foto["archivo"]}' if foto.get("archivo") else None,
+                           "dias": x["dias"], "veces": x["n"], "rareza": [n[1], n[4]] if n else None,
+                           "descubierta": x["cientifico"] in desc, "grabacion": x["cientifico"] in grab})
+        return sorted(salida, key=lambda a: a["num"])
 
     def datos_panel(self) -> dict:
         """Lo de la estación que el panel cruza con las visitas: cada especie (nombre, foto, días, rareza) y cada

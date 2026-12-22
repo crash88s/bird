@@ -377,6 +377,27 @@
     desc.hidden = !d.descubiertas.length;
     desc.innerHTML = d.descubiertas.length ? `<p>${L("Especies que tu teléfono descubrió para el diario:", "Species your phone discovered for the diary:")}
       ${d.descubiertas.map((x) => `<a href="${ruta(`/especie/${esc(x.slug)}/`)}">${esc(x.nombre)}</a> (${fechaDe(x.fecha)})`).join(", ")}</p>` : "";
+    // su colección, como una pokédex: todas sus especies (no solo las del último día) y las que le faltan
+    const col = $(".sm-coleccion");
+    const mias = d.coleccion || [];
+    if (col && mias.length) {
+      const total = d.total_diario || mias.length;
+      const tengo = new Set(mias.map((x) => x.num));
+      const faltan = [];
+      for (let k = 1; k <= total; k++) if (!tengo.has(k)) faltan.push(k);
+      const num = (k) => `#${String(k).padStart(3, "0")}`;
+      const pct = Math.max(2, Math.round((mias.length / total) * 100));
+      col.innerHTML = `<div class="pk-cabeza"><h3>${L("Tu colección", "Your collection")}</h3>
+        <p class="pk-avance"><b>${mias.length}</b> / ${total} ${L("especies del diario", "diary species")}<span class="pk-barra"><i style="width:${pct}%"></i></span></p></div>
+        <ul class="pk-lista">${mias.map((x) => `<li class="pk-carta${x.rareza ? ` pk-${esc(x.rareza[0])}` : ""}"><a href="${ruta(`/especie/${esc(x.slug)}/`)}">
+          <span class="pk-num">${num(x.num)}</span><span class="pk-marcas">${x.descubierta ? `<span class="pk-marca pk-oro" title="${L("La descubriste para el diario", "You discovered it for the diary")}">★</span>` : ""}${x.grabacion ? `<span class="pk-marca" title="${L("Tuya es la mejor grabación", "You have the best recording")}">🎙️</span>` : ""}</span>
+          <span class="pk-foto">${x.foto ? `<img src="${esc(x.foto)}" alt="" loading="lazy">` : '<span class="sm-sin-foto"></span>'}</span>
+          <span class="pk-nombre">${esc(x.nombre)}</span><span class="pk-gemas">${x.rareza ? "◆".repeat(x.rareza[1]) : ""}</span>
+          <small>${x.dias} ${x.dias === 1 ? L("día", "day") : L("días", "days")} · ${x.veces} ${x.veces === 1 ? L("vez", "time") : L("veces", "times")}</small></a></li>`).join("")}</ul>
+        ${faltan.length ? `<details class="pk-faltan"><summary>${L(`Te faltan ${faltan.length} por escuchar`, `${faltan.length} still to hear`)}</summary>
+          <ul class="pk-lista pk-lista-faltan">${faltan.map((k) => `<li class="pk-falta"><span class="pk-num">${num(k)}</span><span class="pk-q">?</span><span>???</span></li>`).join("")}</ul></details>` : ""}`;
+      col.hidden = false;
+    }
   }
 
   // ------------------------------------------------------------------ su perfil: un emoji y una frase

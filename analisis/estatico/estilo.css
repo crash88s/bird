@@ -2088,3 +2088,39 @@ a.grabada-por:hover { filter: brightness(1.1); text-decoration: underline; text-
 .rt-vacia .rt-ir { margin: 0 0 0 auto; padding: 0; }
 .pn-kpis.pn-kpis-mini { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
 .pn-kpis-mini .pn-kpi { min-height: 0; }
+
+/* ------------------------------------------------------------------ la colección de una estación (pokédex) */
+.pokedex { margin-top: 28px; }
+.pk-cabeza { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 20px; }
+.pk-cabeza h2, .pk-cabeza h3 { margin: 0; }
+.pk-avance { margin: 0; display: flex; align-items: center; gap: 10px; font: 500 .9rem var(--sans); color: var(--tenue); }
+.pk-avance b { font: 700 1.3rem var(--serif); color: var(--tinta); }
+.pk-barra { display: block; width: 140px; height: 7px; border-radius: 999px; background: var(--linea); overflow: hidden; }
+.pk-barra i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--verde), var(--ambar)); }
+.pk-lista { list-style: none; padding: 0; margin: 14px 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.pk-carta > a { position: relative; display: flex; flex-direction: column; gap: 3px; height: 100%; padding: 8px 8px 10px; border-radius: 16px;
+  text-decoration: none; color: var(--tinta); background: var(--superficie); border: 2px solid var(--linea);
+  transition: transform .18s, border-color .18s, box-shadow .18s; }
+.pk-carta > a:hover { transform: translateY(-3px); box-shadow: 0 14px 30px -18px rgb(0 0 0 / .6); }
+.pk-carta.pk-poco-comun > a { border-color: color-mix(in srgb, #3c8ce0 55%, var(--linea)); }
+.pk-carta.pk-rara > a { border-color: color-mix(in srgb, #8b5cf6 65%, var(--linea)); }
+.pk-carta.pk-muy-rara > a { border-color: #e0a92e; box-shadow: 0 0 0 1px #e0a92e55, 0 10px 26px -14px #e0a92e88; }
+.pk-num { position: absolute; z-index: 2; top: 12px; left: 12px; padding: 2px 7px; border-radius: 999px; font: 700 .7rem ui-monospace, Menlo, monospace;
+  color: #fff; background: rgb(0 0 0 / .55); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
+.pk-marcas { position: absolute; z-index: 2; top: 10px; right: 10px; display: flex; gap: 4px; }
+.pk-marca { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; font-size: .8rem; background: rgb(0 0 0 / .55); }
+.pk-oro { color: #f5c84c; }
+.pk-foto { display: block; aspect-ratio: 1; border-radius: 11px; overflow: hidden; background: var(--papel); }
+.pk-foto .ave-foto-grande { margin: 0; height: 100%; border-radius: 0; }
+.pk-foto img { width: 100%; height: 100%; object-fit: cover; aspect-ratio: auto; display: block; }
+.pk-nombre { margin-top: 6px; font: 600 .95rem/1.2 var(--sans); }
+.pk-gemas { min-height: 1em; font-size: .7rem; letter-spacing: 1px; color: var(--ambar); }
+.pk-carta small { color: var(--tenue); font-size: .78rem; }
+.pk-faltan { margin-top: 14px; }
+.pk-faltan summary { cursor: pointer; font: 600 .9rem var(--sans); color: var(--tinta-2); }
+.pk-lista-faltan { grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; }
+.pk-falta { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 26px 6px 8px; border-radius: 12px;
+  border: 1px dashed var(--linea); color: var(--tenue); font: 600 .75rem var(--sans); }
+.pk-falta .pk-num { top: 6px; left: 6px; background: transparent; color: var(--tenue); backdrop-filter: none; padding: 0; }
+.pk-falta .quetzal { width: 40px; height: 40px; filter: grayscale(1) brightness(.35); opacity: .7; }
+.pk-q { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--linea); font: 700 1.2rem var(--serif); }
