@@ -2227,3 +2227,16 @@ a.grabada-por:hover { filter: brightness(1.1); text-decoration: underline; text-
 .re-txt a { white-space: normal; line-height: 1.2; }
 .re-num { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.1; }
 .re-num small { width: auto !important; font-size: .75rem; }
+/* el reloj analógico de 24 h */
+.rl-cara { fill: var(--papel); stroke: color-mix(in srgb, var(--tinta) 25%, var(--linea)); stroke-width: 2; }
+.rl-marca { stroke: var(--tinta-2); stroke-width: 1.6; stroke-linecap: round; }
+.rl-marca-media { stroke: var(--tenue); stroke-width: 1; opacity: .6; }
+.rl-num { font: 600 8.5px var(--sans); fill: var(--tinta-2); text-anchor: middle; }
+.rl-num-mayor { font: 800 11px var(--sans); fill: var(--tinta); }
+.rl-mano { stroke: var(--ambar); stroke-width: 4; stroke-linecap: round; filter: drop-shadow(0 1px 2px rgb(0 0 0 / .5)); }
+.rl-pin { fill: var(--ambar); }
+.rl-pin-centro { fill: var(--papel); }
+.rl-icono { font-size: 13px; text-anchor: middle; opacity: .85; }
+.rl-reloj { max-width: 260px; }
+.rl-pie { margin: 6px 0 0; text-align: center; font-size: .9rem; color: var(--tinta-2); }
+.rl-pie b { color: var(--tinta); }

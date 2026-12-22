@@ -2474,7 +2474,7 @@ class Sitio:
         horas = v["horas"]
         tope = max(horas + [1])
         cx = cy = 110
-        r0, r1 = 40, 96
+        r0, r1 = 46, 88
 
         def gajo(h: int, desde: float, hasta: float, clase: str, titulo: str = "") -> str:
             g0, g1 = math.radians((h + .1) / 24 * 360 - 90), math.radians((h + .9) / 24 * 360 - 90)
@@ -2496,16 +2496,28 @@ class Sitio:
                 largo = r0 + (r1 - r0) * max(.08, horas[h] / tope)
                 piezas.append(gajo(h, r0, largo, "rl-gajo",
                                    f'{h}:00–{h + 1}:00 · {miles(horas[h])} {plural(horas[h], "detección", "detecciones", "detection", "detections")}'))
-        for h in range(0, 24, 6):  # 0, 6, 12 y 18, en la cruz
+        # la carátula: las 24 horas numeradas, una marca por hora (y medias), y la manecilla en su hora
+        caratula = [f'<circle class="rl-cara" cx="{cx}" cy="{cy}" r="{r1 + 26}"/>']
+        for k in range(48):
+            g = math.radians(k / 48 * 360 - 90)
+            mayor = k % 2 == 0
+            r_a, r_b = (r1 + 3, r1 + (9 if k % 12 == 0 else 7)) if mayor else (r1 + 3, r1 + 5)
+            caratula.append(f'<line class="{"rl-marca" if mayor else "rl-marca-media"}" x1="{cx + r_a * math.cos(g):.2f}" '
+                            f'y1="{cy + r_a * math.sin(g):.2f}" x2="{cx + r_b * math.cos(g):.2f}" y2="{cy + r_b * math.sin(g):.2f}"/>')
+        for h in range(24):
             g = math.radians(h / 24 * 360 - 90)
-            piezas.append(f'<line class="rl-eje" x1="{cx + (r1 + 2) * math.cos(g):.1f}" y1="{cy + (r1 + 2) * math.sin(g):.1f}" '
-                          f'x2="{cx + (r1 + 7) * math.cos(g):.1f}" y2="{cy + (r1 + 7) * math.sin(g):.1f}"/>'
-                          f'<text class="rl-hora" x="{cx + (r1 + (24 if h % 12 else 16)) * math.cos(g):.1f}" y="{cy + (r1 + 16) * math.sin(g) + 4:.1f}">{h}:00</text>')
+            caratula.append(f'<text class="rl-num{" rl-num-mayor" if h % 6 == 0 else ""}" x="{cx + (r1 + 17) * math.cos(g):.2f}" '
+                            f'y="{cy + (r1 + 17) * math.sin(g) + 3.5:.2f}">{h}</text>')
         pico = max(range(24), key=lambda h: horas[h])
-        reloj = (f'<svg class="rl-reloj" viewBox="-30 -14 280 248" role="img" aria-label="{t("Detecciones por hora del día", "Detections by hour of day")}">'
-                 + "".join(piezas)
-                 + f'<text class="rl-centro" x="{cx}" y="{cy + 3}">{pico}:00</text>'
-                 f'<text class="rl-centro-sub" x="{cx}" y="{cy + 18}">{t("su hora", "peak hour")}</text></svg>')
+        gp = math.radians((pico + .5) / 24 * 360 - 90)
+        mano = (f'<line class="rl-mano" x1="{cx - 12 * math.cos(gp):.2f}" y1="{cy - 12 * math.sin(gp):.2f}" '
+                f'x2="{cx + (r1 - 8) * math.cos(gp):.2f}" y2="{cy + (r1 - 8) * math.sin(gp):.2f}"/>'
+                f'<circle class="rl-pin" cx="{cx}" cy="{cy}" r="6"/><circle class="rl-pin-centro" cx="{cx}" cy="{cy}" r="2.2"/>')
+        sol_luna = (f'<text class="rl-icono" x="{cx}" y="{cy + 34}">☀️</text><text class="rl-icono" x="{cx}" y="{cy - 26}">🌙</text>')
+        reloj = (f'<svg class="rl-reloj" viewBox="-20 -20 260 260" role="img" '
+                 f'aria-label="{t(f"Reloj de 24 horas: canta más entre las {pico}:00 y las {(pico + 1) % 24}:00", f"24-hour clock: sings most between {pico}:00 and {(pico + 1) % 24}:00")}">'
+                 + "".join(caratula) + "".join(piezas) + sol_luna + mano + '</svg>'
+                 f'<p class="rl-pie">{t("Su hora", "Peak hour")}: <b>{pico}:00 – {(pico + 1) % 24}:00</b></p>')
         # los meses: una gráfica con eje (detecciones por mes); los meses sin grabar, rayados
         grabados = {d["d"].month for d in est.dias}
         pm = v.get("por_mes") or [0] * 12
@@ -2556,7 +2568,7 @@ class Sitio:
                          f'<span class="re-num"><b>{miles(n)}</b><small>{round(n / total * 100)}%</small></span></li>')
         return (f'<section class="ritmo"><h2>{t("Su ritmo", "Its rhythm")}</h2><div class="ritmo-rejilla">'
                 f'<div class="ritmo-caja"><h3>{t("A qué hora canta", "When it sings")}</h3>{reloj}'
-                f'<p class="nota">{t("Cada gajo es una hora; más largo, más detecciones. Lo sombreado es la noche.", "Each slice is an hour; longer means more detections. The shaded part is night.")}</p></div>'
+                f'<p class="nota">{t("Un reloj de 24 horas (medianoche arriba, mediodía abajo). Cada barra verde es una hora: más larga, más cantos. Las horas de noche van más oscuras.", "A 24-hour clock (midnight at the top, noon at the bottom). Each green bar is an hour: longer means more songs. Night hours are darker.")}</p></div>'
                 f'<div class="ritmo-caja"><h3>{t("En qué meses", "Which months")}</h3>{meses_svg}'
                 f'<p class="nota">{t("Detecciones por mes. Los meses rayados todavía no se grababan.", "Detections per month. Striped months were not being recorded yet.")}</p></div>'
                 f'<div class="ritmo-caja"><h3>{t("Quién la escuchó", "Who heard it")}</h3><ul class="re-lista">{"".join(filas)}</ul>'
