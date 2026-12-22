@@ -61,40 +61,74 @@ const TIPOS = {
   txt: "text/plain; charset=utf-8",
 };
 
+// Encabezados de seguridad en todas las respuestas. La CSP solo deja cargar lo que el sitio usa: lo suyo, las fuentes
+// de Google, los mapas de Esri y el botón de Google del panel. El único <script> dentro de las páginas (el del tema,
+// en sitio.py) va permitido por su huella: si se cambia ese script, hay que poner aquí su nueva huella SHA-256.
+// El panel de selvinmejia.com (NocPanel) quita estos encabezados y pone los suyos.
+const CSP = [
+  "default-src 'self'",
+  "script-src 'self' 'sha256-adINnMM5YjDYJmzaj8Qd+fy+JbiAc9z1AP9juB5TKaA=' https://accounts.google.com/gsi/client",
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style",
+  "font-src 'self' https://fonts.gstatic.com",
+  "img-src 'self' data: blob: https://server.arcgisonline.com https://*.googleusercontent.com",
+  "media-src 'self' blob:",
+  "connect-src 'self' https://accounts.google.com/gsi/",
+  "frame-src https://accounts.google.com/gsi/",
+  "object-src 'none'", "base-uri 'self'", "form-action 'self'", "frame-ancestors 'self'", "upgrade-insecure-requests",
+].join("; ");
+const SEGURIDAD = {
+  "strict-transport-security": "max-age=31536000; includeSubDomains",
+  "x-content-type-options": "nosniff",
+  "referrer-policy": "strict-origin-when-cross-origin",
+  // micrófono y ubicación solo para /sumate/ (las estaciones invitadas); nada más
+  "permissions-policy": "microphone=(self), geolocation=(self), camera=(), payment=(), usb=(), interest-cohort=()",
+  "cross-origin-opener-policy": "same-origin-allow-popups",
+};
+function conSeguridad(res) {
+  const r = new Response(res.body, res);  // copia: las de Response.redirect no se pueden cambiar
+  for (const [k, v] of Object.entries(SEGURIDAD)) r.headers.set(k, v);
+  if ((r.headers.get("content-type") || "").includes("text/html")) r.headers.set("content-security-policy", CSP);
+  return r;
+}
+
+async function responder(req, env, ctx) {
+  const p = new URL(req.url).pathname;
+  try {
+    if (p.startsWith("/api/subir/")) return await subir(req, env, p.slice("/api/subir/".length));
+    if (p === "/api/estado") return await estado(env);
+    if (p === "/api/telefono") return await telefono(req, env, ctx);
+    if (p === "/api/invitada" || p.startsWith("/api/invitada/")) return await invitada(req, env, p.slice("/api/invitada".length));
+    if (p === "/api/actualizar") return await actualizar(req, env);
+    if (p === "/api/evento") return await evento(req, env);
+    if (p === "/api/megusta") return await meGusta(req, env);
+    if (p === "/api/panel") return await panel(req, env);
+    if (p === "/api/sesion") return await sesion(req, env);
+    if (p === "/api/verificar") {
+      return (await autorizado(req, env.SUBIDA_TOKEN)) ? json({ ok: true }) : json({ error: "token inválido" }, 401);
+    }
+    if (p.startsWith("/api/admin/")) return await admin(req, env, decodeURIComponent(p.slice("/api/admin/".length)));
+    if (p.startsWith("/api/")) return json({ error: "no existe" }, 404);
+    if (p.startsWith("/foto-estacion/")) {
+      const m = /^\/foto-estacion\/([a-z0-9]{6})\.jpg$/.exec(p);
+      if (!m) return new Response("No encontrado", { status: 404 });
+      return await servir(req, env, `estaciones/${m[1]}/foto.jpg`, "public, max-age=86400");
+    }
+    if (p.startsWith("/clips/")) {
+      const ruta = p.slice("/clips/".length);
+      if (!CLIP.test(ruta)) return new Response("No encontrado", { status: 404 });
+      return await servir(req, env, "clips/" + ruta, "public, max-age=86400");
+    }
+    return await sitio(req, env, decodeURIComponent(p));
+  } catch (e) {
+    if (e instanceof ConflictoRegistro) return json({ error: "se cruzó con otro cambio: intenta de nuevo" }, 409);
+    console.error(e);
+    return json({ error: "error interno" }, 500);
+  }
+}
+
 const worker = {
   async fetch(req, env, ctx) {
-    const p = new URL(req.url).pathname;
-    try {
-      if (p.startsWith("/api/subir/")) return await subir(req, env, p.slice("/api/subir/".length));
-      if (p === "/api/estado") return await estado(env);
-      if (p === "/api/telefono") return await telefono(req, env, ctx);
-      if (p === "/api/invitada" || p.startsWith("/api/invitada/")) return await invitada(req, env, p.slice("/api/invitada".length));
-      if (p === "/api/actualizar") return await actualizar(req, env);
-      if (p === "/api/evento") return await evento(req, env);
-      if (p === "/api/megusta") return await meGusta(req, env);
-      if (p === "/api/panel") return await panel(req, env);
-      if (p === "/api/sesion") return await sesion(req, env);
-      if (p === "/api/verificar") {
-        return (await autorizado(req, env.SUBIDA_TOKEN)) ? json({ ok: true }) : json({ error: "token inválido" }, 401);
-      }
-      if (p.startsWith("/api/admin/")) return await admin(req, env, decodeURIComponent(p.slice("/api/admin/".length)));
-      if (p.startsWith("/api/")) return json({ error: "no existe" }, 404);
-      if (p.startsWith("/foto-estacion/")) {
-        const m = /^\/foto-estacion\/([a-z0-9]{6})\.jpg$/.exec(p);
-        if (!m) return new Response("No encontrado", { status: 404 });
-        return await servir(req, env, `estaciones/${m[1]}/foto.jpg`, "public, max-age=86400");
-      }
-      if (p.startsWith("/clips/")) {
-        const ruta = p.slice("/clips/".length);
-        if (!CLIP.test(ruta)) return new Response("No encontrado", { status: 404 });
-        return await servir(req, env, "clips/" + ruta, "public, max-age=86400");
-      }
-      return await sitio(req, env, decodeURIComponent(p));
-    } catch (e) {
-      if (e instanceof ConflictoRegistro) return json({ error: "se cruzó con otro cambio: intenta de nuevo" }, 409);
-      console.error(e);
-      return json({ error: "error interno" }, 500);
-    }
+    return conSeguridad(await responder(req, env, ctx));
   },
 
   // Un solo cron (wrangler.jsonc, "7,37 * * * *"): cada 30 minutos vigila la estación, y cada 2 horas (desde que el repo
@@ -650,7 +684,27 @@ let esquemaListo = false;
 async function prepararDB(env) {
   if (esquemaListo) return;
   await env.DB.batch(ESQUEMA.map((q) => env.DB.prepare(q)));
+  // quién votó, como huella del día (ver visitante()): se agregó después, en las tablas viejas falta la columna
+  await env.DB.prepare("ALTER TABLE megusta ADD COLUMN quien TEXT").run().catch(() => {});
   esquemaListo = true;
+}
+
+// Una huella del visitante que cambia cada día: SHA-256 de su IP, la fecha y un secreto. No se puede volver a la IP
+// ni seguir a nadie de un día a otro; sirve para que una misma persona no vote 40 veces por un ave.
+async function visitante(req, env) {
+  const ip = req.headers.get("cf-connecting-ip") || "";
+  const dia = fechaLocal(new Date(), env.ZONA_HORARIA);
+  return (await sha256(`${ip}|${dia}|${env.SESION_SECRETO || env.ADMIN_TOKEN || ""}`)).slice(0, 24);
+}
+
+// Límite de pedidos por minuto (bindings LIMITE_* de wrangler.jsonc). Sin el binding (p. ej. al probar), no limita.
+async function limite(binding, req, env) {
+  if (!binding) return true;
+  try {
+    return (await binding.limit({ key: await visitante(req, env) })).success;
+  } catch {
+    return true;
+  }
 }
 
 async function evento(req, env) {
@@ -667,6 +721,7 @@ async function evento(req, env) {
   }
   const tipo = String(d.t || "");
   if (!EVENTOS.has(tipo)) return new Response(null, { status: 204 });
+  if (!(await limite(env.LIMITE_EVENTOS, req, env))) return new Response(null, { status: 204 });  // sin avisar: no cuenta
   const limpio = (x, n) => String(x ?? "").replace(/[\u0000-\u001f<>]/g, "").slice(0, n);
   const ahora = new Date();
   try {
@@ -684,9 +739,9 @@ async function evento(req, env) {
 
 // ------------------------------------------------------------------ «Me gusta» de las especies
 // POST {e: "slug", v: 1 | -1} suma o quita uno; GET devuelve los totales ({slug: n}), de siempre o de un año (?anio=).
-// No guarda nada de quien vota: el navegador recuerda a qué aves les dio «Me gusta». Para que nadie infle los números
-// a mano, cada especie suma o resta como mucho MAX_MEGUSTA_DIA por día.
-const MAX_MEGUSTA_DIA = 40;
+// De quien vota solo guarda una huella que cambia cada día (visitante()): cada visitante puede dar un «Me gusta» por
+// ave al día, o quitar uno que dio antes. El navegador recuerda a qué aves les dio «Me gusta».
+const MAX_MEGUSTA_DIA = 300;  // tope de todos juntos, de respaldo: lo que limita de verdad es uno por visitante
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+){1,6}$/;
 async function meGusta(req, env) {
   if (!env.DB) return json({ error: "sin base de datos" }, 503);
@@ -703,6 +758,7 @@ async function meGusta(req, env) {
   if (req.method !== "POST") return json({ error: "usa GET o POST" }, 405);
   const ua = req.headers.get("user-agent") || "";
   if (!ua || /bot|crawl|spider|slurp|preview|headless|lighthouse/i.test(ua)) return json({ error: "no" }, 403);
+  if (!(await limite(env.LIMITE_MEGUSTA, req, env))) return json({ error: "demasiados, espera un momento" }, 429);
   let d = {};
   try {
     d = JSON.parse((await req.text()).slice(0, 300));
@@ -714,10 +770,16 @@ async function meGusta(req, env) {
   }
   const ahora = new Date();
   const dia = fechaLocal(ahora, env.ZONA_HORARIA);
+  const quien = await visitante(req, env);
+  // cada visitante, por ave y por día: lo neto queda entre −1 (quitó uno de otro día) y 1 (dio uno)
+  const suyo = await env.DB.prepare("SELECT COALESCE(SUM(d), 0) AS n FROM megusta WHERE especie = ? AND dia = ? AND quien = ?")
+    .bind(especie, dia, quien).first();
+  const neto = (suyo?.n || 0) + v;
   const hoy = await env.DB.prepare("SELECT COUNT(*) AS n FROM megusta WHERE especie = ? AND dia = ? AND d = ?")
     .bind(especie, dia, v).first();
-  if ((hoy?.n || 0) < MAX_MEGUSTA_DIA) {
-    await env.DB.prepare("INSERT INTO megusta (ts, dia, especie, d) VALUES (?, ?, ?, ?)").bind(ahora.getTime(), dia, especie, v).run();
+  if (neto >= -1 && neto <= 1 && (hoy?.n || 0) < MAX_MEGUSTA_DIA) {
+    await env.DB.prepare("INSERT INTO megusta (ts, dia, especie, d, quien) VALUES (?, ?, ?, ?, ?)")
+      .bind(ahora.getTime(), dia, especie, v, quien).run();
   }
   const total = await env.DB.prepare("SELECT SUM(d) AS n FROM megusta WHERE especie = ?").bind(especie).first();
   return json({ n: Math.max(0, total?.n || 0) }, 200, { "cache-control": "no-store" });

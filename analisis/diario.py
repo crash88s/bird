@@ -36,7 +36,6 @@ from zoneinfo import ZoneInfo
 
 RAIZ = Path(__file__).resolve().parent.parent
 DIAS = RAIZ / "data" / "dias"
-MALOS = RAIZ / "malos"  # copias de bloques dañados, para revisarlos (GitHub Actions los guarda 7 días)
 AGENTE = "estacion-aves/1.0 (+https://github.com)"
 NOMBRE_BLOQUE = re.compile(r"^(\d{8}T\d{6}Z)\.(opus|ogg|wav|flac|mp3|m4a|webm)$")
 # estaciones invitadas (las de /sumate/): su audio llega como crudo/<fecha>/inv-<id>/<bloque>
@@ -300,11 +299,9 @@ def calidad(ruta: Path) -> dict | None:
 
 
 def guardar_malo(ruta: Path):
-    try:
-        MALOS.mkdir(exist_ok=True)
-        shutil.copyfile(ruta, MALOS / ruta.name)
-    except OSError:
-        pass
+    """Antes guardaba una copia del bloque dañado para GitHub Actions. Ya no: el repo es público y cualquiera podría
+    bajar ese audio (puede tener voces). Solo queda anotado en el registro."""
+    log(f"   bloque dañado: {ruta.name}")
 
 
 def sanear(ruta: Path) -> Path | None:
@@ -546,8 +543,8 @@ def procesar_fecha(fecha: str, claves: list[str], fuente, bn: BirdNET, cfg: dict
                 a, h = bn.analizar(rs, posibles)
                 aves += a
                 humanos += h
-                if punto:
-                    log(f"   {len(rs)} bloques grabados en {punto[0]:.3f}, {punto[1]:.3f} ({len(posibles)} especies posibles)")
+                if punto:  # sin coordenadas: el registro de GitHub Actions es público
+                    log(f"   {len(rs)} bloques de un mismo lugar ({len(posibles)} especies posibles)")
             aves = [(nombre_de[r], *resto) for r, *resto in aves if r in nombre_de]
             humanos = [(nombre_de[r], *resto) for r, *resto in humanos if r in nombre_de]
             log(f"   lote {i // tamano_lote + 1}: {len(rutas)} bloques, "

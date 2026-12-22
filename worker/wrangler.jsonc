@@ -28,6 +28,11 @@
 			"7,37 * * * *"
 		]
 	},
+	// límites por visitante para /api/evento y /api/megusta (ver limite() en src/index.js)
+	"ratelimits": [
+		{ "name": "LIMITE_EVENTOS", "namespace_id": "4101", "simple": { "limit": 60, "period": 60 } },
+		{ "name": "LIMITE_MEGUSTA", "namespace_id": "4102", "simple": { "limit": 15, "period": 60 } }
+	],
 	"d1_databases": [
 		{
 			"binding": "DB",
