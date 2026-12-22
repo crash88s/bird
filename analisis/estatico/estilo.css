@@ -2206,3 +2206,24 @@ a.grabada-por:hover { filter: brightness(1.1); text-decoration: underline; text-
 .sr-caja li a { white-space: normal; }
 .sr-caja li b { grid-column: 3; font-size: .8rem; color: var(--tenue); font-family: var(--sans); font-weight: 600; }
 .sr-caja li .sr-pos, .sr-caja li .sr-cara { grid-row: span 2; }
+/* su ritmo, segunda versión: reloj con carriles, meses con eje */
+.rl-carril { fill: color-mix(in srgb, var(--linea) 45%, transparent); }
+.rl-carril.rl-noche { fill: color-mix(in srgb, var(--linea) 100%, transparent); }
+.rl-gajo { fill: var(--verde); opacity: 1 !important; }
+.rl-eje { stroke: var(--tenue); stroke-width: 1.5; }
+.rl-hora { font: 600 10px var(--sans); }
+.rm-grafica { width: 100%; height: auto; display: block; overflow: visible; }
+.rm-guia { stroke: var(--linea); stroke-dasharray: 2 3; }
+.rm-base { stroke: var(--tenue); }
+.rm-y { font: 500 9px var(--sans); fill: var(--tenue); text-anchor: end; }
+.rm-x { font: 500 8.5px var(--sans); fill: var(--tenue); text-anchor: middle; }
+.rm-x-con { fill: var(--tinta); font-weight: 700; }
+.rm-col { fill: var(--verde); }
+.rm-col:hover { fill: var(--ambar); }
+.rm-valor { font: 700 9px var(--sans); fill: var(--tinta); text-anchor: middle; }
+.rm-vacio { fill: url(#rm-raya); }
+.rm-raya { stroke: var(--linea); stroke-width: 1.5; }
+.re-lista li { grid-template-columns: 36px minmax(0, 1fr) auto; }
+.re-txt a { white-space: normal; line-height: 1.2; }
+.re-num { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.1; }
+.re-num small { width: auto !important; font-size: .75rem; }

@@ -2474,47 +2474,69 @@ class Sitio:
         horas = v["horas"]
         tope = max(horas + [1])
         cx = cy = 110
-        r0, r1 = 38, 100
+        r0, r1 = 40, 96
+
+        def gajo(h: int, desde: float, hasta: float, clase: str, titulo: str = "") -> str:
+            g0, g1 = math.radians((h + .1) / 24 * 360 - 90), math.radians((h + .9) / 24 * 360 - 90)
+            return (f'<path class="{clase}" d="M{cx + desde * math.cos(g0):.2f} {cy + desde * math.sin(g0):.2f} '
+                    f'L{cx + hasta * math.cos(g0):.2f} {cy + hasta * math.sin(g0):.2f} '
+                    f'A{hasta:.2f} {hasta:.2f} 0 0 1 {cx + hasta * math.cos(g1):.2f} {cy + hasta * math.sin(g1):.2f} '
+                    f'L{cx + desde * math.cos(g1):.2f} {cy + desde * math.sin(g1):.2f} '
+                    f'A{desde:.2f} {desde:.2f} 0 0 0 {cx + desde * math.cos(g0):.2f} {cy + desde * math.sin(g0):.2f}Z">'
+                    + (f'<title>{titulo}</title>' if titulo else "") + '</path>')
         piezas = []
-        if sol:  # la noche: un anillo tenue de la puesta a la salida del sol
+        noche = set()
+        if sol:  # horas de noche (la hora entera queda del lado donde cae su mitad)
             a_, b_ = sol
-            def arco(h0, h1):
-                g0, g1 = math.radians(h0 / 24 * 360 - 90), math.radians(h1 / 24 * 360 - 90)
-                grande = 1 if (h1 - h0) % 24 > 12 else 0
-                return (f'<path class="rl-noche" d="M{cx + r1 * math.cos(g0):.1f} {cy + r1 * math.sin(g0):.1f} '
-                        f'A{r1} {r1} 0 {grande} 1 {cx + r1 * math.cos(g1):.1f} {cy + r1 * math.sin(g1):.1f} '
-                        f'L{cx + r0 * math.cos(g1):.1f} {cy + r0 * math.sin(g1):.1f} '
-                        f'A{r0} {r0} 0 {grande} 0 {cx + r0 * math.cos(g0):.1f} {cy + r0 * math.sin(g0):.1f}Z"/>')
-            piezas.append(arco(b_, a_ + 24) if b_ > a_ else "")
+            noche = {h for h in range(24) if not (a_ <= h + .5 < b_)}
         for h in range(24):
-            if not horas[h]:
-                continue
-            largo = r0 + 4 + (r1 - r0 - 4) * horas[h] / tope
-            g0, g1 = math.radians((h + .12) / 24 * 360 - 90), math.radians((h + .88) / 24 * 360 - 90)
-            fuerza = .35 + .65 * horas[h] / tope
-            piezas.append(f'<path class="rl-gajo" style="opacity:{fuerza:.2f}" d="M{cx + r0 * math.cos(g0):.1f} {cy + r0 * math.sin(g0):.1f} '
-                          f'L{cx + largo * math.cos(g0):.1f} {cy + largo * math.sin(g0):.1f} '
-                          f'A{largo:.1f} {largo:.1f} 0 0 1 {cx + largo * math.cos(g1):.1f} {cy + largo * math.sin(g1):.1f} '
-                          f'L{cx + r0 * math.cos(g1):.1f} {cy + r0 * math.sin(g1):.1f}Z">'
-                          f'<title>{h}:00–{h + 1}:00 · {miles(horas[h])} {plural(horas[h], "detección", "detecciones", "detection", "detections")}</title></path>')
-        for h, txt in ((0, "0"), (6, "6"), (12, "12"), (18, "18")):
+            # cada hora tiene su carril (tenue; más oscuro de noche) y encima la barra de sus detecciones
+            piezas.append(gajo(h, r0, r1, "rl-carril rl-noche" if h in noche else "rl-carril"))
+            if horas[h]:
+                largo = r0 + (r1 - r0) * max(.08, horas[h] / tope)
+                piezas.append(gajo(h, r0, largo, "rl-gajo",
+                                   f'{h}:00–{h + 1}:00 · {miles(horas[h])} {plural(horas[h], "detección", "detecciones", "detection", "detections")}'))
+        for h in range(0, 24, 6):  # 0, 6, 12 y 18, en la cruz
             g = math.radians(h / 24 * 360 - 90)
-            piezas.append(f'<text class="rl-hora" x="{cx + 108 * math.cos(g):.1f}" y="{cy + 108 * math.sin(g) + 4:.1f}">{txt}</text>')
+            piezas.append(f'<line class="rl-eje" x1="{cx + (r1 + 2) * math.cos(g):.1f}" y1="{cy + (r1 + 2) * math.sin(g):.1f}" '
+                          f'x2="{cx + (r1 + 7) * math.cos(g):.1f}" y2="{cy + (r1 + 7) * math.sin(g):.1f}"/>'
+                          f'<text class="rl-hora" x="{cx + (r1 + (24 if h % 12 else 16)) * math.cos(g):.1f}" y="{cy + (r1 + 16) * math.sin(g) + 4:.1f}">{h}:00</text>')
         pico = max(range(24), key=lambda h: horas[h])
-        reloj = (f'<svg class="rl-reloj" viewBox="-6 -6 232 232" role="img" aria-label="{t("Detecciones por hora del día", "Detections by hour of day")}">'
-                 f'<circle class="rl-aro" cx="{cx}" cy="{cy}" r="{r1}"/><circle class="rl-aro" cx="{cx}" cy="{cy}" r="{r0}"/>'
+        reloj = (f'<svg class="rl-reloj" viewBox="-30 -14 280 248" role="img" aria-label="{t("Detecciones por hora del día", "Detections by hour of day")}">'
                  + "".join(piezas)
-                 + f'<text class="rl-centro" x="{cx}" y="{cy - 2}">{pico}:00</text>'
-                 f'<text class="rl-centro-sub" x="{cx}" y="{cy + 14}">{t("su hora", "peak hour")}</text></svg>')
-        # los meses: más alto = más detecciones; los que la estación no grabó, punteados
+                 + f'<text class="rl-centro" x="{cx}" y="{cy + 3}">{pico}:00</text>'
+                 f'<text class="rl-centro-sub" x="{cx}" y="{cy + 18}">{t("su hora", "peak hour")}</text></svg>')
+        # los meses: una gráfica con eje (detecciones por mes); los meses sin grabar, rayados
         grabados = {d["d"].month for d in est.dias}
         pm = v.get("por_mes") or [0] * 12
-        tope_m = max(pm + [1])
-        meses = "".join(
-            f'<li class="{"rm-sin" if m + 1 not in grabados else "rm-con" if pm[m] else "rm-cero"}" '
-            f'title="{t(MESES[m].capitalize(), MONTHS[m])}: {miles(pm[m]) if m + 1 in grabados else t("sin grabar", "not recording")}">'
-            f'<span class="rm-barra"><i style="height:{max(4, round(pm[m] / tope_m * 100)) if pm[m] else 0}%"></i></span>'
-            f'<b>{t(MESES[m][:3], MONTHS[m][:3])}</b></li>' for m in range(12))
+        maximo = max(pm + [1])
+        paso = next(p_ for p_ in (1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000, 5000, 10000, 20000, 50000)
+                    if p_ * 4 >= maximo)
+        techo = paso * max(1, math.ceil(maximo / paso))
+        W, H, izq, abajo, arriba = 300, 190, 34, 22, 14
+        alto_util = H - abajo - arriba
+        banda = (W - izq) / 12
+        y = lambda val: H - abajo - alto_util * val / techo
+        g = [f'<svg class="rm-grafica" viewBox="0 0 {W} {H}" role="img" aria-label="{t("Detecciones por mes", "Detections per month")}">'
+             f'<defs><pattern id="rm-raya" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">'
+             f'<line x1="0" y1="0" x2="0" y2="5" class="rm-raya"/></pattern></defs>']
+        for k in range(0, techo + 1, paso):
+            g.append(f'<line class="rm-guia" x1="{izq}" x2="{W}" y1="{y(k):.1f}" y2="{y(k):.1f}"/>'
+                     f'<text class="rm-y" x="{izq - 6}" y="{y(k) + 3:.1f}">{miles(k)}</text>')
+        for m in range(12):
+            x0 = izq + m * banda + banda * .18
+            ancho = banda * .64
+            if m + 1 not in grabados:
+                g.append(f'<rect class="rm-vacio" x="{x0:.1f}" y="{arriba}" width="{ancho:.1f}" height="{alto_util}" rx="3">'
+                         f'<title>{t(MESES[m].capitalize(), MONTHS[m])}: {t("sin grabar", "not recording")}</title></rect>')
+            elif pm[m]:
+                g.append(f'<rect class="rm-col" x="{x0:.1f}" y="{y(pm[m]):.1f}" width="{ancho:.1f}" height="{H - abajo - y(pm[m]):.1f}" rx="3">'
+                         f'<title>{t(MESES[m].capitalize(), MONTHS[m])}: {miles(pm[m])}</title></rect>'
+                         f'<text class="rm-valor" x="{x0 + ancho / 2:.1f}" y="{y(pm[m]) - 4:.1f}">{miles(pm[m])}</text>')
+            g.append(f'<text class="rm-x{" rm-x-con" if pm[m] else ""}" x="{izq + m * banda + banda / 2:.1f}" y="{H - 6}">'
+                     f'{t(MESES[m][:3], MONTHS[m][:3]).capitalize()}</text>')
+        g.append(f'<line class="rm-base" x1="{izq}" x2="{W}" y1="{H - abajo}" y2="{H - abajo}"/></svg>')
+        meses_svg = "".join(g)
         # las estaciones
         pe = v.get("por_estacion") or {"": v["detecciones"]}
         total = sum(pe.values()) or 1
@@ -2528,15 +2550,15 @@ class Sitio:
                 nombre = f'<a href="{u(f"/estacion/{k}/")}">{t(f"«{e(r["nombre"])}»", f"“{e(r["nombre"])}”")}</a>'
             else:
                 cara = "📡"
-                nombre = f'<a href="{u("/sonda/")}">{t("La estación principal", "The main station")}</a>'
+                nombre = f'<a href="{u("/sonda/")}">{t("Estación principal", "Main station")}</a>'
             filas.append(f'<li><span class="re-cara" aria-hidden="true">{cara}</span><span class="re-txt">{nombre}'
                          f'<span class="re-barra"><i style="width:{max(3, round(n / total * 100))}%"></i></span></span>'
-                         f'<b>{miles(n)}</b><small>{round(n / total * 100)}%</small></li>')
+                         f'<span class="re-num"><b>{miles(n)}</b><small>{round(n / total * 100)}%</small></span></li>')
         return (f'<section class="ritmo"><h2>{t("Su ritmo", "Its rhythm")}</h2><div class="ritmo-rejilla">'
                 f'<div class="ritmo-caja"><h3>{t("A qué hora canta", "When it sings")}</h3>{reloj}'
                 f'<p class="nota">{t("Cada gajo es una hora; más largo, más detecciones. Lo sombreado es la noche.", "Each slice is an hour; longer means more detections. The shaded part is night.")}</p></div>'
-                f'<div class="ritmo-caja"><h3>{t("En qué meses", "Which months")}</h3><ol class="rm-meses">{meses}</ol>'
-                f'<p class="nota">{t("Detecciones por mes. Los meses punteados todavía no se grababan.", "Detections per month. Dotted months were not being recorded yet.")}</p></div>'
+                f'<div class="ritmo-caja"><h3>{t("En qué meses", "Which months")}</h3>{meses_svg}'
+                f'<p class="nota">{t("Detecciones por mes. Los meses rayados todavía no se grababan.", "Detections per month. Striped months were not being recorded yet.")}</p></div>'
                 f'<div class="ritmo-caja"><h3>{t("Quién la escuchó", "Who heard it")}</h3><ul class="re-lista">{"".join(filas)}</ul>'
                 f'<p class="nota">{t("Detecciones de cada estación de la red.", "Detections by each station in the network.")}</p></div>'
                 f'</div></section>')
