@@ -2240,3 +2240,15 @@ a.grabada-por:hover { filter: brightness(1.1); text-decoration: underline; text-
 .rl-reloj { max-width: 260px; }
 .rl-pie { margin: 6px 0 0; text-align: center; font-size: .9rem; color: var(--tinta-2); }
 .rl-pie b { color: var(--tinta); }
+/* en qué meses: un renglón por mes */
+.rm-filas { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 7px; }
+.rm-filas li { display: grid; grid-template-columns: 6.4em minmax(0, 1fr) 3.4em; align-items: center; gap: 10px; font-size: .9rem; }
+.rm-filas li > span:first-child { color: var(--tinta-2); }
+.rm-pista { display: block; height: 12px; border-radius: 999px; background: color-mix(in srgb, var(--linea) 60%, transparent); overflow: hidden; }
+.rm-pista i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--verde), color-mix(in srgb, var(--verde) 60%, var(--ambar))); }
+.rm-filas b { text-align: right; font: 700 .95rem var(--serif); }
+.rm-filas small { text-align: right; font-size: .72rem; color: var(--tenue); white-space: nowrap; }
+.rm-no > span:first-child { color: var(--tenue); }
+.rm-no .rm-pista { background: repeating-linear-gradient(45deg, transparent 0 4px, var(--linea) 4px 5px); }
+.rm-si > span:first-child { color: var(--tinta); font-weight: 600; }
+.rm-cero b { color: var(--tenue); font-weight: 500; }

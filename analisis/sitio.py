@@ -2522,33 +2522,16 @@ class Sitio:
         grabados = {d["d"].month for d in est.dias}
         pm = v.get("por_mes") or [0] * 12
         maximo = max(pm + [1])
-        paso = next(p_ for p_ in (1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000, 5000, 10000, 20000, 50000)
-                    if p_ * 4 >= maximo)
-        techo = paso * max(1, math.ceil(maximo / paso))
-        W, H, izq, abajo, arriba = 300, 190, 34, 22, 14
-        alto_util = H - abajo - arriba
-        banda = (W - izq) / 12
-        y = lambda val: H - abajo - alto_util * val / techo
-        g = [f'<svg class="rm-grafica" viewBox="0 0 {W} {H}" role="img" aria-label="{t("Detecciones por mes", "Detections per month")}">'
-             f'<defs><pattern id="rm-raya" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">'
-             f'<line x1="0" y1="0" x2="0" y2="5" class="rm-raya"/></pattern></defs>']
-        for k in range(0, techo + 1, paso):
-            g.append(f'<line class="rm-guia" x1="{izq}" x2="{W}" y1="{y(k):.1f}" y2="{y(k):.1f}"/>'
-                     f'<text class="rm-y" x="{izq - 6}" y="{y(k) + 3:.1f}">{miles(k)}</text>')
+        filas_m = []
         for m in range(12):
-            x0 = izq + m * banda + banda * .18
-            ancho = banda * .64
+            nombre_m = t(MESES[m].capitalize(), MONTHS[m])
             if m + 1 not in grabados:
-                g.append(f'<rect class="rm-vacio" x="{x0:.1f}" y="{arriba}" width="{ancho:.1f}" height="{alto_util}" rx="3">'
-                         f'<title>{t(MESES[m].capitalize(), MONTHS[m])}: {t("sin grabar", "not recording")}</title></rect>')
-            elif pm[m]:
-                g.append(f'<rect class="rm-col" x="{x0:.1f}" y="{y(pm[m]):.1f}" width="{ancho:.1f}" height="{H - abajo - y(pm[m]):.1f}" rx="3">'
-                         f'<title>{t(MESES[m].capitalize(), MONTHS[m])}: {miles(pm[m])}</title></rect>'
-                         f'<text class="rm-valor" x="{x0 + ancho / 2:.1f}" y="{y(pm[m]) - 4:.1f}">{miles(pm[m])}</text>')
-            g.append(f'<text class="rm-x{" rm-x-con" if pm[m] else ""}" x="{izq + m * banda + banda / 2:.1f}" y="{H - 6}">'
-                     f'{t(MESES[m][:3], MONTHS[m][:3]).capitalize()}</text>')
-        g.append(f'<line class="rm-base" x1="{izq}" x2="{W}" y1="{H - abajo}" y2="{H - abajo}"/></svg>')
-        meses_svg = "".join(g)
+                filas_m.append(f'<li class="rm-no"><span>{nombre_m}</span><span class="rm-pista"></span><small>{t("sin grabar", "not recorded")}</small></li>')
+            else:
+                filas_m.append(f'<li class="{"rm-si" if pm[m] else "rm-cero"}"><span>{nombre_m}</span>'
+                               f'<span class="rm-pista"><i style="width:{max(2, round(pm[m] / maximo * 100)) if pm[m] else 0}%"></i></span>'
+                               f'<b>{miles(pm[m])}</b></li>')
+        meses_svg = f'<ol class="rm-filas">{"".join(filas_m)}</ol>'
         # las estaciones
         pe = v.get("por_estacion") or {"": v["detecciones"]}
         total = sum(pe.values()) or 1
@@ -2570,7 +2553,7 @@ class Sitio:
                 f'<div class="ritmo-caja"><h3>{t("A qué hora canta", "When it sings")}</h3>{reloj}'
                 f'<p class="nota">{t("Un reloj de 24 horas (medianoche arriba, mediodía abajo). Cada barra verde es una hora: más larga, más cantos. Las horas de noche van más oscuras.", "A 24-hour clock (midnight at the top, noon at the bottom). Each green bar is an hour: longer means more songs. Night hours are darker.")}</p></div>'
                 f'<div class="ritmo-caja"><h3>{t("En qué meses", "Which months")}</h3>{meses_svg}'
-                f'<p class="nota">{t("Detecciones por mes. Los meses rayados todavía no se grababan.", "Detections per month. Striped months were not being recorded yet.")}</p></div>'
+                f'<p class="nota">{t("Detecciones de cada mes; la barra más larga es su mejor mes. «Sin grabar»: la estación aún no escuchaba.", "Detections each month; the longest bar is its best month. “Not recorded”: the station wasn’t listening yet.")}</p></div>'
                 f'<div class="ritmo-caja"><h3>{t("Quién la escuchó", "Who heard it")}</h3><ul class="re-lista">{"".join(filas)}</ul>'
                 f'<p class="nota">{t("Detecciones de cada estación de la red.", "Detections by each station in the network.")}</p></div>'
                 f'</div></section>')
