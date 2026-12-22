@@ -268,6 +268,15 @@
   "lugar": "Mt Holly, VT, USA",
   "taxon_id": 16603
  },
+ "Empidonax minimus": {
+  "archivo": "sonidos/empidonax-minimus.mp3",
+  "autor": "Sean Vanderluit",
+  "duracion": 20.0,
+  "fuente": "https://www.inaturalist.org/observations/118319777",
+  "licencia": "CC BY",
+  "lugar": "Richmond, BC, Canada",
+  "taxon_id": 16602
+ },
  "Euphonia affinis": {
   "archivo": "sonidos/euphonia-affinis.mp3",
   "autor": "Rodríguez Viky",

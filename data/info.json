@@ -2256,6 +2256,60 @@
    }
   }
  },
+ "Empidonax minimus": {
+  "actualizado": "2026-12-22",
+  "familia": {
+   "comun_en": "Tyrant Flycatchers",
+   "comun_es": "tiranos, papamoscas y parientes",
+   "nombre": "Tyrannidae"
+  },
+  "gbif": {
+   "clave": 2482791,
+   "paises": {
+    "BM": 72,
+    "BS": 1,
+    "BZ": 13163,
+    "CA": 455283,
+    "CO": 4,
+    "CR": 1898,
+    "CU": 5,
+    "ES": 1,
+    "GR": 1,
+    "GT": 9527,
+    "HN": 3724,
+    "IS": 2,
+    "KY": 16,
+    "MX": 39354,
+    "NI": 449,
+    "PA": 35,
+    "PE": 4,
+    "PM": 20,
+    "SV": 2153,
+    "US": 800900,
+    "ZZ": 5
+   },
+   "total": 1326844
+  },
+  "observaciones": 17596,
+  "orden": {
+   "comun_en": "Perching Birds",
+   "comun_es": "Aves de percha",
+   "nombre": "Passeriformes"
+  },
+  "uicn": "LC",
+  "wiki": {
+   "en": {
+    "texto": "The least flycatcher is a small insect-eating bird. It is the smallest Empidonax flycatcher in eastern North America.",
+    "titulo": "Least flycatcher",
+    "url": "https://en.wikipedia.org/wiki/Least_flycatcher"
+   },
+   "es": {
+    "texto": "El mosquero mínimo es una especie de ave paseriforme de la familia Tyrannidae, perteneciente al numeroso género Empidonax. Es un ave migratoria que anida en América del Norte e inverna en México y América Central.",
+    "titulo": "Empidonax minimus",
+    "url": "https://es.wikipedia.org/wiki/Empidonax_minimus"
+   }
+  }
+ },
  "Euphonia affinis": {
   "actualizado": "2026-12-01",
   "familia": {

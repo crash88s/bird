@@ -1684,6 +1684,60 @@
   "taxon": "https://www.inaturalist.org/taxa/16603",
   "taxon_id": 16603
  },
+ "Empidonax minimus": {
+  "alto": 500,
+  "ancho": 500,
+  "archivo": "fotos/empidonax-minimus.jpg",
+  "atribucion": "(c) User:Mdf, some rights reserved (CC BY-SA)",
+  "autor": "User:Mdf",
+  "busqueda": 3,
+  "color": "#686a5b",
+  "fuente": "https://www.inaturalist.org/photos/16897318",
+  "galeria": [
+   {
+    "alto": 400,
+    "ancho": 500,
+    "archivo": "fotos/empidonax-minimus-2.jpg",
+    "autor": "Denis Doucet",
+    "color": "#40352b",
+    "fuente": "https://www.inaturalist.org/photos/40417747",
+    "licencia": "CC BY-NC"
+   },
+   {
+    "alto": 500,
+    "ancho": 333,
+    "archivo": "fotos/empidonax-minimus-3.jpg",
+    "autor": "brian stahls",
+    "color": "#5e5234",
+    "fuente": "https://www.inaturalist.org/photos/281849726",
+    "licencia": "CC BY-NC"
+   },
+   {
+    "alto": 500,
+    "ancho": 342,
+    "archivo": "fotos/empidonax-minimus-4.jpg",
+    "autor": "Greg Lasley",
+    "color": "#73775e",
+    "fuente": "https://www.inaturalist.org/photos/209242",
+    "licencia": "CC BY-NC"
+   },
+   {
+    "alto": 500,
+    "ancho": 333,
+    "archivo": "fotos/empidonax-minimus-5.jpg",
+    "autor": "Cephas",
+    "color": "#918d80",
+    "fuente": "https://www.inaturalist.org/photos/16897312",
+    "licencia": "CC BY-SA"
+   }
+  ],
+  "galeria_fecha": "2026-12-22",
+  "licencia": "CC BY-SA",
+  "lqip": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAAYABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDFlYK3FW7SzcqJCOtQw2gkcNvyQeRV2OQtKFJ2qvakNDJrcbv7popbpy02eoorKV76Elm3gVY+FwainQMw2j5hRRVvSFxkkMOV+Y/MKKKKxcncVz//2Q==",
+  "nombre_inat": "Papamoscas Chico",
+  "taxon": "https://www.inaturalist.org/taxa/16602",
+  "taxon_id": 16602
+ },
  "Euphonia affinis": {
   "alto": 375,
   "ancho": 500,
