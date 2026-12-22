@@ -14,6 +14,8 @@
   let estacion = null;  // datos/panel.json
   let mundo = null;     // el SVG del mapa
   let ultimo = null;    // la última respuesta de /api/panel (para redibujar al cambiar el ancho)
+  let listaEstaciones = null;  // las invitadas (para las alertas)
+  let estadoVivo = null;       // /api/estado: la sonda ahora mismo (batería, último audio)
 
   // ---------- formatos
   const NUM = new Intl.NumberFormat("es-GT");
@@ -267,6 +269,8 @@
       }, {})).map(([k, v]) => ({ k, n: v })).sort((a, b) => b.n - a.n).slice(0, 8), { total: paginas, vacio: "Todavía no hay páginas vistas." })}`;
 
     pintarPublico(r, visitas);
+    pintarAlertas();
+    fetch("/api/estado", { cache: "no-store" }).then((x) => (x.ok ? x.json() : null)).then((j) => { estadoVivo = j; pintarAlertas(); }).catch(() => {});
     pintarActions(r.actions);
     pintarEstacion(r);
     pintarResumen(r, { visitas, paginas, cantos, abrieron, paypal, filas, porHora, grupos, semanal });
@@ -463,7 +467,65 @@
     c.scrollIntoView({ block: "nearest", behavior: "smooth" });
   };
 
+  // cifras de una invitada (datos/panel.json): especies, días, horas y sus últimos 30 días en una línea
+  const resumenInv = (id) => {
+    const q = estacion?.invitadas?.[id];
+    if (!q) return "";
+    const serie = q.dias.map((d) => d[1]);
+    const semana = q.dias.slice(-7);
+    const dias7 = semana.filter((d) => d[1] > 0).length, h7 = semana.reduce((a, d) => a + d[2], 0);
+    return `<div class="pn-inv-cifras"><span><b>${n(q.esp)}</b> especies</span><span><b>${n(q.da)}</b> días con aves</span>
+      <span><b>${q.h}</b> h escuchando</span><span><b>${q.desc}</b> descubiertas</span><span><b>${q.logros}</b>/12 logros</span>
+      <span class="pn-inv-semana">Últimos 7 días: ${plural(dias7, "día con aves", "días con aves")} · ${h7.toFixed(1)} h</span></div>
+      <div class="pn-inv-chispa" title="Especies por día, últimos 30 días">${chispa(serie) || '<span class="pn-nota">Sin aves en los últimos 30 días.</span>'}</div>
+      <a class="pn-inv-ver" href="/estacion/${esc(id)}/" target="_blank" rel="noopener">Ver su página ↗</a>`;
+  };
+
+  // ---------- alertas: lo que pide atención, arriba de todo
+  const pintarAlertas = () => {
+    const caja_ = $(".pn-alertas", raiz);
+    if (!caja_ || !ultimo) return;
+    const al = [];  // [nivel, icono, texto, enlace]
+    const r = ultimo;
+    const vig = r.vigilancia;
+    if (vig && (vig.avisado || vig.pendiente) && !vig.resuelto && vig.motivo) al.push(["rojo", "🚨", `Vigilancia: ${vig.motivo}`, "/sonda/"]);
+    const tel = estadoVivo?.telefono;
+    if (estadoVivo && estadoVivo.minutos != null && estadoVivo.minutos > 35) al.push(["rojo", "🎙️", `La estación principal no sube audio desde hace ${hace(Math.round(estadoVivo.minutos)).replace("hace ", "")}.`, "/sonda/"]);
+    if (tel?.bateria != null && tel.bateria < 25 && tel.estado_bateria !== "CHARGING" && tel.estado_bateria !== "FULL") {
+      al.push([tel.bateria < 12 ? "rojo" : "ambar", "🔋", `Batería de la sonda en ${tel.bateria}% y sin cargar${tel.bateria_horas ? ` (le quedan unas ${Math.round(tel.bateria_horas)} h)` : ""}.`, "/sonda/"]);
+    }
+    if (tel?.temp_cpu != null && tel.temp_cpu >= 70) al.push(["ambar", "🌡️", `El teléfono está caliente: CPU a ${tel.temp_cpu} °C.`, "/sonda/"]);
+    if (estacion?.generado) {
+      const h = (Date.now() - Date.parse(estacion.generado)) / 36e5;
+      if (h > 6) al.push(["rojo", "📰", `El diario no se publica desde hace ${Math.round(h)} h.`, null]);
+    }
+    for (const f of r.actions?.fallidas || []) {
+      if (f.vigilancia) continue;  // «vigilar» falla a propósito para mandar el correo: ya sale arriba
+      al.push(["rojo", "⚙️", `Falló la corrida «${f.nombre}» ${hace(Math.round((Date.now() - Date.parse(f.creada)) / 6e4))}.`, f.url]);
+    }
+    for (const x of (listaEstaciones || []).filter((x) => x.activa && x.minutos != null && x.minutos > 180 && x.minutos < 7 * 1440)) {
+      al.push(["ambar", "📵", `«${x.nombre}» no sube audio desde hace ${hace(Math.round(x.minutos)).replace("hace ", "")}.`, `/estacion/${x.id}/`]);
+    }
+    // visitas: un pico de hoy frente a lo normal de los 14 días anteriores
+    const pd = (r.por_dia || []).slice().sort((a, b) => (a.dia < b.dia ? -1 : 1));
+    const hoyF = r.hasta, hoyV = (pd.find((d) => d.dia === hoyF) || {}).visitas || 0;
+    const previos = pd.filter((d) => d.dia < hoyF).slice(-14).map((d) => d.visitas || 0).sort((a, b) => a - b);
+    const mediana = previos.length ? previos[Math.floor(previos.length / 2)] : 0;
+    if (previos.length >= 5 && hoyV >= Math.max(15, mediana * 3)) al.push(["verde", "📈", `Pico de visitas: ${n(hoyV)} hoy (lo normal es ~${n(mediana)} al día). Mira «De dónde llegan».`, null]);
+    const ultimoDia = estacion?.dias?.[estacion.dias.length - 1];
+    if (ultimoDia?.n?.length) al.push(["verde", "🐦", `${plural(ultimoDia.n.length, "especie nueva", "especies nuevas")} el ${fecha(ultimoDia.f)}: ${ultimoDia.n.map((i) => estacion.especies[i]?.n).filter(Boolean).join(", ")}.`, `/dia/${ultimoDia.f}/`]);
+    const orden = { rojo: 0, ambar: 1, verde: 2 };
+    al.sort((a, b) => orden[a[0]] - orden[b[0]]);
+    const malas = al.filter((a) => a[0] !== "verde").length;
+    caja_.hidden = false;
+    caja_.className = `pn-alertas ${malas ? "pn-alertas-hay" : "pn-alertas-ok"}`;
+    caja_.innerHTML = `<p class="pn-alertas-titulo">${malas ? `${plural(malas, "cosa pide", "cosas piden")} atención` : "✓ Todo en orden: la sonda, el diario y GitHub van bien."}</p>
+      ${al.length ? `<ul>${al.map(([nv, ic, txt, url]) => `<li class="pn-al-${nv}"><span aria-hidden="true">${ic}</span><span>${esc(txt)}</span>${url ? `<a href="${esc(url)}"${/^https?:/.test(url) ? ' target="_blank" rel="noopener"' : ""}>Ver →</a>` : ""}</li>`).join("")}</ul>` : ""}`;
+  };
+
   const pintarEstaciones = (lista) => {
+    listaEstaciones = lista;
+    pintarAlertas();
     const ul = $(".pn-inv-lista", raiz);
     const activas = lista.filter((x) => x.activa), bajas = lista.filter((x) => !x.activa);
     const fila = (x) => {
@@ -474,7 +536,7 @@
         x.bateria != null ? `batería ${x.bateria}%${x.cargando ? " cargando" : ""}` : "", `desde ${fecha(x.creada.slice(0, 10))}`].filter(Boolean).join(" · ") : "";
       return `<li class="pn-est-${est}"><span class="pn-inv-punto"></span>${x.foto ? `<img class="pn-inv-foto" src="/foto-estacion/${esc(x.id)}.jpg?v=${esc(x.foto)}" alt="">` : ""}<div class="pn-inv-txt"><b>${x.emoji && !x.foto ? esc(x.emoji) + " " : ""}${esc(x.nombre)}</b> <small>${esc(txtEst)}</small>
         ${x.nombre_anterior ? `<p class="pn-inv-antes">antes «${esc(x.nombre_anterior)}» · cambió su nombre ${x.nombre_cambiado ? fecha(x.nombre_cambiado.slice(0, 10)) : ""}</p>` : ""}
-        ${det ? `<p>${esc(det)}</p>` : ""}</div><div class="pn-inv-botones">
+        ${det ? `<p>${esc(det)}</p>` : ""}${x.activa ? resumenInv(x.id) : ""}</div><div class="pn-inv-botones">
         <button type="button" data-inv="enlace" data-id="${esc(x.id)}" data-nombre="${esc(x.nombre)}">${x.activa ? "Enlace nuevo" : "Reactivar"}</button>
         ${x.foto ? `<button type="button" data-inv="quitar_foto" data-id="${esc(x.id)}" data-nombre="${esc(x.nombre)}">Quitar foto</button>` : ""}
         ${x.activa ? `<button type="button" data-inv="baja" data-id="${esc(x.id)}" data-nombre="${esc(x.nombre)}" class="pn-inv-peligro">Dar de baja</button>` : ""}</div></li>`;

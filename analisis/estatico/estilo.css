@@ -2124,3 +2124,85 @@ a.grabada-por:hover { filter: brightness(1.1); text-decoration: underline; text-
 .pk-falta .pk-num { top: 6px; left: 6px; background: transparent; color: var(--tenue); backdrop-filter: none; padding: 0; }
 .pk-falta .quetzal { width: 40px; height: 40px; filter: grayscale(1) brightness(.35); opacity: .7; }
 .pk-q { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--linea); font: 700 1.2rem var(--serif); }
+
+/* ------------------------------------------------------------------ especie: su ritmo (reloj, meses, estaciones) */
+.ritmo { margin-top: 30px; }
+.ritmo-rejilla { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.ritmo-caja { display: flex; flex-direction: column; padding: 16px 18px; border-radius: 18px; background: var(--superficie); border: 1px solid var(--linea); }
+.ritmo-caja h3 { margin: 0 0 10px; font: 600 .75rem var(--sans); letter-spacing: .1em; text-transform: uppercase; color: var(--tenue); }
+.ritmo-caja .nota { margin: auto 0 0; padding-top: 10px; font-size: .8rem; }
+.rl-reloj { width: 100%; max-width: 240px; margin: 0 auto; display: block; }
+.rl-aro { fill: none; stroke: var(--linea); }
+.rl-noche { fill: color-mix(in srgb, var(--tinta) 8%, transparent); }
+.rl-gajo { fill: var(--verde); transition: opacity .15s; }
+.rl-gajo:hover { opacity: 1 !important; fill: var(--ambar); }
+.rl-hora { font: 600 11px var(--sans); fill: var(--tenue); text-anchor: middle; }
+.rl-centro { font: 700 20px var(--serif); fill: var(--tinta); text-anchor: middle; }
+.rl-centro-sub { font: 500 10px var(--sans); fill: var(--tenue); text-anchor: middle; }
+.rm-meses { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px; align-items: end; height: 180px; }
+.rm-meses li { display: flex; flex-direction: column; align-items: center; gap: 6px; height: 100%; }
+.rm-barra { flex: 1; width: 100%; display: flex; align-items: flex-end; border-radius: 6px; background: color-mix(in srgb, var(--linea) 55%, transparent); overflow: hidden; }
+.rm-barra i { display: block; width: 100%; border-radius: 6px 6px 0 0; background: linear-gradient(to top, var(--verde), color-mix(in srgb, var(--verde) 55%, var(--ambar))); }
+.rm-sin .rm-barra { background: repeating-linear-gradient(45deg, transparent 0 4px, var(--linea) 4px 5px); }
+.rm-meses b { font: 600 .62rem var(--sans); color: var(--tenue); text-transform: capitalize; }
+.rm-con b { color: var(--tinta); }
+.re-lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.re-lista li { display: grid; grid-template-columns: 36px 1fr auto auto; align-items: center; gap: 10px; }
+.re-cara { display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 50%; overflow: hidden;
+  font-size: 1.2rem; line-height: 1; background: var(--papel); border: 1px solid var(--linea); }
+.re-cara .avatar-foto { width: 100%; height: 100%; object-fit: cover; border-radius: 0; }
+.re-txt { display: flex; flex-direction: column; gap: 4px; min-width: 0; font-size: .9rem; }
+.re-txt a { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.re-barra { display: block; height: 6px; border-radius: 999px; background: var(--linea); overflow: hidden; }
+.re-barra i { display: block; height: 100%; border-radius: inherit; background: var(--verde); }
+.re-lista b { font: 700 1rem var(--serif); }
+.re-lista small { width: 3em; text-align: right; color: var(--tenue); }
+@media (max-width: 860px) { .ritmo-rejilla { grid-template-columns: 1fr; } }
+
+/* ------------------------------------------------------------------ /estaciones/: la semana en la red */
+.semana-red { margin: 0 0 26px; padding: 18px 20px 20px; border-radius: 22px; border: 1px solid var(--linea);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--ambar) 8%, var(--superficie)), var(--superficie) 55%); }
+.sr-cabeza { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 16px; margin-bottom: 12px; }
+.sr-cabeza h2 { margin: 0; }
+.sr-rejilla { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+.sr-caja { padding: 12px 14px; border-radius: 16px; background: var(--papel); border: 1px solid var(--linea); }
+.sr-titulo { margin: 0 0 8px; display: flex; align-items: center; gap: 8px; font: 600 .85rem var(--sans); }
+.sr-titulo span { font-size: 1.15rem; }
+.sr-caja ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 7px; }
+.sr-caja li { display: grid; grid-template-columns: 18px 28px 1fr auto; align-items: center; gap: 8px; font-size: .88rem; }
+.sr-caja li a { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--tinta); }
+.sr-caja li b { font: 700 .9rem var(--serif); }
+.sr-pos { font: 700 .75rem var(--sans); color: var(--tenue); text-align: center; }
+.sr-caja li:first-child .sr-pos { color: #e0a92e; }
+.sr-cara { display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; overflow: hidden;
+  font-size: 1rem; line-height: 1; background: var(--superficie); border: 1px solid var(--linea); }
+.sr-cara .avatar-foto { width: 100%; height: 100%; object-fit: cover; border-radius: 0; }
+
+/* panel: alertas arriba */
+.pn-alertas { margin: 0 0 14px; padding: 14px 18px; border-radius: 16px; border: 1px solid var(--linea); background: var(--superficie); }
+.pn-alertas-hay { border-color: color-mix(in srgb, var(--rojo) 55%, var(--linea)); background: color-mix(in srgb, var(--rojo) 7%, var(--superficie)); }
+.pn-alertas-ok { border-color: color-mix(in srgb, var(--verde) 45%, var(--linea)); }
+.pn-alertas-titulo { margin: 0; font: 600 .95rem var(--sans); }
+.pn-alertas-ok .pn-alertas-titulo { color: var(--verde); }
+.pn-alertas ul { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.pn-alertas li { display: grid; grid-template-columns: 26px 1fr auto; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 10px;
+  background: var(--papel); border-left: 4px solid var(--tenue); font-size: .9rem; }
+.pn-al-rojo { border-left-color: var(--rojo) !important; }
+.pn-al-ambar { border-left-color: var(--ambar) !important; }
+.pn-al-verde { border-left-color: var(--verde) !important; }
+.pn-alertas li a { font: 600 .82rem var(--sans); white-space: nowrap; }
+/* panel: cifras de cada invitada */
+.pn-inv-cifras { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 6px; font-size: .82rem; color: var(--tenue); }
+.pn-inv-cifras b { color: var(--tinta); font-weight: 700; }
+.pn-inv-semana { flex-basis: 100%; }
+.pn-inv-chispa { margin-top: 6px; max-width: 360px; height: 30px; }
+.pn-inv-chispa .pn-chispa { width: 100%; height: 30px; margin: 0; padding: 0; }
+.pn-inv-ver { display: inline-block; margin-top: 4px; font: 600 .8rem var(--sans); }
+.re-txt a { white-space: normal; }
+.sr-rejilla { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 900px) { .sr-rejilla { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .sr-rejilla { grid-template-columns: 1fr; } }
+.sr-caja li { grid-template-columns: 18px 28px minmax(0, 1fr); row-gap: 0; }
+.sr-caja li a { white-space: normal; }
+.sr-caja li b { grid-column: 3; font-size: .8rem; color: var(--tenue); font-family: var(--sans); font-weight: 600; }
+.sr-caja li .sr-pos, .sr-caja li .sr-cara { grid-row: span 2; }

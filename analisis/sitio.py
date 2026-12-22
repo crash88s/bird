@@ -533,6 +533,16 @@ class Estacion:
                 if esp.get("geo") is not None:
                     v["geo"] = min(v.get("geo") or 1.0, esp["geo"])
                 v["detecciones"] += esp["n"]
+                # quién la oyó: cada invitada (id) y la principal ("")
+                pe = v.setdefault("por_estacion", {})
+                de_inv = esp.get("estaciones") or {}
+                for k, m_ in de_inv.items():
+                    pe[k] = pe.get(k, 0) + m_["n"]
+                resto = esp["n"] - sum(m_["n"] for m_ in de_inv.values())
+                if resto > 0:
+                    pe[""] = pe.get("", 0) + resto
+                pm = v.setdefault("por_mes", [0] * 12)
+                pm[dia["d"].month - 1] += esp["n"]
                 v["ultima_fecha"] = dia["fecha"]
                 v["ultima_hora"] = esp["ultima"]
                 m = esp["mejor"]
@@ -2427,9 +2437,7 @@ class Sitio:
             (t("Días", "Days"), f'{v["dias"]}'),
             (t("Detecciones", "Detections"), miles(v["detecciones"]))])
         sol = self.sol(est.dias[-1]) if est.dias else None
-        horas_panel = (f'<section class="panel"><h2>{t("A qué hora canta", "When it sings")}</h2>'
-                       f'<p class="nota">{t("Todas sus detecciones, sumadas por hora del día.", "All its detections, added up by hour of day.")}</p>'
-                       f'{grafica_especie(horas, sol)}</section>')
+        horas_panel = self.ritmo_especie(v, sol)
         # calendarios de los últimos 12 meses: más verde = más detecciones ese día
         hoy = est.ahora.date()
         desde = est.dias[0]["d"]
@@ -2458,6 +2466,80 @@ class Sitio:
         nav = self.nav_especies(anterior, siguiente)
         sobre, mundo = self.sobre_especie(v)
         return f'<article class="especie-pag">{cabeza}{sobre}{datos}{mundo}{horas_panel}{dias_panel}{nav}</article>'
+
+    def ritmo_especie(self, v: dict, sol: tuple[float, float] | None) -> str:
+        """Su ritmo en tres tarjetas: un reloj de 24 horas (cuándo canta, con la noche sombreada), los meses del año en
+        que se ha oído y qué estaciones la escucharon."""
+        est = self.est
+        horas = v["horas"]
+        tope = max(horas + [1])
+        cx = cy = 110
+        r0, r1 = 38, 100
+        piezas = []
+        if sol:  # la noche: un anillo tenue de la puesta a la salida del sol
+            a_, b_ = sol
+            def arco(h0, h1):
+                g0, g1 = math.radians(h0 / 24 * 360 - 90), math.radians(h1 / 24 * 360 - 90)
+                grande = 1 if (h1 - h0) % 24 > 12 else 0
+                return (f'<path class="rl-noche" d="M{cx + r1 * math.cos(g0):.1f} {cy + r1 * math.sin(g0):.1f} '
+                        f'A{r1} {r1} 0 {grande} 1 {cx + r1 * math.cos(g1):.1f} {cy + r1 * math.sin(g1):.1f} '
+                        f'L{cx + r0 * math.cos(g1):.1f} {cy + r0 * math.sin(g1):.1f} '
+                        f'A{r0} {r0} 0 {grande} 0 {cx + r0 * math.cos(g0):.1f} {cy + r0 * math.sin(g0):.1f}Z"/>')
+            piezas.append(arco(b_, a_ + 24) if b_ > a_ else "")
+        for h in range(24):
+            if not horas[h]:
+                continue
+            largo = r0 + 4 + (r1 - r0 - 4) * horas[h] / tope
+            g0, g1 = math.radians((h + .12) / 24 * 360 - 90), math.radians((h + .88) / 24 * 360 - 90)
+            fuerza = .35 + .65 * horas[h] / tope
+            piezas.append(f'<path class="rl-gajo" style="opacity:{fuerza:.2f}" d="M{cx + r0 * math.cos(g0):.1f} {cy + r0 * math.sin(g0):.1f} '
+                          f'L{cx + largo * math.cos(g0):.1f} {cy + largo * math.sin(g0):.1f} '
+                          f'A{largo:.1f} {largo:.1f} 0 0 1 {cx + largo * math.cos(g1):.1f} {cy + largo * math.sin(g1):.1f} '
+                          f'L{cx + r0 * math.cos(g1):.1f} {cy + r0 * math.sin(g1):.1f}Z">'
+                          f'<title>{h}:00–{h + 1}:00 · {miles(horas[h])} {plural(horas[h], "detección", "detecciones", "detection", "detections")}</title></path>')
+        for h, txt in ((0, "0"), (6, "6"), (12, "12"), (18, "18")):
+            g = math.radians(h / 24 * 360 - 90)
+            piezas.append(f'<text class="rl-hora" x="{cx + 108 * math.cos(g):.1f}" y="{cy + 108 * math.sin(g) + 4:.1f}">{txt}</text>')
+        pico = max(range(24), key=lambda h: horas[h])
+        reloj = (f'<svg class="rl-reloj" viewBox="-6 -6 232 232" role="img" aria-label="{t("Detecciones por hora del día", "Detections by hour of day")}">'
+                 f'<circle class="rl-aro" cx="{cx}" cy="{cy}" r="{r1}"/><circle class="rl-aro" cx="{cx}" cy="{cy}" r="{r0}"/>'
+                 + "".join(piezas)
+                 + f'<text class="rl-centro" x="{cx}" y="{cy - 2}">{pico}:00</text>'
+                 f'<text class="rl-centro-sub" x="{cx}" y="{cy + 14}">{t("su hora", "peak hour")}</text></svg>')
+        # los meses: más alto = más detecciones; los que la estación no grabó, punteados
+        grabados = {d["d"].month for d in est.dias}
+        pm = v.get("por_mes") or [0] * 12
+        tope_m = max(pm + [1])
+        meses = "".join(
+            f'<li class="{"rm-sin" if m + 1 not in grabados else "rm-con" if pm[m] else "rm-cero"}" '
+            f'title="{t(MESES[m].capitalize(), MONTHS[m])}: {miles(pm[m]) if m + 1 in grabados else t("sin grabar", "not recording")}">'
+            f'<span class="rm-barra"><i style="height:{max(4, round(pm[m] / tope_m * 100)) if pm[m] else 0}%"></i></span>'
+            f'<b>{t(MESES[m][:3], MONTHS[m][:3])}</b></li>' for m in range(12))
+        # las estaciones
+        pe = v.get("por_estacion") or {"": v["detecciones"]}
+        total = sum(pe.values()) or 1
+        filas = []
+        for k, n in sorted(pe.items(), key=lambda kv: -kv[1]):
+            if k:
+                r = est.red.get(k)
+                if not r:
+                    continue
+                cara = avatar_estacion(r)
+                nombre = f'<a href="{u(f"/estacion/{k}/")}">{t(f"«{e(r["nombre"])}»", f"“{e(r["nombre"])}”")}</a>'
+            else:
+                cara = "📡"
+                nombre = f'<a href="{u("/sonda/")}">{t("La estación principal", "The main station")}</a>'
+            filas.append(f'<li><span class="re-cara" aria-hidden="true">{cara}</span><span class="re-txt">{nombre}'
+                         f'<span class="re-barra"><i style="width:{max(3, round(n / total * 100))}%"></i></span></span>'
+                         f'<b>{miles(n)}</b><small>{round(n / total * 100)}%</small></li>')
+        return (f'<section class="ritmo"><h2>{t("Su ritmo", "Its rhythm")}</h2><div class="ritmo-rejilla">'
+                f'<div class="ritmo-caja"><h3>{t("A qué hora canta", "When it sings")}</h3>{reloj}'
+                f'<p class="nota">{t("Cada gajo es una hora; más largo, más detecciones. Lo sombreado es la noche.", "Each slice is an hour; longer means more detections. The shaded part is night.")}</p></div>'
+                f'<div class="ritmo-caja"><h3>{t("En qué meses", "Which months")}</h3><ol class="rm-meses">{meses}</ol>'
+                f'<p class="nota">{t("Detecciones por mes. Los meses punteados todavía no se grababan.", "Detections per month. Dotted months were not being recorded yet.")}</p></div>'
+                f'<div class="ritmo-caja"><h3>{t("Quién la escuchó", "Who heard it")}</h3><ul class="re-lista">{"".join(filas)}</ul>'
+                f'<p class="nota">{t("Detecciones de cada estación de la red.", "Detections by each station in the network.")}</p></div>'
+                f'</div></section>')
 
     def vida_de(self, cientifico: str) -> list | None:
         """Lo de EltonTraits para esa especie (dieta, dónde busca comida, si es nocturna y su peso; ver alimento.py)."""
@@ -3112,6 +3194,52 @@ class Sitio:
   <a href="{u("/sumate/")}">{t("Así funciona", "How it works")} →</a></p>
 </article>'''
 
+    def semana_red(self, activas: list[dict]) -> str:
+        """La semana en la red: quién destacó entre las invitadas en los últimos 7 días (más especies, más horas,
+        más detecciones y el canto más temprano). Amable: solo los tres primeros de cada cosa, sin últimos lugares."""
+        est = self.est
+        hoy = est.ahora.date()
+        desde = hoy - timedelta(days=6)
+        dias = [d for d in est.dias if desde <= d["d"] <= hoy]
+        datos = {r["id"]: {"r": r, "esp": set(), "seg": 0, "n": 0, "temprano": None} for r in activas}
+        for d in dias:
+            for ident, seg in d["seg_invitadas"].items():
+                if ident in datos:
+                    datos[ident]["seg"] += seg
+            for x in d["confirmadas"]:
+                for ident, m in (x.get("estaciones") or {}).items():
+                    if ident not in datos:
+                        continue
+                    q = datos[ident]
+                    q["esp"].add(x["cientifico"])
+                    q["n"] += m["n"]
+                    if 3 * 3600 <= m["primera"] < 12 * 3600 and (q["temprano"] is None or m["primera"] < q["temprano"]):
+                        q["temprano"] = m["primera"]
+        categorias = [
+            ("🏆", t("Más especies", "Most species"), lambda q: len(q["esp"]), lambda v: f'{v} {plural(v, "especie", "especies", "species", "species")}', True),
+            ("⏱️", t("Más horas escuchando", "Most hours listening"), lambda q: q["seg"] / 3600, lambda v: f'{v:.1f} h', True),
+            ("🔊", t("Más detecciones", "Most detections"), lambda q: q["n"], lambda v: miles(v), True),
+            ("🌅", t("El canto más temprano", "Earliest song"), lambda q: q["temprano"], lambda v: hora(v), False),
+        ]
+        cajas = []
+        for icono, titulo, valor, texto, mayor in categorias:
+            filas = [(valor(q), q["r"]) for q in datos.values() if valor(q)]
+            filas.sort(key=lambda x: -x[0] if mayor else x[0])
+            if not filas:
+                continue
+            items = "".join(
+                f'<li><span class="sr-pos">{i + 1}</span><span class="sr-cara" aria-hidden="true">{avatar_estacion(r)}</span>'
+                f'<a href="{u(f"/estacion/{r["id"]}/")}">{t(f"«{e(r["nombre"])}»", f"“{e(r["nombre"])}”")}</a><b>{texto(v)}</b></li>'
+                for i, (v, r) in enumerate(filas[:3]))
+            cajas.append(f'<div class="sr-caja"><p class="sr-titulo"><span aria-hidden="true">{icono}</span>{titulo}</p><ol>{items}</ol></div>')
+        rango = f'{fecha_corta(desde)} – {fecha_corta(hoy)}'
+        if not cajas:
+            cuerpo = f'<p class="nota">{t("Esta semana las invitadas todavía no han escuchado aves. ¡La tabla se llena sola!", "No guest station has heard birds this week yet. The table fills itself!")}</p>'
+        else:
+            cuerpo = f'<div class="sr-rejilla">{"".join(cajas)}</div>'
+        return (f'<section class="semana-red"><div class="sr-cabeza"><h2>{t("La semana en la red", "This week in the network")}</h2>'
+                f'<p class="rt-kicker">{rango}</p></div>{cuerpo}</section>')
+
     def cuerpo_red(self) -> str:
         """/estaciones/: la red como una constelación (la principal al centro, las invitadas alrededor), las cifras de
         toda la red, la principal destacada, una tarjeta por invitada (avatar, si escucha, cifras y logros) y una
@@ -3221,6 +3349,7 @@ class Sitio:
   </div>
   {constelacion}
 </header>
+{self.semana_red(activas)}
 <ul class="rt-lista">{"".join(tarjeta_inv(r) for r in activas)}{tarjeta_vacia}{tarjeta_principal}</ul>
 </article>"""
 
@@ -3848,7 +3977,15 @@ class Sitio:
             "especies": [{"s": v["slug"], "n": v["nombre"], "c": v["cientifico"], "d": v["dias"], "x": v["detecciones"],
                           "f": v["foto"]["archivo"] if v.get("foto") else None,
                           "v": bool(v.get("foto") and es_vertical(v["foto"])),
-                          "k": (nivel(v.get("geo")) or NIVELES[-1])[1]} for v in vida],
+                          "k": (nivel(v.get("geo")) or NIVELES[-1])[1],
+                          "p": v["primera_fecha"], "e": v.get("descubierta_por")} for v in vida],
+            # cada invitada, para su fila del panel: totales y sus últimos 30 días (especies y horas por día)
+            "invitadas": {r["id"]: {
+                "esp": len(r["especies"]), "da": len(r["dias_aves"]), "h": round(r["segundos"] / 3600, 1),
+                "desc": len(r["descubiertas"]), "logros": sum(l["ganado"] for l in r["logros"]),
+                "dias": [[d["fecha"], sum(1 for x in d["confirmadas"] if r["id"] in (x.get("estaciones") or {})),
+                          round(d["seg_invitadas"].get(r["id"], 0) / 3600, 1)] for d in est.dias[-30:]],
+            } for r in est.red.values()},
             "dias": [{"f": d["fecha"], "d": d["detecciones"], "h": round(d["segundos"] / 3600, 1),
                       "s": [indice[x["cientifico"]] for x in d["confirmadas"] if x["cientifico"] in indice],
                       "n": [indice[c] for c in d["nuevas"] if c in indice]}
@@ -3892,6 +4029,7 @@ class Sitio:
   </header>
   <p class="pn-aviso" role="status" hidden></p>
   <section class="pn-escuchar"><h2>Actualizar el diario</h2>{self.barra_actualizar()}</section>
+  <section class="pn-alertas" hidden aria-live="polite"></section>
   <div class="pn-kpis"></div>
   <section class="pn-resumen" hidden></section>
   <div class="pn-rejilla">

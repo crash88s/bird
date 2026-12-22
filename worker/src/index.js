@@ -167,7 +167,8 @@ const worker = {
   // el horario de GitHub Actions se atrasa, a veces horas, y hasta se salta corridas.
   async scheduled(evento, env, ctx) {
     const d = new Date(evento.scheduledTime || Date.now());
-    const tareas = [vigilarEstacion(env).catch((e) => console.error("vigilancia", e))];
+    const tareas = [vigilarEstacion(env).catch((e) => console.error("vigilancia", e)),
+      avisarEspeciesNuevas(env).catch((e) => console.error("especies nuevas", e))];
     if (d.getUTCHours() % 2 === 1 && d.getUTCMinutes() < 30) {  // cada 2 horas: 1:07, 3:07… 23:07 de Guatemala
       tareas.push(actualizacionProgramada(env, evento.cron));
     }
@@ -565,6 +566,46 @@ async function vigilarEstacion(env) {
   console.log("vigilancia: aviso enviado", porCelular ? "(celular)" : "", porCorreo ? "(correo)" : "", motivo);
 }
 
+// ------------------------------------------------------------------ aviso de especies nuevas (Telegram)
+// Cada 30 minutos: si el diario publicado (sitio/datos/panel.json) tiene especies que nunca se han avisado, manda una
+// foto por Telegram con su nombre, rareza y quién la descubrió. Solo especies nuevas para el diario: las que ya
+// estaban no se repiten. La lista de avisadas vive en estado/especies-avisadas.json; la primera vez se llena sin
+// mandar nada (si no, llegarían las 57 de golpe).
+const RAREZAS = { "muy-rara": "◆◆◆◆◆ muy rara", rara: "◆◆◆◆ rara", "poco-comun": "◆◆◆ poco común", comun: "◆◆ común", "muy-comun": "◆ muy común" };
+async function avisarEspeciesNuevas(env) {
+  if (!env.TELEGRAM_TOKEN || !env.TELEGRAM_CHAT) return;
+  const datos = await leerJson(env, "sitio/datos/panel.json");
+  if (!datos?.especies?.length) return;
+  const previo = await leerJson(env, "estado/especies-avisadas.json");
+  if (previo?.generado === datos.generado) return;  // el diario no ha cambiado desde la última revisión
+  const avisadas = new Set(previo?.slugs || []);
+  const nuevas = previo ? datos.especies.filter((x) => !avisadas.has(x.s)) : [];
+  const sitio = env.SITIO_URL || "https://aves.selvinmejia.com";
+  const enviadas = [];
+  for (const x of nuevas.slice(0, 5)) {  // más de 5 de golpe sería raro: las demás van en un solo mensaje
+    const texto = [`🐦 Especie nueva en el diario: ${x.n}`, x.c ? `(${x.c})` : "",
+      x.k && RAREZAS[x.k] ? `\n${RAREZAS[x.k]}` : "", x.e ? `\nLa descubrió la estación «${x.e}»` : "\nLa descubrió la estación principal",
+      x.p ? ` el ${x.p}` : "", `\n${sitio}/especie/${x.s}/`].join(" ").replace(/ \n/g, "\n");
+    const r = x.f
+      ? await telegram(env, "sendPhoto", { chat_id: env.TELEGRAM_CHAT, photo: `${sitio}/${x.f}`, caption: texto.slice(0, 1000) }).catch(() => ({ ok: false }))
+      : { ok: false };
+    const ok = r.ok || (await avisarTelegram(env, texto));
+    if (ok) enviadas.push(x.s);
+  }
+  if (nuevas.length > 5) {
+    const resto = nuevas.slice(5);
+    if (await avisarTelegram(env, `🐦 Y ${resto.length} especies nuevas más: ${resto.map((x) => x.n).join(", ")}. ${sitio}/especies/`)) {
+      enviadas.push(...resto.map((x) => x.s));
+    }
+  }
+  // las que no se pudieron avisar se reintentan en la próxima revisión (no se anotan)
+  const fallaron = new Set(nuevas.map((x) => x.s).filter((s_) => !enviadas.includes(s_)));
+  const slugs = previo ? [...avisadas, ...enviadas] : datos.especies.map((x) => x.s);
+  await env.BUCKET.put("estado/especies-avisadas.json",
+    JSON.stringify({ generado: fallaron.size ? null : datos.generado, slugs }), { httpMetadata: { contentType: "application/json" } });
+  if (enviadas.length) console.log("especies nuevas avisadas:", enviadas.join(", "));
+}
+
 // Avisos al celular: manda por cada canal configurado; true si salió por alguno.
 async function avisarCelular(env, texto) {
   const r = await Promise.all([avisarTelegram(env, texto), avisarWhatsApp(env, texto)]);
@@ -699,6 +740,9 @@ async function usoActions(env) {
     // un mes completo a este ritmo (lo que importa para el mes que viene)
     mes_completo: ritmo == null ? null : Math.round(ritmo * 30), dias_del_mes: diasDelMes,
     tipos, por_dia: Object.entries(porDia).sort().map(([dia, min]) => ({ dia, min })),
+    // corridas que fallaron en las últimas 48 horas (para las alertas del panel)
+    fallidas: corridas.filter((c) => c.conclusion === "failure" && Date.now() - Date.parse(c.created_at) < 48 * 36e5)
+      .slice(0, 5).map((c) => ({ nombre: c.name, creada: c.created_at, url: c.html_url, vigilancia: (c.path || "").endsWith("vigilar.yml") })),
   };
   await env.BUCKET.put("estado/actions.json", JSON.stringify(salida));
   return salida;
@@ -1010,9 +1054,12 @@ async function panel(req, env) {
   ]);
   const filas = (i) => r[i].results || [];
   const conteo = (i) => Object.fromEntries(filas(i).map((x) => [x.k, x.n]));
-  const actions = await usoActions(env).catch((e) => ({ error: String(e).slice(0, 120) }));
+  const [actions, vigilancia] = await Promise.all([
+    usoActions(env).catch((e) => ({ error: String(e).slice(0, 120) })),
+    leerJson(env, "estado/vigilancia.json").catch(() => null),
+  ]);
   return json({
-    actions,
+    actions, vigilancia,
     dias, desde, hasta: fechaLocal(hoy, env.ZONA_HORARIA),
     totales: conteo(0), anteriores: conteo(1), por_dia: filas(2),
     origenes: filas(3), paginas: filas(4), cantos: filas(5), paises: filas(6), dispositivos: filas(7), idiomas: filas(8),

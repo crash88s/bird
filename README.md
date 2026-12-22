@@ -286,6 +286,9 @@ bash invitar.sh baja <id>        # la da de baja (lo ya escuchado queda en el di
   El orden de las invitadas lo fija `estaciones_primero`; la principal va al final de /estaciones/. Las fotos que se lucen
   (tarjetas, mapa, tarjetas para compartir) van de las aves más raras a las más comunes, con las palomas al final
   (`fotos_al_final`, por género) y nunca las de `fotos_nunca`.
+- **Especies nuevas por Telegram:** cada 30 minutos el Worker compara las especies del diario publicado
+  (`datos/panel.json`) con `estado/especies-avisadas.json` y manda la foto de cada especie nueva para el diario (nunca
+  las que ya estaban) al mismo chat de las alertas (`TELEGRAM_TOKEN` y `TELEGRAM_CHAT`).
   Desde /sumate/ cada una puede cambiar su nombre (hasta 10 caracteres), elegir un emoji o una foto de su galería
   (recortada a 256×256 en el teléfono, `/foto-estacion/<id>.jpg`; el panel puede quitarla) y una frase (hasta 40) (con filtro de groserías,
   insultos y nombres repetidos o que se hagan pasar por la estación; el panel muestra su nombre anterior) (`PUT /api/invitada/perfil`); `diario.py` los copia a
