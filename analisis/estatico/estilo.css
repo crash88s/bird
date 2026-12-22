@@ -2012,3 +2012,8 @@ a.grabada-por:hover { filter: brightness(1.1); text-decoration: underline; text-
 .rc-vacio .rc-nombre { color: var(--tenue); }
 .rc-vacio:hover .rc-avatar { border-color: var(--verde); color: var(--verde); }
 .rc-centro { flex-direction: column-reverse; }
+/* el estado va sobre la foto, en la esquina, para no tapar la fecha */
+.rt-estado { top: -166px; right: 12px; background: rgb(15 18 14 / .72); color: #e9e4d6; border-color: rgb(255 255 255 / .18);
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.rt-estado[data-estado="escuchando"] { color: #9fe08f; }
+.rt-avatar + .rt-estado { margin-left: 0; }
