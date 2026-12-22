@@ -726,15 +726,16 @@
       secInv.hidden = !lista.length;
       secInv.querySelector("ul").replaceChildren(...lista.map((x) => {
         const li = document.createElement("li");
-        const activa = x.minutos != null && x.minutos <= 25;
+        // /api/estado solo dice si escucha (su batería y sus horas son privadas)
+        const activa = x.estado === "escuchando";
         // misma tarjeta que la salud del teléfono (.tarjeta), en la misma rejilla: se alinean
-        li.className = "tarjeta " + (activa ? "ok" : x.minutos != null && x.minutos <= 180 ? "alerta" : "apagado");
-        const det = [
-          x.minutos == null ? L("todavía no ha subido audio", "no audio uploaded yet") : L(`último audio ${hace(x.minutos)}`, `last audio ${hace(x.minutos)}`),
-          x.subidos_hoy ? L(`${x.subidos_hoy} bloques hoy`, `${x.subidos_hoy} blocks today`) : "",
-          x.bateria != null ? L(`batería ${x.bateria}%`, `battery ${x.bateria}%`) + (x.cargando ? L(" cargando", " charging") : "") : "",
-          x.visible === false && x.reporte_min != null && x.reporte_min < 30 ? L("la página quedó en segundo plano", "the page went to the background") : "",
-        ].filter(Boolean).join(" · ");
+        li.className = "tarjeta " + (activa ? "ok" : x.estado === "pausa" ? "alerta" : "apagado");
+        const det = {
+          escuchando: L("escuchando para el diario", "listening for the diary"),
+          pausa: L("en pausa por ahora", "paused for now"),
+          sin_audio: L("hace rato que no escucha", "not listening for a while"),
+          nueva: L("todavía no ha subido audio", "no audio uploaded yet"),
+        }[x.estado] || "";
         li.innerHTML = '<p class="t-nombre"><span></span><span class="t-aviso"></span></p><p class="t-valor"></p><p class="t-detalle"></p>';
         li.querySelector(".t-nombre span").textContent = L("Estación invitada", "Guest station");
         li.querySelector(".t-aviso").textContent = activa ? L("Escuchando", "Listening") : L("Sin audio", "No audio");

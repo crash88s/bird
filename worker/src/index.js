@@ -92,6 +92,15 @@ function conSeguridad(res) {
   return r;
 }
 
+// %-escapes mal formados (p. ej. /%E0%A4%A) no son un error del servidor: no existe esa página
+function decodificar(x) {
+  try {
+    return decodeURIComponent(x);
+  } catch {
+    return null;
+  }
+}
+
 async function responder(req, env, ctx) {
   const p = new URL(req.url).pathname;
   try {
@@ -107,7 +116,10 @@ async function responder(req, env, ctx) {
     if (p === "/api/verificar") {
       return (await autorizado(req, env.SUBIDA_TOKEN)) ? json({ ok: true }) : json({ error: "token inválido" }, 401);
     }
-    if (p.startsWith("/api/admin/")) return await admin(req, env, decodeURIComponent(p.slice("/api/admin/".length)));
+    if (p.startsWith("/api/admin/")) {
+      const ruta = decodificar(p.slice("/api/admin/".length));
+      return ruta == null ? json({ error: "no existe" }, 404) : await admin(req, env, ruta);
+    }
     if (p.startsWith("/api/")) return json({ error: "no existe" }, 404);
     if (p.startsWith("/foto-estacion/")) {
       const m = /^\/foto-estacion\/([a-z0-9]{6})\.jpg$/.exec(p);
@@ -119,7 +131,8 @@ async function responder(req, env, ctx) {
       if (!CLIP.test(ruta)) return new Response("No encontrado", { status: 404 });
       return await servir(req, env, "clips/" + ruta, "public, max-age=86400");
     }
-    return await sitio(req, env, decodeURIComponent(p));
+    const ruta = decodificar(p);
+    return ruta == null ? await noEncontrado(env) : await sitio(req, env, ruta);
   } catch (e) {
     if (e instanceof ConflictoRegistro) return json({ error: "se cruzó con otro cambio: intenta de nuevo" }, 409);
     console.error(e);
@@ -226,11 +239,17 @@ async function estado(env) {
     });
   }
   if (tel) {
-    // la ubicación de la sonda no sale en el estado público (el mapa ya muestra zonas aproximadas)
-    const { lat: _lat, lon: _lon, precision_m: _p, ubicacion_s: _u, ...t } = await tel.json();
+    // la ubicación de la sonda no sale en el estado público (el mapa ya muestra zonas aproximadas), ni la compañía
+    // del teléfono ni cuánto lleva encendido: no hacen falta para ver si escucha
+    const { lat: _lat, lon: _lon, precision_m: _p, ubicacion_s: _u, operador: _o, uptime_s: _up, ...t } = await tel.json();
     salida.telefono = { ...t, minutos: hace(t.ts) };
   }
-  salida.invitadas = await resumenInvitadas(env).catch(() => []);
+  // de las invitadas, solo quién es y si está escuchando: ni su batería ni a qué hora subió audio (eso dice cuándo hay
+  // alguien en su casa). El detalle completo lo ve solo el panel.
+  salida.invitadas = (await resumenInvitadas(env).catch(() => [])).map((x) => ({
+    id: x.id, nombre: x.nombre, emoji: x.emoji, frase: x.frase, foto: x.foto,
+    estado: x.minutos == null ? "nueva" : x.minutos <= 25 ? "escuchando" : x.minutos <= 180 ? "pausa" : "sin_audio",
+  }));
   salida.actualizacion = {
     pedida: act ? (await act.json()).pedida : null,
     publicada: gen ? gen.uploaded.toISOString() : null,
@@ -836,7 +855,7 @@ const claveSesion = (env) => crypto.subtle.importKey("raw", new TextEncoder().en
   { name: "HMAC", hash: "SHA-256" }, false, ["sign", "verify"]);
 
 async function crearSesion(email, env) {
-  const datos = b64url(new TextEncoder().encode(JSON.stringify({ e: email, x: Date.now() + SESION_DIAS * 864e5 })));
+  const datos = b64url(new TextEncoder().encode(JSON.stringify({ e: email, i: Date.now(), x: Date.now() + SESION_DIAS * 864e5 })));
   const firma = new Uint8Array(await crypto.subtle.sign("HMAC", await claveSesion(env), new TextEncoder().encode(datos)));
   return `${datos}.${b64url(firma)}`;
 }
@@ -850,7 +869,10 @@ async function sesionDe(req, env) {
   try {
     if (!(await crypto.subtle.verify("HMAC", await claveSesion(env), desdeB64url(firma), new TextEncoder().encode(datos)))) return null;
     const x = JSON.parse(new TextDecoder().decode(desdeB64url(datos)));
-    return x.x > Date.now() && admins(env).includes(x.e) ? x.e : null;
+    if (!(x.x > Date.now() && admins(env).includes(x.e))) return null;
+    // «Salir en todos lados» (DELETE /api/sesion?todas=1) invalida las sesiones abiertas antes de ese momento
+    const cerradas = (await leerJson(env, "estado/sesiones.json"))?.cerradas || 0;
+    return !cerradas || (x.i || 0) > cerradas ? x.e : null;
   } catch {
     return null;
   }
@@ -870,6 +892,12 @@ async function sesion(req, env) {
   if (!conGoogle(env)) return json({ error: "falta configurar Google (bash configurar-panel.sh)" }, 503);
   if (!mismoOrigen(req)) return json({ error: "origen no permitido" }, 403);
   if (req.method === "DELETE") {
+    // ?todas=1: cierra también las sesiones de otros dispositivos (un teléfono perdido, una compu prestada)
+    if (new URL(req.url).searchParams.get("todas") === "1") {
+      if (!(await sesionDe(req, env))) return json({ error: "inicia sesión con Google" }, 401);
+      await env.BUCKET.put("estado/sesiones.json", JSON.stringify({ cerradas: Date.now() }),
+        { httpMetadata: { contentType: "application/json" } });
+    }
     return json({ ok: true }, 200, { "set-cookie": `${COOKIE_SESION}=; ${COOKIE_OPC}; Max-Age=0` });
   }
   if (req.method !== "POST") return json({ error: "usa GET, POST o DELETE" }, 405);

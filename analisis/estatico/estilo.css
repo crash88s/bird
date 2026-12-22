@@ -1902,3 +1902,7 @@ a.grabada-por:hover { filter: brightness(1.1); text-decoration: underline; text-
 .sm-foto-cara img { width: 48px; height: 48px; object-fit: cover; display: block; }
 .sm-frase-etq small { font-weight: 400; color: var(--tenue); }
 .pn-inv-foto { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; flex: none; }
+
+/* visitas fugaces: qué estación la oyó */
+.posibles .p-estacion { display: flex; align-items: center; gap: 6px; margin-top: 4px; color: var(--tinta-2); }
+.posibles .p-estacion svg { width: 14px; height: 14px; flex: none; }

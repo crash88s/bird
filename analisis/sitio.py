@@ -1948,10 +1948,17 @@ class Sitio:
         tarjetas = "\n".join(tarjeta(x, x["cientifico"] in dia["nuevas"]) for x in conf)
         posibles = ""
         if dia["posibles"]:
+            def quien_la_oyo(x: dict) -> str:
+                """Qué estación la oyó: solo los días con invitadas (los demás, todo es de la principal)."""
+                if not dia.get("ids_invitadas"):
+                    return ""
+                partes = ([t("la estación principal", "the main station")] if not x["solo_invitadas"] else []) + [
+                    self.enlace_estacion(k) for k in x["ids_invitadas"]]
+                return f'<small class="p-estacion">{ICONO_MICRO}{t("La oyó ", "Heard by ")}{enumerar(partes)}</small>'
             items = "".join(
                 f'<li>{foto_grande(x)}<span class="p-txt"><strong>{e(x["nombre"])}</strong>'
                 f'<i>{e(x["cientifico"])}</i><small>{rareza(x)} {t("se oyó a las", "heard at")} {hora(x["primera"])}</small>'
-                f'</span></li>' for x in dia["posibles"])
+                f'{quien_la_oyo(x)}</span></li>' for x in dia["posibles"])
             np_ = len(dia["posibles"])
             posibles = (f'<details class="posibles" open><summary><span class="p-titulo">'
                         f'{t("Visitas fugaces", "Fleeting visitors")}</span><span class="p-cuenta">{np_}</span></summary>'
@@ -3735,6 +3742,7 @@ class Sitio:
       <div class="pn-rangos" role="group" aria-label="Periodo">{rangos}</div>
       <span class="pn-quien" hidden></span>
       <button type="button" class="pn-salir">Salir</button>
+      <button type="button" class="pn-salir pn-salir-todo" hidden title="Cierra la sesión del panel en todos tus dispositivos">Salir en todos lados</button>
     </div>
   </header>
   <p class="pn-aviso" role="status" hidden></p>

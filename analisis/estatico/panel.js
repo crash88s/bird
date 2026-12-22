@@ -589,6 +589,7 @@
       tablero.hidden = false;
       const quien = $(".pn-quien", raiz);
       quien.textContent = modo.email || ""; quien.hidden = !modo.email;
+      $(".pn-salir-todo", raiz).hidden = !modo.email;
       // quien entra al panel es el autor: sus visitas no se cuentan (se puede cambiar abajo)
       if (!leer("aves-no-contar")) guardar("aves-no-contar", "1");
       $(".pn-nocontar input", raiz).checked = leer("aves-no-contar") === "1";
@@ -609,7 +610,14 @@
     error("");
     cargar();
   });
-  $(".pn-salir", raiz).addEventListener("click", async () => {
+  $(".pn-salir-todo", raiz).addEventListener("click", async () => {
+    if (!confirm("¿Cerrar la sesión del panel en todos tus dispositivos? Tendrás que entrar otra vez con Google en cada uno.")) return;
+    await fetch("/api/sesion?todas=1", { method: "DELETE" }).catch(() => {});
+    modo.email = null;
+    try { google.accounts.id.disableAutoSelect(); } catch {}
+    mostrarEntrada("Cerraste la sesión en todos tus dispositivos.");
+  });
+  $(".pn-salir:not(.pn-salir-todo)", raiz).addEventListener("click", async () => {
     guardar(CLAVE, ""); $("input", entrar).value = "";
     if (modo?.google) {
       await fetch("/api/sesion", { method: "DELETE" }).catch(() => {});
