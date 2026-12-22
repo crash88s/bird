@@ -815,6 +815,60 @@
   "taxon": "https://www.inaturalist.org/taxa/6557",
   "taxon_id": 6557
  },
+ "Charadrius semipalmatus": {
+  "alto": 333,
+  "ancho": 500,
+  "archivo": "fotos/charadrius-semipalmatus.jpg",
+  "atribucion": "(c) Donna Pomeroy, some rights reserved (CC BY-NC), uploaded by Donna Pomeroy",
+  "autor": "Donna Pomeroy",
+  "busqueda": 3,
+  "color": "#a09d99",
+  "fuente": "https://www.inaturalist.org/photos/19719958",
+  "galeria": [
+   {
+    "alto": 340,
+    "ancho": 500,
+    "archivo": "fotos/charadrius-semipalmatus-2.jpg",
+    "autor": "Ad Konings",
+    "color": "#a59173",
+    "fuente": "https://www.inaturalist.org/photos/154656633",
+    "licencia": "CC BY-NC"
+   },
+   {
+    "alto": 333,
+    "ancho": 500,
+    "archivo": "fotos/charadrius-semipalmatus-3.jpg",
+    "autor": "Kyle Tansley",
+    "color": "#4a5258",
+    "fuente": "https://www.inaturalist.org/photos/88176210",
+    "licencia": "CC BY-NC"
+   },
+   {
+    "alto": 357,
+    "ancho": 500,
+    "archivo": "fotos/charadrius-semipalmatus-4.jpg",
+    "autor": "Mark Peck",
+    "color": "#6b6a67",
+    "fuente": "https://www.inaturalist.org/photos/175844719",
+    "licencia": "CC BY-NC-SA"
+   },
+   {
+    "alto": 333,
+    "ancho": 500,
+    "archivo": "fotos/charadrius-semipalmatus-5.jpg",
+    "autor": "Scott Buckel",
+    "color": "#83796d",
+    "fuente": "https://www.inaturalist.org/photos/2704605",
+    "licencia": "CC BY-NC"
+   }
+  ],
+  "galeria_fecha": "2026-12-22",
+  "licencia": "CC BY-NC",
+  "lqip": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAAQABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDcfUbxRkxjFRNrVxt+SLdzispb+cA7+R6E0kd/Kj5UDHpSckOxpvrV2Af3WMUVQa/km4dMD270UXQWZ//Z",
+  "nombre_inat": "Chorlo semipalmeado",
+  "taxon": "https://www.inaturalist.org/taxa/4817",
+  "taxon_id": 4817
+ },
  "Charadrius vociferus": {
   "alto": 333,
   "ancho": 500,

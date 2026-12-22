@@ -128,6 +128,15 @@
   "licencia": "CC BY-NC",
   "lugar": "Ferry St SE, Salem, OR, US"
  },
+ "Charadrius semipalmatus": {
+  "archivo": "sonidos/charadrius-semipalmatus.mp3",
+  "autor": "dbeadle",
+  "duracion": 6.7,
+  "fuente": "https://www.inaturalist.org/observations/395382330",
+  "licencia": "CC BY-NC",
+  "lugar": "Norfolk County, ON, Canada",
+  "taxon_id": 4817
+ },
  "Charadrius vociferus": {
   "archivo": "sonidos/charadrius-vociferus.mp3",
   "autor": "zephyr014",
