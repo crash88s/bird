@@ -2516,22 +2516,24 @@ class Sitio:
         sol_luna = (f'<text class="rl-icono" x="{cx}" y="{cy + 34}">☀️</text><text class="rl-icono" x="{cx}" y="{cy - 26}">🌙</text>')
         reloj = (f'<svg class="rl-reloj" viewBox="-20 -20 260 260" role="img" '
                  f'aria-label="{t(f"Reloj de 24 horas: canta más entre las {pico}:00 y las {(pico + 1) % 24}:00", f"24-hour clock: sings most between {pico}:00 and {(pico + 1) % 24}:00")}">'
-                 + "".join(caratula) + "".join(piezas) + sol_luna + mano + '</svg>'
+                 + "".join(caratula) + "".join(piezas) + mano + '</svg>'
                  f'<p class="rl-pie">{t("Su hora", "Peak hour")}: <b>{pico}:00 – {(pico + 1) % 24}:00</b></p>')
         # los meses: una gráfica con eje (detecciones por mes); los meses sin grabar, rayados
         grabados = {d["d"].month for d in est.dias}
         pm = v.get("por_mes") or [0] * 12
         maximo = max(pm + [1])
-        filas_m = []
+        celdas_m = []
         for m in range(12):
-            nombre_m = t(MESES[m].capitalize(), MONTHS[m])
+            corto = t(MESES[m][:3], MONTHS[m][:3]).capitalize()
+            largo = t(MESES[m].capitalize(), MONTHS[m])
             if m + 1 not in grabados:
-                filas_m.append(f'<li class="rm-no"><span>{nombre_m}</span><span class="rm-pista"></span><small>{t("sin grabar", "not recorded")}</small></li>')
+                celdas_m.append(f'<li class="rm-no" title="{largo}: {t("sin grabar", "not recorded")}"><span>{corto}</span><b>—</b></li>')
             else:
-                filas_m.append(f'<li class="{"rm-si" if pm[m] else "rm-cero"}"><span>{nombre_m}</span>'
-                               f'<span class="rm-pista"><i style="width:{max(2, round(pm[m] / maximo * 100)) if pm[m] else 0}%"></i></span>'
-                               f'<b>{miles(pm[m])}</b></li>')
-        meses_svg = f'<ol class="rm-filas">{"".join(filas_m)}</ol>'
+                f_ = pm[m] / maximo if pm[m] else 0
+                celdas_m.append(f'<li class="{"rm-si" if pm[m] else "rm-cero"}{" rm-mejor" if pm[m] == maximo and pm[m] else ""}" '
+                                f'style="--f:{f_:.2f}" title="{largo}: {miles(pm[m])} {plural(pm[m], "detección", "detecciones", "detection", "detections")}">'
+                                f'<span>{corto}</span><b>{miles(pm[m])}</b></li>')
+        meses_svg = f'<ol class="rm-mosaico">{"".join(celdas_m)}</ol>'
         # las estaciones
         pe = v.get("por_estacion") or {"": v["detecciones"]}
         total = sum(pe.values()) or 1
@@ -2550,11 +2552,11 @@ class Sitio:
                          f'<span class="re-barra"><i style="width:{max(3, round(n / total * 100))}%"></i></span></span>'
                          f'<span class="re-num"><b>{miles(n)}</b><small>{round(n / total * 100)}%</small></span></li>')
         return (f'<section class="ritmo"><h2>{t("Su ritmo", "Its rhythm")}</h2><div class="ritmo-rejilla">'
-                f'<div class="ritmo-caja"><h3>{t("A qué hora canta", "When it sings")}</h3>{reloj}'
-                f'<p class="nota">{t("Un reloj de 24 horas (medianoche arriba, mediodía abajo). Cada barra verde es una hora: más larga, más cantos. Las horas de noche van más oscuras.", "A 24-hour clock (midnight at the top, noon at the bottom). Each green bar is an hour: longer means more songs. Night hours are darker.")}</p></div>'
-                f'<div class="ritmo-caja"><h3>{t("En qué meses", "Which months")}</h3>{meses_svg}'
-                f'<p class="nota">{t("Detecciones de cada mes; la barra más larga es su mejor mes. «Sin grabar»: la estación aún no escuchaba.", "Detections each month; the longest bar is its best month. “Not recorded”: the station wasn’t listening yet.")}</p></div>'
-                f'<div class="ritmo-caja"><h3>{t("Quién la escuchó", "Who heard it")}</h3><ul class="re-lista">{"".join(filas)}</ul>'
+                f'<div class="ritmo-caja ritmo-reloj"><h3>{t("A qué hora canta", "When it sings")}</h3>{reloj}'
+                f'<p class="nota">{t("Reloj de 24 horas: medianoche arriba, mediodía abajo. Cada barra verde es una hora (más larga, más cantos); los carriles claros son de día y los oscuros, de noche.", "A 24-hour clock: midnight at the top, noon at the bottom. Each green bar is an hour (longer means more songs); light lanes are daytime, dark ones night.")}</p></div>'
+                f'<div class="ritmo-caja ritmo-meses"><h3>{t("En qué meses", "Which months")}</h3>{meses_svg}'
+                f'<p class="nota">{t("Detecciones de cada mes: más verde, más cantos. Con raya, la estación aún no escuchaba.", "Detections each month: greener means more songs. A dash means the station wasn’t listening yet.")}</p></div>'
+                f'<div class="ritmo-caja ritmo-quien"><h3>{t("Quién la escuchó", "Who heard it")}</h3><ul class="re-lista">{"".join(filas)}</ul>'
                 f'<p class="nota">{t("Detecciones de cada estación de la red.", "Detections by each station in the network.")}</p></div>'
                 f'</div></section>')
 

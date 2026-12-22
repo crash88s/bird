@@ -2252,3 +2252,26 @@ a.grabada-por:hover { filter: brightness(1.1); text-decoration: underline; text-
 .rm-no .rm-pista { background: repeating-linear-gradient(45deg, transparent 0 4px, var(--linea) 4px 5px); }
 .rm-si > span:first-child { color: var(--tinta); font-weight: 600; }
 .rm-cero b { color: var(--tenue); font-weight: 500; }
+/* su ritmo, tercera versión: el reloj grande a la izquierda; meses y estaciones a la derecha */
+.ritmo-rejilla { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); grid-template-areas: "reloj meses" "reloj quien"; }
+.ritmo-reloj { grid-area: reloj; }
+.ritmo-meses { grid-area: meses; }
+.ritmo-quien { grid-area: quien; }
+.ritmo-reloj .rl-reloj { max-width: 340px; }
+.ritmo-caja .nota { margin-top: auto; }
+.rl-carril { fill: color-mix(in srgb, var(--ambar) 10%, var(--linea)); }
+.rl-carril.rl-noche { fill: color-mix(in srgb, #000 35%, var(--linea)); }
+.rm-mosaico { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+.rm-mosaico li { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 9px 2px; border-radius: 10px;
+  border: 1px solid var(--linea); background: color-mix(in srgb, var(--verde) calc(var(--f, 0) * 75%), var(--papel)); }
+.rm-mosaico span { font: 600 .72rem var(--sans); letter-spacing: .04em; color: var(--tinta-2); }
+.rm-mosaico b { font: 700 1.05rem var(--serif); color: var(--tinta); }
+.rm-mosaico .rm-no { background: repeating-linear-gradient(45deg, transparent 0 5px, color-mix(in srgb, var(--linea) 70%, transparent) 5px 6px); }
+.rm-mosaico .rm-no span, .rm-mosaico .rm-no b { color: var(--tenue); font-weight: 500; }
+.rm-mosaico .rm-cero b { color: var(--tenue); }
+.rm-mosaico .rm-mejor { border-color: var(--verde); box-shadow: 0 0 0 1px var(--verde); }
+.rm-mosaico .rm-mejor b, .rm-mosaico .rm-mejor span { color: #fff; }
+@media (max-width: 860px) {
+  .ritmo-rejilla { grid-template-columns: 1fr; grid-template-areas: "reloj" "meses" "quien"; }
+  .rm-mosaico { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
