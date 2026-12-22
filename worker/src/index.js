@@ -627,10 +627,18 @@ async function usoActions(env) {
   const porDia = {};
   const hechas = [];  // [cuándo se creó, minutos] para el ritmo de los últimos días
   let enCurso = 0;
+  // Los minutos de cada corrida se anotan la primera vez que se ve terminada (estado/actions-corridas.json, {id: min}):
+  // después GitHub cambia su updated_at si se borran sus registros (como el 21 dic 2026), y fin − inicio daría días.
+  const anotadas = (await leerJson(env, "estado/actions-corridas.json")) || {};
+  let nuevas = 0;
   for (const c of corridas) {
     if (c.status !== "completed") { enCurso++; continue; }
-    const inicio = Date.parse(c.run_started_at || c.created_at), fin = Date.parse(c.updated_at);
-    const min = Math.max(1, Math.ceil((fin - inicio) / 6e4));
+    let min = anotadas[c.id];
+    if (min == null) {
+      const inicio = Date.parse(c.run_started_at || c.created_at), fin = Date.parse(c.updated_at);
+      min = anotadas[c.id] = Math.max(1, Math.ceil((fin - inicio) / 6e4));
+      nuevas++;
+    }
     const creada = new Date(c.created_at);
     let tipo;
     if ((c.path || "").endsWith("vigilar.yml")) tipo = "vigilancia";
@@ -652,6 +660,13 @@ async function usoActions(env) {
       tipos.anteriores.min += min;
       porDia[dia] = (porDia[dia] || 0) + min;
     }
+  }
+  if (nuevas) {
+    // solo las del mes: el archivo no crece para siempre
+    const delMes = new Set(corridas.map((c) => String(c.id)));
+    await env.BUCKET.put("estado/actions-corridas.json",
+      JSON.stringify(Object.fromEntries(Object.entries(anotadas).filter(([id]) => delMes.has(id)))),
+      { httpMetadata: { contentType: "application/json" } });
   }
   const usados = Object.values(tipos).reduce((a, x) => a + x.min, 0);
   const diasDelMes = new Date(Date.UTC(ahora.getUTCFullYear(), ahora.getUTCMonth() + 1, 0)).getUTCDate();
