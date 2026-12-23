@@ -3421,6 +3421,60 @@
   "taxon": "https://www.inaturalist.org/taxa/73149",
   "taxon_id": 73149
  },
+ "Passer domesticus": {
+  "alto": 333,
+  "ancho": 500,
+  "archivo": "fotos/passer-domesticus.jpg",
+  "atribucion": "(c) Ximo Galarza, some rights reserved (CC BY-NC-SA)",
+  "autor": "Ximo Galarza",
+  "busqueda": 3,
+  "color": "#888279",
+  "fuente": "https://www.inaturalist.org/photos/4608133",
+  "galeria": [
+   {
+    "alto": 375,
+    "ancho": 500,
+    "archivo": "fotos/passer-domesticus-2.jpg",
+    "autor": "Esteban Poveda",
+    "color": "#78705e",
+    "fuente": "https://www.inaturalist.org/photos/136543105",
+    "licencia": "CC BY"
+   },
+   {
+    "alto": 375,
+    "ancho": 500,
+    "archivo": "fotos/passer-domesticus-3.jpg",
+    "autor": "Deepak Sundar",
+    "color": "#757148",
+    "fuente": "https://www.inaturalist.org/photos/181802760",
+    "licencia": "CC BY-SA"
+   },
+   {
+    "alto": 333,
+    "ancho": 500,
+    "archivo": "fotos/passer-domesticus-4.jpg",
+    "autor": "hedera.baltica",
+    "color": "#7c6c4c",
+    "fuente": "https://www.inaturalist.org/photos/181802756",
+    "licencia": "CC BY-SA"
+   },
+   {
+    "alto": 333,
+    "ancho": 500,
+    "archivo": "fotos/passer-domesticus-5.jpg",
+    "autor": "Noah D",
+    "color": "#8b7167",
+    "fuente": "https://www.inaturalist.org/photos/469414935",
+    "licencia": "CC BY-NC"
+   }
+  ],
+  "galeria_fecha": "2026-12-23",
+  "licencia": "CC BY-NC-SA",
+  "lqip": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAAQABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDQm1AnASq0t1NyTwBVPzAG+lO+1bgQeanmKS7lldTZRg0VlSt81FHMSf/Z",
+  "nombre_inat": "Gorrión común",
+  "taxon": "https://www.inaturalist.org/taxa/13858",
+  "taxon_id": 13858
+ },
  "Penelope purpurascens": {
   "alto": 375,
   "ancho": 500,

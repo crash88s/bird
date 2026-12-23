@@ -540,6 +540,15 @@
   "lugar": "Cacao, Carolina 00987, Puerto Rico",
   "taxon_id": 73149
  },
+ "Passer domesticus": {
+  "archivo": "sonidos/passer-domesticus.mp3",
+  "autor": "butterfly546",
+  "duracion": 20.0,
+  "fuente": "https://www.inaturalist.org/observations/69148355",
+  "licencia": "CC BY-NC",
+  "lugar": "West Roxbury",
+  "taxon_id": 13858
+ },
  "Penelope purpurascens": {
   "archivo": "sonidos/penelope-purpurascens.mp3",
   "autor": "Pancho Sornoza",
