@@ -127,7 +127,7 @@ async function responder(req, env, ctx) {
     if (p === "/api/actualizar") return await actualizar(req, env);
     if (p === "/api/evento") return await evento(req, env);
     if (p === "/api/megusta") return await meGusta(req, env);
-    if (p === "/api/panel") return await panel(req, env);
+    if (p === "/api/panel") return await panel(req, env, ctx);
     if (p === "/api/sesion") return await sesion(req, env);
     if (p === "/api/verificar") {
       return (await autorizado(req, env.SUBIDA_TOKEN)) ? json({ ok: true }) : json({ error: "token inválido" }, 401);
@@ -168,7 +168,8 @@ const worker = {
   async scheduled(evento, env, ctx) {
     const d = new Date(evento.scheduledTime || Date.now());
     const tareas = [vigilarEstacion(env).catch((e) => console.error("vigilancia", e)),
-      avisarEspeciesNuevas(env).catch((e) => console.error("especies nuevas", e))];
+      avisarEspeciesNuevas(env).catch((e) => console.error("especies nuevas", e)),
+      usoActions(env).catch((e) => console.error("minutos de Actions", e))];  // así el panel los encuentra listos
     if (d.getUTCHours() % 2 === 1 && d.getUTCMinutes() < 30) {  // cada 2 horas: 1:07, 3:07… 23:07 de Guatemala
       tareas.push(actualizacionProgramada(env, evento.cron));
     }
@@ -663,12 +664,20 @@ async function avisarWhatsApp(env, texto) {
 // Se estiman con la duración de cada corrida del mes (desde el 18 dic 2026 el repo es público y no hay tope)
 // (GitHub cobra cada job por minuto completo, redondeando hacia arriba). Se guarda 15 minutos en R2.
 
-async function usoActions(env) {
-  const guardado = await env.BUCKET.get("estado/actions.json");
-  if (guardado) {
-    const g = await guardado.json().catch(() => null);
-    if (g && Date.now() - Date.parse(g.calculado) < 15 * 6e4) return g;
+// El panel no espera a GitHub (son varias páginas de corridas, una tras otra): muestra lo último guardado y, si ya
+// pasaron 15 minutos, lo recalcula por detrás. Solo espera si no hay nada guardado o si quedó con más de 3 horas.
+async function usoActions(env, ctx) {
+  const g = await leerJson(env, "estado/actions.json");
+  const edad = g ? Date.now() - Date.parse(g.calculado) : NaN;
+  if (edad < 15 * 6e4) return g;
+  if (edad < 3 * 36e5 && ctx) {
+    ctx.waitUntil(calcularActions(env).catch((e) => console.error("minutos de Actions", e)));
+    return g;
   }
+  return await calcularActions(env);
+}
+
+async function calcularActions(env) {
   if (!env.GITHUB_TOKEN) return { error: "falta GITHUB_TOKEN" };
   const ahora = new Date();
   const mes = ahora.toISOString().slice(0, 7);
@@ -1011,7 +1020,7 @@ async function permisoPanel(req, env, pedido) {
   return null;
 }
 
-async function panel(req, env) {
+async function panel(req, env, ctx) {
   if (req.method !== "POST") return json({ error: "usa POST" }, 405);
   let pedido = {};
   try {
@@ -1055,7 +1064,7 @@ async function panel(req, env) {
   const filas = (i) => r[i].results || [];
   const conteo = (i) => Object.fromEntries(filas(i).map((x) => [x.k, x.n]));
   const [actions, vigilancia] = await Promise.all([
-    usoActions(env).catch((e) => ({ error: String(e).slice(0, 120) })),
+    usoActions(env, ctx).catch((e) => ({ error: String(e).slice(0, 120) })),
     leerJson(env, "estado/vigilancia.json").catch(() => null),
   ]);
   return json({
