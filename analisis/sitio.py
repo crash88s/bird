@@ -123,6 +123,15 @@ for _k, _v in ICONO_TEMA.items():
 
 
 # el quetzal, ave nacional de Guatemala (dibujo propio; los colores cambian con el tema en estilo.css)
+# el bosque nuboso del encabezado del panel: lomas, neblina y una bandada (la última loma toma el color de la página)
+PANEL_BOSQUE = (
+    '<svg class="pn-bosque" viewBox="0 0 1440 220" preserveAspectRatio="none" aria-hidden="true">'
+    '<path fill="#2c7350" d="M0 150C120 120 210 60 330 74c90 10 150 58 250 50 130-10 190-92 320-88 120 4 190 78 300 74 100-4 170-46 240-60v170H0z"/>'
+    '<path fill="#e9dfae" opacity=".16" d="M0 142c200-26 380 20 620 6 260-14 420-40 820-8v26c-380-22-560 6-820 16-250 10-420-26-620-6z"/>'
+    '<path fill="#1b553a" d="M0 176c150-40 260-56 420-34 170 24 270 26 430-2 190-34 370-28 590 14v66H0z"/>'
+    '<path class="pn-loma" d="M0 206c210-30 400-26 640-10 260 16 500-22 800 2v22H0z"/></svg>'
+    '<svg class="pn-bandada" viewBox="0 0 200 90" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">'
+    '<path d="M12 40q8-9 15 0q7-9 15 0M62 18q9-10 17 0q8-10 17 0M112 46q6-7 12 0q6-7 12 0M152 24q7-8 13 0q6-8 13 0M86 72q5-6 10 0q5-6 10 0"/></svg>')
 AVE_SVG = ('<svg class="quetzal" viewBox="0 0 64 64" aria-hidden="true"><g transform="translate(3 -2.5)">'
            '<path class="q-cola1" d="M31 43C27 50 20 54.5 12 56 7.5 56.9 4.2 59.2 2.6 63 7.8 59.8 13.6 60 19.8 58.4 '
            '27 56.4 31.8 51 34.6 45Z"/>'
@@ -4116,10 +4125,9 @@ class Sitio:
     def cuerpo_panel(self) -> str:
         """El panel privado (/panel/): visitas, países, qué aves interesan (solo las que siguen en el diario), cantos y apoyo.
         Lo llena panel.js con /api/panel (pide la clave del botón) y datos/panel.json."""
-        def seccion(clave: str, titulo: str, nota: str = "", ancho: bool = False) -> str:
+        def hoja(clave: str, titulo: str, nota: str = "") -> str:
             n = f'<p class="pn-nota">{nota}</p>' if nota else ""
-            return (f'<section class="pn-caja{" pn-ancha" if ancho else ""}" data-caja="{clave}">'
-                    f'<h2>{titulo}</h2>{n}<div class="pn-cuerpo"></div></section>')
+            return (f'<article class="pn-caja" data-caja="{clave}"><h3>{titulo}</h3>{n}<div class="pn-cuerpo"></div></article>')
         rangos = "".join(f'<button type="button" data-dias="{d}" aria-pressed="{"true" if d == 30 else "false"}">{txt}</button>'
                          for d, txt in [(7, "7 días"), (30, "30 días"), (90, "90 días"), (365, "1 año")])
         return f'''<div class="pn-panel">
@@ -4136,26 +4144,81 @@ class Sitio:
   <p class="pn-error" role="alert" hidden></p>
 </section>
 <div class="pn-tablero" hidden>
-  <header class="pn-cabeza">
-    <div>
-      <h1 class="titulo">¿Cómo va el diario?</h1>
-      <p class="pn-periodo"></p>
-    </div>
-    <div class="pn-controles">
-      <div class="pn-rangos" role="group" aria-label="Periodo">{rangos}</div>
-      <span class="pn-quien" hidden></span>
-      <button type="button" class="pn-salir">Salir</button>
-      <button type="button" class="pn-salir pn-salir-todo" hidden title="Cierra la sesión del panel en todos tus dispositivos">Salir en todos lados</button>
+  <header class="pn-alba">
+    {PANEL_BOSQUE}
+    <div class="pn-cabeza">
+      <div class="pn-saludo">
+        <h1 class="titulo">¿Cómo va el diario?</h1>
+        <p class="pn-periodo"></p>
+      </div>
+      <div class="pn-controles">
+        <div class="pn-rangos" role="group" aria-label="Periodo">{rangos}</div>
+        <div class="pn-sesion"><span class="pn-quien" hidden></span>
+          <button type="button" class="pn-salir">Salir</button>
+          <button type="button" class="pn-salir pn-salir-todo" hidden title="Cierra la sesión del panel en todos tus dispositivos">Salir en todos lados</button></div>
+      </div>
     </div>
   </header>
+  <div class="pn-hojas">
   <p class="pn-aviso" role="status" hidden></p>
-  <section class="pn-escuchar"><h2>Actualizar el diario</h2>{self.barra_actualizar()}</section>
-  <section class="pn-alertas" hidden aria-live="polite"></section>
-  <div class="pn-kpis"></div>
+  <div class="pn-arriba">
+    <section class="pn-alertas" hidden aria-live="polite"></section>
+    <section class="pn-escuchar"><h2>Actualizar el diario</h2>{self.barra_actualizar()}</section>
+  </div>
+  <div class="pn-kpis pn-cifras"></div>
   <section class="pn-resumen" hidden></section>
-  <div class="pn-rejilla">
-    <section class="pn-caja pn-ancha pn-invitadas" data-caja="estaciones">
-      <h2>Estaciones invitadas</h2>
+  <section class="pn-noche" data-caja="publico">
+    <div class="pn-cab"><h2>Desde dónde nos visitan</h2><p class="pn-nota">Visitas por país, según Cloudflare (sin guardar la IP de nadie).</p></div>
+    <div class="pn-cuerpo"></div>
+  </section>
+  <section class="pn-tramo">
+    <h2>Día a día</h2>
+    <p class="pn-nota">Una visita es una persona que abre el sitio (cuenta una vez por pestaña). Pasa el dedo o el ratón por las barras.</p>
+    <div class="pn-par">{hoja("dias", "Visitas")}{hoja("cantosdia", "Cantos escuchados")}</div>
+    <div class="pn-dias-tabla"></div>
+  </section>
+  <section class="pn-tramo">
+    <h2>Cómo llegan</h2>
+    <div class="pn-tres">
+      {hoja("llegan", "De dónde llegan")}
+      {hoja("horas", "A qué hora entran", "Hora de Guatemala.")}
+      {hoja("equipo", "Con qué y en qué idioma")}
+    </div>
+  </section>
+  <section class="pn-tramo">
+    <h2>Las aves que más interesan</h2>
+    <p class="pn-nota">Fichas abiertas y cantos escuchados por especie: buenas candidatas para compartir.</p>
+    <article class="pn-caja" data-caja="aves"><div class="pn-cuerpo"></div></article>
+    <article class="pn-caja" data-caja="megusta"><h3>Las aves con más «Me gusta»</h3>
+      <p class="pn-nota">Corazones que dan los visitantes en la ficha de cada ave (un voto por navegador; se puede quitar).</p><div class="pn-cuerpo"></div></article>
+  </section>
+  <section class="pn-noche" data-caja="estacion">
+    <div class="pn-cab"><h2>El plumaje de la estación</h2><p class="pn-nota">Lo que escuchó la estación en esos mismos días. Una pluma por especie: entre más larga, más días se escuchó.</p></div>
+    <div class="pn-cuerpo"></div>
+  </section>
+  <section class="pn-tramo">
+    <h2>Uso del sitio</h2>
+    <div class="pn-par">
+      {hoja("secciones", "Qué ven", "Páginas vistas por sección.")}
+      {hoja("paginas", "Páginas más vistas")}
+      {hoja("zonas", "Zonas del mapa", "Las que más abren.")}
+      {hoja("filtros", "Filtros de rareza")}
+    </div>
+  </section>
+  <section class="pn-tramo">
+    <h2>Apoyo y difusión</h2>
+    <p class="pn-nota">Quién abre «Apoyar», quién va a PayPal (la donación llega a tu correo) y qué comparten.</p>
+    <div class="pn-par">
+      {hoja("apoyo", "De la visita al apoyo")}
+      {hoja("compartir", "Botón Compartir")}
+      {hoja("botones", "Qué botón la abrió")}
+      {hoja("montos", "Monto elegido")}
+    </div>
+  </section>
+  <section class="pn-tramo">
+    <h2>Detrás del diario</h2>
+    <article class="pn-caja pn-invitadas" data-caja="estaciones">
+      <h3>Estaciones invitadas</h3>
       <p class="pn-nota">Otras personas suman su teléfono desde el navegador. Escribe el nombre de la estación (el que se verá
         en las aves que escuche), crea la invitación y mándale el enlace. Es personal: quien lo tenga sube audio como esa estación.</p>
       <form class="pn-inv-form">
@@ -4177,27 +4240,16 @@ class Sitio:
       </div>
       <ul class="pn-inv-lista"></ul>
       <details class="pn-inv-bajas" hidden><summary></summary><ul class="pn-inv-lista"></ul></details>
-    </section>
-    {seccion("dias", "Visitas por día", "Una visita es una persona que abre el sitio (cuenta una vez por pestaña). "
-             "Pasa el dedo o el ratón por las barras.", True)}
-    {seccion("publico", "De dónde nos visitan", "Visitas por país, según Cloudflare (sin guardar la IP de nadie).", True)}
-    {seccion("secciones", "Qué ven", "Páginas vistas por sección.")}
-    {seccion("horas", "A qué hora entran", "Hora de Guatemala.")}
-    {seccion("aves", "Las aves que más interesan", "Fichas abiertas y cantos escuchados por especie: "
-             "buenas candidatas para compartir.", True)}
-    {seccion("megusta", "Las aves con más «Me gusta»", "Corazones que dan los visitantes en la ficha de cada ave "
-             "(un voto por navegador; se puede quitar).", True)}
-    {seccion("apoyo", "Apoyo y difusión", "Quién abre «Apoyar», quién va a PayPal (la donación llega a tu correo) y qué comparten.")}
-    {seccion("uso", "Uso del sitio", "Zonas del mapa que más abren, filtros de rareza y las páginas más vistas.")}
-    {seccion("actions", "Minutos de GitHub Actions", "El repositorio es público: GitHub no cobra los minutos y el diario "
-             "se actualiza cada 2 horas. Aquí se ve en qué se van.", True)}
-    {seccion("estacion", "La estación en el periodo", "Lo que escuchó la estación en esos mismos días.", True)}
-  </div>
+    </article>
+    {hoja("actions", "Minutos de GitHub Actions", "El repositorio es público: GitHub no cobra los minutos y el diario "
+          "se actualiza cada 2 horas. Aquí se ve en qué se van.")}
+  </section>
   <footer class="pn-pie">
     <label class="pn-nocontar"><input type="checkbox"> No contar mis visitas en este navegador</label>
     <p>Conteo anónimo: sin cookies, sin IP y sin anuncios; los navegadores que piden no ser rastreados no se cuentan.
       <span class="pn-desde"></span></p>
   </footer>
+  </div>
 </div>
 </div>'''
 

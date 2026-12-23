@@ -131,6 +131,46 @@
       <path class="pn-chispa-area" d="${linea}L${W},${H}L0,${H}Z"/><path class="pn-chispa-linea" d="${linea}"/></svg>`;
   };
 
+  // el plumaje: una pluma por especie de la estación, ordenadas por rareza; el largo son los días que se escuchó
+  const RAREZAS = ["muy-comun", "comun", "poco-comun", "rara", "muy-rara"];
+  const plumaje = (ds) => {
+    const veces = {};
+    ds.forEach((d) => d.s.forEach((i) => { veces[i] = (veces[i] || 0) + 1; }));
+    const lista = estacion.especies.map((a, i) => ({ a, v: veces[i] || 0, k: Math.max(0, RAREZAS.indexOf(a.k)) })).sort((x, y) => x.k - y.k || y.v - x.v);
+    const max = Math.max(1, ...lista.map((x) => x.v)), paso = 360 / lista.length;
+    const [lado, borde] = [39, 104].map((r) => ((Math.PI * r) / lista.length).toFixed(2));  // cada pluma se toca en toda su cuña
+    const plumas = lista.map(({ a, v, k }, i) => {
+      const r0 = 39, r1 = v ? 52 + 50 * Math.sqrt(v / max) : 45, w = Math.min(7, ((Math.PI * r1) / lista.length) * 0.86), m = r0 + (r1 - r0) * 0.68;
+      return `<a href="/especie/${esc(a.s)}/" target="_blank" rel="noopener" data-i="${estacion.especies.indexOf(a)}" data-v="${v}" class="pn-pluma pn-r${k}${v ? "" : " pn-muda"}" aria-label="${esc(a.n)}: ${plural(v, "día", "días")}">
+        <g transform="rotate(${(i * paso).toFixed(2)})"><path d="M0,${-r0}C${w.toFixed(2)},${-(r0 + 4)} ${w.toFixed(2)},${(-m).toFixed(2)} 0,${(-r1).toFixed(2)}C${(-w).toFixed(2)},${(-m).toFixed(2)} ${(-w).toFixed(2)},${-(r0 + 4)} 0,${-r0}Z"/><path class="pn-raquis" d="M0,${-r0}V${(-(r1 - 3)).toFixed(2)}"/><path class="pn-toca" d="M${-lado},${-r0}L${-borde},-104H${borde}L${lado},${-r0}Z"/></g></a>`;
+    }).join("");
+    const oidas = lista.filter((x) => x.v).length;
+    return `<div class="pn-plumaje"><div class="pn-abanico"><svg viewBox="-106 -106 212 212" role="group" aria-label="Plumaje: ${oidas} de ${lista.length} especies escuchadas en el periodo">${plumas}</svg>
+        <div class="pn-centro"><b>${n(oidas)}</b><span>de ${n(lista.length)} especies</span></div></div>
+      <ul class="pn-rarezas">${RAREZAS.map((k, i) => { const g = lista.filter((x) => x.k === i);
+        return g.length ? `<li class="pn-r${i}"><i></i>${NIVELES[k]}<small>${n(g.filter((x) => x.v).length)} de ${n(g.length)}</small></li>` : ""; }).join("")}</ul></div>`;
+  };
+  // al pasar por una pluma, el ave aparece al centro
+  const avivarPlumaje = (c) => {
+    const svg = $(".pn-abanico svg", c), centro = $(".pn-centro", c), base = centro.innerHTML;
+    const ver = (ev) => {
+      const p = ev.target.closest?.("[data-i]");
+      if (!p) { centro.innerHTML = base; return; }
+      const a = estacion.especies[p.dataset.i], v = Number(p.dataset.v);
+      centro.innerHTML = `${foto(a, "pn-centro-foto")}<strong>${esc(a.n)}</strong><span>${v ? plural(v, "día", "días") : "sin escuchar"}</span>`;
+    };
+    svg.addEventListener("pointerover", ver);
+    // con el dedo, el primer toque muestra el ave al centro y el segundo abre su ficha
+    let vista = null;
+    svg.addEventListener("click", (ev) => {
+      const p = ev.target.closest?.("[data-i]");
+      if (p && ev.pointerType === "touch" && vista !== p) { ev.preventDefault(); ver(ev); vista = p; }
+    });
+    svg.addEventListener("focusin", ver);
+    svg.addEventListener("pointerleave", (ev) => { if (ev.pointerType !== "touch") centro.innerHTML = base; });
+    svg.addEventListener("focusout", () => { centro.innerHTML = base; });
+  };
+
   const tile = (etiqueta, valor, sub = "", delta = "", serie = []) =>
     `<div class="pn-kpi"><p class="pn-kpi-et">${etiqueta}</p><p class="pn-kpi-n">${valor}</p>${delta}${sub ? `<p class="pn-kpi-sub">${sub}</p>` : ""}${chispa(serie)}</div>`;
   const cambio = (ahora, antes) => {
@@ -172,7 +212,7 @@
     for (let f = r.desde; f <= r.hasta; f = sumarDia(f, 1)) serie.push({ f, ...(porDia[f] || {}) });
     const col = (k) => serie.map((d) => d[k] || 0);
 
-    $(".pn-kpis", raiz).innerHTML = [
+    $(".pn-cifras", raiz).innerHTML = [
       tile("Visitas", n(visitas), "", cambio(visitas, A.visita), col("visitas")),
       tile("Páginas vistas", n(paginas), visitas ? `${(paginas / visitas).toFixed(1)} por visita` : "", cambio(paginas, A.pagina), col("paginas")),
       tile("Cantos escuchados", n(cantos), visitas ? `${(cantos / visitas).toFixed(1)} por visita` : "", cambio(cantos, A.escuchar), col("cantos")),
@@ -191,15 +231,17 @@
     });
     const cadaCuanto = Math.ceil(grupos.length / 7);
     const cajaDias = caja("dias");
-    cajaDias.innerHTML = `<div class="pn-dias-g"></div><details class="pn-tabla-ver"><summary>Ver como tabla</summary>
+    $(".pn-dias-tabla", raiz).innerHTML = `<details class="pn-tabla-ver"><summary>Ver estas cifras en una tabla</summary>
       <table class="pn-tabla"><thead><tr><th>${semanal ? "Semana del" : "Día"}</th><th>Visitas</th><th>Páginas</th><th>Cantos</th></tr></thead>
       <tbody>${grupos.slice().reverse().map((g) => `<tr><td>${fecha(g.f, { weekday: "short", day: "numeric", month: "short" })}</td><td>${n(g.visitas)}</td><td>${n(g.paginas)}</td><td>${n(g.cantos)}</td></tr>`).join("")}</tbody></table></details>`;
-    columnas($(".pn-dias-g", cajaDias), grupos.map((g, i) => ({
-      v: g.visitas,
+    const porFechas = (donde, campo) => columnas(donde, grupos.map((g, i) => ({
+      v: g[campo],
       etiqueta: i % cadaCuanto === 0 ? fecha(g.f) : "",
       tip: `<strong>${semanal ? `Semana del ${fecha(g.f)}` : fecha(g.f, { weekday: "short", day: "numeric", month: "short" })}</strong>
         ${plural(g.visitas, "visita", "visitas")}<br>${plural(g.paginas, "página", "páginas")} · ${plural(g.cantos, "canto", "cantos")}`,
     })));
+    porFechas(cajaDias, "visitas");
+    porFechas(caja("cantosdia"), "cantos");
 
     // qué ven, por sección (y las fichas de especie, para la tabla de aves)
     const secciones = {};
@@ -240,33 +282,33 @@
     // apoyo: embudo, qué botón y qué monto
     const embudo = [{ k: "Visitas", n: visitas }, { k: "Abrieron «Apoyar»", n: abrieron }, { k: "Fueron a PayPal", n: paypal }];
     const montos = (r.apoyo_montos || []).map((x) => ({ k: x.k === "otro" ? "Otro monto" : `$${x.k}`, n: x.n }));
-    caja("apoyo").innerHTML = `${barras(embudo, { total: visitas })}
-      <h3>Qué botón la abrió</h3>${barras((r.apoyo_botones || []).map((x) => ({ k: BOTONES[x.k] || x.k, n: x.n })), { vacio: "Nadie la ha abierto todavía." })}
-      <h3>Monto elegido</h3>${barras(montos, { vacio: "Nadie ha ido a PayPal todavía." })}
-      <h3>Botón Compartir</h3>${barras(Object.entries((r.compartidos || []).reduce((a, x) => {
+    caja("apoyo").innerHTML = barras(embudo, { total: visitas });
+    caja("botones").innerHTML = barras((r.apoyo_botones || []).map((x) => ({ k: BOTONES[x.k] || x.k, n: x.n })), { vacio: "Nadie la ha abierto todavía." });
+    caja("montos").innerHTML = barras(montos, { vacio: "Nadie ha ido a PayPal todavía." });
+    caja("compartir").innerHTML = barras(Object.entries((r.compartidos || []).reduce((a, x) => {
         const m = /^\/especie\/([^/]+)/.exec(x.k || "");
         if (m && !enDiario(m[1])) return a;  // fichas que ya no existen
         const k = m ? ave(m[1]).n : (SECCIONES.find(([re]) => re.test(x.k || "/")) || [null, "Otras"])[1];
         a[k] = (a[k] || 0) + x.n;
         return a;
-      }, {})).map(([k, v]) => ({ k, n: v })).sort((a, b) => b.n - a.n).slice(0, 8), { vacio: "Nadie ha compartido todavía." })}`;
+      }, {})).map(([k, v]) => ({ k, n: v })).sort((a, b) => b.n - a.n).slice(0, 8), { vacio: "Nadie ha compartido todavía." });
 
     // a qué hora entran
     const porHora = Array(24).fill(0);
     (r.horas || []).forEach((x) => { if (x.k >= 0 && x.k < 24) porHora[x.k] = x.n; });
-    columnas(caja("horas"), porHora.map((v, h) => ({ v, etiqueta: h % 6 === 0 ? hora12(h) : "", tip: `<strong>${hora12(h)}–${hora12((h + 1) % 24)}</strong>${plural(v, "visita", "visitas")}` })), { alto: 160 });
+    columnas(caja("horas"), porHora.map((v, h) => ({ v, etiqueta: h % 6 === 0 ? hora12(h) : "", tip: `<strong>${hora12(h)}–${hora12((h + 1) % 24)}</strong>${plural(v, "visita", "visitas")}` })), { alto: 190 });
 
     // mapa y filtros
-    caja("uso").innerHTML = `<h3>Zonas del mapa</h3>${barras((r.zonas || []).map((x) => ({ k: x.k || "Zona sin nombre", n: x.n })), { vacio: "Nadie ha abierto una zona todavía." })}
-      <h3>Filtros de rareza</h3>${barras((r.filtros || []).map((x) => ({ k: NIVELES[x.k] || x.k, n: x.n })), { vacio: "Nadie ha filtrado todavía." })}
-      <h3>Páginas más vistas</h3>${barras(Object.entries((r.paginas || []).reduce((a, p) => {
+    caja("zonas").innerHTML = barras((r.zonas || []).map((x) => ({ k: x.k || "Zona sin nombre", n: x.n })), { vacio: "Nadie ha abierto una zona todavía." });
+    caja("filtros").innerHTML = barras((r.filtros || []).map((x) => ({ k: NIVELES[x.k] || x.k, n: x.n })), { vacio: "Nadie ha filtrado todavía." });
+    caja("paginas").innerHTML = barras(Object.entries((r.paginas || []).reduce((a, p) => {
         const ruta = (p.k || "/").replace(/^\/en(?=\/|$)/, "") || "/";
         const m = /^\/especie\/([^/]+)/.exec(ruta);
         if (m && !enDiario(m[1])) return a;  // fichas que ya no existen
         const k = m ? ave(m[1]).n : ruta === "/" ? "Portada" : (SECCIONES.find(([re]) => re.test(ruta)) || [null, ruta])[1];
         a[k] = (a[k] || 0) + p.n;
         return a;
-      }, {})).map(([k, v]) => ({ k, n: v })).sort((a, b) => b.n - a.n).slice(0, 8), { total: paginas, vacio: "Todavía no hay páginas vistas." })}`;
+      }, {})).map(([k, v]) => ({ k, n: v })).sort((a, b) => b.n - a.n).slice(0, 8), { total: paginas, vacio: "Todavía no hay páginas vistas." });
 
     pintarPublico(r, visitas);
     pintarAlertas();
@@ -285,31 +327,35 @@
     const top = lista.slice(0, 10);
     const ori = r.origenes || [];
     const deReddit = ori.filter((x) => /^(reddit|rd-)/.test(x.k || "")).reduce((a, x) => a + x.n, 0);
-    const otros = `<div class="pn-dos">
-        <div><h3>De dónde llegan</h3>${barras(ori.map((x) => ({ k: origen(x.k), n: x.n })), { total: visitas, vacio: "Todavía no hay visitas en este periodo." })}
-          ${deReddit ? `<p class="pn-nota">Reddit en total: ${plural(deReddit, "visita", "visitas")} (${pct(deReddit, visitas)} %).</p>` : ""}</div>
-        <div><h3>Dispositivo</h3>${barras((r.dispositivos || []).map((x) => ({ k: x.k === "movil" ? "Celular" : "Computadora", n: x.n })), { total: visitas })}
-          <h3>Idioma del sitio</h3>${barras((r.idiomas || []).map((x) => ({ k: x.k === "en" ? "Inglés" : "Español", n: x.n })), { total: visitas })}</div></div>`;
-    c.innerHTML = `<div class="pn-mundo-fila"><div class="pn-mundo"><div class="pn-mundo-cargando">Cargando el mapa…</div></div>
+    caja("llegan").innerHTML = `${barras(ori.map((x) => ({ k: origen(x.k), n: x.n })), { total: visitas, vacio: "Todavía no hay visitas en este periodo." })}
+      ${deReddit ? `<p class="pn-nota">Reddit en total: ${plural(deReddit, "visita", "visitas")} (${pct(deReddit, visitas)} %).</p>` : ""}`;
+    caja("equipo").innerHTML = `<h4>Dispositivo</h4>${barras((r.dispositivos || []).map((x) => ({ k: x.k === "movil" ? "Celular" : "Computadora", n: x.n })), { total: visitas })}
+      <h4>Idioma del sitio</h4>${barras((r.idiomas || []).map((x) => ({ k: x.k === "en" ? "Inglés" : "Español", n: x.n })), { total: visitas })}`;
+    c.innerHTML = `<div class="pn-mundo-fila"><div><div class="pn-mundo"><div class="pn-mundo-cargando">Cargando el mapa…</div></div><div class="pn-leyenda" aria-hidden="true"></div></div>
       <div class="pn-top"><h3>Top 10 países</h3>${top.length ? `<ol class="pn-barras pn-paises">${top.map((x, i) => `<li title="${esc(pais(x.k))}: ${n(x.n)}">
         <span class="pn-et"><span class="pn-rank">${i + 1}</span><span class="pn-flag">${bandera(x.k)}</span>${esc(pais(x.k))}</span>
         <span class="pn-pista"><i style="width:${Math.max(2, (x.n / top[0].n) * 100).toFixed(1)}%"></i></span><b>${n(x.n)}</b><small>${pct(x.n, visitas)} %</small></li>`).join("")}</ol>`
         : `<p class="pn-vacio">Todavía no hay visitas con país.</p>`}
-        ${lista.length > 10 ? `<p class="pn-nota">y ${plural(lista.length - 10, "país más", "países más")}</p>` : ""}</div></div>${otros}`;
+        ${lista.length > 10 ? `<p class="pn-nota">y ${plural(lista.length - 10, "país más", "países más")}</p>` : ""}</div></div>`;
     try {
       if (!mundo) mundo = await (await fetch("/mundo.svg", { cache: "force-cache" })).text();
     } catch { $(".pn-mundo-cargando", c).textContent = "No pude cargar el mapa."; return; }
     const marco = $(".pn-mundo", c);
     if (!marco) return;  // ya se redibujó con otro periodo
-    marco.innerHTML = `${mundo}<div class="pn-tip" hidden></div><div class="pn-leyenda" aria-hidden="true"></div>`;
+    marco.innerHTML = `${mundo}<div class="pn-tip" hidden></div>`;
     const svg = $("svg", marco);
     svg.setAttribute("role", "img");
     svg.setAttribute("aria-label", `Mapa de visitas por país: ${top.map((x) => `${pais(x.k)} ${x.n}`).join(", ") || "sin datos"}`);
     const por = Object.fromEntries(lista.map((x) => [x.k, x.n]));
     const max = Math.max(1, ...lista.map((x) => x.n));
-    const nivel = (v) => (v ? Math.max(1, Math.ceil((Math.log(1 + v) / Math.log(1 + max)) * 5)) : 0);  // 5 tonos de un solo verde
+    const nivel = (v) => (v ? Math.max(1, Math.ceil((Math.log(1 + v) / Math.log(1 + max)) * 5)) : 0);  // 5 tonos de ámbar
     for (const p of $$("path", svg)) p.setAttribute("class", `pn-m${nivel(por[p.dataset.p] || 0)}`);
-    $(".pn-leyenda", marco).innerHTML = `<span>1</span>${[1, 2, 3, 4, 5].map((i) => `<i class="pn-m${i}"></i>`).join("")}<span>${n(max)}</span>`;
+    // leyenda: qué visitas junta cada tono (solo los tonos que se usan)
+    $(".pn-leyenda", c).innerHTML = lista.length ? [1, 2, 3, 4, 5].map((i) => {
+      const g = lista.map((x) => x.n).filter((v) => nivel(v) === i);
+      const a = Math.min(...g), b = Math.max(...g);
+      return g.length ? `<span><i class="pn-m${i}"></i>${a === b ? n(a) : `${n(a)} a ${n(b)}`}</span>` : "";
+    }).join("") + '<span><i class="pn-m0"></i>sin visitas</span>' : "";
     const tip = $(".pn-tip", marco);
     const mostrar = (ev) => {
       const el = ev.target.closest("[data-p]");
@@ -392,11 +438,12 @@
     const sinFoto = estacion.especies.filter((a) => !a.f);
     const avisoFoto = sinFoto.length ? `<p class="pn-aviso-foto"><span aria-hidden="true">!</span><span>${sinFoto.length === 1 ? "Una especie sigue" : `${sinFoto.length} especies siguen`}
       sin foto: ${sinFoto.map((a) => `<a href="/especie/${esc(a.s)}/">${esc(a.n)}</a>`).join(", ")}. Se vuelve a buscar cada noche en iNaturalist.</span></p>` : "";
-    c.innerHTML = `${avisoFoto}<div class="pn-kpis pn-kpis-mini">${[
+    c.innerHTML = `${avisoFoto}<div class="pn-estacion-fila">${plumaje(ds)}<div class="pn-estacion-datos"><div class="pn-kpis pn-kpis-mini">${[
       tile("Días grabados", n(ds.length)), tile("Horas de audio", n(Math.round(horas))), tile("Especies distintas", n(distintas.size)),
       tile("Detecciones", n(det)), tile("Especies nuevas", n(nuevas.length)),
-    ].join("")}</div><h3>Especies por día</h3><div class="pn-esp-g"></div>${nuevas.length ? `<h3>Nuevas en el periodo</h3><ul class="pn-nuevas">${
+    ].join("")}</div><h3>Especies por día</h3><div class="pn-esp-g"></div></div></div>${nuevas.length ? `<h3>Nuevas en el periodo</h3><ul class="pn-nuevas">${
       nuevas.map((x) => `<li><a href="/especie/${esc(x.a.s)}/">${foto(x.a)}<span><b>${esc(x.a.n)}</b><small>${fecha(x.f)}</small></span></a></li>`).join("")}</ul>` : ""}`;
+    avivarPlumaje(c);
     const porFecha = Object.fromEntries(ds.map((d) => [d.f, d]));
     const serie = [];
     for (let f = r.desde; f <= r.hasta; f = sumarDia(f, 1)) serie.push({ f, d: porFecha[f] });
