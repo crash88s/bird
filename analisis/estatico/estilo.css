@@ -1131,8 +1131,6 @@ body:has(.pn-panel) main { max-width: 1060px; }
 .pn-nuevas a { display: flex; align-items: center; gap: 10px; padding: 6px 10px 6px 6px; border-radius: 999px; border: 1px solid var(--linea);
   background: var(--papel); color: var(--tinta); text-decoration: none; font: 400 .86rem var(--sans); }
 .pn-nuevas a:hover { border-color: var(--tenue); }
-.pn-pie { margin-top: 18px; font: 400 .8rem/1.5 var(--sans); color: var(--tenue); }
-.pn-pie p { margin: 6px 0 0; }
 .pn-nocontar { display: inline-flex; align-items: center; gap: 8px; color: var(--tinta-2); cursor: pointer; font-size: .86rem; }
 .pn-nocontar input { accent-color: var(--verde); width: 16px; height: 16px; }
 /* tarjetas de arriba: la línea de los días */
@@ -2276,7 +2274,7 @@ a.grabada-por:hover { filter: brightness(1.1); text-decoration: underline; text-
 
 /* ------------------------------------------------------------------ panel: bosque nuboso arriba, cifras sueltas y dos
    tramos de noche (el mapa de visitas y el plumaje). Misma familia que el panel de Barrilete, con lo propio del diario */
-body:has(.pn-panel) { --superficie: #fffdf8; --margen: max(24px, calc((100% - 1240px) / 2)); }
+body:has(.pn-panel) { --superficie: #fffdf8; --margen: max(24px, calc((100% - 1192px) / 2)); }
 :root[data-tema="oscuro"] body:has(.pn-panel) { --superficie: #1d231b; }
 @media (prefers-color-scheme: dark) { :root:not([data-tema="claro"]) body:has(.pn-panel) { --superficie: #1d231b; } }
 body:has(.pn-panel) main { max-width: none; padding: 0; }
@@ -2285,16 +2283,21 @@ body:has(.pn-panel) .cabecera { position: static; max-width: none; margin: 0; pa
   background: #0c2a1c; color: #f4f1e2; backdrop-filter: none; -webkit-backdrop-filter: none; }
 .cabecera-panel .marca, .cabecera-panel .marca strong { color: #f4f1e2; }
 .cabecera-panel .marca small { color: #b9cdb4; }
-.cabecera-panel .ver-sitio, .cabecera-panel .tema-boton { background: #ffffff1a; border-color: transparent; color: #f4f1e2; }
-.cabecera-panel .ver-sitio:hover, .cabecera-panel .tema-boton:hover { background: #ffffff30; border-color: transparent; color: #fff; }
-.pn-alba { position: relative; margin-top: -1px; overflow: clip; color: #f4f1e2;
+.cabecera-panel .ver-sitio, .cabecera-panel .tema-boton, .pn-alba .ver-sitio, .pn-alba .tema-boton { background: #ffffff1a; border-color: transparent; color: #f4f1e2; }
+.cabecera-panel .ver-sitio:hover, .cabecera-panel .tema-boton:hover, .pn-alba .ver-sitio:hover, .pn-alba .tema-boton:hover { background: #ffffff30; border-color: transparent; color: #fff; }
+/* la misma medida que los banners de los demás paneles (la de Barrilete): 186 px, 242 en celular */
+.pn-alba { position: relative; box-sizing: border-box; min-height: 186px; overflow: clip; color: #f4f1e2;
   background: linear-gradient(180deg, #0c2a1c 2px, #17573b 48%, #5f9462 78%, #d9c98a calc(100% - 6px), var(--papel) calc(100% - 6px)) no-repeat; }
-.pn-bosque { position: absolute; left: 0; right: 0; bottom: -1px; width: 100%; height: 130px; display: block; }
+.pn-bosque { position: absolute; left: 0; right: 0; bottom: -1px; width: 100%; height: 96px; display: block; }
 .pn-loma { fill: var(--papel); }
-.pn-bandada { position: absolute; right: 12%; bottom: 74px; width: 150px; color: #f4f1e2; opacity: .55; }
-.pn-panel .pn-cabeza { position: relative; z-index: 1; align-items: center; margin: 0; padding: 20px var(--margen) 128px; }
-.pn-cabeza .titulo { font-size: clamp(1.9rem, 4vw, 2.7rem); letter-spacing: -.02em; }
+.pn-bandada { position: absolute; right: 44%; bottom: 52px; width: 110px; color: #f4f1e2; opacity: .55; }
+.pn-panel .pn-cabeza { position: relative; z-index: 1; align-items: center; justify-content: flex-start; gap: 12px 16px; margin: 0; padding: 20px var(--margen) 0; }
+.pn-cabeza .quetzal { width: 46px; height: 46px; flex: none; }
+.pn-cabeza .titulo { font-size: 2rem; letter-spacing: -.02em; }
 .pn-saludo { flex: 1 1 320px; }
+@media (min-width: 761px) { .pn-panel .pn-cabeza { flex-wrap: nowrap; } .pn-saludo { flex-basis: 0; } }
+@media (max-width: 1150px) { .pn-bandada { display: none; } }
+@media (min-width: 761px) and (max-width: 1150px) { .pn-cabeza .titulo { font-size: 1.6rem; white-space: nowrap; } .pn-quien { display: none; } }
 .pn-alba .pn-periodo { color: #cfdfc8; font-size: .95rem; }
 .pn-controles { flex-direction: column; align-items: flex-end; }
 .pn-sesion { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 4px 10px; }
@@ -2307,7 +2310,7 @@ body:has(.pn-panel) .cabecera { position: static; max-width: none; margin: 0; pa
 .pn-alba .pn-salir:hover { color: #fff; text-decoration-color: currentColor; }
 .pn-panel :focus-visible { outline: 3px solid var(--ambar); outline-offset: 2px; }
 
-.pn-hojas { display: grid; gap: 42px; max-width: 1288px; margin: 0 auto; padding: 4px 24px 10px; }
+.pn-hojas { display: grid; gap: 42px; max-width: 1240px; margin: 0 auto; padding: 14px 24px 48px; }
 .pn-hojas > * { min-width: 0; margin: 0; }
 .pn-hojas h2 { margin: 0; font-size: 1.6rem; line-height: 1.2; letter-spacing: -.01em; }
 .pn-hojas h3, .pn-caja h3 { margin: 0; font: 600 1.12rem/1.25 var(--serif); letter-spacing: 0; text-transform: none; color: var(--tinta); }
@@ -2430,12 +2433,15 @@ body:has(.pn-panel) .cabecera { position: static; max-width: none; margin: 0; pa
 @media (max-width: 760px) {
   body:has(.pn-panel) { --margen: 16px; }
   .pn-hojas { gap: 34px; padding-inline: 16px; }
-  .pn-panel .pn-cabeza { padding-top: 10px; padding-bottom: 112px; }
+  .pn-alba { min-height: 242px; }
+  .pn-panel .pn-cabeza { padding-top: 16px; }
+  .pn-cabeza .titulo { font-size: 1.65rem; }
+  .pn-saludo { flex-basis: 220px; }
+  .pn-bosque { height: 70px; }
   .pn-controles { width: 100%; align-items: stretch; }
   .pn-sesion { justify-content: flex-start; }
   .pn-alba .pn-salir { padding-left: 0; }
   .pn-alba .pn-rangos button { flex: 1; padding-inline: 4px; }
-  .pn-bandada { width: 100px; bottom: 58px; right: 8%; }
   .pn-arriba, .pn-par, .pn-tres { grid-template-columns: minmax(0, 1fr); }
   .pn-cifras { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .pn-cifras .pn-kpi:nth-child(n) { grid-column: auto; padding: 0 0 0 14px; border-left: 2px solid var(--linea); }

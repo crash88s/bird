@@ -1829,8 +1829,7 @@ class Sitio:
     <span><strong>{e(titulo_sitio)}</strong><small>Panel privado</small></span></span>
   <div class="ajustes"><a class="ver-sitio" href="{u("/")}" target="_blank" rel="noopener">Ver el sitio <span aria-hidden="true">↗</span></a>{tema}</div>
 </header>'''
-            pie = (f'<footer class="pie"><span>© {anios} {e(cfg.get("autor", "Selvin Mejía"))}</span>{firma}{sep}'
-                   '<span>Panel privado: tus visitas aquí no se cuentan</span></footer>')
+            pie = ""
         return f'''<!DOCTYPE html>
 <html lang="{"en" if en else "es"}">
 <head>
@@ -4147,6 +4146,7 @@ class Sitio:
   <header class="pn-alba">
     {PANEL_BOSQUE}
     <div class="pn-cabeza">
+      {AVE_SVG}
       <div class="pn-saludo">
         <h1 class="titulo">¿Cómo va el diario?</h1>
         <p class="pn-periodo"></p>
@@ -4161,16 +4161,16 @@ class Sitio:
   </header>
   <div class="pn-hojas">
   <p class="pn-aviso" role="status" hidden></p>
+  <section class="pn-noche" data-caja="publico">
+    <div class="pn-cab"><h2>Desde dónde nos visitan</h2><p class="pn-nota">Visitas por país, según Cloudflare (sin guardar la IP de nadie).</p></div>
+    <div class="pn-cuerpo"></div>
+  </section>
   <div class="pn-arriba">
     <section class="pn-alertas" hidden aria-live="polite"></section>
     <section class="pn-escuchar"><h2>Actualizar el diario</h2>{self.barra_actualizar()}</section>
   </div>
   <div class="pn-kpis pn-cifras"></div>
   <section class="pn-resumen" hidden></section>
-  <section class="pn-noche" data-caja="publico">
-    <div class="pn-cab"><h2>Desde dónde nos visitan</h2><p class="pn-nota">Visitas por país, según Cloudflare (sin guardar la IP de nadie).</p></div>
-    <div class="pn-cuerpo"></div>
-  </section>
   <section class="pn-tramo">
     <h2>Día a día</h2>
     <p class="pn-nota">Una visita es una persona que abre el sitio (cuenta una vez por pestaña). Pasa el dedo o el ratón por las barras.</p>
@@ -4243,12 +4243,8 @@ class Sitio:
     </article>
     {hoja("actions", "Minutos de GitHub Actions", "El repositorio es público: GitHub no cobra los minutos y el diario "
           "se actualiza cada 2 horas. Aquí se ve en qué se van.")}
-  </section>
-  <footer class="pn-pie">
     <label class="pn-nocontar"><input type="checkbox"> No contar mis visitas en este navegador</label>
-    <p>Conteo anónimo: sin cookies, sin IP y sin anuncios; los navegadores que piden no ser rastreados no se cuentan.
-      <span class="pn-desde"></span></p>
-  </footer>
+  </section>
   </div>
 </div>
 </div>'''

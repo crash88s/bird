@@ -316,8 +316,6 @@
     pintarActions(r.actions);
     pintarEstacion(r);
     pintarResumen(r, { visitas, paginas, cantos, abrieron, paypal, filas, porHora, grupos, semanal });
-    const ds = r.desde_siempre;
-    $(".pn-desde", raiz).textContent = ds?.primero ? `Contando desde el ${fecha(ds.primero, { day: "numeric", month: "long", year: "numeric" })} (${plural(ds.n, "evento", "eventos")} en total).` : "";
   };
 
   // de dónde nos visitan: mapa con un punto por país, top 10 con banderas, dispositivo e idioma
@@ -704,6 +702,9 @@
       if (!res.ok) return mostrarEntrada(r.error ? `No se pudo abrir el panel: ${r.error}.` : `No se pudo abrir el panel (error ${res.status}).`);
       entrar.hidden = true;
       tablero.hidden = false;
+      // Un solo encabezado: «Ver el sitio» y el modo claro u oscuro pasan al banner del panel
+      const ajustes = document.querySelector(".cabecera-panel .ajustes");
+      if (ajustes) { $(".pn-sesion", raiz).append(...ajustes.children); document.querySelector(".cabecera-panel").remove(); }
       const quien = $(".pn-quien", raiz);
       quien.textContent = modo.email || ""; quien.hidden = !modo.email;
       $(".pn-salir-todo", raiz).hidden = !modo.email;
