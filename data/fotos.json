@@ -215,6 +215,60 @@
   "taxon": "https://www.inaturalist.org/taxa/4956",
   "taxon_id": 4956
  },
+ "Aspatha gularis": {
+  "alto": 339,
+  "ancho": 500,
+  "archivo": "fotos/aspatha-gularis.jpg",
+  "atribucion": "(c) Nestor Herrera, some rights reserved (CC BY-NC), uploaded by Nestor Herrera",
+  "autor": "Nestor Herrera",
+  "busqueda": 3,
+  "color": "#47604c",
+  "fuente": "https://www.inaturalist.org/photos/270462061",
+  "galeria": [
+   {
+    "alto": 500,
+    "ancho": 375,
+    "archivo": "fotos/aspatha-gularis-2.jpg",
+    "autor": "smartforest",
+    "color": "#8a806b",
+    "fuente": "https://www.inaturalist.org/photos/148626054",
+    "licencia": "CC BY-NC"
+   },
+   {
+    "alto": 375,
+    "ancho": 500,
+    "archivo": "fotos/aspatha-gularis-3.jpg",
+    "autor": "Anna Stalcup",
+    "color": "#797f78",
+    "fuente": "https://www.inaturalist.org/photos/253862309",
+    "licencia": "CC0"
+   },
+   {
+    "alto": 400,
+    "ancho": 500,
+    "archivo": "fotos/aspatha-gularis-4.jpg",
+    "autor": "shrike2",
+    "color": "#5f6e4d",
+    "fuente": "https://www.inaturalist.org/photos/257895570",
+    "licencia": "CC BY-NC"
+   },
+   {
+    "alto": 333,
+    "ancho": 500,
+    "archivo": "fotos/aspatha-gularis-5.jpg",
+    "autor": "Carlos E. Juárez-Peña",
+    "color": "#818278",
+    "fuente": "https://www.inaturalist.org/photos/116704693",
+    "licencia": "CC BY-NC"
+   }
+  ],
+  "galeria_fecha": "2026-12-26",
+  "licencia": "CC BY-NC",
+  "lqip": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAAQABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDn4IixAFaEdkudr5z64o0+EFFZq2fMWOPbtBJHFYTrty5b2Mr9bHNXEQjkKg5FFNnmLzPk96K747ajP//Z",
+  "nombre_inat": "Momoto garganta azul",
+  "taxon": "https://www.inaturalist.org/taxa/2182",
+  "taxon_id": 2182
+ },
  "Bubulcus ibis": {
   "alto": 389,
   "ancho": 500,

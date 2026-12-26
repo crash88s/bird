@@ -260,6 +260,45 @@
    }
   }
  },
+ "Aspatha gularis": {
+  "actualizado": "2026-12-26",
+  "familia": {
+   "comun_en": "Motmots",
+   "comun_es": "Pájaros péndulo o momotos",
+   "nombre": "Momotidae"
+  },
+  "gbif": {
+   "clave": 2475274,
+   "paises": {
+    "EC": 1,
+    "GT": 11004,
+    "HN": 389,
+    "ID": 1,
+    "MX": 2020,
+    "SV": 308
+   },
+   "total": 13867
+  },
+  "observaciones": 328,
+  "orden": {
+   "comun_en": "Rollers, Kingfishers, and Allies",
+   "comun_es": "Carracas, martines pescadores, abejarucos, momotos y barrancolíes",
+   "nombre": "Coraciiformes"
+  },
+  "uicn": "LC",
+  "wiki": {
+   "en": {
+    "texto": "The blue-throated motmot is a species of bird in the family Momotidae. It is found in El Salvador, Guatemala, Honduras, and Mexico.",
+    "titulo": "Blue-throated motmot",
+    "url": "https://en.wikipedia.org/wiki/Blue-throated_motmot"
+   },
+   "es": {
+    "texto": "El momoto gorgiazul es una especie de ave coraciforme de la familia Momotidae. Es el único miembro del género monotípico Aspatha.",
+    "titulo": "Aspatha gularis",
+    "url": "https://es.wikipedia.org/wiki/Aspatha_gularis"
+   }
+  }
+ },
  "Bubulcus ibis": {
   "actualizado": "2026-12-21",
   "familia": {

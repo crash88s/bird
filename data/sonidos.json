@@ -33,6 +33,15 @@
   "lugar": "Jefferson County, US-AL, US",
   "taxon_id": 4956
  },
+ "Aspatha gularis": {
+  "archivo": "sonidos/aspatha-gularis.mp3",
+  "autor": "dbeadle",
+  "duracion": 20.0,
+  "fuente": "https://www.inaturalist.org/observations/145899985",
+  "licencia": "CC BY-NC",
+  "lugar": "San Cristóbal de las Casas, Chis., Mexico",
+  "taxon_id": 2182
+ },
  "Bubulcus ibis": {
   "archivo": "sonidos/bubulcus-ibis.mp3",
   "autor": "mauro_fioretto",
