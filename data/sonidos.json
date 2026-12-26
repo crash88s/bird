@@ -764,6 +764,15 @@
   "lugar": "Wheelerville Road, Mendon, VT, USA",
   "taxon_id": 18463
  },
+ "Spinus notatus": {
+  "archivo": "sonidos/spinus-notatus.mp3",
+  "autor": "Efraín Octavio Aguilar Pérez",
+  "duracion": 20.0,
+  "fuente": "https://www.inaturalist.org/observations/322248908",
+  "licencia": "CC BY-NC",
+  "lugar": "Zapopan, MX-JA, MX",
+  "taxon_id": 145306
+ },
  "Spinus psaltria": {
   "archivo": "sonidos/spinus-psaltria.mp3",
   "autor": "no rights reserved",

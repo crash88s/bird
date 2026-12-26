@@ -4828,6 +4828,62 @@
   "taxon": "https://www.inaturalist.org/taxa/18463",
   "taxon_id": 18463
  },
+ "Spinus notatus": {
+  "alto": 381,
+  "ancho": 500,
+  "archivo": "fotos/spinus-notatus.jpg",
+  "atribucion": "(c) AnaLi Hr, some rights reserved (CC BY-NC), uploaded by AnaLi Hr",
+  "autor": "AnaLi Hr",
+  "busqueda": 3,
+  "color": "#898f79",
+  "fuente": "https://www.inaturalist.org/photos/38827382",
+  "galeria": [
+   {
+    "alto": 334,
+    "ancho": 500,
+    "archivo": "fotos/spinus-notatus-2.jpg",
+    "autor": "Daniel Juarez Santiago",
+    "color": "#8a8a7c",
+    "fuente": "https://www.inaturalist.org/photos/123342822",
+    "licencia": "CC BY-NC"
+   },
+   {
+    "alto": 375,
+    "ancho": 500,
+    "archivo": "fotos/spinus-notatus-3.jpg",
+    "autor": "Eusebio Roldán Félix",
+    "color": "#7c9355",
+    "fuente": "https://www.inaturalist.org/photos/9764474",
+    "licencia": "CC BY-NC"
+   },
+   {
+    "alto": 375,
+    "ancho": 500,
+    "archivo": "fotos/spinus-notatus-4.jpg",
+    "autor": "nancyd",
+    "color": "#5c5953",
+    "fuente": "https://www.inaturalist.org/photos/480054748",
+    "licencia": "CC BY-NC",
+    "observacion": "https://www.inaturalist.org/observations/267147996"
+   },
+   {
+    "alto": 375,
+    "ancho": 500,
+    "archivo": "fotos/spinus-notatus-5.jpg",
+    "autor": "Jorge A. Pérez Torres",
+    "color": "#848d65",
+    "fuente": "https://www.inaturalist.org/photos/253170968",
+    "licencia": "CC BY-NC",
+    "observacion": "https://www.inaturalist.org/observations/147160888"
+   }
+  ],
+  "galeria_fecha": "2026-12-26",
+  "licencia": "CC BY-NC",
+  "lqip": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAASABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwBQvND4Qr79KlWM4z2pgBdsMOB0qOYBwTAopzYx60VHMxFyID7A9Ux90UUVQxr9R9aKKKxluSz/2Q==",
+  "nombre_inat": "Jilguerito Encapuchado",
+  "taxon": "https://www.inaturalist.org/taxa/145306",
+  "taxon_id": 145306
+ },
  "Spinus psaltria": {
   "alto": 333,
   "ancho": 500,

@@ -7252,6 +7252,50 @@
    }
   }
  },
+ "Spinus notatus": {
+  "actualizado": "2026-12-26",
+  "familia": {
+   "comun_en": "Finches, Euphonias, and Allies",
+   "comun_es": "Pinzones, jilgueritos, eufonias y parientes",
+   "nombre": "Fringillidae"
+  },
+  "gbif": {
+   "clave": 7341794,
+   "paises": {
+    "BZ": 2670,
+    "GB": 1,
+    "GT": 8855,
+    "HN": 2409,
+    "MX": 10039,
+    "NI": 315,
+    "NL": 1,
+    "PE": 1,
+    "SV": 122,
+    "US": 6,
+    "ZZ": 9
+   },
+   "total": 24505
+  },
+  "observaciones": 1208,
+  "orden": {
+   "comun_en": "Perching Birds",
+   "comun_es": "Aves de percha",
+   "nombre": "Passeriformes"
+  },
+  "uicn": "LC",
+  "wiki": {
+   "en": {
+    "texto": "The black-headed siskin is a species of bird in the family Fringillidae, the finches and euphonias. It is found in Mexico, Belize, El Salvador, Guatemala, Honduras, and Nicaragua.",
+    "titulo": "Black-headed siskin",
+    "url": "https://en.wikipedia.org/wiki/Black-headed_siskin"
+   },
+   "es": {
+    "texto": "El jilguero cabecinegro o dominico cabecinegro es una especie de ave paseriforme de la familia Fringillidae propia de México y América Central. Spinus notatus pasa a ser sinónimo el nombre actual es Carduelis notata [ https://www.researchgate.net/publication/332530565]",
+    "titulo": "Spinus notatus",
+    "url": "https://es.wikipedia.org/wiki/Spinus_notatus"
+   }
+  }
+ },
  "Spinus psaltria": {
   "actualizado": "2026-11-25",
   "familia": {
