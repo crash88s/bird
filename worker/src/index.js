@@ -6,6 +6,8 @@
 //   GET    /api/estado                          última subida, teléfono y actualización (público)
 //   GET    /api/invitada                        una estación invitada comprueba su clave (clave de la invitada)
 //   PUT    /api/invitada/subir/<AAAAMMDDTHHMMSSZ>.webm  una estación invitada sube un bloque (clave de la invitada)
+//   POST   /api/solicitud                       la app pide sumarse: clave propia, nombre y GPS (la aprueba Selvin)
+//   GET    /api/solicitud                       cómo va su solicitud: pendiente, aprobada, rechazada o ninguna
 //   PUT    /api/invitada/estado                 una estación invitada reporta cómo va  (clave de la invitada)
 //   PUT    /api/invitada/perfil                 su nombre, emoji y frase públicos       (clave de la invitada)
 //   PUT    /api/invitada/foto                   su foto (JPEG 256×256, en vez del emoji) (clave de la invitada)
@@ -124,6 +126,7 @@ async function responder(req, env, ctx) {
     if (p === "/api/estado") return await estado(env);
     if (p === "/api/telefono") return await telefono(req, env, ctx);
     if (p === "/api/invitada" || p.startsWith("/api/invitada/")) return await invitada(req, env, p.slice("/api/invitada".length));
+    if (p === "/api/solicitud") return await solicitud(req, env, ctx);
     if (p === "/api/actualizar") return await actualizar(req, env);
     if (p === "/api/evento") return await evento(req, env);
     if (p === "/api/megusta") return await meGusta(req, env);
@@ -1321,6 +1324,116 @@ function textoProhibido(texto) {
   return sueltas.length >= 3 && (PROHIBIDAS_EXACTAS.has(sueltas) || PROHIBIDAS_JUNTAS.some((r) => sueltas.includes(r)));
 }
 
+// El nombre público de una estación: {nombre} limpio, o {error, codigo}. «otros»: los que ya están tomados.
+function revisarNombre(texto, otros) {
+  const nombre = String(texto ?? "").replace(/[\u0000-\u001f<>"]/g, "").replace(/\s+/g, " ").trim();
+  const mal = (error, codigo = 400) => ({ error, codigo });
+  if (nombre.length < 2 || [...nombre].length > 10) return mal("el nombre debe tener de 2 a 10 caracteres");
+  if (!/\p{L}/u.test(nombre)) return mal("el nombre necesita al menos una letra");
+  if (/https?:|www\.|\.(com|net|org|gt|io|me|app|xyz)\b|@/i.test(nombre)) return mal("el nombre no puede llevar enlaces ni correos");
+  if (textoProhibido(nombre)) return mal("ese nombre no está permitido: elige otro sin groserías ni insultos");
+  const igual = (a) => normalizar(a).replace(/[^a-z0-9]/g, "");
+  if (otros.some((x) => igual(x) === igual(nombre))) return mal("ya hay una estación con ese nombre: elige otro", 409);
+  return { nombre };
+}
+
+// ---------- solicitudes: quien no tiene invitación pide sumarse desde la app de Android. El teléfono inventa su
+// propia clave (inv_…) y la manda en Authorization; aquí solo se guarda su SHA-256, en un objeto por solicitud (así no
+// se pisan entre sí). Al aprobarla, esa misma clave pasa a ser la de la estación. La ubicación se guarda con 2
+// decimales (~1 km), solo para que Selvin decida, y se borra al aprobar o rechazar.
+const SOLICITUDES = "estaciones/solicitudes/";
+const ID_SOLICITUD = /^[0-9a-f]{20}$/;
+const MAX_SOLICITUDES = 30;      // pendientes en total
+const MAX_SOLICITUDES_DIA = 3;   // por conexión y día
+const DIAS_SOLICITUD = 30;       // las viejas se borran solas
+
+async function leerSolicitudes(env) {
+  const { objects } = await env.BUCKET.list({ prefix: SOLICITUDES, limit: 500 });
+  const vence = Date.now() - DIAS_SOLICITUD * 864e5;
+  const viejas = objects.filter((o) => o.uploaded.getTime() < vence).map((o) => o.key);
+  if (viejas.length) await env.BUCKET.delete(viejas);
+  const leidas = await Promise.all(objects.filter((o) => !viejas.includes(o.key)).map((o) => leerJson(env, o.key)));
+  return leidas.filter(Boolean).sort((a, b) => (a.creada < b.creada ? 1 : -1));
+}
+
+async function solicitud(req, env, ctx) {
+  const clave = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
+  if (!/^inv_[A-Za-z0-9]{32}$/.test(clave)) return json({ error: "clave inválida" }, 401);
+  const clave_sha = await sha256(clave);
+  const id = clave_sha.slice(0, 20), objeto = `${SOLICITUDES}${id}.json`;
+  const reg = await leerRegistro(env);
+  const est = reg.estaciones.find((e) => e.clave_sha === clave_sha);
+  if (est) return json(est.activa ? { estado: "aprobada", id: est.id, nombre: est.nombre } : { estado: "baja" });
+
+  if (req.method === "GET") {
+    const x = await leerJson(env, objeto);
+    return json(x ? { estado: x.estado, nombre: x.nombre || "" } : { estado: "ninguna" });
+  }
+  if (req.method !== "POST") return json({ error: "método no permitido" }, 405);
+  if (!(await limite(env.LIMITE_SOLICITUDES, req, env))) return json({ error: "demasiados intentos: espera un minuto" }, 429);
+  const texto = await req.text();
+  if (texto.length > 1000) return json({ error: "demasiado grande" }, 413);
+  let d = null;
+  try { d = JSON.parse(texto); } catch {}
+  if (!d || typeof d !== "object") return json({ error: "JSON inválido" }, 400);
+  const { lat, lon, precision } = d;
+  const enRango = (v, max) => typeof v === "number" && Number.isFinite(v) && Math.abs(v) <= max;
+  if (!enRango(lat, 90) || !enRango(lon, 180) || (lat === 0 && lon === 0)) return json({ error: "falta la ubicación del GPS", campo: "gps" }, 400);
+  // el diario tampoco usa puntos con más de 5 km de error (diario.py, leer_ubicacion)
+  if (!enRango(precision, 5000) || precision < 0) return json({ error: "la ubicación es muy imprecisa: activa el GPS y acércate a una ventana", campo: "gps" }, 400);
+
+  const todas = await leerSolicitudes(env);
+  const previa = todas.find((x) => x.id === id);
+  if (previa?.estado === "rechazada") return json({ estado: "rechazada" });
+  const otras = todas.filter((x) => x.id !== id), pendientes = otras.filter((x) => x.estado === "pendiente");
+  const v = revisarNombre(d.nombre, [...reg.estaciones, ...pendientes].map((x) => x.nombre));
+  if (v.error) return json({ error: v.error, campo: "nombre" }, v.codigo);
+  const quien = await visitante(req, env);  // huella que cambia cada día: no se guarda la IP
+  if (otras.filter((x) => x.quien === quien).length >= MAX_SOLICITUDES_DIA) return json({ error: "ya mandaste varias solicitudes hoy: prueba mañana" }, 429);
+  if (pendientes.length >= MAX_SOLICITUDES) return json({ error: "hay muchas solicitudes en espera: prueba en unos días" }, 429);
+
+  const x = {
+    id, estado: "pendiente", nombre: v.nombre, clave_sha, quien, creada: previa?.creada || new Date().toISOString(),
+    lat: Math.round(lat * 100) / 100, lon: Math.round(lon * 100) / 100, precision: Math.round(precision),
+    simulada: d.simulada === true, modelo: String(d.modelo || "").replace(/[^\p{L}\p{N} ._()+-]/gu, "").slice(0, 50),
+  };
+  await env.BUCKET.put(objeto, JSON.stringify(x), { httpMetadata: { contentType: "application/json" } });
+  if (!previa) {
+    ctx.waitUntil(avisarTelegram(env, `📱 «${x.nombre}» quiere sumarse como estación de aves${x.modelo ? ` (${x.modelo})` : ""}.\n`
+      + "Apruébala o recházala en https://aves.selvinmejia.com/panel/"));
+  }
+  return json({ estado: "pendiente", nombre: x.nombre }, previa ? 200 : 201);
+}
+
+// Desde el panel. Aprobar: primero queda en el registro y luego se borra la solicitud; si algo falla entre medio, al
+// repetirlo no se crea otra. Rechazar: queda solo la marca (sin nombre ni ubicación) para que la app lo sepa.
+async function resolverSolicitud(env, id, aprobar) {
+  if (!ID_SOLICITUD.test(id)) return json({ error: "falta la solicitud" }, 400);
+  const objeto = `${SOLICITUDES}${id}.json`;
+  const x = await leerJson(env, objeto);
+  if (!x || x.estado !== "pendiente") return json({ error: "esa solicitud ya no está pendiente" }, 404);
+  if (!aprobar) {
+    await env.BUCKET.put(objeto, JSON.stringify({ id, estado: "rechazada", quien: x.quien, creada: x.creada }),
+      { httpMetadata: { contentType: "application/json" } });
+    return json({ ok: true });
+  }
+  const reg = await leerRegistro(env);
+  let e = reg.estaciones.find((y) => y.clave_sha === x.clave_sha);
+  if (!e) {
+    e = { id: idNuevo(reg), nombre: x.nombre, clave_sha: x.clave_sha, creada: new Date().toISOString(), activa: true, origen: "app" };
+    reg.estaciones.push(e);
+    await guardarRegistro(env, reg);
+  }
+  await env.BUCKET.delete(objeto);
+  return json({ ok: true, id: e.id, nombre: e.nombre });
+}
+
+function idNuevo(reg) {
+  let id;
+  do id = aleatorio(6, "abcdefghijkmnpqrstuvwxyz23456789"); while (reg.estaciones.some((e) => e.id === id));
+  return id;
+}
+
 async function invitada(req, env, ruta) {
   const est = await estacionDe(req, env);
   if (!est) return json({ error: "invitación inválida o dada de baja" }, 401);
@@ -1365,15 +1478,9 @@ async function invitada(req, env, ruta) {
     // el nombre de la estación (opcional: si no viene, se queda el que tiene)
     let nombre = e.nombre;
     if (d.nombre != null && String(d.nombre).trim() !== e.nombre) {
-      nombre = String(d.nombre).replace(/[\u0000-\u001f<>"]/g, "").replace(/\s+/g, " ").trim();
-      if (nombre.length < 2 || [...nombre].length > 10) return json({ error: "el nombre debe tener de 2 a 10 caracteres", campo: "nombre" }, 400);
-      if (!/\p{L}/u.test(nombre)) return json({ error: "el nombre necesita al menos una letra", campo: "nombre" }, 400);
-      if (/https?:|www\.|\.(com|net|org|gt|io|me|app|xyz)\b|@/i.test(nombre)) return json({ error: "el nombre no puede llevar enlaces ni correos", campo: "nombre" }, 400);
-      if (textoProhibido(nombre)) return json({ error: "ese nombre no está permitido: elige otro sin groserías ni insultos", campo: "nombre" }, 400);
-      const igual = (a) => normalizar(a).replace(/[^a-z0-9]/g, "");
-      if (reg.estaciones.some((x) => x.id !== e.id && igual(x.nombre) === igual(nombre))) {
-        return json({ error: "ya hay una estación con ese nombre: elige otro", campo: "nombre" }, 409);
-      }
+      const v = revisarNombre(d.nombre, reg.estaciones.filter((x) => x.id !== e.id).map((x) => x.nombre));
+      if (v.error) return json({ error: v.error, campo: "nombre" }, v.codigo);
+      nombre = v.nombre;
     }
     const hoy = fechaLocal(new Date(), env.ZONA_HORARIA);
     const cambios = e.perfil_dia === hoy ? (e.perfil_cambios || 0) + 1 : 1;
@@ -1441,6 +1548,7 @@ async function invitada(req, env, ruta) {
       ts: new Date().toISOString(), grabando: d.grabando === true, visible: d.visible !== false,
       cargando: typeof d.cargando === "boolean" ? d.cargando : null, bateria: num(d.bateria),
       cola: num(d.cola), nivel_db: num(d.nivel_db), pantalla: d.pantalla === true,
+      temp_bateria: num(d.temp_bateria),  // solo la app
       navegador: typeof d.navegador === "string" ? d.navegador.slice(0, 40) : null,
     };
     await env.BUCKET.put(`estaciones/${est.id}/estado.json`, JSON.stringify(limpio),
@@ -1454,6 +1562,7 @@ async function invitada(req, env, ruta) {
 // Invitaciones desde el panel (/panel/ o el de selvinmejia.com), con la misma clave del panel:
 //   {accion: "estaciones"}                    lista con cómo va cada una
 //   {accion: "invitar", nombre}               crea una y devuelve su enlace (solo esta vez)
+//   {accion: "aprobar", id} / {accion: "rechazar", id}   una solicitud de la app
 //   {accion: "enlace", id} / {accion: "baja", id}   enlace nuevo / dar de baja
 async function accionPanel(env, pedido) {
   const id = String(pedido.id || "");
@@ -1461,12 +1570,14 @@ async function accionPanel(env, pedido) {
     method: metodo, ...(cuerpo ? { body: JSON.stringify(cuerpo), headers: { "content-type": "application/json" } } : {}),
   }), env, resto);
   if (pedido.accion === "estaciones") {
-    const [lista, estado] = await Promise.all([leerRegistro(env), resumenInvitadas(env)]);
+    const [lista, estado, pedidas] = await Promise.all([leerRegistro(env), resumenInvitadas(env), leerSolicitudes(env)]);
     const de = Object.fromEntries(estado.map((x) => [x.id, x]));
     return json({ estaciones: lista.estaciones.map((e) => ({
       id: e.id, nombre: e.nombre, nombre_anterior: e.nombre_anterior || null, emoji: e.emoji || "", frase: e.frase || "", foto: e.foto || "", creada: e.creada, activa: e.activa, baja: e.baja || null, ...(de[e.id] || {}),
-    })).reverse() });
+    })).reverse(), solicitudes: pedidas.filter((x) => x.estado === "pendiente").map(({ id, nombre, creada, lat, lon, precision, simulada, modelo }) => (
+      { id, nombre, creada, lat, lon, precision, simulada, modelo })) });
   }
+  if (pedido.accion === "aprobar" || pedido.accion === "rechazar") return resolverSolicitud(env, id, pedido.accion === "aprobar");
   if (pedido.accion === "invitar") return llamar("POST", "", { nombre: pedido.nombre });
   if (!ID_ESTACION.test(id)) return json({ error: "falta la estación" }, 400);
   if (pedido.accion === "enlace") return llamar("POST", `/${id}/clave`);
@@ -1515,8 +1626,7 @@ async function adminEstaciones(req, env, resto) {
   if (resto === "" && req.method === "POST") {
     const nombre = String((await req.json().catch(() => ({}))).nombre || "").trim().slice(0, 40);
     if (nombre.length < 2) return json({ error: "falta el nombre de la estación" }, 400);
-    let id;
-    do id = aleatorio(6, "abcdefghijkmnpqrstuvwxyz23456789"); while (reg.estaciones.some((e) => e.id === id));
+    const id = idNuevo(reg);
     const clave = nuevaClave();
     const e = { id, nombre, clave_sha: await sha256(clave), creada: new Date().toISOString(), activa: true };
     reg.estaciones.push(e);

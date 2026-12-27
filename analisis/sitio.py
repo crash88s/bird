@@ -4221,6 +4221,10 @@ class Sitio:
       <h3>Estaciones invitadas</h3>
       <p class="pn-nota">Otras personas suman su teléfono desde el navegador. Escribe el nombre de la estación (el que se verá
         en las aves que escuche), crea la invitación y mándale el enlace. Es personal: quien lo tenga sube audio como esa estación.</p>
+      <div class="pn-solicitudes" id="solicitudes" hidden>
+        <h4>Quieren sumarse</h4>
+        <ul class="pn-sol-lista"></ul>
+      </div>
       <form class="pn-inv-form">
         <input type="text" name="nombre" maxlength="40" minlength="2" required placeholder="Nombre de la estación, p. ej. Casa de Ana" aria-label="Nombre de la estación">
         <button type="submit">Crear invitación</button>

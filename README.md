@@ -264,6 +264,19 @@ bash invitar.sh clave <id>       # enlace nuevo (el anterior deja de servir)
 bash invitar.sh baja <id>        # la da de baja (lo ya escuchado queda en el diario)
 ```
 
+**La app de Android** (`app/`, en prueba) hace lo mismo que `/sumate/` pero con la pantalla apagada: graba como servicio
+en primer plano de micrófono (Opus en Android 10+, AAC en 8 y 9). La APK es igual para todos y no lleva ninguna invitación:
+
+- **Sin invitación:** «Quiero sumarme» pide nombre y ubicación por GPS. El teléfono inventa su propia clave y manda la
+  solicitud a `/api/solicitud`; llega un aviso por Telegram y se aprueba o rechaza en el panel (*Quieren sumarse*). Hasta
+  entonces no graba nada. Topes: 3 solicitudes por conexión al día, 30 en espera; vencen a los 30 días.
+- **Con invitación:** se pega el enlace.
+- La ubicación de la solicitud se guarda a ~1 km y se borra al aprobar o rechazar (`estaciones/solicitudes/<id>.json`).
+- Android 11+ no deja encender el micrófono desde el fondo: si el teléfono se reinicia o cierra la app, sale un aviso
+  para tocarla (`Vigia.java` revisa cada 15 min).
+- Compilar: `bash app/compilar.sh` → `app/salida/`. Solo usa el SDK de Android y Java 17. La firma vive en `.firma/`, fuera
+  de GitHub: **sin ella no se pueden actualizar las apps instaladas**.
+
 - La clave va después del `#` del enlace (nunca llega a un servidor en la dirección); el Worker guarda solo su SHA-256
   en `estaciones/registro.json` (R2). Máximo 170 bloques por día por estación.
 - Su audio va a `crudo/<fecha>/inv-<id>/…` y `diario.py` lo analiza con todo lo demás (WebM/MP4 se pasan a FLAC con

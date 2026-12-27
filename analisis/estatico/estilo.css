@@ -1741,8 +1741,8 @@ a.dn-next:hover .dn-flecha { transform: translateX(3px); }
 .pn-inv-acciones { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 .pn-inv-acciones .pn-inv-wa { background: #25d366; border-color: #25d366; color: #fff; }
 .pn-inv-ok { margin: 8px 0 0; min-height: 1.2em; font-size: .88rem; color: var(--verde); }
-.pn-inv-lista { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 8px; }
-.pn-inv-lista li:not(.pn-vacio) { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; padding: 10px 12px; border-radius: 12px; background: var(--papel); }
+.pn-inv-lista, .pn-sol-lista { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 8px; }
+.pn-inv-lista li:not(.pn-vacio), .pn-sol-lista li { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; padding: 10px 12px; border-radius: 12px; background: var(--papel); }
 .pn-inv-txt { flex: 1 1 240px; min-width: 0; }
 .pn-inv-txt small { color: var(--tenue); }
 .pn-inv-txt p { margin: 2px 0 0; font-size: .86rem; color: var(--tenue); }
@@ -2360,7 +2360,7 @@ body:has(.pn-panel) .cabecera { position: static; max-width: none; margin: 0; pa
 .pn-hojas .pn-tabla th { font: 500 .84rem var(--sans); letter-spacing: 0; text-transform: none; vertical-align: bottom; }
 .pn-hojas .pn-tabla-ver { margin: 0; font-size: .95rem; }
 .pn-hojas .pn-act-n { font-family: var(--serif); }
-.pn-hojas .pn-inv-lista li:not(.pn-vacio) { padding: 14px 16px; border-radius: 16px; }
+.pn-hojas .pn-inv-lista li:not(.pn-vacio), .pn-sol-lista li { padding: 14px 16px; border-radius: 16px; }
 [data-caja="actions"] .pn-cuerpo > h3 { margin: 22px 0 8px; font-size: 1rem; }
 [data-caja="megusta"] .pn-dos h3 { margin: 6px 0 12px; font: 600 .9rem var(--sans); color: var(--tinta-2); }
 
@@ -2454,3 +2454,7 @@ body:has(.pn-panel) .cabecera { position: static; max-width: none; margin: 0; pa
 }
 [data-caja="actions"] .pn-act-sub { margin-top: 6px; }
 [data-caja="actions"] .pn-cuerpo > .pn-nota { margin: 12px 0 0; max-width: 100ch; }
+/* solicitudes de la app: los teléfonos que esperan aprobación */
+.pn-solicitudes { margin: 12px 0 16px; padding: 14px; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--ambar) 55%, var(--linea)); }
+.pn-solicitudes h4 { margin: 0; font: 700 .95rem var(--sans); }
+.pn-inv-botones .pn-sol-si { background: var(--verde); border-color: var(--verde); color: var(--sobre-verde); }

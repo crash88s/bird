@@ -14,6 +14,7 @@
   let estacion = null;  // datos/panel.json
   let mundo = null;     // el SVG del mapa
   let ultimo = null;    // la última respuesta de /api/panel (para redibujar al cambiar el ancho)
+  let listaSolicitudes = [];   // teléfonos que piden sumarse desde la app
   let listaEstaciones = null;  // las invitadas (para las alertas)
   let estadoVivo = null;       // /api/estado: la sonda ahora mismo (batería, último audio)
 
@@ -551,6 +552,7 @@
     for (const x of (listaEstaciones || []).filter((x) => x.activa && x.minutos != null && x.minutos > 180 && x.minutos < 7 * 1440)) {
       al.push(["ambar", "📵", `«${x.nombre}» no sube audio desde hace ${hace(Math.round(x.minutos)).replace("hace ", "")}.`, `/estacion/${x.id}/`]);
     }
+    if (listaSolicitudes.length) al.push(["ambar", "📱", `${plural(listaSolicitudes.length, "teléfono quiere", "teléfonos quieren")} sumarse: ${listaSolicitudes.map((x) => `«${x.nombre}»`).join(", ")}.`, "#solicitudes"]);
     // visitas: un pico de hoy frente a lo normal de los 14 días anteriores
     const pd = (r.por_dia || []).slice().sort((a, b) => (a.dia < b.dia ? -1 : 1));
     const hoyF = r.hasta, hoyV = (pd.find((d) => d.dia === hoyF) || {}).visitas || 0;
@@ -568,8 +570,20 @@
       ${al.length ? `<ul>${al.map(([nv, ic, txt, url]) => `<li class="pn-al-${nv}"><span aria-hidden="true">${ic}</span><span>${esc(txt)}</span>${url ? `<a href="${esc(url)}"${/^https?:/.test(url) ? ' target="_blank" rel="noopener"' : ""}>Ver →</a>` : ""}</li>`).join("")}</ul>` : ""}`;
   };
 
-  const pintarEstaciones = (lista) => {
+  const pintarSolicitudes = () => {
+    const caja_ = $(".pn-solicitudes", raiz);
+    caja_.hidden = !listaSolicitudes.length;
+    $("ul", caja_).innerHTML = listaSolicitudes.map((x) => `<li class="pn-est-alerta"><span class="pn-inv-punto"></span><div class="pn-inv-txt"><b>${esc(x.nombre)}</b>
+        <small>${esc(hace(Math.max(0, Math.round((Date.now() - Date.parse(x.creada)) / 6e4))))}</small>
+        <p>${x.modelo ? esc(x.modelo) + " · " : ""}<a href="https://www.openstreetmap.org/?mlat=${+x.lat}&amp;mlon=${+x.lon}#map=13/${+x.lat}/${+x.lon}" target="_blank" rel="noopener noreferrer">Ver su zona (~1 km)</a>${x.simulada ? " · ⚠️ ubicación simulada" : ""}</p></div>
+        <div class="pn-inv-botones"><button type="button" class="pn-sol-si" data-inv="aprobar" data-id="${esc(x.id)}" data-nombre="${esc(x.nombre)}">Aprobar</button>
+        <button type="button" class="pn-inv-peligro" data-inv="rechazar" data-id="${esc(x.id)}" data-nombre="${esc(x.nombre)}">Rechazar</button></div></li>`).join("");
+  };
+
+  const pintarEstaciones = (lista, solicitudes) => {
     listaEstaciones = lista;
+    listaSolicitudes = solicitudes || [];
+    pintarSolicitudes();
     pintarAlertas();
     const ul = $(".pn-inv-lista", raiz);
     const activas = lista.filter((x) => x.activa), bajas = lista.filter((x) => !x.activa);
@@ -593,7 +607,7 @@
     $("ul", det).innerHTML = bajas.map(fila).join("");
   };
   const cargarEstaciones = async () => {
-    try { pintarEstaciones((await accion({ accion: "estaciones" })).estaciones || []); }
+    try { const r = await accion({ accion: "estaciones" }); pintarEstaciones(r.estaciones || [], r.solicitudes); }
     catch (e) { $(".pn-inv-lista", raiz).innerHTML = `<li class="pn-vacio">No pude leer las estaciones (${esc(e.message)}).</li>`; }
   };
 
@@ -616,6 +630,8 @@
       const { inv, id, nombre } = b.dataset;
       const pregunta = inv === "baja"
         ? `¿Dar de baja «${nombre}»? Su enlace deja de servir; lo que ya escuchó se queda en el diario.`
+        : inv === "aprobar" ? `¿Aprobar «${nombre}»? Su teléfono podrá subir audio al diario.`
+        : inv === "rechazar" ? `¿Rechazar «${nombre}»? No podrá sumarse con esa solicitud.`
         : inv === "quitar_foto" ? `¿Quitar la foto de «${nombre}»? Vuelve a salir su emoji.`
         : `¿Crear un enlace nuevo para «${nombre}»? El enlace anterior deja de servir (tendrás que mandarle el nuevo).`;
       if (!confirm(pregunta)) return;

@@ -11,3 +11,5 @@ worker/.dev.vars
 .herramientas/
 token-telefono.png
 malos/
+.firma/
+app/salida/
