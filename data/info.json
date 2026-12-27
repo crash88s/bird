@@ -8014,6 +8014,48 @@
    }
   }
  },
+ "Trogon elegans": {
+  "actualizado": "2026-12-27",
+  "familia": {
+   "comun_en": "Trogons",
+   "comun_es": "Trogones y quetzales",
+   "nombre": "Trogonidae"
+  },
+  "gbif": {
+   "clave": 9323342,
+   "paises": {
+    "CO": 2,
+    "CR": 5256,
+    "GT": 451,
+    "HN": 945,
+    "MX": 20086,
+    "NI": 1021,
+    "SV": 1971,
+    "US": 27775,
+    "ZZ": 2
+   },
+   "total": 57620
+  },
+  "observaciones": 457,
+  "orden": {
+   "comun_en": "Trogons and Quetzals",
+   "comun_es": "Trogones y quetzales",
+   "nombre": "Trogoniformes"
+  },
+  "uicn": "LC",
+  "wiki": {
+   "en": {
+    "texto": "The elegant trogon, formerly considered as conspecific with the coppery-tailed trogon, is a species of bird in the trogon family Trogonidae that is native to Central America.",
+    "titulo": "Elegant trogon",
+    "url": "https://en.wikipedia.org/wiki/Elegant_trogon"
+   },
+   "es": {
+    "texto": "El trogón elegante, coa elegante, surucuá elegante o viuda roja es una especie de ave de la familia Trogonidae nativa de Centroamérica y Norteamérica.",
+    "titulo": "Trogon elegans",
+    "url": "https://es.wikipedia.org/wiki/Trogon_elegans"
+   }
+  }
+ },
  "Trogon massena": {
   "actualizado": "2026-12-06",
   "familia": {

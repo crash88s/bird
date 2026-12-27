@@ -856,6 +856,15 @@
   "licencia": "CC BY-NC",
   "lugar": "San Vicente de Chucurí, Santander, Colombia"
  },
+ "Trogon elegans": {
+  "archivo": "sonidos/trogon-elegans.mp3",
+  "autor": "Francisco Dubón",
+  "duracion": 5.9,
+  "fuente": "https://www.inaturalist.org/observations/218438428",
+  "licencia": "CC BY-NC",
+  "lugar": "Copn Ruinas, Copán, Honduras",
+  "taxon_id": 20781
+ },
  "Trogon massena": {
   "archivo": "sonidos/trogon-massena.mp3",
   "autor": "Ad Konings",
