@@ -25,7 +25,7 @@
 #   ./estacion.sh reiniciar  detiene y vuelve a arrancar
 #   ./estacion.sh detener    detiene todo
 
-VERSION="2026-12-27.1"
+VERSION="2026-12-27.2"
 set -u
 umask 077
 DIR="$(cd "$(dirname "$0")" && pwd)"
@@ -661,9 +661,9 @@ temperatura_cpu() {  # la más alta de los sensores del procesador (cpu-*, cpuss
   printf '%s' "${max:-$max_otras}"
 }
 
-# Los últimos 3 arranques de la estación: "lo último que anotó antes > cuándo arrancó", para ver cortes sin tocar el teléfono
+# Los últimos 3 arranques de la estación: "lo último que anotó antes a cuándo arrancó", para ver cortes sin tocar el teléfono
 arranques() {
-  awk '/=== estación .* iniciada/ {print substr(prev, 6, 11) ">" substr($0, 6, 11)} {prev = $0}' "$LOG" 2>/dev/null | tail -n 3 | paste -sd' ' -
+  awk '/=== estación .* iniciada/ {print substr(prev, 6, 11) " a " substr($0, 6, 11) ","} {prev = $0}' "$LOG" 2>/dev/null | tail -n 3 | paste -sd' ' -
 }
 
 reportar() {
