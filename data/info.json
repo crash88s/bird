@@ -2463,6 +2463,52 @@
    }
   }
  },
+ "Eumomota superciliosa": {
+  "actualizado": "2026-12-28",
+  "familia": {
+   "comun_en": "Motmots",
+   "comun_es": "Pájaros péndulo o momotos",
+   "nombre": "Momotidae"
+  },
+  "gbif": {
+   "clave": 2475276,
+   "paises": {
+    "BR": 1,
+    "BS": 1,
+    "BZ": 1,
+    "CO": 1,
+    "CR": 38307,
+    "GT": 5721,
+    "HN": 20549,
+    "MX": 30465,
+    "NI": 14614,
+    "PE": 2,
+    "SV": 14605,
+    "US": 3,
+    "ZZ": 12
+   },
+   "total": 124364
+  },
+  "observaciones": 10687,
+  "orden": {
+   "comun_en": "Rollers, Kingfishers, and Allies",
+   "comun_es": "Carracas, martines pescadores, abejarucos, momotos y barrancolíes",
+   "nombre": "Coraciiformes"
+  },
+  "uicn": "LC",
+  "wiki": {
+   "en": {
+    "texto": "",
+    "titulo": "Turquoise-browed motmot",
+    "url": "https://en.wikipedia.org/wiki/Turquoise-browed_motmot"
+   },
+   "es": {
+    "texto": "El torogoz, guardabarranco, tolobojo ceja-turquesa, pájaro toho momoto cejiazul es una especie de ave coraciforme de la familia Momotidae que habita en Centroamérica desde la península de Yucatán hasta Panamá y es el ave nacional de El Salvador y Nicaragua. Debido a la forma y movimiento de su cola, similar a un péndulo, también es conocido como pájaro reloj.",
+    "titulo": "Eumomota superciliosa",
+    "url": "https://es.wikipedia.org/wiki/Eumomota_superciliosa"
+   }
+  }
+ },
  "Euphonia affinis": {
   "actualizado": "2026-12-01",
   "familia": {

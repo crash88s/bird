@@ -295,6 +295,15 @@
   "lugar": "Richmond, BC, Canada",
   "taxon_id": 16602
  },
+ "Eumomota superciliosa": {
+  "archivo": "sonidos/eumomota-superciliosa.mp3",
+  "autor": "Rodríguez Viky",
+  "duracion": 7.0,
+  "fuente": "https://www.inaturalist.org/observations/134515850",
+  "licencia": "CC BY-NC",
+  "lugar": "El Salvador",
+  "taxon_id": 2168
+ },
  "Euphonia affinis": {
   "archivo": "sonidos/euphonia-affinis.mp3",
   "autor": "Rodríguez Viky",

@@ -1846,6 +1846,60 @@
   "taxon": "https://www.inaturalist.org/taxa/16602",
   "taxon_id": 16602
  },
+ "Eumomota superciliosa": {
+  "alto": 500,
+  "ancho": 500,
+  "archivo": "fotos/eumomota-superciliosa.jpg",
+  "atribucion": "(c) José Antonio Linage Espinosa, some rights reserved (CC BY-NC), uploaded by José Antonio Linage Espinosa",
+  "autor": "José Antonio Linage Espinosa",
+  "busqueda": 3,
+  "color": "#72723c",
+  "fuente": "https://www.inaturalist.org/photos/32798954",
+  "galeria": [
+   {
+    "alto": 500,
+    "ancho": 500,
+    "archivo": "fotos/eumomota-superciliosa-2.jpg",
+    "autor": "José Antonio Linage Espinosa",
+    "color": "#767852",
+    "fuente": "https://www.inaturalist.org/photos/32798694",
+    "licencia": "CC BY-NC"
+   },
+   {
+    "alto": 375,
+    "ancho": 500,
+    "archivo": "fotos/eumomota-superciliosa-3.jpg",
+    "autor": "Alberto G. Nadal",
+    "color": "#404a1d",
+    "fuente": "https://www.inaturalist.org/photos/304665465",
+    "licencia": "CC BY-NC"
+   },
+   {
+    "alto": 478,
+    "ancho": 500,
+    "archivo": "fotos/eumomota-superciliosa-4.jpg",
+    "autor": "Cricket Raspet",
+    "color": "#657452",
+    "fuente": "https://www.inaturalist.org/photos/393932417",
+    "licencia": "CC BY"
+   },
+   {
+    "alto": 500,
+    "ancho": 500,
+    "archivo": "fotos/eumomota-superciliosa-5.jpg",
+    "autor": "José Antonio Linage Espinosa",
+    "color": "#746d3d",
+    "fuente": "https://www.inaturalist.org/photos/32798931",
+    "licencia": "CC BY-NC"
+   }
+  ],
+  "galeria_fecha": "2026-12-28",
+  "licencia": "CC BY-NC",
+  "lqip": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAAYABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwCpEZY3zyKf5xGW349qiSZ4+TyDTFZTN83f07Vy8qK0RoW8gYfN1oqGJcN8pBoqdUMrsMvz92iK3Lygj8KKKUpMll1LdiduMGiiiqitBn//2Q==",
+  "nombre_inat": "Momoto Cejas Azules",
+  "taxon": "https://www.inaturalist.org/taxa/2168",
+  "taxon_id": 2168
+ },
  "Euphonia affinis": {
   "alto": 375,
   "ancho": 500,
