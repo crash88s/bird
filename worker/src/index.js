@@ -537,10 +537,15 @@ async function vigilarEstacion(env) {
   const lapso = (m) => (m < 120 ? `${Math.round(m)} min` : `${Math.round(m / 60)} h`);
   const problemas = [];
   const sinAudio = minutos(lat.ts), sinReporte = minutos(tel?.ts);
+  // Los domingos 20 y 27 dic 2026, hacia las 3 a. m., se calló con batería de sobra: el 27 el teléfono se había reiniciado
+  // y Termux:Boot no arranca hasta que alguien lo desbloquea con su PIN.
+  const pista = tel?.bateria > 25
+    ? `Tenía ${tel.bateria}% de batería: quizá se reinició y espera tu PIN. Desbloquéalo, abre IP Webcam, toca Iniciar servidor y revisa Termux.`
+    : "Revisa batería, Wi-Fi y Termux.";
   if (sinAudio > 35 && enHorarioSonda(tel?.horario, env.ZONA_HORARIA)) {
     problemas.push(sinReporte <= 30
       ? `IP Webcam no entrega audio: la sonda está en línea, pero sin audio desde hace ${lapso(sinAudio)}. Abre IP Webcam y toca Iniciar servidor.`
-      : `La sonda no responde: sin reportes desde hace ${lapso(sinReporte)} y sin audio desde hace ${lapso(sinAudio)}. Revisa batería, Wi-Fi y Termux.`);
+      : `La sonda no responde: sin reportes desde hace ${lapso(sinReporte)} y sin audio desde hace ${lapso(sinAudio)}. ${pista}`);
   }
   const horasDiario = gen?.generado ? (ahora - Date.parse(gen.generado)) / 36e5 : null;
   if (horasDiario != null && horasDiario > 6) problemas.push(`El diario no se publica desde hace ${Math.round(horasDiario)} h.`);

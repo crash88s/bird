@@ -217,6 +217,11 @@ Ya tienes Termux y Termux:Boot (de F-Droid). Falta:
    «reconectando» sin grabar), la estación lo nota sola: si el bloque que se graba no crece en 2 minutos
    (`VIGIA_S=120` en config), reinicia ffmpeg con una conexión nueva. ffmpeg ya no intenta reconectar a media transmisión.
 
+7. **Si se calla todo (IP Webcam y Termux a la vez), sospecha de un reinicio.** El 27 dic 2026 (domingo) el teléfono se
+   reinició a las 2:54 a. m. y no grabó hasta que lo desbloquearon a las 11:06; el domingo 20, a las 3:10, hubo un corte
+   igual. Tras un reinicio, Termux:Boot espera el primer desbloqueo. La sonda reporta `uptime_s`, `sistema` y `arranques`
+   en `estado/telefono.json` (privado). Revisar en HyperOS el reinicio o apagado programado y las actualizaciones.
+
 Puede ser el mismo teléfono del dashboard de la red: no chocan (IP Webcam usa el puerto 8080; el dashboard, 8787).
 
 **Dónde ponerlo:** conectado a la corriente, a la sombra, protegido de la lluvia (un recipiente plástico con la
