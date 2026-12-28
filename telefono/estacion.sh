@@ -25,7 +25,7 @@
 #   ./estacion.sh reiniciar  detiene y vuelve a arrancar
 #   ./estacion.sh detener    detiene todo
 
-VERSION="2026-12-18.1"
+VERSION="2026-12-27.1"
 set -u
 umask 077
 DIR="$(cd "$(dirname "$0")" && pwd)"
@@ -661,6 +661,11 @@ temperatura_cpu() {  # la más alta de los sensores del procesador (cpu-*, cpuss
   printf '%s' "${max:-$max_otras}"
 }
 
+# Los últimos 3 arranques de la estación: "lo último que anotó antes > cuándo arrancó", para ver cortes sin tocar el teléfono
+arranques() {
+  awk '/=== estación .* iniciada/ {print substr(prev, 6, 11) ">" substr($0, 6, 11)} {prev = $0}' "$LOG" 2>/dev/null | tail -n 3 | paste -sd' ' -
+}
+
 reportar() {
   local n mb libre total grab=false bat="" est="" temp="" b="" wifi="" hace_1h fallos reinicios con_api=false
   local operador="" red="" senal="" nivel_red="" ubi="" error_api="" dev cel salud="" corriente="" enchufe=""
@@ -722,7 +727,12 @@ reportar() {
   j+="\"capacidad_pct\":$(num "$cap_pct"),\"ciclos\":$(num "$ciclos"),"
   j+="\"caida_contexto\":$(txt "$(cat "$DIR/.caida_contexto" 2>/dev/null)"),"
   j+="\"wifi_dbm\":$(num "$wifi"),\"termux_api\":$con_api,\"api_error\":$(txt "$error_api"),"
-  j+="\"uptime_s\":$(num "$(cut -d' ' -f1 /proc/uptime 2>/dev/null | cut -d. -f1)"),"
+  # Android no deja leer /proc/uptime, pero sí cuándo empezó un proceso propio (campo 22, centésimas desde que
+  # encendió el teléfono): el de este awk, que acaba de nacer. Con esto se sabe si el teléfono se reinició.
+  j+="\"uptime_s\":$(num "$(awk '{sub(/^.*\) /, ""); printf "%d", $20 / 100}' /proc/self/stat 2>/dev/null)"),"
+  j+="\"sistema\":$(txt "$(getprop ro.build.version.incremental 2>/dev/null)"),"
+  j+="\"motivo_encendido\":$(txt "$(getprop sys.boot.reason 2>/dev/null)"),"
+  j+="\"arranques\":$(txt "$(arranques)"),"
   j+="\"estacion_s\":$(num "$(( $(date +%s) - $(cat "$DIR/.inicio" 2>/dev/null || date +%s) ))"),"
   j+="\"nivel_db\":$(num "$(cat "$DIR/.nivel" 2>/dev/null)"),\"fallos_1h\":$(num "$fallos"),\"reinicios_1h\":$(num "$reinicios"),"
   j+="\"sin_fuente_s\":$(num "$sin_fuente"),\"reaperturas_1h\":$(num "$reaperturas"),"

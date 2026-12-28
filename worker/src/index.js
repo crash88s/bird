@@ -262,7 +262,7 @@ async function estado(env) {
   if (tel) {
     // la ubicación de la sonda no sale en el estado público (el mapa ya muestra zonas aproximadas), ni la compañía
     // del teléfono ni cuánto lleva encendido: no hacen falta para ver si escucha
-    const { lat: _lat, lon: _lon, precision_m: _p, ubicacion_s: _u, operador: _o, uptime_s: _up, ...t } = await tel.json();
+    const { lat: _lat, lon: _lon, precision_m: _p, ubicacion_s: _u, operador: _o, uptime_s: _up, sistema: _s, motivo_encendido: _m, arranques: _a, ...t } = await tel.json();
     salida.telefono = { ...t, minutos: hace(t.ts) };
   }
   // de las invitadas, solo quién es y si está escuchando: ni su batería ni a qué hora subió audio (eso dice cuándo hay
@@ -307,11 +307,12 @@ async function telefono(req, env, ctx) {
     "sin_fuente_s", "reaperturas_1h", "caidas_7d", "ultima_caida_ts", "ultima_caida_s",
     "corriente_ma", "capacidad_pct", "ciclos", "cargador_ts"];
   const TEXTOS = ["version", "estado_bateria", "horario", "bitrate", "fuente", "conexion", "operador", "red_movil",
-    "api_error", "audio_solo", "salud_bateria", "enchufe", "video_ipw", "cargador"];
+    "api_error", "audio_solo", "salud_bateria", "enchufe", "video_ipw", "cargador", "sistema", "motivo_encendido"];
   const limpio = { ts: new Date().toISOString(), grabando: d.grabando === true, termux_api: d.termux_api === true };
   for (const k of NUMEROS) limpio[k] = num(d[k]);
   for (const k of TEXTOS) limpio[k] = txt(d[k]);
   limpio.caida_contexto = typeof d.caida_contexto === "string" && d.caida_contexto ? d.caida_contexto.slice(0, 120) : null;
+  limpio.arranques = typeof d.arranques === "string" && d.arranques ? d.arranques.slice(0, 120) : null;
   // la ubicación pública va redondeada (~1 km): el sitio es público y la sonda puede estar en tu casa
   for (const k of ["lat", "lon"]) limpio[k] = num(d[k]) == null ? null : Math.round(d[k] * 100) / 100;
   const historial = await guardarHistorial(env, limpio).catch((e) => { console.error("historial", e); return null; });
@@ -387,7 +388,7 @@ async function avisosRapidos(env, t) {
 // Historial de la salud de la sonda (7 días, un punto cada 10 min): para ver a qué hora se calienta, si la batería
 // baja estando enchufada y cómo estaba el teléfono cuando se cerró IP Webcam. Lo lee /api/admin/historial.
 const HISTORIAL = ["bateria", "estado_bateria", "enchufe", "corriente_ma", "temperatura", "temp_cpu", "grabando",
-  "mem_disp_mb", "sin_fuente_s", "salud_bateria", "cargador", "cargador_ts"];
+  "mem_disp_mb", "sin_fuente_s", "salud_bateria", "cargador", "cargador_ts", "uptime_s"];
 async function guardarHistorial(env, t) {
   const o = await env.BUCKET.get("estado/historial.json");
   const lista = o ? await o.json().catch(() => []) : [];
