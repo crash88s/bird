@@ -4828,6 +4828,60 @@
   "taxon": "https://www.inaturalist.org/taxa/145255",
   "taxon_id": 145255
  },
+ "Sialia sialis": {
+  "alto": 333,
+  "ancho": 500,
+  "archivo": "fotos/sialia-sialis.jpg",
+  "atribucion": "(c) Shreybae, some rights reserved (CC BY-NC), uploaded by Shreybae",
+  "autor": "Shreybae",
+  "busqueda": 3,
+  "color": "#484a4d",
+  "fuente": "https://www.inaturalist.org/photos/356151567",
+  "galeria": [
+   {
+    "alto": 500,
+    "ancho": 333,
+    "archivo": "fotos/sialia-sialis-2.jpg",
+    "autor": "Judy Gallagher",
+    "color": "#afb6b1",
+    "fuente": "https://www.inaturalist.org/photos/667073287",
+    "licencia": "CC BY"
+   },
+   {
+    "alto": 356,
+    "ancho": 500,
+    "archivo": "fotos/sialia-sialis-3.jpg",
+    "autor": "Marie Hosch",
+    "color": "#676567",
+    "fuente": "https://www.inaturalist.org/photos/14657071",
+    "licencia": "CC BY-NC"
+   },
+   {
+    "alto": 417,
+    "ancho": 500,
+    "archivo": "fotos/sialia-sialis-4.jpg",
+    "autor": "Craig K. Hunt",
+    "color": "#c2bbba",
+    "fuente": "https://www.inaturalist.org/photos/177705899",
+    "licencia": "CC BY-NC"
+   },
+   {
+    "alto": 328,
+    "ancho": 500,
+    "archivo": "fotos/sialia-sialis-5.jpg",
+    "autor": "janeabel",
+    "color": "#897e79",
+    "fuente": "https://www.inaturalist.org/photos/246053124",
+    "licencia": "CC BY-NC"
+   }
+  ],
+  "galeria_fecha": "2026-12-28",
+  "licencia": "CC BY-NC",
+  "lqip": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAAQABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDHQAKAakFuWQuOMVWSTevSrUdyTEUOBT0ENaTyY+PvGiqcrsWO6ikM/9k=",
+  "nombre_inat": "Azulejo garganta canela",
+  "taxon": "https://www.inaturalist.org/taxa/12942",
+  "taxon_id": 12942
+ },
  "Sphyrapicus varius": {
   "alto": 333,
   "ancho": 500,

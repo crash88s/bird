@@ -764,6 +764,15 @@
   "lugar": "Upper Prairie Rd, Chilliwack, BC, CA",
   "taxon_id": 145255
  },
+ "Sialia sialis": {
+  "archivo": "sonidos/sialia-sialis.mp3",
+  "autor": "Owen Strickland",
+  "duracion": 16.9,
+  "fuente": "https://www.inaturalist.org/observations/283841573",
+  "licencia": "CC BY-NC",
+  "lugar": "Snow Lake, MB R0B 1M0, Canada",
+  "taxon_id": 12942
+ },
  "Sphyrapicus varius": {
   "archivo": "sonidos/sphyrapicus-varius.mp3",
   "autor": "roy pilcher",

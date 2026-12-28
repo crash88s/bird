@@ -7225,6 +7225,53 @@
    }
   }
  },
+ "Sialia sialis": {
+  "actualizado": "2026-12-28",
+  "familia": {
+   "comun_en": "Thrushes",
+   "comun_es": "Zorzales, azulejos, mirlos y primaveras",
+   "nombre": "Turdidae"
+  },
+  "gbif": {
+   "clave": 2490941,
+   "paises": {
+    "BM": 9077,
+    "BS": 44,
+    "BZ": 20,
+    "CA": 208304,
+    "CU": 6,
+    "GB": 1,
+    "GT": 9141,
+    "HN": 3354,
+    "MX": 13218,
+    "NI": 789,
+    "PM": 5,
+    "SV": 320,
+    "US": 7754044,
+    "ZZ": 32
+   },
+   "total": 7999018
+  },
+  "observaciones": 163465,
+  "orden": {
+   "comun_en": "Perching Birds",
+   "comun_es": "Aves de percha",
+   "nombre": "Passeriformes"
+  },
+  "uicn": "LC",
+  "wiki": {
+   "en": {
+    "texto": "The eastern bluebird is a small North American migratory thrush found in open woodlands, farmlands, and orchards.",
+    "titulo": "Eastern bluebird",
+    "url": "https://en.wikipedia.org/wiki/Eastern_bluebird"
+   },
+   "es": {
+    "texto": "El azulejo gorjicanelo, azulejo garganta canela o pájaro azul del este es un ave que habita desde una amplia región al oriente de Norteamérica y las Bermudas hasta Honduras y Nicaragua, en zonas boscosas abiertas, plantaciones y huertos.",
+    "titulo": "Sialia sialis",
+    "url": "https://es.wikipedia.org/wiki/Sialia_sialis"
+   }
+  }
+ },
  "Sphyrapicus varius": {
   "actualizado": "2026-12-04",
   "familia": {
