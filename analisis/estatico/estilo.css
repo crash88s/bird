@@ -2526,8 +2526,7 @@ a.a-dia.a-inv { border-color: #e9ad3a; background: color-mix(in srgb, #f6b93b 9%
 .mes-linea:has(.mes-chispa) { flex-wrap: nowrap; align-items: baseline; }
 .dn-txt > span:has(.dn-oro) { white-space: normal; }
 .dn-oro { display: inline-block; white-space: nowrap; margin-top: 3px; }
-.sello-nueva { margin-top: 5px; padding: 3px 11px; background: linear-gradient(115deg, #1f9d55, #37c26f); color: #fff; font-weight: 800;
-  box-shadow: 0 0 0 2px color-mix(in srgb, #37c26f 30%, transparent), 0 4px 14px -4px rgb(55 194 111 / .75); }
-@media (prefers-color-scheme: light) { .sello-nueva { background: linear-gradient(115deg, #167a40, #1f9d55); } }
+/* «Primera vez»: el color de la letra como fondo, así contrasta en oscuro (marfil) y en claro (casi negro) */
+.sello-nueva { margin-top: 5px; padding: 3px 11px; background: var(--tinta); color: var(--papel); font-weight: 800; }
 .ave-hora small { display: block; font: 500 .68rem/1.2 var(--sans); color: var(--tenue); }
 .ave-previa { margin: 4px 0 8px; font-size: .88rem; font-style: italic; color: var(--tenue); }
