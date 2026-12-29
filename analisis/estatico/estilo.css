@@ -2492,3 +2492,37 @@ body:has(.pn-panel) .cabecera { position: static; max-width: none; margin: 0; pa
 .rm-mosaico b { text-align: center; }
 .rm-mosaico b small { display: block; margin-top: 1px; font: 500 .66rem var(--sans); text-align: center; color: inherit; opacity: .85; }
 @media (prefers-reduced-motion: reduce) { .hallazgo-inv::after { animation: none; display: none; } }
+/* el hallazgo de una invitada, en chico: archivo, especies, resumen, mapa, red y panel */
+.chip-hallazgo { display: inline-flex; align-items: center; gap: 9px; width: fit-content; max-width: 100%; box-sizing: border-box; padding: 3px 12px 3px 4px; border-radius: 999px;
+  font: 500 .82rem/1.3 var(--sans); color: #2b1d02 !important; text-decoration: none !important; vertical-align: middle;
+  background: linear-gradient(115deg, #ffe08a, #f6b93b 60%, #e9962a); box-shadow: 0 2px 10px -4px rgb(242 178 58 / .8); }
+.chip-hallazgo > span { min-width: 0; overflow-wrap: anywhere; }
+.chip-hallazgo b { font-weight: 700; }
+a.chip-hallazgo:hover b { text-decoration: underline; text-underline-offset: 2px; }
+.chip-hallazgo .hi-cara { width: 24px; height: 24px; font-size: 13px; box-shadow: 0 0 0 1.5px #fff; }
+.chip-hallazgo .hi-cara i { width: 13px; height: 13px; font-size: 8px; right: -4px; bottom: -3px; box-shadow: 0 0 0 1.5px #fff; }
+.chip-simple { padding: 3px 10px; font-size: .76rem; }
+.ave-cuerpo > .chip-hallazgo { margin: 4px 0 10px; }
+.p-txt > .chip-hallazgo { margin-top: 6px; }
+.a-hallazgos { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 5px; }
+a.a-dia.a-inv { border-color: #e9ad3a; background: color-mix(in srgb, #f6b93b 9%, var(--superficie)); }
+.mes-inv { margin: 14px 0; padding: 12px 14px; border-radius: 14px; border: 1px solid #e9ad3a; background: color-mix(in srgb, #f6b93b 10%, var(--superficie)); }
+.mes-inv .mes-etq { margin-top: 0; }
+.mes-inv ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.mes-inv li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: .92rem; }
+.mes-inv li > a:not(.chip-hallazgo) { color: var(--tinta); font-weight: 600; text-decoration: none; }
+.cal a.c-oro { position: relative; outline: 2px solid #f6b93b; outline-offset: -1px; }
+.cal a.c-oro::after { content: "★"; position: absolute; right: -5px; top: -6px; width: 14px; height: 14px; border-radius: 50%; display: grid; place-items: center;
+  background: #f6b93b; color: #2b1d02; font: 700 9px/1 var(--sans); }
+.cal-leyenda-oro i { background: #f6b93b; color: #2b1d02; border-radius: 50%; display: inline-grid; place-items: center; font: 700 9px/1 var(--sans); }
+.dn-oro { color: #2b1d02; background: #f6b93b; border-radius: 999px; padding: 0 7px; font-weight: 700; font-size: .76rem; }
+.w-muro a.w-oro { box-shadow: 0 0 0 3px #f6b93b; }
+.w-hallazgos { display: grid; gap: 8px; margin: 0 0 16px; }
+.w-hallazgos p { margin: 0; font: 700 .74rem var(--sans); letter-spacing: .06em; text-transform: uppercase; color: #f6d365; }
+.w-hallazgos > span { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-weight: 600; }
+.est-hallazgos { margin: 24px 0; padding: 18px; border-radius: 20px; border: 1px solid #e9ad3a; background: color-mix(in srgb, #f6b93b 9%, var(--superficie)); }
+.est-hallazgos h2 { margin-top: 0; }
+.pn-nuevas .pn-oro { color: #c98a12; font-weight: 700; }
+.mes-linea:has(.mes-chispa) { flex-wrap: nowrap; align-items: baseline; }
+.dn-txt > span:has(.dn-oro) { white-space: normal; }
+.dn-oro { display: inline-block; white-space: nowrap; margin-top: 3px; }

@@ -90,6 +90,10 @@
 
   const nombreZona = (lugar) => lugar.nombre || T("Zona sin nombre", "Unnamed area");
 
+  // la descubrió una estación invitada: su nombre, en dorado
+  const hallazgo = (x) => x.inv ? el("a", { className: "chip-hallazgo chip-simple", href: `${pre}/estacion/${x.inv[0]}/` },
+    el("span", {}, T("★ La descubrió ", "★ Discovered by "), el("b", {}, T(`«${x.inv[1]}»`, `“${x.inv[1]}”`)))) : null;
+
   // ficha de una zona (debajo del mapa)
   const ficha = (lugar, especies, km, todas) => {
     const n = especies.length;
@@ -107,6 +111,7 @@
         el("div", { className: "za-txt" },
           el("a", { className: "za-nombre", href: `${pre}/especie/${x.slug}/` }, x.nombre),
           insignia(x),
+          hallazgo(x),
           el("span", { className: "za-barra", title: detecciones(x.n) }, el("span", { style: `width:${Math.max(3, (x.n / max) * 100)}%` })),
           el("small", {}, `${detecciones(x.n)} · ${dias(x.dias)} · ${T("última", "last")}: ${fecha(x.ultima)}`)))));
     const mas = especies.length > LIMITE && !todas
@@ -130,7 +135,7 @@
       el("ul", {}, ...especies.slice(0, 8).map((x) =>
         el("li", {},
           x.foto ? el("img", { src: x.foto, alt: "", loading: "lazy" }) : el("span", { className: "mp-sin-foto" }),
-          el("span", {}, el("a", { href: `${pre}/especie/${x.slug}/` }, x.nombre), el("small", {}, detecciones(x.n)))))),
+          el("span", {}, el("a", { href: `${pre}/especie/${x.slug}/` }, x.nombre), el("small", {}, detecciones(x.n)), hallazgo(x))))),
       especies.length > 8 ? el("p", { className: "mp-nota" }, T(`y ${especies.length - 8} más`, `and ${especies.length - 8} more`)) : null);
 
   // vistas del mapa (Esri, sin llave): satélite, satélite con nombres, calles y relieve. La elegida se recuerda.

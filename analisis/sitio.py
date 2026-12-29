@@ -501,6 +501,11 @@ class Estacion:
         primero = self.cfg.get("estaciones_primero") or []
         return primero.index(ident) if ident in primero else len(primero)
 
+    def de_invitadas(self, dia: dict) -> list[tuple[dict, dict]]:
+        """(ave, invitada) de cada especie que una estación invitada descubrió ese día para el diario."""
+        return [(x, self.red[x["primera_estacion"]]) for x in dia["confirmadas"]
+                if x["cientifico"] in dia["nuevas"] and x.get("primera_estacion") in self.red]
+
     def nombre_invitada(self, ident: str) -> str:
         return (self.invitadas.get(ident) or {}).get("nombre") or t("invitada", "guest")
 
@@ -1291,6 +1296,19 @@ def descubierta(quien: dict | None, cuando: str = "") -> str:
 </a>'''
 
 
+def chip_hallazgo(quien: dict | None, ave: str = "", enlace: bool = True) -> str:
+    """La versión chica del cartel dorado: «🐣★ La descubrió «B3R»» (o «Loro… · «B3R»» si se da el ave). Sin enlace
+    cuando va dentro de otro. Vacío si la descubrió la estación principal."""
+    if not quien:
+        return ""
+    nombre = t(f"«{e(quien['nombre'])}»", f"“{e(quien['nombre'])}”")
+    txt = f'{e(ave)} · <b>{nombre}</b>' if ave else t(f"La descubrió <b>{nombre}</b>", f"Discovered by <b>{nombre}</b>")
+    dentro = f'<span class="hi-cara" aria-hidden="true">{avatar_estacion(quien)}<i>★</i></span><span>{txt}</span>'
+    aviso = t(f"La descubrió la estación invitada {nombre}", f"Discovered by guest station {nombre}")
+    return (f'<a class="chip-hallazgo" href="{u(f"/estacion/{quien["id"]}/")}" title="{aviso}">{dentro}</a>' if enlace
+            else f'<span class="chip-hallazgo" title="{aviso}">{dentro}</span>')
+
+
 def tarjeta(esp: dict, nueva: bool, est: "Estacion", dia: dict) -> str:
     sello = f'<span class="sello">{t("Primera vez", "First time")}</span>' if nueva else ""
     oficial = "" if esp["oficial"] == esp["nombre"] else f'{e(esp["oficial"])} · '
@@ -1714,9 +1732,10 @@ def nivel_cal(n: int, tope: int) -> int:
 
 
 def calendario_mes(anio: int, m: int, celdas: dict[int, tuple[int, str, str]], hoy: date, desde: date,
-                   oidos: set[int] | None = None, etiqueta: str = "", titulo: str = "") -> str:
+                   oidos: set[int] | None = None, etiqueta: str = "", titulo: str = "",
+                   doradas: set[int] = frozenset()) -> str:
     """Un mes, lunes primero. `celdas`: día -> (intensidad, enlace, texto). Los días antes de `desde` o
-    después de `hoy` van tenues; los grabados sin dato (`oidos`), lisos; los que no se grabaron, punteados."""
+    después de `hoy` van tenues; en `doradas`, los días en que una invitada descubrió una especie; los grabados sin dato (`oidos`), lisos; los que no se grabaron, punteados."""
     primero = date(anio, m, 1)
     n_dias = (date(anio + (m == 12), m % 12 + 1, 1) - primero).days
     partes = []
@@ -1725,7 +1744,7 @@ def calendario_mes(anio: int, m: int, celdas: dict[int, tuple[int, str, str]], h
         estilo = f' style="grid-column-start:{f.weekday() + 1}"' if dia == 1 else ""
         if dia in celdas:
             k, href, txt = celdas[dia]
-            hoy_c = " c-hoy" if f == hoy else ""
+            hoy_c = (" c-hoy" if f == hoy else "") + (" c-oro" if dia in doradas else "")
             partes.append(f'<a class="c{k}{hoy_c}" href="{href}" title="{e(txt)}" aria-label="{e(txt)}"{estilo}>{dia}</a>')
         elif f > hoy or f < desde:
             partes.append(f'<span class="c-futuro"{estilo}>{dia}</span>')
@@ -2056,8 +2075,7 @@ class Sitio:
         momentos = []
         otras_nuevas = [x for x in nuevas if x is not p]
         if otras_nuevas:
-            por_inv = lambda x: (t(" (la descubrió ", " (discovered by ") + self.enlace_estacion(x["primera_estacion"]) + ")"
-                                 if x.get("primera_estacion") else "")
+            por_inv = lambda x: " " + chip_hallazgo(self.est.red.get(x.get("primera_estacion")))
             nombres = [enlace(x) + por_inv(x) for x in otras_nuevas[:2]] + (
                 [t(f"{len(otras_nuevas) - 2} más", f"{len(otras_nuevas) - 2} more")] if len(otras_nuevas) > 2 else [])
             k = len(otras_nuevas)
@@ -2254,6 +2272,9 @@ class Sitio:
             detalle = (f'{n} {plural(n, "especie", "especies", "species", "species")}'
                        + (f' · {nn} {plural(nn, "nueva", "nuevas", "new", "new")}' if nn else "")) if n else \
                 t("sin aves confirmadas", "no confirmed birds")
+            inv = {q["id"]: q for _, q in self.est.de_invitadas(d)}
+            if inv:
+                detalle += "".join(f' <span class="dn-oro">★ {t(f"«{e(q["nombre"])}»", f"“{e(q["nombre"])}”")}</span>' for q in inv.values())
             return self._tarjeta_nav(u("/dia/" + d["fecha"] + "/"), sentido,
                                      t("Día anterior", "Previous day") if sentido == "prev" else t("Día siguiente", "Next day"),
                                      fecha_nav(d["d"]), detalle, [x for x in conf if x.get("foto")][:3])
@@ -2352,13 +2373,19 @@ class Sitio:
         caras = (f'<span class="a-caras">{"".join(miniatura(x, "a-foto") for x in top)}</span>' if top else "")
         nombre = t(MESES[m - 1].capitalize(), MONTHS[m - 1])
         # calendario: lunes primero; cada día escuchado se pinta según cuántas especies tuvo
-        celdas = {}
+        celdas, doradas = {}, set()
         for d in ds:
             n = len(d["confirmadas"])
             txt = f'{fecha_corta(d["d"])}: {n} {plural(n, "especie", "especies", "species", "species")}'
+            inv = self.est.de_invitadas(d)
+            if inv:
+                doradas.add(d["d"].day)
+                txt += " · " + "; ".join(t(f'«{q["nombre"]}» descubrió: {x["nombre"]}', f'“{q["nombre"]}” discovered: {x["nombre"]}') for x, q in inv)
             celdas[d["d"].day] = (nivel_cal(n, tope), u("/dia/" + d["fecha"] + "/"), txt)
-        calendario = (f'<div class="cal-caja">{calendario_mes(anio, m, celdas, hoy, primer_dia["d"], etiqueta=f"{nombre} {anio}")}'
-                      f'{leyenda}</div>')
+        calendario = (f'<div class="cal-caja">{calendario_mes(anio, m, celdas, hoy, primer_dia["d"], etiqueta=f"{nombre} {anio}", doradas=doradas)}'
+                      f'{leyenda}'
+                      + (f'<span class="cal-leyenda cal-leyenda-oro" aria-hidden="true"><i>★</i>{t("una invitada descubrió una especie", "a guest discovered a species")}</span>' if doradas else "")
+                      + '</div>')
         # lo mejor del mes, al lado del calendario
         destacados = []
         if top:
@@ -2368,11 +2395,21 @@ class Sitio:
                 f'<span class="mt-barra"><span style="width:{max(3, x["n"] / maximo * 100):.1f}%"></span></span></span>'
                 f'<span class="mt-n">{miles(x["n"])}</span></li>' for x in top)
             destacados.append(f'<p class="mes-etq">{t("Las más escuchadas", "Most heard")}</p><ol class="mes-top">{filas_top}</ol>')
+        inv_mes = [par for d in ds for par in self.est.de_invitadas(d)]
+        if inv_mes:
+            filas_inv = "".join(
+                f'<li>{miniatura(x, "a-foto")}<a href="{u("/especie/" + x["slug"] + "/")}">{e(x["nombre"])}</a>{chip_hallazgo(q)}</li>'
+                for x, q in inv_mes)
+            destacados.append(f'<div class="mes-inv"><p class="mes-etq">★ {t("Descubiertas por las invitadas", "Discovered by guest stations")}</p>'
+                              f'<ul>{filas_inv}</ul></div>')
+        de_inv = {x["cientifico"] for x, _ in inv_mes}
+        nuevas_mes = [x for x in nuevas_mes if x["cientifico"] not in de_inv]
+        nuevas = len(nuevas_mes)
         if nuevas_mes:
             nombres = [f'<a href="{u("/especie/" + x["slug"] + "/")}">{e(x["nombre"])}</a>' for x in nuevas_mes[:4]]
             if nuevas > 4:
                 nombres.append(t(f"{nuevas - 4} más", f"{nuevas - 4} more"))
-            destacados.append(f'<p class="mes-etq">{t("Nuevas para la estación", "New for the station")}</p>'
+            destacados.append(f'<p class="mes-etq">{t("Descubiertas por la estación principal", "Discovered by the main station") if inv_mes else t("Nuevas para el diario", "New for the diary")}</p>'
                               f'<p class="mes-linea"><span class="mes-chispa" aria-hidden="true">✦</span><span>{enumerar(nombres)}</span></p>')
         climas = [rc for rc in (clima_hasta_ahora(d) for d in ds) if rc]
         if climas:
@@ -2414,11 +2451,15 @@ class Sitio:
             act = (f'<span class="a-act" title="{t("Cuándo cantaron, de 0 a 24 h", "When they sang, 0–24 h")}">'
                    f'{mini_actividad(d["por_hora"])}</span>' if d["detecciones"] else '<span class="a-act"></span>')
             hoy_c = " a-hoy" if d["d"] == hoy else ""
+            inv = self.est.de_invitadas(d)
+            hallazgos = (f'<span class="a-hallazgos">{"".join(chip_hallazgo(q, x["nombre"], enlace=False) for x, q in inv)}</span>'
+                         if inv else "")
+            hoy_c += " a-inv" if inv else ""
             filas.append(
                 f'<li><a class="a-dia{hoy_c}" href="{u("/dia/" + d["fecha"] + "/")}">'
                 f'<span class="a-fecha"><b>{d["d"].day}</b><small>{dia_sem}</small></span>{mini}'
                 f'<span class="a-cuerpo"><span class="a-l1"><strong>{n} {plural(n, "especie", "especies", "species", "species")}</strong>'
-                f'{sello}</span><span class="a-txt">{primera}</span></span>{act}{clima}'
+                f'{sello}</span><span class="a-txt">{primera}</span>{hallazgos}</span>{act}{clima}'
                 f'<span class="a-ir" aria-hidden="true">›</span></a></li>')
         return (f'<details class="mes" id="{anio}-{m:02d}"{" open" if abierto else ""}>'
                 f'<summary><span class="mes-nombre">{nombre} <span class="mes-anio">{anio}</span></span>'
@@ -2451,7 +2492,7 @@ class Sitio:
                 f'<li><a href="{u("/especie/" + v["slug"] + "/")}">{foto_grande(v)}</a><span class="p-txt"><strong>'
                 f'<a href="{u("/especie/" + v["slug"] + "/")}">{e(v["nombre"])}</a></strong>'
                 f'<i>{e(v["cientifico"])}</i><small>{rareza(v)} · {fecha_corta(date.fromisoformat(v["primera_fecha"]))}'
-                f'</small></span></li>' for v in raras)
+                f'</small>{chip_hallazgo(self.est.red.get(v.get("descubierta_id")))}</span></li>' for v in raras)
             partes.insert(3,
                 f'<section class="raras"><h2>✦ {t("Las más exóticas hasta ahora", "The most exotic so far")}</h2>'
                 f'<p class="nota">' + t(f"Especies que casi no se esperan aquí en esa época del año: el modelo geográfico "
@@ -2473,14 +2514,15 @@ class Sitio:
             buscar = " ".join([v["nombre"], v["oficial"], v["cientifico"]])
             items.append(f'''<li class="ave ave-vida" id="{v["slug"]}" data-nivel="{nv_[1] if nv_ else ""}" data-buscar="{e(sin_tildes(buscar))}" data-ultima="{v["ultima_fecha"]}T{int(v["ultima_hora"]):05d}"
     data-primera="{v["primera_fecha"]}T{int(v["primera_hora"]):05d}" data-n="{v["detecciones"]}" data-nombre="{e(v["nombre"])}">
-  <span class="ave-num" title="{t(f"La {i}.ª especie que escuchó la estación", f"Species no. {i} heard by the station")}"><small>{t("n.º", "no.")}</small>{i}</span>
+  <span class="ave-num" title="{t(f"La {i}.ª especie del diario", f"Species no. {i} in the diary")}"><small>{t("n.º", "no.")}</small>{i}</span>
   <div class="ave-ficha">
     {foto_grande(v, u("/especie/" + v["slug"] + "/"))}
     <div class="ave-cuerpo">
     <h3><a href="{u("/especie/" + v["slug"] + "/")}">{e(v["nombre"])}</a>{rareza(v)}</h3>
     <p class="ave-sub">{oficial}<i>{e(v["cientifico"])}</i></p>
-    <p class="ave-datos">{ultima}{t("Primera vez", "First heard")}: <a href="{u("/dia/" + v["primera_fecha"] + "/")}#{v["slug"]}">{fecha_corta(d0, True)}</a>, {t("a las", "at")} {hora(v["primera_hora"])}{(t(" por la estación ", " by guest station ") + self.enlace_estacion(v["descubierta_id"], v["descubierta_por"])) if v.get("descubierta_por") else ""} ·
+    <p class="ave-datos">{ultima}{t("Primera vez", "First heard")}: <a href="{u("/dia/" + v["primera_fecha"] + "/")}#{v["slug"]}">{fecha_corta(d0, True)}</a>, {t("a las", "at")} {hora(v["primera_hora"])} ·
       {v["dias"]} {plural(v["dias"], "día", "días", "day", "days")} · {miles(v["detecciones"])} {plural(v["detecciones"], "detección", "detecciones", "detection", "detections")}</p>
+    {chip_hallazgo(self.est.red.get(v.get("descubierta_id")))}
     {botones_escuchar(v, v["mejor"], t("Escuchar la mejor grabación", "Play the best recording"), extra=compartir_ave(v))}
     {reproductor(v["mejor"], v["nombre"], t("Mejor grabación", "Best recording") + ": " + fecha_corta(date.fromisoformat(v["mejor_fecha"]))) if v["mejor"] else ""}
     {creditos(v)}
@@ -2600,10 +2642,12 @@ class Sitio:
                     txt = f'{fecha_corta(fd)}: {n} {plural(n, "detección", "detecciones", "detection", "detections")}, {hora(p0)}–{hora(p1)}'
                     celdas[fd.day] = (nivel_cal(n, tope), u("/dia/" + f + "/") + "#" + v["slug"], txt)
             nombre_mes = t(MESES[m - 1].capitalize(), MONTHS[m - 1])
-            cals.append(f'<div class="cal-mini">{calendario_mes(a, m, celdas, hoy, desde, grabados_por_mes[(a, m)], titulo=f"{nombre_mes} {a}")}</div>')
+            cals.append(f'<div class="cal-mini">{calendario_mes(a, m, celdas, hoy, desde, grabados_por_mes[(a, m)], titulo=f"{nombre_mes} {a}", doradas={d0.day} if v.get("descubierta_id") in est.red and (d0.year, d0.month) == (a, m) else set())}</div>')
         leyenda = (f'<p class="cal-leyenda"><i class="c-no"></i>{t("se grabó, no se escuchó", "recorded, not heard")}'
                    f'<span class="sep"></span>{t("menos", "fewer")}' + "".join(f'<i class="c{k}"></i>' for k in range(1, 5))
                    + f'{t("más detecciones", "more detections")}<span class="sep"></span><i class="c-vacio"></i>{t("sin grabar", "not recording")}</p>')
+        if v.get("descubierta_id") in est.red and (d0.year, d0.month) in meses:
+            leyenda += f'<p class="cal-leyenda cal-leyenda-oro"><i>★</i>{t("el día que la descubrieron", "the day it was discovered")}</p>'
         ultimos = t(" (últimos 12 meses)", " (last 12 months)") if len(grabados_por_mes) > 12 else ""
         dias_panel = (f'<section><h2>{t("Cuándo se ha escuchado", "When it has been heard")}{ultimos}</h2>'
                       f'<div class="cal-grid">{"".join(cals)}</div>{leyenda}'
@@ -2937,14 +2981,19 @@ class Sitio:
             nn = len(nuevas)
             # el muro de las nuevas: sus fotos, de la primera a la más reciente
             especies_nuevas = [est.vida[c] for _, c in nuevas]
+            oro = lambda v: ' class="w-oro"' if v.get("descubierta_id") in est.red else ""
+            de_inv = [v for v in especies_nuevas if v.get("descubierta_id") in est.red]
+            invitadas_w = (f'<div class="w-hallazgos"><p>★ {t("Descubiertas por las estaciones invitadas", "Discovered by guest stations")}</p>'
+                           + "".join(f'<span>{miniatura(v, "w-cara")}<a href="{u("/especie/" + v["slug"] + "/")}">{e(v["nombre"])}</a>{chip_hallazgo(est.red[v["descubierta_id"]])}</span>'
+                                     for v in de_inv) + '</div>') if de_inv else ""
             muro = ('<div class="w-muro">' + "".join(
-                f'<a href="{u("/especie/" + v["slug"] + "/")}" title="{e(v["nombre"])}">{miniatura(v, "w-cara")}</a>'
+                f'<a href="{u("/especie/" + v["slug"] + "/")}" title="{e(v["nombre"])}"{oro(v)}>{miniatura(v, "w-cara")}</a>'
                 for v in especies_nuevas[:24])
                 + (f'<span class="w-mas">+{nn - 24}</span>' if nn > 24 else "") + '</div>')
             tarjetas.append(tarjeta_w("w-nuevas", t("Descubrimientos", "Discoveries"),
                 f'<p class="w-grande">+{nn} <span>{plural(nn, "especie nueva", "especies nuevas", "new species", "new species")} '
-                f'{t("para la estación", "for the station")}</span></p>'
-                f'{curva_especies(dias, anio, est.dias[0]["d"], est.ahora.date())}{muro}<p class="w-texto">{texto}</p>'))
+                f'{t("para el diario", "for the diary")}</span></p>'
+                f'{curva_especies(dias, anio, est.dias[0]["d"], est.ahora.date())}{muro}{invitadas_w}<p class="w-texto">{texto}</p>'))
 
         # 5b. familias y 5c. por el mundo (con lo de info.json: iNaturalist y GBIF), si ya hay fichas suficientes
         tarjetas.extend(self.tarjetas_mundo(esp, tarjeta_w, enlace, caras_w))
@@ -3296,7 +3345,7 @@ class Sitio:
         ])
         partes = []
         if r["descubiertas"]:
-            partes.append(f'<section><h2>{ICONO_ESTRELLA} {t("Descubrió para el diario", "Discovered for the diary")}</h2>'
+            partes.append(f'<section class="est-hallazgos"><h2>{ICONO_ESTRELLA} {t("Descubrió para el diario", "Discovered for the diary")}</h2>'
                           f'<p class="nota">{t("Especies que esta estación fue la primera en confirmar.", "Species this station was the first to confirm.")}</p>'
                           f'<ul class="tarjetas-mini">'
                           + "".join(ave_mini(v, fecha_corta(date.fromisoformat(v["primera_fecha"]), True)) for v in r["descubiertas"])
@@ -3357,6 +3406,21 @@ class Sitio:
 <p class="est-cta">{t("¿Tienes un teléfono que ya no usas? Puede ser una estación más.", "Got a phone you no longer use? It can be one more station.")}
   <a href="{u("/sumate/")}">{t("Así funciona", "How it works")} →</a></p>
 </article>'''
+
+    def hallazgos_red(self, activas: list[dict]) -> str:
+        """Las especies que las invitadas descubrieron para el diario, de la más reciente a la más vieja."""
+        pares = sorted(((v, r) for r in activas for v in r["descubiertas"]),
+                       key=lambda p: (p[0]["primera_fecha"], p[0]["primera_hora"]), reverse=True)
+        if not pares:
+            return ""
+        items = "".join(
+            f'<li><a href="{u("/especie/" + v["slug"] + "/")}">{foto_grande(v)}</a><span class="p-txt"><strong>'
+            f'<a href="{u("/especie/" + v["slug"] + "/")}">{e(v["nombre"])}</a></strong>'
+            f'<small>{fecha_corta(date.fromisoformat(v["primera_fecha"]), True)}, {hora(v["primera_hora"])}</small>{chip_hallazgo(r)}</span></li>'
+            for v, r in pares[:8])
+        return (f'<section class="est-hallazgos"><h2>★ {t("Lo que descubrieron las invitadas", "What the guests discovered")}</h2>'
+                f'<p class="nota">{t("Especies que una estación invitada confirmó antes que nadie en el diario.", "Species a guest station confirmed before anyone else in the diary.")}</p>'
+                f'<ul class="tarjetas-mini">{items}</ul></section>')
 
     def semana_red(self, activas: list[dict]) -> str:
         """La semana en la red: quién destacó entre las invitadas en los últimos 7 días (más especies, más horas,
@@ -3514,6 +3578,7 @@ class Sitio:
   {constelacion}
 </header>
 {self.semana_red(activas)}
+{self.hallazgos_red(activas)}
 <ul class="rt-lista">{"".join(tarjeta_inv(r) for r in activas)}{tarjeta_vacia}{tarjeta_principal}</ul>
 </article>"""
 
@@ -4328,6 +4393,7 @@ class Sitio:
                         "slug": esp["slug"], "nombre": esp["nombre"], "cientifico": esp["cientifico"],
                         "foto": ("/" + esp["foto"]["archivo"]) if esp.get("foto") else None, "n": 0, "dias": 0,
                         "p": self.est.prioridad_foto(esp["cientifico"]),
+                        **({"inv": [q["id"], q["nombre"]]} if (q := self.est.red.get(self.est.vida[esp["cientifico"]].get("descubierta_id"))) else {}),
                         **({"vertical": True, "color": esp["foto"].get("color")} if es_vertical(esp.get("foto")) else {})})
                     e_["n"] += n
                     if esp.get("geo") is not None:  # rareza: la más baja de los días en que se oyó ahí

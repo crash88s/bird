@@ -441,7 +441,7 @@
       tile("Días grabados", n(ds.length)), tile("Horas de audio", n(Math.round(horas))), tile("Especies distintas", n(distintas.size)),
       tile("Detecciones", n(det)), tile("Especies nuevas", n(nuevas.length)),
     ].join("")}</div><h3>Especies por día</h3><div class="pn-esp-g"></div></div></div>${nuevas.length ? `<h3>Nuevas en el periodo</h3><ul class="pn-nuevas">${
-      nuevas.map((x) => `<li><a href="/especie/${esc(x.a.s)}/">${foto(x.a)}<span><b>${esc(x.a.n)}</b><small>${fecha(x.f)}</small></span></a></li>`).join("")}</ul>` : ""}`;
+      nuevas.map((x) => `<li><a href="/especie/${esc(x.a.s)}/">${foto(x.a)}<span><b>${esc(x.a.n)}</b><small>${fecha(x.f)}</small>${x.a.e ? `<small class="pn-oro">★ La descubrió «${esc(x.a.e)}»</small>` : ""}</span></a></li>`).join("")}</ul>` : ""}`;
     avivarPlumaje(c);
     const porFecha = Object.fromEntries(ds.map((d) => [d.f, d]));
     const serie = [];
@@ -560,7 +560,7 @@
     const mediana = previos.length ? previos[Math.floor(previos.length / 2)] : 0;
     if (previos.length >= 5 && hoyV >= Math.max(15, mediana * 3)) al.push(["verde", "📈", `Pico de visitas: ${n(hoyV)} hoy (lo normal es ~${n(mediana)} al día). Mira «De dónde llegan».`, null]);
     const ultimoDia = estacion?.dias?.[estacion.dias.length - 1];
-    if (ultimoDia?.n?.length) al.push(["verde", "🐦", `${plural(ultimoDia.n.length, "especie nueva", "especies nuevas")} el ${fecha(ultimoDia.f)}: ${ultimoDia.n.map((i) => estacion.especies[i]?.n).filter(Boolean).join(", ")}.`, `/dia/${ultimoDia.f}/`]);
+    if (ultimoDia?.n?.length) al.push(["verde", "🐦", `${plural(ultimoDia.n.length, "especie nueva", "especies nuevas")} el ${fecha(ultimoDia.f)}: ${ultimoDia.n.map((i) => estacion.especies[i]).filter(Boolean).map((a) => a.n + (a.e ? ` (★ la descubrió «${a.e}»)` : "")).join(", ")}.`, `/dia/${ultimoDia.f}/`]);
     const orden = { rojo: 0, ambar: 1, verde: 2 };
     al.sort((a, b) => orden[a[0]] - orden[b[0]]);
     const malas = al.filter((a) => a[0] !== "verde").length;
