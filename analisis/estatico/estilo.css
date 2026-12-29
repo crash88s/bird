@@ -2530,3 +2530,10 @@ a.a-dia.a-inv { border-color: #e9ad3a; background: color-mix(in srgb, #f6b93b 9%
 .sello-nueva { margin-top: 5px; padding: 3px 11px; background: var(--tinta); color: var(--papel); font-weight: 800; }
 .ave-hora small { display: block; font: 500 .68rem/1.2 var(--sans); color: var(--tenue); }
 .ave-previa { margin: 4px 0 8px; font-size: .88rem; font-style: italic; color: var(--tenue); }
+/* el resumen del día, separado de la portada (que es de una sola ave) */
+.resumen-dia { margin: 40px 0 0; padding: 20px 20px 18px; border-radius: 20px; border: 1px solid var(--linea); background: color-mix(in srgb, var(--superficie) 55%, var(--papel)); }
+.resumen-dia > h2 { margin: 0; }
+.resumen-dia > .nota { margin: 2px 0 0; }
+.resumen-dia .compartir-fila { margin-bottom: 0; }
+@media (max-width: 560px) { .resumen-dia { margin-top: 30px; padding: 16px 14px; } }
+.resumen-dia .marcador dd.m-nota { white-space: normal; overflow: visible; }

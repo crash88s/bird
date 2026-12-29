@@ -2075,10 +2075,10 @@ class Sitio:
         ultima = max(conf, key=lambda x: x["ultima"])
         rc = resumen_clima(dia, dia["hasta"] / 3600 if curso else None)
         tiles = [
-            (t("Especies", "Species"), str(n),
+            (t("Especies del día", "Species that day"), str(n),
              t(f'{nn} {"nueva" if nn == 1 else "nuevas"}', f"{nn} new") if nn
              else t(f'{dia["acumuladas"]} en el diario', f'{dia["acumuladas"]} in the diary')),
-            (t("Detecciones", "Detections"), miles(dia["detecciones"]),
+            (t("Cantos en total", "Songs in total"), miles(dia["detecciones"]),
              t(f'en {duracion(dia["segundos"])} de audio', f'in {duracion(dia["segundos"])} of audio')),
             (t("Primer canto", "First song"), hora(primera["primera"]), enlace(primera)),
         ]
@@ -2133,7 +2133,13 @@ class Sitio:
                            f'<span>{self.enlace_estacion(k)}: {que}</span></li>')
         aporte = (f'<div class="dia-aportes"><p>{t("Lo que oyeron las estaciones invitadas", "What the guest stations heard")}</p>'
                   f'<ul>{"".join(aportes)}</ul></div>') if aportes else ""
-        return heroe + marcador + lista + aporte + f'<p class="compartir-fila">{boton_compartir(self.descripcion_dia(dia))}</p>'
+        # lo de abajo es de todo el día, no del ave de la portada: va en su propio bloque, con título
+        fecha_ = (t(f"{DIAS_SEMANA[dia['d'].weekday()]} {fecha_corta(dia['d'])}", f"{WEEKDAYS[dia['d'].weekday()]}, {fecha_corta(dia['d'])}"))
+        titulo = t("El día hasta ahora", "The day so far") if curso else t("Resumen del día", "The day in numbers")
+        nota = (t(f"Todas las aves del {fecha_}, no solo {con_articulo(p, True)}.", f"All the birds of {fecha_}, not just the {e(p['nombre'])}.")
+                if n > 1 else t(f"Todo lo que se oyó el {fecha_}.", f"Everything heard on {fecha_}."))
+        return (heroe + f'<section class="resumen-dia"><h2>{titulo}</h2><p class="nota">{nota}</p>{marcador}{lista}{aporte}'
+                f'<p class="compartir-fila">{boton_compartir(self.descripcion_dia(dia))}</p></section>')
 
     def franja_red(self, dia: dict) -> str:
         """En la portada: las estaciones invitadas que escuchan para el diario, cada una con su enlace y lo que
