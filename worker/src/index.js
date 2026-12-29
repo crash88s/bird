@@ -582,6 +582,7 @@ async function vigilarEstacion(env) {
 // estaban no se repiten. La lista de avisadas vive en estado/especies-avisadas.json; la primera vez se llena sin
 // mandar nada (si no, llegarían las 57 de golpe).
 const RAREZAS = { "muy-rara": "◆◆◆◆◆ muy rara", rara: "◆◆◆◆ rara", "poco-comun": "◆◆◆ poco común", comun: "◆◆ común", "muy-comun": "◆ muy común" };
+const fechaLarga = (iso) => new Date(`${iso}T12:00:00Z`).toLocaleDateString("es-GT", { day: "numeric", month: "long", timeZone: "UTC" });
 async function avisarEspeciesNuevas(env) {
   if (!env.TELEGRAM_TOKEN || !env.TELEGRAM_CHAT) return;
   const datos = await leerJson(env, "sitio/datos/panel.json");
@@ -595,7 +596,7 @@ async function avisarEspeciesNuevas(env) {
   for (const x of nuevas.slice(0, 5)) {  // más de 5 de golpe sería raro: las demás van en un solo mensaje
     const texto = [`🐦 Especie nueva en el diario: ${x.n}`, x.c ? `(${x.c})` : "",
       x.k && RAREZAS[x.k] ? `\n${RAREZAS[x.k]}` : "", x.e ? `\nLa descubrió la estación «${x.e}»` : "\nLa descubrió la estación principal",
-      x.p ? ` el ${x.p}` : "", `\n${sitio}/especie/${x.s}/`].join(" ").replace(/ \n/g, "\n");
+      x.p ? ` el ${fechaLarga(x.p)}` : "", `\n${sitio}/especie/${x.s}/`].join(" ").replace(/ \n/g, "\n");
     const r = x.f
       ? await telegram(env, "sendPhoto", { chat_id: env.TELEGRAM_CHAT, photo: `${sitio}/${x.f}`, caption: texto.slice(0, 1000) }).catch(() => ({ ok: false }))
       : { ok: false };

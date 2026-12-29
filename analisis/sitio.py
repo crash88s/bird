@@ -287,14 +287,19 @@ class Estacion:
             for c, x in d.get("especies", {}).items():
                 momentos.setdefault(c, []).extend((base + det[0], det[1]) for det in x.get("detecciones") or [])
 
-        def verificada(dets: list) -> bool:
-            if any(conf >= self.umbral_muy_rara for _, conf in dets):
-                return True
+        def verificada(dets: list) -> str | None:
+            """El día (ISO) en que juntó las pruebas, o None. Ese es el día en que entra al diario: así una especie que
+            se confirma hoy se anuncia hoy, y no aparece «descubierta» semanas atrás ni corre los números de las demás."""
             n, minimo = self.repetidas_muy_rara
-            fuertes = sorted(t for t, conf in dets if conf >= minimo)
-            return len(fuertes) >= n and fuertes[-1] - fuertes[0] >= 15 * 60
+            fuertes = []
+            for seg, conf in sorted(dets):
+                if conf >= minimo:
+                    fuertes.append(seg)
+                if conf >= self.umbral_muy_rara or (conf >= minimo and len(fuertes) >= n and seg - fuertes[0] >= 15 * 60):
+                    return date.fromordinal(int(seg // 86400)).isoformat()
+            return None
 
-        self.verificadas = {c for c, dets in momentos.items() if verificada(dets)}
+        self.verificadas = {c: dia_ for c, dets in momentos.items() if (dia_ := verificada(dets))}
         self._ultimo_lugar = None  # (punto, nombre) del último bloque con ubicación, para los días sin ninguna
         self.dias = []
         for d in crudos:
@@ -396,7 +401,10 @@ class Estacion:
             muy_rara = esp["geo"] is not None and esp["geo"] < NIVELES[0][0]
             if muy_rara and cientifico not in self.verificadas:
                 continue  # muy rara y nunca con 85 % o más: casi seguro un error de BirdNET (ni como visita fugaz)
-            esp["confirmada"] = esp["n"] >= 2 or esp["conf_max"] >= self.cfg["confianza_sola"]
+            # muy rara y todavía sin pruebas ese día: se muestra, pero como señal previa (no es su descubrimiento)
+            esp["previa"] = self.verificadas[cientifico] if muy_rara and dia["fecha"] < self.verificadas[cientifico] else None
+            esp["confirmada"] = (esp["n"] >= 2 or esp["conf_max"] >= self.cfg["confianza_sola"]
+                                 or (muy_rara and dia["fecha"] == self.verificadas[cientifico]))
             especies.append(esp)
         confirmadas = sorted((x for x in especies if x["confirmada"]), key=lambda x: x["primera"])
         # visitas fugaces: sin las "muy raras", porque una sola detección de un ave casi imposible aquí suele ser
@@ -524,6 +532,7 @@ class Estacion:
 
     def _vida(self):
         self.vida: dict[str, dict] = {}
+        entradas = 0
         for dia in self.dias:
             nuevas = []
             for esp in dia["confirmadas"]:
@@ -531,16 +540,20 @@ class Estacion:
                 if v is None:
                     v = self.vida[esp["cientifico"]] = {
                         **{k: esp[k] for k in ("cientifico", "slug", "oficial", "nombre", "articulo", "foto", "sonido")},
-                        "primera_fecha": dia["fecha"], "primera_hora": esp["primera"],
-                        # una estación invitada fue la primera en escucharla en todo el diario
-                        "descubierta_id": esp.get("primera_estacion"),
-                        "descubierta_por": esp.get("primera_estacion_nombre"),
-                        "dias": 0, "detecciones": 0, "mejor": None, "mejor_fecha": None,
-                        "num": len(self.vida) + 1,  # n.º de descubrimiento
+                        "primera_fecha": None, "senal_fecha": None, "dias": 0, "detecciones": 0, "mejor": None, "mejor_fecha": None,
                         "horas": [0] * 24,  # todas sus detecciones, por hora del día
                         "por_dia": {},  # fecha -> (detecciones, primera, última)
                     }
-                    nuevas.append(esp["cientifico"])
+                if v["primera_fecha"] is None:
+                    if esp["previa"]:
+                        v["senal_fecha"] = v["senal_fecha"] or dia["fecha"]  # se oyó, pero aún sin pruebas suficientes
+                    else:
+                        entradas += 1
+                        v.update({
+                            "primera_fecha": dia["fecha"], "primera_hora": esp["primera"], "num": entradas,  # n.º de descubrimiento
+                            # una estación invitada fue la primera en escucharla en todo el diario
+                            "descubierta_id": esp.get("primera_estacion"), "descubierta_por": esp.get("primera_estacion_nombre")})
+                        nuevas.append(esp["cientifico"])
                 v["dias"] += 1
                 v["horas"] = [a + b for a, b in zip(v["horas"], esp["horas"])]
                 v["por_dia"][dia["fecha"]] = (esp["n"], esp["primera"], esp["ultima"])
@@ -563,7 +576,8 @@ class Estacion:
                 if m and (v["mejor"] is None or m["confianza"] > v["mejor"]["confianza"]):
                     v["mejor"], v["mejor_fecha"] = m, dia["fecha"]
             dia["nuevas"] = nuevas
-            dia["acumuladas"] = len(self.vida)
+            dia["acumuladas"] = entradas
+        self.vida = dict(sorted(self.vida.items(), key=lambda kv: kv[1]["num"]))  # en orden de descubrimiento
 
     # ------------------------------------------------------------------ relato
 
@@ -1057,7 +1071,7 @@ ICONO_SONAR = ('<svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play"
 
 def botones_escuchar(esp: dict, mejor: dict | None, propia: str | None = None, extra: str = "") -> str:
     """Botones para oír el canto: lo que grabó la estación y una grabación de referencia de iNaturalist."""
-    propia = propia or t("Escuchar la grabación de hoy", "Play today's recording")
+    propia = propia or t("Escuchar la grabación del día", "Play the day’s recording")
     asi = t("Así suena", "What it sounds like")
     partes = []
     if mejor:
@@ -1310,12 +1324,16 @@ def chip_hallazgo(quien: dict | None, ave: str = "", enlace: bool = True) -> str
 
 
 def tarjeta(esp: dict, nueva: bool, est: "Estacion", dia: dict) -> str:
-    sello = f'<span class="sello">{t("Primera vez", "First time")}</span>' if nueva else ""
+    sello = f'<span class="sello sello-nueva">★ {t("¡Primera vez en el diario!", "First time in the diary!")}</span>' if nueva else ""
+    previa = ""
+    if esp.get("previa"):
+        cuando = fecha_corta(date.fromisoformat(esp["previa"]))
+        previa = (f'<p class="ave-previa">{t(f"Este día fue solo una señal: es muy rara aquí y quedó confirmada el {cuando}.", f"Only a hint on this day: it is very rare here and was confirmed on {cuando}.")}</p>')
     oficial = "" if esp["oficial"] == esp["nombre"] else f'{e(esp["oficial"])} · '
-    rango = (t(f'de {hora(esp["primera"])} a {hora(esp["ultima"])}', f'from {hora(esp["primera"])} to {hora(esp["ultima"])}')
+    rango = (t(f'primera a las {hora(esp["primera"])}, última a las {hora(esp["ultima"])}', f'first at {hora(esp["primera"])}, last at {hora(esp["ultima"])}')
              if hora(esp["ultima"]) != hora(esp["primera"]) else t(f'a las {hora(esp["primera"])}', f'at {hora(esp["primera"])}'))
     return f'''<li class="ave" id="{esp["slug"]}">
-  <time class="ave-hora">{hora(esp["primera"])}</time>
+  <time class="ave-hora"><small>{t("desde las", "from")}</small>{hora(esp["primera"])}</time>
   <div class="ave-ficha">
     {foto_grande(esp, u("/especie/" + esp["slug"] + "/"))}
     <div class="ave-cuerpo">
@@ -1325,6 +1343,7 @@ def tarjeta(esp: dict, nueva: bool, est: "Estacion", dia: dict) -> str:
         {t("confianza máx.", "max. confidence")} {round(esp["conf_max"] * 100)}%</p>
       {descubierta(est.red.get(esp.get("primera_estacion")), t("a las ", "at ") + hora(esp["primera"])) if nueva else ""}
       {marca_invitadas(esp, dia, nueva)}
+      {previa}
       {tira_horas(esp["horas"])}
       {botones_escuchar(esp, esp["mejor"], extra=compartir_ave(esp))}
       {reproductor(esp["mejor"], esp["nombre"], hay_referencia=bool(esp.get("sonido")))}
@@ -1582,7 +1601,7 @@ def tarjetas_especies(sitio: "Sitio"):
             y_c = max(440, y + 70)
             for num, etq in [(miles(v["dias"]), plural(v["dias"], "día escuchada", "días escuchada", "day heard", "days heard")),
                              (miles(v["detecciones"]), plural(v["detecciones"], "detección", "detecciones", "detection", "detections")),
-                             (fecha0, t("primera vez", "first heard"))]:
+                             (fecha0, t("descubierta", "discovered"))]:
                 d.text((x, y_c), num, font=fuente("titulo", 44), fill=AMBAR)
                 d.text((x, y_c + 56), etq.upper(), font=fuente("negrita", 15), fill=TENUE)
                 x += max(150, int(max(d.textlength(num, font=fuente("titulo", 44)), d.textlength(etq.upper(), font=fuente("negrita", 15)))) + 40)
@@ -2177,7 +2196,9 @@ class Sitio:
                                                       f'each hour. The busiest was {pico}:00 to {pico + 1}:00.')
                               + f'</p>{clima_txt}{grafica_horas(dia, self.sol(dia), self.horario_horas())}</section>')
         # orden: las aves del día, cuándo cantaron, las visitas fugaces y, al final, dónde
-        lista = (f'<section><h2>{t("En orden de aparición", "In order of appearance")}</h2><ol class="aves">{tarjetas}</ol>'
+        lista = (f'<section><h2>{t("En orden de aparición", "In order of appearance")}</h2>'
+                 f'<p class="nota">{t("La hora de cada ave es la primera vez que se oyó ese día.", "The time shown is when each bird was first heard that day.")}</p>'
+                 f'<ol class="aves">{tarjetas}</ol>'
                  f'</section>' if conf else "")
         lista += bloque_grafica + posibles
         if portada:
@@ -2369,7 +2390,7 @@ class Sitio:
         datos = [f'{nd} {plural(nd, "día", "días", "day", "days")}',
                  f'{ne} {plural(ne, "especie", "especies", "species", "species")}']
         if nuevas:
-            datos.append(f'<span class="sello">{nuevas} {plural(nuevas, "nueva", "nuevas", "new", "new")}</span>')
+            datos.append(f'<span class="sello sello-nueva">{nuevas} {plural(nuevas, "nueva", "nuevas", "new", "new")}</span>')
         caras = (f'<span class="a-caras">{"".join(miniatura(x, "a-foto") for x in top)}</span>' if top else "")
         nombre = t(MESES[m - 1].capitalize(), MONTHS[m - 1])
         # calendario: lunes primero; cada día escuchado se pinta según cuántas especies tuvo
@@ -2436,7 +2457,7 @@ class Sitio:
             else:
                 primera = t("sin especies confirmadas", "no confirmed species")
             nn = len(d["nuevas"])
-            sello = (f'<span class="sello">{nn} {plural(nn, "nueva", "nuevas", "new", "new")}</span>'
+            sello = (f'<span class="sello sello-nueva">{nn} {plural(nn, "nueva", "nuevas", "new", "new")}</span>'
                      if d["nuevas"] else "")
             mini = (f'<span class="a-caras">{"".join(miniatura(x, "a-foto") for x in sorted(c, key=lambda x: -x["n"])[:4])}</span>'
                     if c else '<span class="a-caras"><span class="a-foto sin-foto"></span></span>')
@@ -2520,7 +2541,7 @@ class Sitio:
     <div class="ave-cuerpo">
     <h3><a href="{u("/especie/" + v["slug"] + "/")}">{e(v["nombre"])}</a>{rareza(v)}</h3>
     <p class="ave-sub">{oficial}<i>{e(v["cientifico"])}</i></p>
-    <p class="ave-datos">{ultima}{t("Primera vez", "First heard")}: <a href="{u("/dia/" + v["primera_fecha"] + "/")}#{v["slug"]}">{fecha_corta(d0, True)}</a>, {t("a las", "at")} {hora(v["primera_hora"])} ·
+    <p class="ave-datos">{ultima}{t("Descubierta", "Discovered")}: <a href="{u("/dia/" + v["primera_fecha"] + "/")}#{v["slug"]}">{fecha_corta(d0, True)}</a>, {t("a las", "at")} {hora(v["primera_hora"])} ·
       {v["dias"]} {plural(v["dias"], "día", "días", "day", "days")} · {miles(v["detecciones"])} {plural(v["detecciones"], "detección", "detecciones", "detection", "detections")}</p>
     {chip_hallazgo(self.est.red.get(v.get("descubierta_id")))}
     {botones_escuchar(v, v["mejor"], t("Escuchar la mejor grabación", "Play the best recording"), extra=compartir_ave(v))}
@@ -2586,7 +2607,13 @@ class Sitio:
         wiki = t("https://es.wikipedia.org/wiki/", "https://en.wikipedia.org/wiki/") + v["cientifico"].replace(" ", "_")
         inat = "https://www.inaturalist.org/taxa/search?q=" + v["cientifico"].replace(" ", "+")
         d0, d1 = date.fromisoformat(v["primera_fecha"]), date.fromisoformat(v["ultima_fecha"])
-        frases = [t(f'Se ha escuchado en {v["dias"]} de los {total_dias} {plural(total_dias, "día", "días", "", "")} del diario ({pct}%).',
+        frases = []
+        if v["senal_fecha"]:
+            ds_ = date.fromisoformat(v["senal_fecha"])
+            fs_ = fecha_corta(ds_, ds_.year != d0.year)
+            frases.append(t(f'Ya había dado señales el {fs_}, pero es tan rara aquí que entró al diario al juntar más pruebas.',
+                            f'There were hints on {fs_}, but it is so rare here that it joined the diary once there was more evidence.'))
+        frases += [t(f'Se ha escuchado en {v["dias"]} de los {total_dias} {plural(total_dias, "día", "días", "", "")} del diario ({pct}%).',
                     f'Heard on {v["dias"]} of {total_dias} {plural(total_dias, "", "", "day", "days")} ({pct}%).')]
         if v["detecciones"] >= 5:
             frases.append(t(f'La mitad de sus cantos caen entre las {ventana[0]}:00 y las {ventana[1]}:00; la hora más '
@@ -2618,7 +2645,7 @@ class Sitio:
   </div>
 </div>'''
         datos = cifras([
-            (t("Primera vez", "First heard"), f'<a href="{u("/dia/" + v["primera_fecha"] + "/")}">{fecha_corta(d0, d0.year != est.ahora.year)}</a>'),
+            (t("Descubierta", "Discovered"), f'<a href="{u("/dia/" + v["primera_fecha"] + "/")}">{fecha_corta(d0, d0.year != est.ahora.year)}</a>'),
             (t("Última vez", "Last heard"), f'<a href="{u("/dia/" + v["ultima_fecha"] + "/")}"><time datetime="{v["ultima_fecha"]}" data-relativa>'
                                              f'{fecha_corta(d1, d1.year != est.ahora.year)}</time></a>'),
             (t("Días", "Days"), f'{v["dias"]}'),
@@ -3797,9 +3824,9 @@ class Sitio:
                                   f"enter if they ever had one detection at {muy}% or more, or {rep_n} at {rep_c}% or more at "
                                   f"different moments. Otherwise they're discarded as errors.")),
             criterio("6 s", t("Del mejor canto de cada especie se guarda un clip de seis segundos con su "
-                              "espectrograma: es lo que suena en «Escuchar la grabación de hoy».",
+                              "espectrograma: es lo que suena en «Escuchar la grabación del día».",
                               "From each species' best song, a six-second clip is kept with its spectrogram: it's "
-                              "what plays in “Play today's recording”.")),
+                              "what plays in “Play the day’s recording”.")),
         ])
         privacidad = "".join([
             garantia(ICONOS["papelera"], t("Sin audio guardado", "No audio kept"),
