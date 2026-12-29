@@ -892,6 +892,15 @@
   "lugar": "Colón District, Colón Province, Panama",
   "taxon_id": 20733
  },
+ "Turdus grayi": {
+  "archivo": "sonidos/turdus-grayi.mp3",
+  "autor": "José Prieto",
+  "duracion": 20.0,
+  "fuente": "https://www.inaturalist.org/observations/386283272",
+  "licencia": "CC BY-NC",
+  "lugar": "El Pedregal, 21102 San Pedro Sula, Cortés, Honduras",
+  "taxon_id": 12720
+ },
  "Tyrannus melancholicus": {
   "archivo": "sonidos/tyrannus-melancholicus.mp3",
   "autor": "Mike Patterson",

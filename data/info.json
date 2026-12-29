@@ -8197,6 +8197,52 @@
    }
   }
  },
+ "Turdus grayi": {
+  "actualizado": "2026-12-29",
+  "familia": {
+   "comun_en": "Thrushes",
+   "comun_es": "Zorzales, azulejos, mirlos y primaveras",
+   "nombre": "Turdidae"
+  },
+  "gbif": {
+   "clave": 2490716,
+   "paises": {
+    "BR": 1,
+    "BZ": 73335,
+    "CO": 21670,
+    "CR": 368300,
+    "GF": 1,
+    "GT": 76469,
+    "HN": 59885,
+    "MX": 116990,
+    "NI": 32408,
+    "PA": 106932,
+    "SV": 33810,
+    "US": 62337,
+    "ZZ": 5
+   },
+   "total": 952315
+  },
+  "observaciones": 28461,
+  "orden": {
+   "comun_en": "Perching Birds",
+   "comun_es": "Aves de percha",
+   "nombre": "Passeriformes"
+  },
+  "uicn": "LC",
+  "wiki": {
+   "en": {
+    "texto": "The clay-colored thrush is a common Middle American bird of the thrush family (Turdidae). It is the national bird of Costa Rica, where it is well known as the yigüirro. Other common names include clay-colored robin.",
+    "titulo": "Clay-colored thrush",
+    "url": "https://en.wikipedia.org/wiki/Clay-colored_thrush"
+   },
+   "es": {
+    "texto": "El zorzal pardo, sinsonte upayero, yigüirro, mirlo pardo, Cenzontle de agua, canchana, mirlo huertero es una especie de ave paseriforme de la familia Turdidae, común en América Central, aunque se encuentra desde el sur de Texas y México hasta Panamá y Colombia. Es el ave nacional de Costa Rica. Posee un canto de varias tonalidades que es similar al del ave lira, debido a que toma sonidos que escucha para componerlo.",
+    "titulo": "Turdus grayi",
+    "url": "https://es.wikipedia.org/wiki/Turdus_grayi"
+   }
+  }
+ },
  "Tyrannus melancholicus": {
   "actualizado": "2026-11-25",
   "familia": {
