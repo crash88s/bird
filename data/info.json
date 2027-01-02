@@ -2463,6 +2463,78 @@
    }
   }
  },
+ "Eudocimus albus": {
+  "actualizado": "2027-01-02",
+  "familia": {
+   "comun_en": "Ibises and Spoonbills",
+   "comun_es": "Ibis y espátulas",
+   "nombre": "Threskiornithidae"
+  },
+  "gbif": {
+   "clave": 5229205,
+   "paises": {
+    "AW": 83,
+    "BB": 1,
+    "BE": 753,
+    "BM": 130,
+    "BS": 3884,
+    "BZ": 15479,
+    "CA": 187,
+    "CO": 10229,
+    "CR": 49541,
+    "CU": 7355,
+    "CW": 8,
+    "DE": 5,
+    "DO": 844,
+    "EC": 6255,
+    "ES": 2,
+    "FR": 34,
+    "GB": 5,
+    "GF": 5,
+    "GR": 1,
+    "GT": 1740,
+    "HN": 2135,
+    "HT": 108,
+    "JM": 475,
+    "KY": 441,
+    "MX": 66276,
+    "NG": 1,
+    "NI": 2949,
+    "NL": 60,
+    "PA": 12900,
+    "PE": 1135,
+    "PR": 1740,
+    "SR": 4,
+    "SV": 1919,
+    "TC": 47,
+    "TT": 3,
+    "US": 1944758,
+    "VE": 1152,
+    "VI": 6,
+    "ZZ": 18
+   },
+   "total": 2132957
+  },
+  "observaciones": 106006,
+  "orden": {
+   "comun_en": "Pelicans, Herons, Ibises, and Allies",
+   "comun_es": "Pelícanos, garzas, ibis y parientes",
+   "nombre": "Pelecaniformes"
+  },
+  "uicn": "LC",
+  "wiki": {
+   "en": {
+    "texto": "The American white ibis is a species of bird in the ibis family, Threskiornithidae. It is found from the southern half of the US East Coast, along the Gulf Coast states and south through most of the Caribbean coastal regions of Central America.",
+    "titulo": "American white ibis",
+    "url": "https://en.wikipedia.org/wiki/American_white_ibis"
+   },
+   "es": {
+    "texto": "El corocoro blanco o ibis blanco americano es una especie de ave pelecaniforme de la familia Threskiornithidae. Es un ibis ampliamente distribuido por el sur de Estados Unidos y buena parte de la región Neotropical.",
+    "titulo": "Eudocimus albus",
+    "url": "https://es.wikipedia.org/wiki/Eudocimus_albus"
+   }
+  }
+ },
  "Eumomota superciliosa": {
   "actualizado": "2026-12-28",
   "familia": {

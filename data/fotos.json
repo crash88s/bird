@@ -1846,6 +1846,60 @@
   "taxon": "https://www.inaturalist.org/taxa/16602",
   "taxon_id": 16602
  },
+ "Eudocimus albus": {
+  "alto": 333,
+  "ancho": 500,
+  "archivo": "fotos/eudocimus-albus.jpg",
+  "atribucion": "(c) Greg Lasley, some rights reserved (CC BY-NC), uploaded by Greg Lasley",
+  "autor": "Greg Lasley",
+  "busqueda": 3,
+  "color": "#9ba3ae",
+  "fuente": "https://www.inaturalist.org/photos/13109245",
+  "galeria": [
+   {
+    "alto": 500,
+    "ancho": 418,
+    "archivo": "fotos/eudocimus-albus-2.jpg",
+    "autor": "unnormalized",
+    "color": "#6c7256",
+    "fuente": "https://www.inaturalist.org/photos/267171574",
+    "licencia": "CC BY-SA"
+   },
+   {
+    "alto": 367,
+    "ancho": 500,
+    "archivo": "fotos/eudocimus-albus-3.jpg",
+    "autor": "Anna",
+    "color": "#525c4a",
+    "fuente": "https://www.inaturalist.org/photos/16266536",
+    "licencia": "CC BY-NC"
+   },
+   {
+    "alto": 367,
+    "ancho": 500,
+    "archivo": "fotos/eudocimus-albus-4.jpg",
+    "autor": "Judy Gallagher",
+    "color": "#abb8c0",
+    "fuente": "https://www.inaturalist.org/photos/145500767",
+    "licencia": "CC BY"
+   },
+   {
+    "alto": 333,
+    "ancho": 500,
+    "archivo": "fotos/eudocimus-albus-5.jpg",
+    "autor": "Arthur Windsor",
+    "color": "#78a8cc",
+    "fuente": "https://www.inaturalist.org/photos/30477534",
+    "licencia": "CC BY-NC"
+   }
+  ],
+  "galeria_fecha": "2027-01-02",
+  "licencia": "CC BY-NC",
+  "lqip": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAAQABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwC1GDjngVajhZ1Gzmqw6DFSB3UDa2DVslCzRtGfnUiiiSR5Fw7ZooQM/9k=",
+  "nombre_inat": "Ibis Blanco",
+  "taxon": "https://www.inaturalist.org/taxa/3751",
+  "taxon_id": 3751
+ },
  "Eumomota superciliosa": {
   "alto": 500,
   "ancho": 500,

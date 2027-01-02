@@ -295,6 +295,15 @@
   "lugar": "Richmond, BC, Canada",
   "taxon_id": 16602
  },
+ "Eudocimus albus": {
+  "archivo": "sonidos/eudocimus-albus.mp3",
+  "autor": "Bill Grantham",
+  "duracion": 20.0,
+  "fuente": "https://www.inaturalist.org/observations/284519334",
+  "licencia": "CC BY-NC",
+  "lugar": "Eufaula National Wildlife Refuge, 367 AL-165, Eufaula, AL 36027, USA",
+  "taxon_id": 3751
+ },
  "Eumomota superciliosa": {
   "archivo": "sonidos/eumomota-superciliosa.mp3",
   "autor": "Rodríguez Viky",
