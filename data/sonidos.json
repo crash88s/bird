@@ -51,6 +51,15 @@
   "lugar": "Provincia di Vicenza, Italia",
   "taxon_id": 411086
  },
+ "Buteo albonotatus": {
+  "archivo": "sonidos/buteo-albonotatus.mp3",
+  "autor": "Sebastián de Jesús Herrera Buenfil",
+  "duracion": 20.0,
+  "fuente": "https://www.inaturalist.org/observations/67217324",
+  "licencia": "CC BY",
+  "lugar": "Yucatán, MX",
+  "taxon_id": 5180
+ },
  "Buteo brachyurus": {
   "archivo": "sonidos/buteo-brachyurus.mp3",
   "autor": "David Umanzor",

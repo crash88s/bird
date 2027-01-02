@@ -555,6 +555,62 @@
    }
   }
  },
+ "Buteo albonotatus": {
+  "actualizado": "2027-01-02",
+  "familia": {
+   "comun_en": "Hawks, Eagles, and Kites",
+   "comun_es": "Milanos, aguilillas, gavilanes y águilas",
+   "nombre": "Accipitridae"
+  },
+  "gbif": {
+   "clave": 2480541,
+   "paises": {
+    "AR": 94,
+    "BO": 147,
+    "BR": 3319,
+    "BZ": 666,
+    "CA": 4,
+    "CO": 2722,
+    "CR": 7999,
+    "EC": 890,
+    "GF": 186,
+    "GT": 478,
+    "GY": 648,
+    "HN": 2659,
+    "MX": 20513,
+    "NI": 679,
+    "PA": 4494,
+    "PE": 986,
+    "PY": 135,
+    "SR": 112,
+    "SV": 1053,
+    "TT": 3141,
+    "US": 63993,
+    "VE": 3156,
+    "ZZ": 1
+   },
+   "total": 118113
+  },
+  "observaciones": 7157,
+  "orden": {
+   "comun_en": "Hawks, Eagles, Kites, and Allies",
+   "comun_es": "Águilas, aguiluchos y milanos",
+   "nombre": "Accipitriformes"
+  },
+  "uicn": "LC",
+  "wiki": {
+   "en": {
+    "texto": "The zone-tailed hawk is a medium-sized hawk of warm, dry parts of the Americas. It is somewhat similar in plumage and flight style to a common scavenger, the turkey vulture, and may benefit from being able to blend into groups of vultures. It feeds on small terrestrial tetrapods of all kinds.",
+    "titulo": "Zone-tailed hawk",
+    "url": "https://en.wikipedia.org/wiki/Zone-tailed_hawk"
+   },
+   "es": {
+    "texto": "El aguilucho negro es una especie de ave Accipitriforme de la familia Accipitridae que habita desde el sur de Estados Unidos hasta Bolivia, Paraguay y Brasil; No se conocen subespecies.",
+    "titulo": "Buteo albonotatus",
+    "url": "https://es.wikipedia.org/wiki/Buteo_albonotatus"
+   }
+  }
+ },
  "Buteo brachyurus": {
   "actualizado": "2026-12-19",
   "familia": {
